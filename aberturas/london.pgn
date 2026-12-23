@@ -159,15 +159,21 @@
 [Event "Sistema London"]
 [Orientation "white"]
 [Variante "Contra ...c5 cedo"]
-[Linha "Com ...Db6 (5.Db3)"]
-[Fonte "ChessBase, curso sobre a London, secção 4...Qb6 (excerto lido numa pesquisa)"]
-[FonteUrl "https://videos.chessbase.com/electron/details?id=421"]
+[Linha "Com ...Db6 e o isco em f5"]
+[Fonte "Miles contra Minasian, 2001, até 8.Dxd5; Sedlak contra Mihok, 2012, até 8...Dxa1; 9.Db5 vem de um fórum do Lichess e do Stockfish (excertos lidos numa pesquisa)"]
+[FonteUrl "https://exeterchessclub.org.uk/content/london-system"]
 [Result "*"]
 
 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6
 5. Qb3 { A dama preta ataca b2. Defende-o com uma peça que também oferece uma troca. }
 5... c4
-6. Qc2 { O peão ataca a tua dama. Recua-a, a controlar e4, e não troques: abrias a coluna a para a torre preta. } *
+6. Qc2 { O peão ataca a tua dama. Recua-a, a controlar e4, e não troques: abrias a coluna a para a torre preta. }
+6... Bf5
+7. Qxf5 { O bispo é um isco: se a tua dama largar b2, a preta entra lá e apanha a torre de a1. Antes de fugires, conta as peças pretas sem defesa. Como ainda não há cavalo em f6, d5 também está solto. }
+7... Qxb2
+8. Qxd5 { A torre de a1 já não se salva. Não a defendas: a tua dama está ativa e ainda há material solto no centro. }
+8... Qxa1
+9. Qb5 { A dama preta ficou longe, mas ataca o teu cavalo de b1. Defende-o e, com a mesma jogada, ataca b7. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
