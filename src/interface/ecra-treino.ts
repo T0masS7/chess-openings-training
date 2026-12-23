@@ -6,6 +6,7 @@ import type { Passagem, Progresso } from '../progresso/progresso.ts';
 import type { FimDeJogo, Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
+import type { Confianca } from '../repertorio/tipos.ts';
 import { julgarDesvio } from '../treino/juiz.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { Partida } from '../treino/partida.ts';
@@ -31,6 +32,15 @@ const EMPATES: Record<Exclude<FimDeJogo['motivo'], 'mate'>, string> = {
   material: 'Empate: não há peças que cheguem para dar mate.',
   repeticao: 'Empate por repetição de posição.',
   'cinquenta-lances': 'Empate: 50 lances sem capturas nem peões.',
+};
+
+const CONFIANCA: Record<Confianca, { texto: string; classe: string }> = {
+  'fonte lida': { texto: 'Teoria confirmada na fonte.', classe: 'certo' },
+  'por confirmar': {
+    texto: 'Por confirmar: só foi visto um excerto da fonte, ou ela não cobre a linha toda.',
+    classe: 'fora',
+  },
+  'só Stockfish': { texto: 'Só Stockfish: as jogadas são boas, mas não é teoria de livro.', classe: '' },
 };
 
 /** Setas do teclado, para quem está no PC. */
@@ -308,12 +318,15 @@ export function ecraTreino({
     void guardarPassagem(true).then((p) => {
       if (p) resultado.textContent = resumo(p, progresso.estado(treino.linhaFeita.id) === 'sabida');
     });
-    const { variante, nome, fonte, fonteUrl } = treino.linhaFeita;
+    const { variante, nome, fonte, fonteUrl, confianca } = treino.linhaFeita;
     const url = ligacaoSegura(fonteUrl);
     sons.tocar('fim');
     dizer('Linha completa!', 'fim', resultado);
     detalhes.replaceChildren(
       el('p', {}, el('strong', {}, `${variante}: ${nome}`)),
+      confianca
+        ? el('p', { className: `confianca ${CONFIANCA[confianca].classe}` }, CONFIANCA[confianca].texto)
+        : '',
       fonte
         ? el(
             'p',

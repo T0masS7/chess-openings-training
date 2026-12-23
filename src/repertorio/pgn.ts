@@ -7,7 +7,7 @@ import {
   type PgnNodeData,
 } from 'chessops/pgn';
 import { Jogo, type Cor } from '../regras/jogo.ts';
-import type { JogadaDaLinha, Linha } from './tipos.ts';
+import type { Confianca, Frequencia, JogadaDaLinha, Linha } from './tipos.ts';
 
 type PartidaPgn = Game<PgnNodeData>;
 
@@ -31,6 +31,8 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       cor: lerCor(etiqueta(partida, 'Orientation'), onde),
       fonte: etiqueta(partida, 'Fonte'),
       fonteUrl: etiqueta(partida, 'FonteUrl'),
+      confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
+      frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
     });
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
@@ -132,6 +134,24 @@ function lerCor(orientacao: string | undefined, onde: string): Cor {
   if (orientacao === 'white') return 'brancas';
   if (orientacao === 'black') return 'pretas';
   throw new FaltaOLado(`${onde}: falta a etiqueta [Orientation "white"] ou [Orientation "black"].`);
+}
+
+const CONFIANCAS: readonly Confianca[] = ['fonte lida', 'por confirmar', 'só Stockfish'];
+
+function lerConfianca(texto: string | undefined, onde: string): Confianca | undefined {
+  if (texto === undefined) return undefined;
+  const confianca = CONFIANCAS.find((c) => c === texto);
+  if (!confianca) throw new Error(`${onde}: [Confianca "${texto}"] tem de ser ${CONFIANCAS.join(', ')}.`);
+  return confianca;
+}
+
+/** Aceita "33% 2.Cf3" ou "por medir". */
+function lerFrequencia(texto: string | undefined, onde: string): Frequencia | undefined {
+  if (texto === undefined) return undefined;
+  if (texto === 'por medir') return { percentagem: 0, jogada: '' };
+  const partes = /^(\d+)% (\S+)$/.exec(texto);
+  if (!partes) throw new Error(`${onde}: [Frequencia "${texto}"] tem de ser como "33% 2.Cf3" ou "por medir".`);
+  return { percentagem: Number(partes[1]), jogada: partes[2]! };
 }
 
 /** Códigos do PGN para "?" e "??". */

@@ -18,6 +18,31 @@ describe.each(ficheiros)('aberturas/%s', (ficheiro) => {
     }
   });
 
+  it('todas dizem até que ponto a teoria foi confirmada', () => {
+    for (const l of linhas) {
+      expect(l.confianca, l.nome).toBeTruthy();
+      // Só um excerto lido não chega para dar a linha como confirmada.
+      if (/excerto/.test(l.fonte!)) expect(l.confianca, l.nome).toBe('por confirmar');
+      expect(l.confianca === 'só Stockfish', l.nome).toBe(l.fonte!.startsWith('Stockfish'));
+    }
+  });
+
+  it('nas jogadas imprecisas, as pistas dizem que ficas bem e não que ganhas material', () => {
+    for (const l of linhas.filter((x) => x.variante === 'Jogadas imprecisas')) {
+      const dicas = l.jogadas.filter((j) => j.cor === l.cor).map((j) => j.dica ?? '').join(' ');
+      expect(dicas, l.nome).toMatch(/ficas bem/);
+      expect(dicas, l.nome).not.toMatch(/(?<!não )ganhas (um|o|a|uma) (peão|peça|bispo|cavalo|torre|dama)/i);
+    }
+  });
+
+  it('nenhuma linha é o começo de outra', () => {
+    // O treino seguia pela maior, e a mais curta nunca ficava completa.
+    for (const l of linhas) {
+      const maior = linhas.find((outra) => outra.id.startsWith(`${l.id} `));
+      expect(maior?.nome, l.nome).toBeUndefined();
+    }
+  });
+
   it('não tem linhas repetidas e joga sempre do mesmo lado', () => {
     expect(new Set(linhas.map((l) => l.id)).size).toBe(linhas.length);
     expect(new Set(linhas.map((l) => l.cor)).size).toBe(1);

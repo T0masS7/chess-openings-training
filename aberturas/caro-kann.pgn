@@ -2,6 +2,7 @@
 [Orientation "black"]
 [Variante "Avanço"]
 [Linha "Variante Curta (4.Cf3)"]
+[Confianca "por confirmar"]
 [Fonte "Lars Schandorff, Playing the Caro-Kann (excerto da editora); até 6.Be3 também na Wikipedia"]
 [FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/8413.pdf"]
 [Result "*"]
@@ -18,6 +19,7 @@
 [Orientation "black"]
 [Variante "Avanço"]
 [Linha "Troca de bispos (4.Bd3)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (melhoria sobre Nimzowitsch-Capablanca, 1927)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
 [Result "*"]
@@ -33,6 +35,7 @@
 [Orientation "black"]
 [Variante "Avanço"]
 [Linha "Variante Tal (4.h4)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
 [Result "*"]
@@ -46,6 +49,7 @@
 [Orientation "black"]
 [Variante "Avanço"]
 [Linha "Ataque Van der Wiel (4.Cc3 e 5.g4)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
 [Result "*"]
@@ -65,6 +69,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Avanço"]
 [Linha "Ataque Baioneta (4.g4)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
 [Result "*"]
@@ -80,6 +85,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Troca"]
 [Linha "Linha principal (4.Bd3 e 6.Bf4)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
 [Result "*"]
@@ -98,6 +104,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Troca"]
 [Linha "5.Cf3 em vez de 5.c3"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 4...Nc6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6"]
 [Result "*"]
@@ -109,6 +116,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Troca"]
 [Linha "4.Cf3, por outra ordem de jogadas"]
+[Confianca "fonte lida"]
 [Fonte "Lichess chess-openings (Exchange Variation, 4.Nf3 Nc6); depois é a mesma posição da página 4...Nc6 do Wikibooks"]
 [FonteUrl "https://github.com/lichess-org/chess-openings"]
 [Result "*"]
@@ -121,6 +129,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Troca"]
 [Linha "Ataque Panov, linha principal (4.c4 e 6...Bb4)"]
+[Confianca "por confirmar"]
 [Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa); até 6...Bb4 também na Wikipedia"]
 [FonteUrl "https://www.modern-chess.com/opening/caro-kann-defense-panov-attack/"]
 [Result "*"]
@@ -138,6 +147,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Troca"]
 [Linha "Ataque Panov com 7.Bd3"]
+[Confianca "por confirmar"]
 [Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.modern-chess.com/opening/caro-kann-defense-panov-attack/"]
 [Result "*"]
@@ -149,6 +159,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Clássica"]
 [Linha "Linha principal (6.h4 e 8.h5)"]
+[Confianca "fonte lida"]
 [Fonte "Wikipedia, Caro-Kann Defence: Classical Variation (10...e6 é da partida Milman-Fang, 2005)"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence#Classical_Variation"]
 [Result "*"]
@@ -167,6 +178,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Clássica"]
 [Linha "Com 3.Cd2 e 6.Cf3, por outra ordem de jogadas"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5...Bg6; 3.Nd2 na Wikipedia"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Ng3/5...Bg6"]
 [Result "*"]
@@ -182,6 +194,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Clássica"]
 [Linha "Cavalo por h3 (6.Ch3)"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5...Bg6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Ng3/5...Bg6"]
 [Result "*"]
@@ -194,9 +207,352 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Orientation "black"]
 [Variante "Clássica"]
 [Linha "Gambito 5.Bd3"]
+[Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5.Bd3"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Bd3"]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5
 5. Bd3 Qxd4 { As brancas deixaram de defender um peão importante. Aceita a oferta, sabendo que depois a tua peça vai ter de recuar. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Troca e depois 4.d4"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5; acaba na posição da Troca com 5.Cf3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5 { As brancas desenvolveram um cavalo em vez de ocuparem o centro. O teu plano não muda: desafia já o peão de e4. }
+3. exd5 cxd5 { As brancas trocaram um peão. Recaptura de forma a manteres um peão no centro. }
+4. d4 Nc6 5. Bd3 Bg4 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Dois cavalos (3.Cc3)"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5; 4...Bxf3 e 6...Cd7 também na Wikipedia (Two Knights)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5
+3. Nc3 Bg4 { O teu bispo de casas claras ainda tem o caminho aberto. Desenvolve-o já, a cravar uma peça branca à dama. }
+4. h3 Bxf3 { As brancas atacam o teu bispo. Se ele recuar, elas avançam com g4 e Ce5 e ganham a iniciativa. Troca-o. }
+5. Qxf3 e6 { O teu bispo já saiu do jogo, por isso não fechas nada. Apoia d5 com um peão e abre caminho ao outro bispo. }
+6. d3 Nd7 { Desenvolve uma peça que controla e5 e que vai apoiar o teu outro cavalo quando ele sair. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Avanço com 3.e5"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia e Wikibooks até 6.Be3 (é a mesma posição do Avanço); as últimas jogadas são de um livro de Lars Schandorff (excerto da editora)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Nf3/4...e6/5._Be2"]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5
+3. e5 Bf5 { As brancas fecharam o centro. Antes de jogares ...e6, põe cá fora a peça que ficaria presa atrás desse peão. }
+4. d4 e6 5. Be2 c5 6. Be3 cxd4 7. Nxd4 Ne7 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Sossegada (3.d3)"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5
+3. d3 dxe4 { As brancas defenderam e4 com um peão, e a coluna d vai abrir-se. Troca já: as damas ficam frente a frente. }
+4. dxe4 Qxd1+ { As damas estão frente a frente. Troca-as com xeque: o rei branco perde o roque e o ataque acaba antes de começar. }
+5. Kxd1 Nf6 { O peão de e4 ficou sem defensores. Desenvolve uma peça que o ataque. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Bc4"]
+[Linha "Xeque em b5 (4.Bb5+)"]
+[Frequencia "13% 2.Bc4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 d5 { O bispo branco está numa casa que um peão teu pode atacar. Ganha tempo e ocupa o centro com a mesma jogada. }
+3. exd5 cxd5 { Recaptura de forma a manteres um peão no centro. De caminho, voltas a atacar o bispo. }
+4. Bb5+ Bd7 { Estás em xeque. Tapa-o com uma peça que também ofereça a troca. }
+5. Bxd7+ Nxd7 { Recaptura com uma peça que ainda não tinha saído. Assim desenvolve-la de graça e a dama fica em segurança. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Bc4"]
+[Linha "Recuo para b3 (4.Bb3)"]
+[Frequencia "13% 2.Bc4"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5, só até 4.Bb3; o resto é desenvolvimento normal, confirmado com o Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 d5 3. exd5 cxd5
+4. Bb3 Nc6 { O bispo fugiu. Desenvolve uma peça que controla d4 e e5. }
+5. d4 Nf6 { Desenvolve o outro cavalo na sua casa natural. Assim também defendes d5. }
+6. Nf3 Bg4 { Antes de jogares ...e6, tira cá para fora o bispo que ficaria preso. Há um cavalo branco que podes cravar à dama. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Bc4"]
+[Linha "Recuo imediato (3.Bb3)"]
+[Frequencia "13% 2.Bc4"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Caro-Kann Defence: Hillbilly Attack"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 d5
+3. Bb3 dxe4 { O bispo recuou, mas quem ficou a defender o peão de e4? Conta os defensores e aproveita. }
+4. Qh5 g6 { Atenção: as brancas ameaçam mate em f7. Defende-te com uma jogada que também ataque a dama. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Clássica (3.d4)"]
+[Frequencia "10% 2.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nc3 d5; segue a Clássica da Wikipedia"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nc3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Nc3 d5 { As brancas desenvolveram um cavalo em vez de ocuparem o centro. O plano é o de sempre: desafia já o peão de e4. }
+3. d4 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6 6. h4 h6 7. Nf3 Nd7 8. h5 Bh7 9. Bd3 Bxd3 10. Qxd3 e6 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Dois cavalos (3.Cf3)"]
+[Frequencia "10% 2.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Caro-Kann Defence: Two Knights Variation; também no Wikibooks"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Result "*"]
+
+1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. d3 Nd7 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Dama cedo (3.Df3)"]
+[Frequencia "10% 2.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nc3 d5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nc3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Nc3 d5
+3. Qf3 dxe4 { As brancas trouxeram a dama cedo para defender e4. Resolve já a tensão no centro com uma troca. }
+4. Nxe4 Nd7 { Queres pôr o cavalo do rei em f6, a atacar e4. Prepara isso com outra peça, para recapturares bem se houver troca. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.d3"]
+[Linha "Índio do Rei ao contrário (3.Cd2)"]
+[Frequencia "4% 2.d3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.d3 d5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. d3 d5 { As brancas jogam devagar. Ocupa o centro e desafia o peão de e4. }
+3. Nd2 e5 { As brancas não disputam o centro. Ocupa-o com um segundo peão. }
+4. Ngf3 Bd6 { O cavalo ataca o teu peão de e5. Defende-o com uma peça que se desenvolve e prepara o roque. }
+5. g3 Nf6 { Falta o cavalo do rei. Desenvolve-o na casa natural, a pressionar e4. }
+6. Bg2 O-O { O teu centro está firme. Põe o rei em segurança. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.d3"]
+[Linha "Armadilha com 4.Cg5"]
+[Frequencia "4% 2.d3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.d3 d5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d3/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. d3 d5 3. Nf3 dxe4
+4. Ng5 exd3 { As brancas oferecem um peão para atacarem depressa. Aceita-o, mas com cuidado a seguir:
+se jogarem 5.Bxd3, não respondas ...Cf6, porque 6.Cxf7! Rxf7 7.Bg6+ ganha a tua dama.
+Joga antes ...Cd7, que fecha a coluna d. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.c4"]
+[Linha "Troca dupla (5.Cc3)"]
+[Frequencia "1% 2.c4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.c4"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._c4"]
+[Result "*"]
+
+1. e4 c6 2. c4 d5 { As brancas querem impedir este avanço, mas podes fazê-lo na mesma: tens defensores que cheguem. }
+3. exd5 cxd5 { Recaptura de forma a manteres um peão no centro. }
+4. cxd5 Nf6 { Não recaptures já com a dama: as brancas atacavam-na e ganhavam tempo. Ataca o peão de d5 com uma peça que se desenvolve. }
+5. Nc3 Nxd5 { Conta: o peão de d5 está atacado duas vezes e defendido só uma. Recupera-o. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.c4"]
+[Linha "Xeque em b5 (5.Bb5+)"]
+[Frequencia "1% 2.c4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.c4"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._c4"]
+[Result "*"]
+
+1. e4 c6 2. c4 d5 3. exd5 cxd5 4. cxd5 Nf6
+5. Bb5+ Nbd7 { Estás em xeque. Tapa-o com uma peça que ainda não saiu. O peão de d5 recuperas depois. }
+6. Nc3 a6 { Pergunta ao bispo o que quer fazer: ou troca, ou recua. A seguir vais buscar o peão de d5. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.c4"]
+[Linha "Panov (4.d4)"]
+[Frequencia "1% 2.c4"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Caro-Kann Defence: Panov, até 6...Bb4; o resto é da Modern Chess (excerto lido numa pesquisa)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Result "*"]
+
+1. e4 c6 2. c4 d5 3. exd5 cxd5 4. d4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 9. Bd3 O-O 10. O-O Be7 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Fantasia (3.f3)"]
+[Linha "Linha principal (3...dxe4 e 4...e5)"]
+[Frequencia "por medir"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Caro-Kann Defence: Fantasy Variation; também no Wikibooks"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5
+3. f3 dxe4 { As brancas defenderam e4 com o peão que protegia o rei. Abre já o centro, antes que elas se arrumem. }
+4. fxe4 e5 { O rei branco está destapado. Ataca d4 com um peão e abre caminho às tuas peças. Não faz mal que elas o tomem. }
+5. Nf3 Bg4 { O cavalo branco defende d4 e ataca e5. Desenvolve uma peça que o crave à dama. }
+6. Bc4 Nd7 { O teu peão de e5 precisa de apoio. Defende-o com uma peça que se desenvolve. }
+7. O-O Ngf6 { Falta o cavalo do rei. Põe-no na casa natural, a atacar e4 e a preparar o roque. }
+8. c3 Bd6 { As brancas reforçaram d4. Reforça e5 com a tua última peça leve e deixa o roque pronto. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "2.Dh5, 2.Df3 e 2.e5"]
+[Linha "Dama em h5 (2.Dh5)"]
+[Frequencia "4% 2.Dh5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Result "*"]
+
+1. e4 c6 2. Qh5 Nf6 { A dama branca saiu cedo demais. Desenvolve uma peça que a ataque. }
+3. Qe5 d6 { A dama está no meio do tabuleiro. Ataca-a com um peão que também abre caminho ao teu bispo. }
+4. Qf4 e5 { Ataca-a outra vez e ocupa o centro. Já fizeste jogadas úteis, e as brancas só mexeram a dama. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "2.Dh5, 2.Df3 e 2.e5"]
+[Linha "Dama em f3 (2.Df3)"]
+[Frequencia "3% 2.Df3"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Result "*"]
+
+1. e4 c6 2. Qf3 d5 { A dama branca roubou a casa ao cavalo. Joga como sempre: desafia o peão de e4. }
+3. exd5 cxd5 { Recaptura de forma a manteres um peão no centro. }
+4. d4 Nc6 { A dama branca saiu de d1 e deixou d4 sem defesa. Ataca-o com uma peça que se desenvolve. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "2.Dh5, 2.Df3 e 2.e5"]
+[Linha "Avanço cedo (2.e5)"]
+[Frequencia "2% 2.e5"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (é a mesma posição, por outra ordem)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
+[Result "*"]
+
+1. e4 c6 2. e5 d5 { As brancas avançaram cedo e ainda não têm apoio. Ocupa o centro ao lado do peão delas. }
+3. d4 Bf5 4. Bd3 Bxd3 5. Qxd3 e6 6. Nc3 Qb6 7. Nge2 Ne7 8. O-O Qa6 *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Castigar erros"]
+[Linha "2.Bc4 e 3.Cf3 deixa o bispo"]
+[Frequencia "13% 2.Bc4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5 (diz que qualquer jogada que não salve o bispo o perde)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Result "*"]
+
+1. e4 c6 2. Bc4 d5
+3. Nf3 dxc4 { As brancas não viram que o teu último peão atacava uma peça. Confirma se ela tem defesa e ganha-a. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Castigar erros"]
+[Linha "Fantasia com 5.dxe5"]
+[Frequencia "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5
+5. dxe5 Qh4+ { As brancas tomaram o peão e esqueceram-se do rei destapado. Procura um xeque na diagonal que ficou aberta. }
+6. g3 Qxe4+ { Procura um ataque duplo: uma captura que dá xeque e que, ao mesmo tempo, aponta à torre de h1. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Castigar erros"]
+[Linha "3.Cf3 esquece o peão de e4"]
+[Frequencia "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5
+3. Nf3 dxe4 { As brancas deixaram e4 sem defesa. Ganha o peão: de caminho, atacas o cavalo. }
+4. Ng5 Bf5 { As brancas querem recuperar o peão. Defende-o com uma peça que se desenvolve. Ficas com um peão a mais. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Jogadas imprecisas"]
+[Linha "3.Bd3"]
+[Frequencia "por medir"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 3.Bd3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Bd3"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5
+3. Bd3 dxe4 { As brancas defenderam e4 com o bispo. Troca no centro. Não ganhas material, mas ficas bem: esse bispo vai ficar exposto. }
+4. Bxe4 Nf6 { Desenvolve uma peça que ataque o bispo. Ele vai ter de mexer outra vez. Ganhas tempo, não uma peça: ficas bem. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Jogadas imprecisas"]
+[Linha "Troca com 4.Bb5+"]
+[Frequencia "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5
+4. Bb5+ Bd7 { É só um xeque, não há ameaça a seguir. Tapa-o com uma peça que também ofereça a troca. O jogo fica igual, e tu ficas bem. }
+5. Bxd7+ Nxd7 { Recaptura com uma peça que ainda não tinha saído. Não ganhaste material, mas ficas bem: resolveste o problema do teu bispo de casas claras. } *

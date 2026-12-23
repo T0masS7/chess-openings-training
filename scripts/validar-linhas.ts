@@ -74,7 +74,7 @@ for (const linha of linhas) {
   console.log(`  ${texto.join(' ')}`);
   console.log(`  avaliação final para ti: ${peoes(final)}`);
   if (notas.length > 0) console.log(notas.join('\n'));
-  console.log(`  fonte: ${linha.fonte ?? 'EM FALTA'}\n`);
+  console.log(`  ${linha.confianca ?? 'EM FALTA'} | fonte: ${linha.fonte ?? 'EM FALTA'}\n`);
 }
 
 console.log(erros === 0 ? 'Sem erros graves.' : `${erros} jogada(s) com erro grave.`);

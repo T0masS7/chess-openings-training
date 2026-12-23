@@ -138,7 +138,7 @@ describe('linhas difíceis mais frequentes', () => {
   const vezes: Record<string, number> = { facil: 1, media: 1, dificil: 3 };
 
   it('saem mais, mas todas aparecem em cada ronda e nunca há duas iguais seguidas', () => {
-    const bot = new BotRepertorio(linhas, Math.random, (l) => vezes[l.id]!);
+    const bot = new BotRepertorio(() => linhas, Math.random, (l) => vezes[l.id]!);
     const saidas = Array.from({ length: 1000 }, () => bot.proximaLinha().id);
     const contar = (id: string) => saidas.filter((s) => s === id).length;
     expect(contar('dificil')).toBeGreaterThan(contar('facil') * 1.4);
@@ -147,7 +147,7 @@ describe('linhas difíceis mais frequentes', () => {
   });
 
   it('com uma só linha, repete-a', () => {
-    const bot = new BotRepertorio(linhas.slice(0, 1), Math.random, () => 3);
+    const bot = new BotRepertorio(() => linhas.slice(0, 1), Math.random, () => 3);
     expect([bot.proximaLinha().id, bot.proximaLinha().id]).toEqual(['facil', 'facil']);
   });
 });

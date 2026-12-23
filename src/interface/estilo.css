@@ -34,7 +34,7 @@
 [data-tabuleiro='azul'] { --casa-clara: #dee3e6; --casa-escura: #8ca2ad; }
 [data-tabuleiro='cinzento'] { --casa-clara: #dcdcdc; --casa-escura: #9a9a9a; }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
 body {
@@ -62,6 +62,7 @@ button {
   touch-action: manipulation;
 }
 @media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.08); } }
+button:active:not(:disabled) { filter: brightness(0.9); }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
 button:disabled { opacity: 0.45; cursor: default; }
 button.principal, button[aria-pressed='true'] { background: var(--principal); color: var(--sobre-principal); }
@@ -155,6 +156,8 @@ summary:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px
 }
 .cartoes + .variante { min-height: 56px; margin-top: 1rem; }
 .variante small { flex: none; color: var(--suave); font-weight: 400; }
+.variante span { min-width: 0; }
+.variante span small { display: block; }
 .discreto { width: 100%; margin-top: 0.6rem; background: none; color: var(--suave); }
 
 .escolha { margin-top: 0.9rem; }
@@ -261,6 +264,10 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .pista { padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); }
 .pista p { margin: 0; }
 .pista p + p { margin-top: 0.4rem; }
+.confianca { display: flex; gap: 0.5rem; }
+.confianca::before { flex: none; width: 0.7rem; height: 0.7rem; margin-top: 0.4rem; border-radius: 50%; background: var(--suave); content: ''; }
+.confianca.certo::before { background: var(--certo); }
+.confianca.fora::before { background: var(--principal); }
 
 /* Tira de jogadas: desliza para o lado no telemóvel. */
 .jogadas {

@@ -66,27 +66,31 @@ describe('o que treinar', () => {
     lerAbertura([pgn('Um', '1. e4 c6'), pgn('Um', '1. d4 d5'), pgn('Dois', '1. c4 e5')].join('\n\n'), 't.pgn'),
   );
 
+  const novo = () => new Progresso(emMemoria());
+
   it('encontra tudo, uma abertura ou uma variante', () => {
-    expect(escolher({}, aberturas)?.linhas).toHaveLength(3);
-    expect(escolher({ abertura: 'Teste' }, aberturas)?.titulo).toBe('Teste');
-    expect(escolher({ abertura: 'Teste', variante: 'Um' }, aberturas)).toMatchObject({ titulo: 'Teste: Um' });
+    expect(escolher({}, aberturas, novo())?.linhas()).toHaveLength(3);
+    expect(escolher({ abertura: 'Teste' }, aberturas, novo())?.titulo).toBe('Teste');
+    const variante = escolher({ abertura: 'Teste', variante: 'Um' }, aberturas, novo());
+    expect(variante?.titulo).toBe('Teste: Um');
+    expect(variante?.linhas()).toHaveLength(2);
   });
 
   it('devolve null se a abertura já não existir', () => {
-    expect(escolher({ abertura: 'Apagada' }, aberturas)).toBeNull();
-    expect(escolher({ abertura: 'Teste', variante: 'Outra' }, aberturas)).toBeNull();
-    expect(escolher({}, [])).toBeNull();
+    expect(escolher({ abertura: 'Apagada' }, aberturas, novo())).toBeNull();
+    expect(escolher({ abertura: 'Teste', variante: 'Outra' }, aberturas, novo())).toBeNull();
+    expect(escolher({}, [], novo())).toBeNull();
   });
 
   it('para rever ficam só as linhas treinadas que ainda não sabes', () => {
-    const p = new Progresso(emMemoria());
+    const p = novo();
     const [a, b] = aberturas[0]!.linhas;
     expect(escolherRevisao(aberturas[0]!, p)).toBeNull();
     const limpa = { erros: 0, comAjuda: false, completa: true };
     p.registar(a!.id, limpa);
     p.registar(a!.id, limpa);
     p.registar(b!.id, { ...limpa, erros: 1 });
-    expect(escolherRevisao(aberturas[0]!, p)?.linhas).toEqual([b]);
+    expect(escolherRevisao(aberturas[0]!, p)?.linhas()).toEqual([b]);
     expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aRever: [b] });
   });
 });

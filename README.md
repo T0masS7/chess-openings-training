@@ -16,7 +16,23 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
 - Funciona sem internet depois da primeira visita.
 
-Aberturas incluídas: **Caro-Kann** (Avanço, Troca com Panov, Clássica) e **Sistema London** com 2.Bf4 (contra ...d5, ...Cf6 com ...g6, e ...c5 cedo).
+Aberturas incluídas:
+
+- **Caro-Kann** (39 linhas): Avanço, Troca com Panov, Clássica e Fantasia (3.f3), e ainda 2.Cf3, 2.Bc4, 2.Cc3, 2.d3, 2.c4, 2.Dh5, 2.Df3 e 2.e5.
+- **Sistema London** com 2.Bf4 (30 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Gambito Englund), ...e6, ...d6, ...Cc6, ...f5, e ...Ch5 a atacar o bispo.
+- As duas têm **Castigar erros** (ganhas material) e **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
+
+**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou em *Surpreende-me*, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Em *Variantes* podes escolher já qualquer uma.
+
+**Até que ponto a teoria está confirmada.** Aparece no fim de cada linha:
+
+| Diz | Quer dizer |
+|---|---|
+| Teoria confirmada na fonte | A linha está numa fonte lida |
+| Por confirmar | Só foi visto um excerto da fonte, ou ela não cobre a linha toda |
+| Só Stockfish | As jogadas são boas, mas não é teoria de livro |
+
+Todas passam pelo Stockfish à profundidade 18.
 
 ## Usar
 
@@ -107,6 +123,8 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 [Orientation "black"]
 [Variante "Nome da variante"]
 [Linha "Nome da linha"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "fonte lida"]
 [Fonte "De onde vem a teoria"]
 [FonteUrl "https://..."]
 
@@ -114,10 +132,13 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 ```
 
 - `Orientation` é o lado que jogas: `white` ou `black`.
+- `Confianca` é `fonte lida`, `por confirmar` ou `só Stockfish`. Se só leste um excerto da fonte, é `por confirmar`.
+- `Frequencia` é opcional: quantas vezes, em cada 100 partidas, o adversário faz essa jogada. Usa `por medir` se não souberes. Com esta etiqueta, a linha entra aos poucos. Sem ela, entra logo.
 - A pista de uma jogada é o comentário logo a seguir a ela. Escreve a ideia, sem dizer a jogada.
 - Uma pista só precisa de estar escrita numa das linhas que passam por essa posição.
 - Podes pôr variantes entre parênteses. Cada uma conta como mais uma linha.
 - Acaba cada linha numa jogada tua.
+- Não mudes as jogadas nem o `Event` de uma linha que já exista: o progresso de quem a treinou está preso a eles. Junta uma linha nova.
 - Em cada posição, ensina só uma jogada tua. Assim a app sabe sempre qual é a certa.
 
 Depois corre `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).

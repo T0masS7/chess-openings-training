@@ -14,7 +14,7 @@ const PGN = `[Event "Teste"]
 /** Com () => 0, o bot escolhe sempre a primeira linha disponível. */
 function criar(pgn = PGN) {
   const linhas = lerAbertura(pgn, 't.pgn');
-  const bot = new BotRepertorio(linhas, () => 0);
+  const bot = new BotRepertorio(() => linhas, () => 0);
   return new Treino(bot.proximaLinha(), new Repertorio(linhas), bot);
 }
 
@@ -101,7 +101,7 @@ describe('BotRepertorio', () => {
   const linhas = lerAbertura(`${PGN}\n\n[Event "Teste"]\n[Orientation "black"]\n\n1. e4 c6 2. c4 d5 *`, 't.pgn');
 
   it('passa por todas as linhas antes de repetir e nunca repete seguida', () => {
-    const bot = new BotRepertorio(linhas);
+    const bot = new BotRepertorio(() => linhas);
     for (let ronda = 0, ultima = ''; ronda < 30; ronda++) {
       const ids = linhas.map(() => bot.proximaLinha().id);
       expect(new Set(ids).size).toBe(linhas.length);
@@ -111,7 +111,7 @@ describe('BotRepertorio', () => {
   });
 
   it('usa outra resposta conhecida se a posição não for da linha escolhida', () => {
-    const bot = new BotRepertorio(linhas, () => 0);
+    const bot = new BotRepertorio(() => linhas, () => 0);
     const repertorio = new Repertorio(linhas);
     const chave = posicao('e4', 'c6').chave;
     const curta = { ...linhas[0]!, jogadas: [] };

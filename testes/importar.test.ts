@@ -89,7 +89,7 @@ describe('lerImportado', () => {
 
 it('com duas jogadas tuas possíveis, conta a linha que fizeste e não a que o bot escolheu', () => {
   const { linhas } = lerImportado(ESTUDO, 'E', 'pretas');
-  const bot = new BotRepertorio(linhas, () => 0);
+  const bot = new BotRepertorio(() => linhas, () => 0);
   const treino = new Treino(linhas[0]!, new Repertorio(linhas), bot);
   treino.jogarBot();
   treino.jogar('d7', 'd5');

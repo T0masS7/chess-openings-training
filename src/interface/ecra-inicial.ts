@@ -2,6 +2,7 @@ import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import { COMUM } from '../treino/entrada.ts';
 import { escolher, escolherRevisao, type Escolha, type Origem } from '../treino/escolha.ts';
 import { el } from './dom.ts';
 import { icone } from './icones.ts';
@@ -43,7 +44,7 @@ export function ecraInicial({
 
   function continuar(): HTMLElement {
     // Se a abertura tiver sido apagada entretanto, treina-se tudo.
-    const escolha = (ultimo && escolher(ultimo, aberturas)) ?? escolher({}, aberturas)!;
+    const escolha = (ultimo && escolher(ultimo, aberturas, progresso)) ?? escolher({}, aberturas, progresso)!;
     const grande = el(
       'button',
       { type: 'button', className: 'principal continuar', onclick: () => aoEscolher(escolha) },
@@ -76,14 +77,20 @@ export function ecraInicial({
       el(
         'div',
         { className: 'botoes' },
-        treinar('Treinar', escolher({ abertura: nome }, aberturas)!),
-        revisao && treinar(`Rever ${revisao.linhas.length}`, revisao),
+        treinar('Treinar', escolher({ abertura: nome }, aberturas, progresso)!),
+        revisao && treinar(`Rever ${revisao.linhas().length}`, revisao),
       ),
       variantes.length > 1 &&
         el(
           'details',
           {},
           el('summary', {}, `Variantes (${variantes.length})`),
+          linhas.some((l) => l.frequencia) &&
+            el(
+              'p',
+              { className: 'nota' },
+              'Ao treinar a abertura toda, as linhas novas entram aos poucos: primeiro as mais comuns, no fim as raras. Aqui podes escolher já qualquer uma.',
+            ),
           ...variantes.map((v) => variante(nome, v.nome, v.linhas)),
         ),
       importada !== undefined &&
@@ -104,9 +111,9 @@ export function ecraInicial({
       {
         type: 'button',
         className: 'variante',
-        onclick: () => aoEscolher(escolher({ abertura, variante: nome }, aberturas)!),
+        onclick: () => aoEscolher(escolher({ abertura, variante: nome }, aberturas, progresso)!),
       },
-      el('span', {}, nome),
+      el('span', {}, nome, el('small', {}, frequencia(linhas))),
       el('small', {}, estado),
     );
   }
@@ -132,7 +139,7 @@ export function ecraInicial({
     el('div', { className: 'cartoes' }, ...aberturas.map(cartao)),
     el(
       'button',
-      { type: 'button', className: 'variante', onclick: () => aoEscolher(escolher({}, aberturas)!) },
+      { type: 'button', className: 'variante', onclick: () => aoEscolher(escolher({}, aberturas, progresso)!) },
       el('span', {}, 'Surpreende-me'),
       el('small', {}, 'tudo misturado'),
     ),
@@ -144,6 +151,13 @@ export function ecraInicial({
       offline,
     ),
   );
+}
+
+/** Quantas vezes aparece a jogada que leva a esta variante. Vazio se não foi medida. */
+function frequencia([primeira, ...outras]: readonly Linha[]): string {
+  const { jogada = '', percentagem = 0 } = primeira?.frequencia ?? {};
+  if (!jogada || outras.some((l) => l.frequencia?.jogada !== jogada)) return '';
+  return `${jogada}: ${percentagem}% das partidas${percentagem < COMUM ? ' (rara)' : ''}`;
 }
 
 const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
