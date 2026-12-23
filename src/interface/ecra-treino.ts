@@ -3,21 +3,20 @@ import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import { nivelNumero } from '../bot/niveis.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
-import type { FimDeJogo, Lance } from '../regras/jogo.ts';
+import { chaveDaPosicao, type FimDeJogo, type Lance } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import { nomeDuranteOTreino } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
-import { julgarDesvio } from '../treino/juiz.ts';
+import { julgarJogada } from '../treino/juiz.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
+import type { Efeito } from '../vantagem/efeito.ts';
 import { doLado } from '../vantagem/vantagem.ts';
-import { vantagens } from '../vantagem/vantagens.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
-import { barraDeVantagem } from './barra-vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
@@ -26,6 +25,7 @@ import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
+import { painelDaVantagem } from './painel-vantagem.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
@@ -44,13 +44,12 @@ const EMPATES: Record<Exclude<FimDeJogo['motivo'], 'mate'>, string> = {
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Em palavras, porque os "peões" do motor não são os peões que se contam no tabuleiro. */
-const gravidade = (jogada: string, perda: number): string =>
-  perda < 150
-    ? `Erro: ${jogada} piora um pouco a tua posição.`
-    : perda < 300
-      ? `Erro: ${jogada} piora bastante a tua posição.`
-      : `Erro grave: ${jogada} piora muito a tua posição.`;
+/** O que dizer de uma jogada fora da linha que não era boa. */
+const GRAVIDADE: Partial<Record<Efeito, [nome: string, quanto: string]>> = {
+  imprecisa: ['Imprecisa', 'um pouco'],
+  erro: ['Erro', 'bastante'],
+  'erro-grave': ['Erro grave', 'muito'],
+};
 
 const resumo = ({ erros, comAjuda }: Passagem, sabida: boolean): string => {
   if (erros > 0) return `Com ${erros} ${erros === 1 ? 'erro' : 'erros'}. Vai aparecer mais vezes.`;
@@ -107,7 +106,11 @@ export function ecraTreino({
   const desenho = barraDeDesenho(() => tabuleiro);
   const avaliacoes = new Avaliacoes();
   const avaliador = new Avaliador(motorDaVantagem.obter, avaliacoes);
-  const vantagem = barraDeVantagem(treino.linha.cor, preferencias.barra);
+  const vantagem = painelDaVantagem(avaliacoes, preferencias.barra, (n) => {
+    irPara(n);
+    // No telemóvel, o gráfico pode ter empurrado o tabuleiro para fora do ecrã.
+    caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
 
   const botao = (texto: string, onclick: () => void, className = '') =>
     el('button', { type: 'button', className, onclick }, texto);
@@ -127,11 +130,12 @@ export function ecraTreino({
     { className: 'treino' },
     el('header', {}, botaoVoltar(aoVoltar), titulo, botaoSom),
     el('div', { className: 'mensagens' }, mensagem, mensagemDoPassado),
-    el('div', { className: 'mesa' }, caixa, vantagem.elemento),
+    el('div', { className: 'mesa' }, caixa, vantagem.barra),
     el(
       'div',
       { className: 'painel' },
-      vantagem.valor,
+      vantagem.faixa,
+      vantagem.grafico,
       detalhes,
       pista,
       jogadas.lista,
@@ -207,15 +211,24 @@ export function ecraTreino({
     );
   }
 
-  /** A barra é sempre da posição que está à vista. */
-  const mostrarVantagem = (): void =>
-    vantagem.mostrar(vantagens(treino.jogo, avaliacoes)[aRever ?? treino.jogo.historico.length]);
+  /** A barra e o efeito são sempre da posição que está à vista. */
+  function mostrarVantagem(): void {
+    const { jogo, linha } = treino;
+    const repertorio = repertorios.get(linha.abertura)!;
+    vantagem.mostrar({
+      jogo,
+      cor: linha.cor,
+      n: aRever ?? jogo.historico.length,
+      acabou: partida?.estado === 'acabou',
+      doRepertorio: (chave, uci) => repertorio.julgar(chave, uci) === 'na-linha',
+    });
+  }
 
   /** Só nas partidas livres: as posições das linhas já vêm avaliadas. */
   function avaliarPosicao(): void {
-    if (!preferencias.barra || treino.jogo.fim) return;
+    if (treino.jogo.fim) return;
     avaliador.avaliar(treino.jogo, mostrarVantagem).then(mostrarVantagem, () => {
-      // Sem avaliação joga-se na mesma: só a barra é que fica parada.
+      // Sem avaliação joga-se na mesma: só a barra e o efeito é que ficam por mostrar.
       if (!saiu) motorDaVantagem.reiniciar();
     });
   }
@@ -247,7 +260,7 @@ export function ecraTreino({
     botaoContinuar.hidden = estado !== 'fim-da-linha' || jogo.fim !== null;
     botaoOutra.hidden = acabou;
     botaoTentar.hidden = true;
-    nivel.hidden = !partida && botaoContinuar.hidden;
+    nivel.hidden = estado === 'acabou' || (!partida && botaoContinuar.hidden);
   }
 
   /** O som de uma jogada acabada de fazer. */
@@ -298,16 +311,18 @@ export function ecraTreino({
     dizer('Saíste da linha.', 'desvio', el('small', {}, 'A ver se a jogada é boa…'));
     try {
       // As contas continuam mesmo que repitas logo, para o erro ficar registado.
-      const contas = julgarDesvio(motorDoBot.obter(), fenAntes, lance.uci);
+      const contas = julgarJogada(motorDoBot.obter(), fenAntes, lance.uci);
       passagem.juntar(contas);
       const juizo = await contas;
       if (sinal.aborted) return;
+      avaliacoes.guardar(chaveDaPosicao(fenAntes), { pontos: doLado(juizo.antes, lance.cor) });
       avaliacoes.guardar(treino.jogo.chave, { pontos: doLado(juizo.depois, lance.cor) });
       mostrarVantagem();
-      if (juizo.tipo === 'erro') {
+      const gravidade = GRAVIDADE[juizo.efeito];
+      if (gravidade) {
         sons.tocar('erro');
         dizer(
-          gravidade(notacaoPortuguesa(lance.san), juizo.perda),
+          `${gravidade[0]}: ${notacaoPortuguesa(lance.san)} piora ${gravidade[1]} a tua posição.`,
           'desvio',
           el(
             'small',
@@ -368,7 +383,6 @@ export function ecraTreino({
   function comecar(): void {
     limparPista();
     tabuleiro.virar(treino.linha.cor);
-    vantagem.virar(treino.linha.cor);
     avancar(treino.linha.cor === 'brancas' ? 'Jogas de brancas. Começas tu.' : 'Jogas de pretas.');
   }
 

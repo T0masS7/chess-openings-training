@@ -14,3 +14,15 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 /** Só aceita ligações web, porque os PGN podem vir de fora. */
 export const ligacaoSegura = (url: string | undefined): string | null =>
   url && /^https?:\/\//i.test(url) ? url : null;
+
+/** Cria um elemento de desenho (SVG). */
+export function svg<K extends keyof SVGElementTagNameMap>(
+  nome: K,
+  atributos: Record<string, string | number> = {},
+  ...filhos: SVGElement[]
+): SVGElementTagNameMap[K] {
+  const elemento = document.createElementNS('http://www.w3.org/2000/svg', nome);
+  for (const [chave, valor] of Object.entries(atributos)) elemento.setAttribute(chave, String(valor));
+  elemento.append(...filhos);
+  return elemento;
+}

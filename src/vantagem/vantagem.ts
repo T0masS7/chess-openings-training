@@ -37,14 +37,12 @@ export function escreverVantagem(pontos: number): string {
   return `${sinal}${Math.abs(peoes).toFixed(1).replace('.', ',')}`;
 }
 
-/** Uma frase curta, para quem não sabe ler os números. Do teu lado. */
+/** Em palavras, para quem ainda não sabe ler os números. Do teu lado. */
 export function explicarVantagem(pontos: number): string {
   const mate = jogadasParaMate(pontos);
   if (mate !== null) return pontos > 0 ? 'a teu favor' : 'contra ti';
-  const ganhar = probabilidade(pontos);
-  const [quem, quanto] = ganhar >= 50 ? ['estás', ganhar] : ['o adversário está', 100 - ganhar];
-  if (quanto < 57) return 'jogo igual';
-  if (quanto < 70) return `${quem} um pouco melhor`;
-  if (quanto < 85) return `${quem} melhor`;
-  return `${quem} a ganhar`;
+  const longeDoMeio = Math.abs(probabilidade(pontos) - 50);
+  if (longeDoMeio < 7) return 'jogo igual';
+  if (longeDoMeio >= 35) return pontos > 0 ? 'estás a ganhar' : 'estás a perder';
+  return `estás ${longeDoMeio < 20 ? 'um pouco ' : ''}${pontos > 0 ? 'melhor' : 'pior'}`;
 }

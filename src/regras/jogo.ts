@@ -90,6 +90,11 @@ export class Jogo {
     return this.#feitas.map((m) => chaveDaPosicao(m.after));
   }
 
+  /** Todas as posições do jogo, a começar naquela em que ele começou. */
+  get chaves(): string[] {
+    return [chaveDaPosicao(this.percurso.fen), ...this.posicoes];
+  }
+
   /** Como estava o tabuleiro depois de `n` jogadas (por omissão, como está agora). */
   vista(n?: number): Vista {
     const historico = this.#feitas;

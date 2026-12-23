@@ -1,4 +1,4 @@
-import type { Juizo } from '../treino/juiz.ts';
+import { contaComoErro, type Juizo } from '../treino/juiz.ts';
 import type { Passagem } from './progresso.ts';
 
 /** Vai contando erros e pistas enquanto treinas uma linha. */
@@ -12,8 +12,8 @@ export class PassagemEmCurso {
   juntar(juizo: Promise<Juizo>): void {
     this.#porJulgar.push(
       juizo.then(
-        ({ tipo }) => {
-          if (tipo === 'erro') this.#erros++;
+        (feito) => {
+          if (contaComoErro(feito)) this.#erros++;
         },
         () => {}, // Sem motor não há como saber: não conta contra ti.
       ),

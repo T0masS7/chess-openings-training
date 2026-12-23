@@ -267,7 +267,28 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .vantagem.de-pretas .tua { background: #403d39; }
 /* O risco do meio: jogo igual. */
 .vantagem::after { position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: var(--desvio); content: ''; }
-.valor { display: flex; align-items: baseline; gap: 0.5rem; min-height: 1.5rem; margin: 0; transition: opacity 0.3s; }
+/* O valor da posição de um lado, o efeito da tua última jogada do outro. */
+.faixa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; min-height: 1.5rem; }
+.valor, .efeito { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; }
+.valor { transition: opacity 0.3s; }
+.efeito { font-variant-numeric: tabular-nums; }
+.efeito small { color: var(--suave); }
+.selo { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+.selo::before { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--efeito); content: ''; }
+.otima, .boa { --efeito: var(--certo); }
+.imprecisa { --efeito: #fbb315; }
+.erro { --efeito: #f18a59; }
+.erro-grave { --efeito: #dc3c3d; }
+
+/* Gráfico no fim da partida */
+.grafico svg { display: block; width: 100%; overflow: visible; cursor: pointer; touch-action: manipulation; }
+.grafico .meio { stroke: var(--suave); stroke-dasharray: 6 4; stroke-width: 1; }
+.grafico .linha { fill: none; stroke: var(--texto); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.grafico .area { fill: var(--texto); opacity: 0.12; }
+.grafico .ponto { fill: var(--efeito); stroke: var(--painel); stroke-width: 2; }
+.grafico .aqui { stroke: var(--principal); stroke-width: 2; }
+.grafico .eixo { color: var(--suave); font-size: 0.85rem; }
+.legenda { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 .valor strong { font-variant-numeric: tabular-nums; }
 .valor small { color: var(--suave); }
 .sem-valor { opacity: 0.45; }

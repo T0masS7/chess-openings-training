@@ -1,27 +1,21 @@
 import type { Motor } from '../motor/motor.ts';
 import { Jogo } from '../regras/jogo.ts';
+import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
 
-/** Abaixo disto, a jogada é boa: só não é a do teu repertório. Em centésimos de peão. */
-export const LIMITE_ERRO = 50;
 const PROFUNDIDADE = 14;
 const TEMPO_MS = 3000;
-/** A partir daqui a posição já está decidida e a diferença deixa de interessar. */
-const DECIDIDO = 1000;
 
 export interface Juizo {
-  tipo: 'fora-do-repertorio' | 'erro';
-  /** Quanto se perde em relação à melhor jogada, em centésimos de peão. */
-  perda: number;
-  /** Quanto vale a posição depois da jogada, do lado de quem a fez. */
+  efeito: Efeito;
+  /** O que valia a posição antes e depois da jogada, do lado de quem a fez. */
+  antes: number;
   depois: number;
   /** A melhor resposta do adversário (SAN), se houver. */
   resposta?: string;
 }
 
-const limitar = (pontos: number) => Math.max(-DECIDIDO, Math.min(DECIDIDO, pontos));
-
 /** Diz se uma jogada que não está no repertório é boa na mesma ou se é um erro. */
-export async function julgarDesvio(
+export async function julgarJogada(
   motor: Motor,
   fenAntes: string,
   uci: string,
@@ -31,16 +25,18 @@ export async function julgarDesvio(
   depois.jogarUci(uci);
   const limites = { profundidade: PROFUNDIDADE, tempoMs: TEMPO_MS };
   const [melhor] = await motor.analisar({ fen: fenAntes, ...limites }, sinal);
-  if (melhor?.uci === uci) return { tipo: 'fora-do-repertorio', perda: 0, depois: melhor.pontos };
+  if (melhor?.uci === uci) return { efeito: 'otima', antes: melhor.pontos, depois: melhor.pontos };
   const [resposta] = await motor.analisar({ fen: depois.fen, ...limites }, sinal);
   if (!melhor || !resposta) throw new Error('O motor não deu uma avaliação.');
 
-  const perda = Math.max(0, limitar(melhor.pontos) + limitar(resposta.pontos));
+  const pontos = { antes: melhor.pontos, depois: 0 - resposta.pontos };
   const lance = resposta.uci ? depois.jogarUci(resposta.uci) : null;
   return {
-    tipo: perda < LIMITE_ERRO ? 'fora-do-repertorio' : 'erro',
-    perda,
-    depois: 0 - resposta.pontos,
+    efeito: efeitoDe(pontos.antes, pontos.depois),
+    ...pontos,
     ...(lance && { resposta: lance.san }),
   };
 }
+
+/** Uma imprecisão já conta como erro no treino: há uma jogada melhor para aprender. */
+export const contaComoErro = ({ efeito }: Juizo): boolean => !eBoa(efeito);

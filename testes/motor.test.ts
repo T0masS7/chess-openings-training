@@ -5,7 +5,7 @@ import { NIVEIS } from '../src/bot/niveis.ts';
 import { Motor, type Ligacao } from '../src/motor/motor.ts';
 import { lerInfo, MATE } from '../src/motor/uci.ts';
 import { Jogo } from '../src/regras/jogo.ts';
-import { julgarDesvio } from '../src/treino/juiz.ts';
+import { contaComoErro, julgarJogada } from '../src/treino/juiz.ts';
 import { pistaDoMotor } from '../src/treino/pista-do-motor.ts';
 
 const depoisDe = (lances: string) => {
@@ -76,20 +76,20 @@ describe('com o Stockfish verdadeiro', () => {
 
   it('uma boa jogada fora da linha não é um erro', async () => {
     // Contra o Avanço, 3...c5 é uma alternativa conhecida a 3...Bf5.
-    const juizo = await julgarDesvio(motor, depoisDe('e4 c6 d4 d5 e5').fen, 'c6c5');
-    expect(juizo.tipo).toBe('fora-do-repertorio');
+    const juizo = await julgarJogada(motor, depoisDe('e4 c6 d4 d5 e5').fen, 'c6c5');
+    expect(contaComoErro(juizo)).toBe(false);
   });
 
   it('entregar uma peça é um erro, e mostra a resposta', async () => {
-    const grave = await julgarDesvio(motor, depoisDe('e4 c6 d4 d5 e5').fen, 'c8h3');
-    expect(grave).toMatchObject({ tipo: 'erro' });
-    expect(grave.perda).toBeGreaterThan(200);
+    const grave = await julgarJogada(motor, depoisDe('e4 c6 d4 d5 e5').fen, 'c8h3');
+    expect(grave.efeito).toBe('erro-grave');
+    expect(grave.antes - grave.depois).toBeGreaterThan(200);
     expect(['gxh3', 'Bxh3', 'Nxh3']).toContain(grave.resposta);
   });
 
   it('dar mate nunca é um erro', async () => {
-    const juizo = await julgarDesvio(motor, depoisDe('f3 e5 g4').fen, 'd8h4');
-    expect(juizo).toEqual({ tipo: 'fora-do-repertorio', perda: 0, depois: MATE - 1 });
+    const juizo = await julgarJogada(motor, depoisDe('f3 e5 g4').fen, 'd8h4');
+    expect(juizo).toEqual({ efeito: 'otima', antes: MATE - 1, depois: MATE - 1 });
   });
 
   it('cancelar uma análise não estraga a seguinte', async () => {

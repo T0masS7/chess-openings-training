@@ -37,7 +37,7 @@ describe('vantagem', () => {
     expect([10, 150, -300, 900, -MATE + 2].map(explicarVantagem)).toEqual([
       'jogo igual',
       'estás um pouco melhor',
-      'o adversário está melhor',
+      'estás pior',
       'estás a ganhar',
       'contra ti',
     ]);

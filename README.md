@@ -13,6 +13,8 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
 - **Barra de vantagem** ao lado do tabuleiro, como no Lichess, com a tua cor em baixo. Por baixo tens o valor em peões, ou "mate em N". Com + estás melhor. Desliga-se nas Definições.
+- **Efeito de cada jogada**: ótima, boa, imprecisa, erro ou erro grave, com a vantagem antes e depois. Conta a tua probabilidade de vitória, com a fórmula e os limites do Lichess. As jogadas do repertório nunca aparecem como erro.
+- No fim da partida há um **gráfico da tua vantagem**. Toca num ponto para veres essa jogada no tabuleiro.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
 - No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
