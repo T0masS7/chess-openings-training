@@ -1,5 +1,6 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import { VERSAO } from '../versao.ts';
 import { aplicarAspeto } from './aspeto.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
@@ -109,6 +110,7 @@ export function ecraDefinicoes({
       ),
     ),
     painelProgresso(progresso, linhas, aoSair),
+    el('footer', {}, `Versão ${VERSAO}`),
   );
 }
 
