@@ -29,6 +29,15 @@ export interface FimDeJogo {
   vencedor?: Cor;
 }
 
+/** Uma posição da partida, para mostrar sem jogar. */
+export interface Vista {
+  fen: string;
+  vez: Cor;
+  emXeque: boolean;
+  /** A jogada que levou a esta posição. */
+  ultimo?: Lance;
+}
+
 const paraLance = (m: Move): Lance => ({
   san: m.san,
   uci: m.lan,
@@ -68,6 +77,19 @@ export class Jogo {
 
   get historico(): Lance[] {
     return this.#chess.history({ verbose: true }).map(paraLance);
+  }
+
+  /** Como estava o tabuleiro depois de `n` jogadas (por omissão, como está agora). */
+  vista(n?: number): Vista {
+    const historico = this.#chess.history({ verbose: true });
+    const ultimo = n === 0 ? undefined : historico.at(n === undefined ? -1 : n - 1);
+    const fen = ultimo?.after ?? historico[0]?.before ?? this.fen;
+    return {
+      fen,
+      vez: fen.split(' ')[1] === 'w' ? 'brancas' : 'pretas',
+      emXeque: ultimo ? /[+#]$/.test(ultimo.san) : this.emXeque,
+      ...(ultimo && { ultimo: paraLance(ultimo) }),
+    };
   }
 
   /** Posição inicial e jogadas feitas, para o motor também ver as repetições. */

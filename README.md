@@ -4,12 +4,16 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- Escolhes a abertura e a variante, ou carregas em **Surpreende-me**. O bot responde com linhas do repertório.
+- **Continuar treino** volta à última abertura ou variante que treinaste.
+- Cada abertura tem um cartão com o teu progresso. *Treinar* usa a abertura toda, *Rever* só as linhas que já viste e ainda não sabes, e *Variantes* deixa-te escolher uma.
+- **Surpreende-me** mistura tudo. O bot responde com linhas do repertório.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
+- **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
 - No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
 - As linhas onde erras mais aparecem mais vezes.
+- Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
 - Funciona sem internet depois da primeira visita.
 
 Aberturas incluídas: **Caro-Kann** (Avanço, Troca com Panov, Clássica) e **Sistema London** com 2.Bf4 (contra ...d5, ...Cf6 com ...g6, e ...c5 cedo).
@@ -35,11 +39,11 @@ Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial.
 
 **Progresso**
 
-Fica guardado só no aparelho onde treinas. Para o passares para outro, usa *Exportar* num e *Importar* no outro. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
+Fica guardado só no aparelho onde treinas. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
 
 **Importar um PGN teu**
 
-Carrega em *Importar PGN* e escolhe um ficheiro ou cola o texto. No Lichess, abre o estudo e usa *Partilhar e exportar* → *PGN do estudo*.
+Nas Definições, carrega em *Importar PGN* e escolhe um ficheiro ou cola o texto. No Lichess, abre o estudo e usa *Partilhar e exportar* → *PGN do estudo*.
 
 - Cada capítulo passa a ser uma variante, e os comentários passam a ser pistas.
 - As tuas jogadas marcadas com `?` ou `??` não entram no treino.

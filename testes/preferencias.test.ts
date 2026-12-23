@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { Preferencias } from '../src/interface/preferencias.ts';
+import { Progresso, type Armazem } from '../src/progresso/progresso.ts';
+import { resumir } from '../src/progresso/resumo.ts';
+import { Jogo } from '../src/regras/jogo.ts';
+import { organizar } from '../src/repertorio/catalogo.ts';
+import { lerAbertura } from '../src/repertorio/pgn.ts';
+import { escolher, escolherRevisao } from '../src/treino/escolha.ts';
+
+function emMemoria(inicial: Record<string, string> = {}): Armazem & { textos: Map<string, string> } {
+  const textos = new Map(Object.entries(inicial));
+  return { textos, ler: (c) => textos.get(c) ?? null, gravar: (c, t) => void textos.set(c, t) };
+}
+const CHAVE = 'treino-de-aberturas.preferencias';
+
+describe('Preferencias', () => {
+  it('começa em automático, castanho, sem som e sem último treino', () => {
+    const p = new Preferencias(emMemoria());
+    expect([p.tema, p.tabuleiro, p.som, p.ultimo]).toEqual(['auto', 'castanho', false, null]);
+  });
+
+  it('lembra-se de tudo', () => {
+    const armazem = emMemoria();
+    const p = new Preferencias(armazem);
+    p.tema = 'claro';
+    p.tabuleiro = 'azul';
+    p.som = true;
+    p.ultimo = { abertura: 'Caro-Kann', variante: 'Avanço' };
+    const outra = new Preferencias(armazem);
+    expect([outra.tema, outra.tabuleiro, outra.som]).toEqual(['claro', 'azul', true]);
+    expect(outra.ultimo).toEqual({ abertura: 'Caro-Kann', variante: 'Avanço' });
+  });
+
+  it('não mexe no progresso', () => {
+    const armazem = emMemoria();
+    new Progresso(armazem).registar('a', { erros: 1, comAjuda: false, completa: true });
+    const antes = armazem.textos.get('treino-de-aberturas');
+    new Preferencias(armazem).tema = 'escuro';
+    expect(armazem.textos.get('treino-de-aberturas')).toBe(antes);
+  });
+
+  it.each(['{estragado', 'null', '[]', '{"tema":"roxo","tabuleiro":3,"som":"sim","ultimo":7}'])(
+    'aguenta dados estragados: %s',
+    (texto) => {
+      const p = new Preferencias(emMemoria({ [CHAVE]: texto }));
+      expect([p.tema, p.tabuleiro, p.som, p.ultimo]).toEqual(['auto', 'castanho', false, null]);
+    },
+  );
+
+  it('continua a funcionar se o navegador não deixar gravar', () => {
+    const p = new Preferencias({
+      ler: () => null,
+      gravar: () => {
+        throw new Error('cheio');
+      },
+    });
+    p.som = true;
+    expect(p.som).toBe(true);
+  });
+});
+
+describe('o que treinar', () => {
+  const pgn = (variante: string, jogadas: string) =>
+    `[Event "Teste"]\n[Orientation "black"]\n[Variante "${variante}"]\n\n${jogadas} *`;
+  const aberturas = organizar(
+    lerAbertura([pgn('Um', '1. e4 c6'), pgn('Um', '1. d4 d5'), pgn('Dois', '1. c4 e5')].join('\n\n'), 't.pgn'),
+  );
+
+  it('encontra tudo, uma abertura ou uma variante', () => {
+    expect(escolher({}, aberturas)?.linhas).toHaveLength(3);
+    expect(escolher({ abertura: 'Teste' }, aberturas)?.titulo).toBe('Teste');
+    expect(escolher({ abertura: 'Teste', variante: 'Um' }, aberturas)).toMatchObject({ titulo: 'Teste: Um' });
+  });
+
+  it('devolve null se a abertura já não existir', () => {
+    expect(escolher({ abertura: 'Apagada' }, aberturas)).toBeNull();
+    expect(escolher({ abertura: 'Teste', variante: 'Outra' }, aberturas)).toBeNull();
+    expect(escolher({}, [])).toBeNull();
+  });
+
+  it('para rever ficam só as linhas treinadas que ainda não sabes', () => {
+    const p = new Progresso(emMemoria());
+    const [a, b] = aberturas[0]!.linhas;
+    expect(escolherRevisao(aberturas[0]!, p)).toBeNull();
+    const limpa = { erros: 0, comAjuda: false, completa: true };
+    p.registar(a!.id, limpa);
+    p.registar(a!.id, limpa);
+    p.registar(b!.id, { ...limpa, erros: 1 });
+    expect(escolherRevisao(aberturas[0]!, p)?.linhas).toEqual([b]);
+    expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aRever: [b] });
+  });
+});
+
+describe('Jogo.vista', () => {
+  const jogo = new Jogo();
+  for (const san of ['e4', 'f5', 'Qh5+', 'g6']) jogo.jogarSan(san);
+
+  it('mostra qualquer posição anterior sem mexer na partida', () => {
+    const fen = jogo.fen;
+    expect(jogo.vista(0)).toEqual({ fen: new Jogo().fen, vez: 'brancas', emXeque: false });
+    expect(jogo.vista(3)).toMatchObject({ vez: 'pretas', emXeque: true, ultimo: { san: 'Qh5+' } });
+    expect(jogo.vista()).toMatchObject({ fen, vez: 'brancas', emXeque: false, ultimo: { san: 'g6' } });
+    expect(jogo.fen).toBe(fen);
+  });
+
+  it('também funciona antes da primeira jogada', () => {
+    expect(new Jogo().vista()).toMatchObject({ vez: 'brancas', emXeque: false });
+  });
+});

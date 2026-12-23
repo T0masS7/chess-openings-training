@@ -1,0 +1,31 @@
+/** Ícones desenhados pela app: são iguais em todos os aparelhos e funcionam sem internet. */
+const CAMINHOS = {
+  definicoes:
+    'M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4L10.6 6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4z',
+  voltar: 'M15.5 4.5 8 12l7.5 7.5 1.8-1.8L11.6 12l5.7-5.7z',
+  jogar: 'M8 5v14l11-7z',
+  inicio: 'M6 5h2.5v14H6zM19 5v14l-9.5-7z',
+  anterior: 'M16.5 5v14L7 12z',
+  seguinte: 'M7.5 5v14l9.5-7z',
+  fim: 'M15.5 5H18v14h-2.5zM5 5v14l9.5-7z',
+  som: 'M3 9.5v5h4l5 4.5V5L7 9.5zM15 8.5v7a4 4 0 0 0 0-7zM15 4.2v2.1a6 6 0 0 1 0 11.4v2.1a8 8 0 0 0 0-15.6z',
+  semSom:
+    'M3 9.5v5h4l5 4.5V5L7 9.5zM21.5 9.4 20.1 8l-2.6 2.6L14.9 8l-1.4 1.4 2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z',
+} as const;
+
+export type NomeDoIcone = keyof typeof CAMINHOS;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+export function icone(nome: NomeDoIcone): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'icone');
+  // Quem dá o nome ao botão é o texto ou o aria-label, nunca o desenho.
+  svg.setAttribute('aria-hidden', 'true');
+  const caminho = document.createElementNS(SVG, 'path');
+  caminho.setAttribute('d', CAMINHOS[nome]);
+  caminho.setAttribute('fill-rule', 'evenodd');
+  svg.append(caminho);
+  return svg;
+}

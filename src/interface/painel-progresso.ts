@@ -41,7 +41,7 @@ export function painelProgresso(
 
   return el(
     'section',
-    { className: 'abertura' },
+    { className: 'cartao' },
     el('h2', {}, 'Progresso'),
     el('p', { className: 'lado' }, `Treinaste ${treinadas} de ${linhas.length} linhas. Sabes ${sabidas}.`),
     el(

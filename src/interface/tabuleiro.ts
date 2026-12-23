@@ -2,9 +2,9 @@ import { Chessground } from '@lichess-org/chessground';
 import { cancel as largarDesenho, start as comecarDesenho, type DrawBrushes } from '@lichess-org/chessground/draw';
 import type { Key, MouchEvent } from '@lichess-org/chessground/types';
 import '@lichess-org/chessground/assets/chessground.base.css';
-import '@lichess-org/chessground/assets/chessground.brown.css';
+import '@lichess-org/chessground/assets/chessground.brown.css'; // As cores das casas estão no estilo.css.
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
-import type { Cor, Jogo, Peca } from '../regras/jogo.ts';
+import type { Cor, Jogo, Peca, Vista } from '../regras/jogo.ts';
 import { corDoEvento, type CorDoDesenho, type Desenhavel } from './barra-desenho.ts';
 import { el } from './dom.ts';
 
@@ -97,21 +97,21 @@ export class Tabuleiro implements Desenhavel {
     this.#cg.set({ orientation: corDoTabuleiro(cor) });
   }
 
-  mostrar(jogo: Jogo, podeMover: boolean): void {
+  /** Sem `destinos`, as peças não mexem. */
+  mostrar({ fen, vez, emXeque, ultimo }: Vista, destinos?: Jogo['destinos']): void {
     this.#cancelarPromocao?.();
-    const ultimo = jogo.historico.at(-1);
     // Os desenhos são desta posição: saem quando ela muda.
     const { shapes } = this.#cg.state.drawable;
-    const desenhos = jogo.fen === this.#fen ? shapes : [];
-    this.#fen = jogo.fen;
+    const desenhos = fen === this.#fen ? shapes : [];
+    this.#fen = fen;
     this.#cg.set({
-      fen: jogo.fen,
+      fen,
       drawable: { shapes: desenhos },
-      turnColor: corDoTabuleiro(jogo.vez),
-      check: jogo.emXeque,
+      turnColor: corDoTabuleiro(vez),
+      check: emXeque,
       lastMove: ultimo ? [ultimo.de, ultimo.para] : undefined,
-      movable: podeMover
-        ? { color: corDoTabuleiro(this.#cor), dests: jogo.destinos as Map<Key, Key[]> }
+      movable: destinos
+        ? { color: corDoTabuleiro(this.#cor), dests: destinos as Map<Key, Key[]> }
         : { color: undefined, dests: new Map() },
     });
     this.#aoDesenhar(desenhos.length);

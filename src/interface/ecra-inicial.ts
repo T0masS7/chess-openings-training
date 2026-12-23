@@ -1,44 +1,115 @@
-import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Progresso } from '../progresso/progresso.ts';
+import { resumir } from '../progresso/resumo.ts';
+import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import { escolher, escolherRevisao, type Escolha, type Origem } from '../treino/escolha.ts';
 import { el } from './dom.ts';
-import { escolhaDeNivel } from './escolha-de-nivel.ts';
-import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
-import { painelProgresso } from './painel-progresso.ts';
+import { icone } from './icones.ts';
 import { perguntar } from './pergunta.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 
-/** O que o utilizador escolheu treinar. */
-export interface Escolha {
-  titulo: string;
-  linhas: readonly Linha[];
+export interface PedidoDoInicio {
+  aberturas: readonly Abertura[];
+  progresso: Progresso;
+  /** O último treino, para continuar. */
+  ultimo: Origem | null;
+  aviso?: string | undefined;
+  aoEscolher(escolha: Escolha): void;
+  aoAbrirDefinicoes(): void;
+  /** Alguma coisa mudou: mostrar o início outra vez, com este aviso. */
+  aoMudar(aviso: string): void;
 }
 
+export function ecraInicial({
+  aberturas,
+  progresso,
+  ultimo,
+  aviso,
+  aoEscolher,
+  aoAbrirDefinicoes,
+  aoMudar,
+}: PedidoDoInicio): HTMLElement {
+  const definicoes = el(
+    'button',
+    { type: 'button', className: 'redondo', title: 'Definições', onclick: aoAbrirDefinicoes },
+    icone('definicoes'),
+  );
+  definicoes.setAttribute('aria-label', 'Definições');
 
-export function ecraInicial(
-  aberturas: readonly Abertura[],
-  progresso: Progresso,
-  importar: PedidoDeImportacao,
-  aoEscolher: (escolha: Escolha) => void,
-  aoMudar: (aviso: string) => void,
-  aviso?: string,
-): HTMLElement {
-  const todas = aberturas.flatMap((a) => a.linhas);
+  /** Botão que começa um treino. */
+  const treinar = (texto: string, escolha: Escolha, className = '') =>
+    el('button', { type: 'button', className, onclick: () => aoEscolher(escolha) }, texto);
 
-  function contar(linhas: readonly Linha[]): string {
-    const sabidas = linhas.filter((l) => progresso.estado(l.id) === 'sabida').length;
-    const total = linhas.length === 1 ? '1 linha' : `${linhas.length} linhas`;
-    return sabidas === 0 ? total : `${total}, sabes ${sabidas}`;
+  function continuar(): HTMLElement {
+    // Se a abertura tiver sido apagada entretanto, treina-se tudo.
+    const escolha = (ultimo && escolher(ultimo, aberturas)) ?? escolher({}, aberturas)!;
+    const grande = el(
+      'button',
+      { type: 'button', className: 'principal continuar', onclick: () => aoEscolher(escolha) },
+      icone('jogar'),
+      el(
+        'span',
+        {},
+        el('strong', {}, ultimo ? 'Continuar treino' : 'Começar a treinar'),
+        el('small', {}, escolha.titulo),
+      ),
+    );
+    return grande;
   }
 
-  const botao = (nome: string, titulo: string, linhas: readonly Linha[], classe = 'variante') =>
-    el(
-      'button',
-      { className: classe, type: 'button', onclick: () => aoEscolher({ titulo, linhas }) },
-      el('span', {}, nome),
-      el('small', {}, contar(linhas)),
+  function cartao(abertura: Abertura): HTMLElement {
+    const { nome, linhas, variantes, importada } = abertura;
+    const { total, sabidas } = resumir(linhas, progresso);
+    const revisao = escolherRevisao(abertura, progresso);
+    const { cor } = linhas[0]!;
+
+    const barra = el('progress', { max: total, value: sabidas });
+    barra.setAttribute('aria-label', `Linhas sabidas: ${sabidas} de ${total}`);
+
+    return el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, el('span', { className: `peao ${cor}` }), nome),
+      el('p', { className: 'lado' }, `Jogas com as ${cor}. Sabes ${sabidas} de ${plural(total)}.`),
+      barra,
+      el(
+        'div',
+        { className: 'botoes' },
+        treinar('Treinar', escolher({ abertura: nome }, aberturas)!),
+        revisao && treinar(`Rever ${revisao.linhas.length}`, revisao),
+      ),
+      variantes.length > 1 &&
+        el(
+          'details',
+          {},
+          el('summary', {}, `Variantes (${variantes.length})`),
+          ...variantes.map((v) => variante(nome, v.nome, v.linhas)),
+        ),
+      importada !== undefined &&
+        el(
+          'button',
+          { type: 'button', className: 'discreto', onclick: () => void apagar(importada) },
+          'Apagar esta abertura',
+        ),
     );
+  }
+
+  function variante(abertura: string, nome: string, linhas: readonly Linha[]): HTMLElement {
+    const { total, sabidas, aRever } = resumir(linhas, progresso);
+    const estado =
+      sabidas === total ? 'sabes tudo' : sabidas > 0 || aRever.length > 0 ? `${sabidas} de ${total}` : plural(total);
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: 'variante',
+        onclick: () => aoEscolher(escolher({ abertura, variante: nome }, aberturas)!),
+      },
+      el('span', {}, nome),
+      el('small', {}, estado),
+    );
+  }
 
   async function apagar(nome: string): Promise<void> {
     const sim = await perguntar(`Apagar "${nome}" deste aparelho?`, 'Apagar');
@@ -54,61 +125,17 @@ export function ecraInicial(
   return el(
     'main',
     { className: 'inicio' },
-    el('h1', {}, 'Treino de Aberturas'),
-    el('p', { className: 'subtitulo' }, 'Escolhe o que queres treinar.'),
-    aviso && el('p', { className: 'aviso bom' }, aviso),
+    el('header', {}, el('h1', {}, 'Treino de Aberturas'), definicoes),
+    aviso && comEstado(el('p', { className: 'aviso bom' }, aviso)),
     progresso.aviso && el('p', { className: 'aviso' }, progresso.aviso),
-    botao('Surpreende-me', 'Surpreende-me', todas, 'variante principal'),
-    ...aberturas.map((abertura) =>
-      el(
-        'section',
-        { className: 'abertura' },
-        el('h2', {}, abertura.nome),
-        el('p', { className: 'lado' }, `Jogas com as ${abertura.linhas[0]!.cor}`),
-        ...abertura.variantes.map((v) => botao(v.nome, `${abertura.nome}: ${v.nome}`, v.linhas)),
-        abertura.variantes.length > 1 &&
-          botao('Todas misturadas', `${abertura.nome}: todas`, abertura.linhas, 'variante suave'),
-        abertura.importada !== undefined &&
-          el(
-            'button',
-            {
-              type: 'button',
-              className: 'variante suave',
-              onclick: () => void apagar(abertura.importada!),
-            },
-            'Apagar esta abertura',
-          ),
-      ),
-    ),
+    continuar(),
+    el('div', { className: 'cartoes' }, ...aberturas.map(cartao)),
     el(
-      'section',
-      { className: 'abertura' },
-      el('h2', {}, 'A tua abertura'),
-      el('p', { className: 'lado' }, 'Junta um PGN teu, por exemplo um estudo do Lichess.'),
-      el(
-        'div',
-        { className: 'botoes' },
-        el(
-          'button',
-          {
-            type: 'button',
-            onclick: async () => {
-              const feito = await importarPgn(importar);
-              if (feito) aoMudar(feito);
-            },
-          },
-          'Importar PGN',
-        ),
-      ),
+      'button',
+      { type: 'button', className: 'variante', onclick: () => aoEscolher(escolher({}, aberturas)!) },
+      el('span', {}, 'Surpreende-me'),
+      el('small', {}, 'tudo misturado'),
     ),
-    el(
-      'section',
-      { className: 'abertura' },
-      el('h2', {}, 'Força do bot'),
-      el('p', { className: 'lado' }, 'Para quando continuas a partida depois da linha.'),
-      escolhaDeNivel(progresso),
-    ),
-    painelProgresso(progresso, todas, aoMudar),
     el(
       'footer',
       {},
@@ -117,4 +144,11 @@ export function ecraInicial(
       offline,
     ),
   );
+}
+
+const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
+
+function comEstado(elemento: HTMLElement): HTMLElement {
+  elemento.setAttribute('role', 'status');
+  return elemento;
 }

@@ -1,0 +1,157 @@
+import type { Progresso } from '../progresso/progresso.ts';
+import type { Linha } from '../repertorio/tipos.ts';
+import { aplicarAspeto } from './aspeto.ts';
+import { el } from './dom.ts';
+import { escolhaDeNivel } from './escolha-de-nivel.ts';
+import { icone } from './icones.ts';
+import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
+import { painelProgresso } from './painel-progresso.ts';
+import type { CoresDoTabuleiro, Preferencias, Tema } from './preferencias.ts';
+import type { Sons } from './sons.ts';
+
+const TEMAS: readonly Opcao<Tema>[] = [
+  { valor: 'auto', nome: 'Automático' },
+  { valor: 'claro', nome: 'Claro' },
+  { valor: 'escuro', nome: 'Escuro' },
+];
+
+const TABULEIROS: readonly Opcao<CoresDoTabuleiro>[] = [
+  { valor: 'castanho', nome: 'Castanho' },
+  { valor: 'verde', nome: 'Verde' },
+  { valor: 'azul', nome: 'Azul' },
+  { valor: 'cinzento', nome: 'Cinzento' },
+];
+
+const SOM: readonly Opcao<boolean>[] = [
+  { valor: false, nome: 'Desligados' },
+  { valor: true, nome: 'Ligados' },
+];
+
+interface Opcao<T> {
+  valor: T;
+  nome: string;
+}
+
+export interface PedidoDeDefinicoes {
+  linhas: readonly Linha[];
+  progresso: Progresso;
+  preferencias: Preferencias;
+  sons: Sons;
+  importar: PedidoDeImportacao;
+  aoSair(aviso?: string): void;
+}
+
+export function ecraDefinicoes({
+  linhas,
+  progresso,
+  preferencias,
+  sons,
+  importar,
+  aoSair,
+}: PedidoDeDefinicoes): HTMLElement {
+  const voltar = el(
+    'button',
+    { type: 'button', className: 'redondo', title: 'Início', onclick: () => aoSair() },
+    icone('voltar'),
+  );
+  voltar.setAttribute('aria-label', 'Voltar ao início');
+
+  return el(
+    'main',
+    { className: 'inicio' },
+    el('header', {}, voltar, el('h1', {}, 'Definições')),
+    el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, 'Aspeto e som'),
+      escolha('Tema', TEMAS, preferencias.tema, (tema) => {
+        preferencias.tema = tema;
+        aplicarAspeto(preferencias);
+      }),
+      escolha(
+        'Cores do tabuleiro',
+        TABULEIROS,
+        preferencias.tabuleiro,
+        (tabuleiro) => {
+          preferencias.tabuleiro = tabuleiro;
+          aplicarAspeto(preferencias);
+        },
+        (tabuleiro) => {
+          const amostra = el('span', { className: 'amostra' });
+          amostra.dataset['tabuleiro'] = tabuleiro;
+          return amostra;
+        },
+      ),
+      escolha('Sons', SOM, preferencias.som, (som) => {
+        preferencias.som = som;
+        sons.tocar('jogada');
+      }),
+    ),
+    el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, 'Força do bot'),
+      el('p', { className: 'lado' }, 'Para quando continuas a partida depois da linha.'),
+      escolhaDeNivel(progresso),
+    ),
+    el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, 'A tua abertura'),
+      el('p', { className: 'lado' }, 'Junta um PGN teu, por exemplo um estudo do Lichess.'),
+      el(
+        'div',
+        { className: 'botoes' },
+        el(
+          'button',
+          {
+            type: 'button',
+            onclick: async () => {
+              const feito = await importarPgn(importar);
+              if (feito) aoSair(feito);
+            },
+          },
+          'Importar PGN',
+        ),
+      ),
+    ),
+    painelProgresso(progresso, linhas, aoSair),
+  );
+}
+
+/** Uma fila de botões em que só um fica escolhido. */
+function escolha<T>(
+  titulo: string,
+  opcoes: readonly Opcao<T>[],
+  inicial: T,
+  aoEscolher: (valor: T) => void,
+  desenho?: (valor: T) => HTMLElement,
+): HTMLElement {
+  const botoes = opcoes.map(({ valor, nome }) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        onclick: () => {
+          marcar(valor);
+          aoEscolher(valor);
+        },
+      },
+      desenho?.(valor),
+      nome,
+    ),
+  );
+  const marcar = (valor: T) =>
+    botoes.forEach((b, i) => b.setAttribute('aria-pressed', String(opcoes[i]!.valor === valor)));
+  marcar(inicial);
+
+  const grupo = el(
+    'div',
+    { className: 'escolha' },
+    el('p', { className: 'lado' }, titulo),
+    el('div', { className: opcoes.length === 4 ? 'opcoes aos-pares' : 'opcoes' }, ...botoes),
+  );
+  grupo.setAttribute('role', 'group');
+  grupo.setAttribute('aria-label', titulo);
+  return grupo;
+}

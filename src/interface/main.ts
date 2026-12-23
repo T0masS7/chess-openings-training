@@ -7,16 +7,26 @@ import {
   type Abertura,
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
+import type { Escolha } from '../treino/escolha.ts';
+import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
-import { ecraInicial, type Escolha } from './ecra-inicial.ts';
+import { ecraDefinicoes } from './ecra-definicoes.ts';
+import { ecraInicial } from './ecra-inicial.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
+import { Preferencias } from './preferencias.ts';
+import { Sons } from './sons.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+
+const preferencias = new Preferencias(armazemDoNavegador);
+aplicarAspeto(preferencias);
+acompanharOAparelho(preferencias);
 
 try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
+  const sons = new Sons(preferencias);
 
   const importar: PedidoDeImportacao = {
     reservados: new Set(daApp.map((a) => a.nome)),
@@ -38,17 +48,45 @@ try {
     return [...daApp, ...importadas];
   }
 
-  const abrirInicio = (aviso?: string): void => {
-    const aberturas = todasAsAberturas();
-    const repertorios = repertoriosPorAbertura(aberturas);
-    const abrirTreino = (escolha: Escolha): void => {
-      const treino = ecraTreino(escolha, repertorios, progresso, () => abrirInicio());
-      app.replaceChildren(treino.elemento);
-      treino.iniciar();
-    };
-    app.replaceChildren(ecraInicial(aberturas, progresso, importar, abrirTreino, abrirInicio, aviso));
+  function mostrar(ecra: HTMLElement): void {
+    app.replaceChildren(ecra);
     window.scrollTo(0, 0);
-  };
+  }
+
+  function abrirInicio(aviso?: string): void {
+    const aberturas = todasAsAberturas();
+    mostrar(
+      ecraInicial({
+        aberturas,
+        progresso,
+        ultimo: preferencias.ultimo,
+        aviso,
+        aoEscolher: (escolha) => abrirTreino(escolha, aberturas),
+        aoAbrirDefinicoes: () => abrirDefinicoes(aberturas),
+        aoMudar: abrirInicio,
+      }),
+    );
+  }
+
+  function abrirTreino(escolha: Escolha, aberturas: readonly Abertura[]): void {
+    preferencias.ultimo = escolha.origem;
+    sons.acordar();
+    const treino = ecraTreino({
+      escolha,
+      repertorios: repertoriosPorAbertura(aberturas),
+      progresso,
+      preferencias,
+      sons,
+      aoSair: () => abrirInicio(),
+    });
+    mostrar(treino.elemento);
+    treino.iniciar();
+  }
+
+  function abrirDefinicoes(aberturas: readonly Abertura[]): void {
+    const linhas = aberturas.flatMap((a) => a.linhas);
+    mostrar(ecraDefinicoes({ linhas, progresso, preferencias, sons, importar, aoSair: abrirInicio }));
+  }
 
   abrirInicio();
   // Pede ao navegador para não apagar o progresso quando faltar espaço.
