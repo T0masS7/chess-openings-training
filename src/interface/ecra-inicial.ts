@@ -1,6 +1,8 @@
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import type { Definicoes } from './definicoes.ts';
 import { el } from './dom.ts';
+import { escolhaDeNivel } from './escolha-de-nivel.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 
@@ -14,6 +16,7 @@ const contar = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
 
 export function ecraInicial(
   aberturas: readonly Abertura[],
+  definicoes: Definicoes,
   aoEscolher: (escolha: Escolha) => void,
 ): HTMLElement {
   const botao = (nome: string, titulo: string, linhas: readonly Linha[], classe = 'variante') =>
@@ -45,6 +48,13 @@ export function ecraInicial(
         abertura.variantes.length > 1 &&
           botao('Todas misturadas', `${abertura.nome}: todas`, abertura.linhas, 'variante suave'),
       ),
+    ),
+    el(
+      'section',
+      { className: 'abertura' },
+      el('h2', {}, 'Força do bot'),
+      el('p', { className: 'lado' }, 'Para quando continuas a partida depois da linha.'),
+      escolhaDeNivel(definicoes),
     ),
     el(
       'footer',

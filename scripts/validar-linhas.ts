@@ -2,13 +2,14 @@
  * Confirma com o Stockfish que as linhas de aberturas/*.pgn não têm erros graves.
  * Uso: npm run validar [-- profundidade [ficheiro]]   (por exemplo: -- 18 london)
  */
-import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { Motor } from '../src/motor/motor.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 import { notacaoPortuguesa } from '../src/regras/notacao.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
+import { ligacaoNode } from './ligacao-node.ts';
 
 const PROFUNDIDADE = Number(process.argv[2] ?? 18);
 const FICHEIRO = process.argv[3] ?? '';
@@ -17,36 +18,6 @@ const LIMITE_AVISO = 50;
 const LIMITE_ERRO = 100;
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
-const MOTOR = `${raiz}public/motor/stockfish-19-lite-single.js`;
-
-/** Avaliação do ponto de vista de quem joga; os mates contam como ±10000. */
-function criarMotor() {
-  const processo = spawn(process.execPath, [MOTOR], { stdio: ['pipe', 'pipe', 'inherit'] });
-  let resto = '';
-  let pontos = 0;
-  let terminar: ((v: number) => void) | undefined;
-  let falhar: ((e: Error) => void) | undefined;
-  processo.on('error', (e) => falhar?.(e));
-  processo.on('exit', (codigo) => falhar?.(new Error(`O motor fechou (código ${codigo}).`)));
-  processo.stdout.setEncoding('utf8').on('data', (texto: string) => {
-    const linhas = (resto + texto).split('\n');
-    resto = linhas.pop()!;
-    for (const linha of linhas) {
-      const m = /score (cp|mate) (-?\d+)/.exec(linha);
-      if (m) pontos = m[1] === 'cp' ? Number(m[2]) : Number(m[2]) > 0 ? 10000 : -10000;
-      if (linha.startsWith('bestmove')) terminar?.(pontos);
-    }
-  });
-  return {
-    avaliar: (fen: string) =>
-      new Promise<number>((resolve, reject) => {
-        terminar = resolve;
-        falhar = reject;
-        processo.stdin.write(`ucinewgame\nposition fen ${fen}\ngo depth ${PROFUNDIDADE}\n`);
-      }),
-    fechar: () => processo.kill(),
-  };
-}
 
 const pasta = `${raiz}aberturas/`;
 const linhas = readdirSync(pasta)
@@ -67,8 +38,11 @@ const avaliacoes = new Map<string, number>();
 const fila = [...posicoes];
 await Promise.all(
   Array.from({ length: Math.min(availableParallelism(), 8) }, async () => {
-    const motor = criarMotor();
-    for (let fen = fila.pop(); fen; fen = fila.pop()) avaliacoes.set(fen, await motor.avaliar(fen));
+    const motor = new Motor(ligacaoNode());
+    for (let fen = fila.pop(); fen; fen = fila.pop()) {
+      const [melhor] = await motor.analisar({ fen, profundidade: PROFUNDIDADE, limpar: true });
+      avaliacoes.set(fen, melhor!.pontos);
+    }
     motor.fechar();
   }),
 );

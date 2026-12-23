@@ -13,6 +13,22 @@ export interface Lance {
   cor: Cor;
 }
 
+export type Peca = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
+
+/** Um lance possível, com o que se vê ao olhar para o tabuleiro. */
+export interface LancePossivel extends Lance {
+  peca: Peca;
+  captura?: Peca;
+  promocao?: Peca;
+  roque: boolean;
+}
+
+export interface FimDeJogo {
+  motivo: 'mate' | 'afogado' | 'material' | 'repeticao' | 'cinquenta-lances';
+  /** Vazio em caso de empate. */
+  vencedor?: Cor;
+}
+
 const paraLance = (m: Move): Lance => ({
   san: m.san,
   uci: m.lan,
@@ -54,6 +70,35 @@ export class Jogo {
     return this.#chess.history({ verbose: true }).map(paraLance);
   }
 
+  /** Posição inicial e jogadas feitas, para o motor também ver as repetições. */
+  get percurso(): { fen: string; lances: string[] } {
+    const historico = this.#chess.history({ verbose: true });
+    return { fen: historico[0]?.before ?? this.fen, lances: historico.map((m) => m.lan) };
+  }
+
+  get possiveis(): LancePossivel[] {
+    return this.#chess.moves({ verbose: true }).map((m) => ({
+      ...paraLance(m),
+      peca: m.piece,
+      captura: m.captured,
+      promocao: m.promotion,
+      roque: m.isKingsideCastle() || m.isQueensideCastle(),
+    }));
+  }
+
+  /** Porque acabou o jogo, ou null se ainda continua. */
+  get fim(): FimDeJogo | null {
+    const c = this.#chess;
+    if (c.isCheckmate()) {
+      return { motivo: 'mate', vencedor: this.vez === 'brancas' ? 'pretas' : 'brancas' };
+    }
+    if (c.isStalemate()) return { motivo: 'afogado' };
+    if (c.isInsufficientMaterial()) return { motivo: 'material' };
+    if (c.isThreefoldRepetition()) return { motivo: 'repeticao' };
+    if (c.isDrawByFiftyMoves()) return { motivo: 'cinquenta-lances' };
+    return null;
+  }
+
   /** Destinos legais por casa de origem. */
   get destinos(): Map<Square, Square[]> {
     const destinos = new Map<Square, Square[]>();
@@ -73,6 +118,16 @@ export class Jogo {
   /** Joga de casa para casa. Um peão que promove passa a dama, salvo indicação. */
   jogar(de: string, para: string, promocao = 'q'): Lance | null {
     return this.#tentar(() => this.#chess.move({ from: de, to: para, promotion: promocao }));
+  }
+
+  /** Joga em notação UCI, ex.: "e7e8q". */
+  jogarUci(uci: string): Lance | null {
+    return this.jogar(uci.slice(0, 2), uci.slice(2, 4), uci[4]);
+  }
+
+  /** Diz se este movimento leva um peão à última fila (falta escolher a peça). */
+  promove(de: string, para: string): boolean {
+    return this.possiveis.some((l) => l.de === de && l.para === para && l.promocao);
   }
 
   desfazer(): void {

@@ -98,6 +98,7 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 }
 .mensagem.certo, .mensagem.fim { border-color: var(--certo); }
 .mensagem.desvio { border-color: var(--desvio); }
+.mensagem.fora { border-color: var(--principal); }
 .mensagem small { color: var(--suave); }
 
 .pista { margin-top: 0.6rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); }
@@ -115,6 +116,8 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
   padding: 0;
   list-style: none;
   counter-reset: numero;
+  max-height: 13rem;
+  overflow-y: auto;
   color: var(--suave);
   font-variant-numeric: tabular-nums;
 }
@@ -147,3 +150,25 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
   .tabuleiro { grid-row: 1 / span 2; }
   .painel { margin-top: 0; }
 }
+
+/* Nível do bot */
+.nivel { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+.nivel .numeros { display: flex; gap: 0.4rem; }
+.nivel button { flex: 1 1 0; min-width: 0; padding: 0.4rem 0; }
+.nivel button[aria-pressed='true'] { background: var(--principal); color: #241c0c; }
+.nivel small { color: var(--suave); }
+
+/* Escolha da peça na promoção, por cima do tabuleiro */
+.promocao {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2%;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.55);
+}
+.promocao button { position: relative; width: 21%; aspect-ratio: 1; padding: 0; background: #f0d9b5; }
+.tabuleiro .promocao piece { position: absolute; inset: 6%; width: auto; height: auto; pointer-events: none; }

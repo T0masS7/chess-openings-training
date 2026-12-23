@@ -12,13 +12,19 @@ export interface Pista {
   jogada?: { san: string; uci: string };
 }
 
+/** Uma jogada fora da linha, com a posição de onde saiu. */
+export interface Desvio {
+  fenAntes: string;
+  lance: Lance;
+}
+
 /** Uma passagem por uma linha. Não conhece o ecrã: só guarda o estado do treino. */
 export class Treino {
   readonly jogo = new Jogo();
   readonly linha: Linha;
   #repertorio: Repertorio;
   #bot: BotRepertorio;
-  #emDesvio = false;
+  #desvio: Desvio | null = null;
   #pistasPedidas = 0;
 
   constructor(linha: Linha, repertorio: Repertorio, bot: BotRepertorio) {
@@ -28,27 +34,31 @@ export class Treino {
   }
 
   get estado(): Estado {
-    if (this.#emDesvio) return 'desvio';
+    if (this.#desvio) return 'desvio';
     if (this.#repertorio.jogadasEm(this.jogo.chave).length === 0) return 'fim-da-linha';
     return this.jogo.vez === this.linha.cor ? 'vez-do-utilizador' : 'vez-do-bot';
+  }
+
+  get desvio(): Desvio | null {
+    return this.#desvio;
   }
 
   /** Jogada do utilizador. Devolve null se for ilegal ou se não for a vez dele. */
   jogar(de: string, para: string, promocao?: string): Lance | null {
     if (this.estado !== 'vez-do-utilizador') return null;
-    const chave = this.jogo.chave;
+    const { chave, fen: fenAntes } = this.jogo;
     const lance = this.jogo.jogar(de, para, promocao);
     if (!lance) return null;
-    this.#emDesvio = this.#repertorio.julgar(chave, lance.uci) === 'desvio';
-    if (!this.#emDesvio) this.#pistasPedidas = 0;
+    if (this.#repertorio.julgar(chave, lance.uci) === 'desvio') this.#desvio = { fenAntes, lance };
+    else this.#pistasPedidas = 0;
     return lance;
   }
 
   /** Desfaz o desvio para tentares outra vez. */
   repetir(): void {
-    if (!this.#emDesvio) return;
+    if (!this.#desvio) return;
     this.jogo.desfazer();
-    this.#emDesvio = false;
+    this.#desvio = null;
   }
 
   jogarBot(): Lance | null {
