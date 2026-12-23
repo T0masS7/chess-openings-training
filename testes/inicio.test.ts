@@ -9,6 +9,7 @@ import { agruparVariantes } from '../src/treino/grupos.ts';
 const ler = (f: string) => lerAbertura(readFileSync(new URL(`../aberturas/${f}`, import.meta.url), 'utf8'), f);
 const linhas = [...ler('caro-kann.pgn'), ...ler('london.pgn')];
 const [caro, london] = organizar(linhas) as [ReturnType<typeof organizar>[0], ReturnType<typeof organizar>[0]];
+const slav = organizar(ler('slav.pgn'))[0]!;
 
 describe('grupos do início', () => {
   const nomes = (variantes: typeof caro.variantes) =>
@@ -26,9 +27,18 @@ describe('grupos do início', () => {
   it('arruma o London', () => {
     expect(nomes(london.variantes)).toEqual({
       Principais: ['Contra ...d5', 'Contra ...Cf6 e ...g6', 'Contra ...c5 cedo'],
-      'Outras respostas': ['Contra 2...Bf5', 'Englund Gambit', 'Horwitz Defense'],
+      'Outras respostas': ['Contra 2...Bf5', 'Contra 2...e6', 'Contra 2...Cc6', 'Englund Gambit', 'Horwitz Defense'],
       Raras: ['Contra ...d6', 'Mikenas Defense', 'Dutch Defense', 'Com ...Ch5 a atacar o bispo'],
       'Castigar erros': ['Castigar erros', 'Jogadas imprecisas'],
+    });
+  });
+
+  it('arruma a Slav: primeiro o Gambito da Dama, e o resto pela frequência', () => {
+    expect(nomes(slav.variantes)).toEqual({
+      Principais: ['Czech Variation', 'Contra 4.Cc3, sem 5.a4', 'Quiet Variation', 'Exchange Variation', 'Contra 3.Cc3'],
+      'Outras respostas': ['Accelerated London System', 'Contra 2.Cf3', 'Contra 2.Cc3', 'Contra 2.e3'],
+      Raras: ['Levitsky Attack', 'Contra 1.c4', 'Contra 1.Cf3'],
+      'Castigar erros': ['Jogadas imprecisas'],
     });
   });
 
@@ -94,7 +104,7 @@ describe('pesquisa', () => {
 
   it('por jogada, em português ou em inglês, com ou sem número', () => {
     const doisCf3 = linhas.filter((l) => l.jogadas[2]!.san === 'Nf3').map((l) => l.nome);
-    expect(doisCf3).toHaveLength(4);
+    expect(doisCf3).toHaveLength(6);
     for (const texto of ['2.Cf3', '2.Nf3', '1.e4 c6 2.Cf3', '1. e4 c6 2. Cf3']) {
       expect(nomes(texto), texto).toEqual(doisCf3);
     }

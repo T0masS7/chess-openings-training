@@ -308,6 +308,38 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 
 [Event "Caro-Kann"]
 [Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Apocalypse Attack: 4.Ce5"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Caro-Kann Defence: Apocalypse Attack, até 6.Bb5 Bd7; a ordem com 5...e6 é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "Se as brancas tomarem o bispo em d7, toma com a dama. Assim o cavalo de c6 fica bem defendido. Depois leva o bispo de f8 a d6, o cavalo de g8 a f6 e faz roque. Se as brancas não trocarem nada, toma tu o cavalo de e5: era a melhor peça delas."]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5 3. exd5 cxd5
+4. Ne5 Nc6 { Atenção: aqui ...Bf5 era um erro, por causa do xeque em b5. Desenvolve um cavalo que desafia logo o cavalo branco. }
+5. d4 e6 { As brancas defenderam o cavalo com um peão. Apoia d5 com outro e abre caminho ao bispo do rei. }
+6. Bb5 Bd7 { O teu cavalo não pode mexer-se: atrás dele está o rei. Põe uma peça no meio. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Two Knights Attack: 4.d4"]
+[Frequencia "33% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: Two Knights Attack, 3...Bg4, até 4.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nc3/2...d5/3._Nf3/3...Bg4"]
+[Agora "Avança o peão para c5: ataca o peão de d4, que segura o centro branco. Depois leva o cavalo de b8 a c6, para atacar d4 outra vez. Se o cavalo branco for a g5 ou a d2, o teu bispo de g4 fica atacado. Recua-o para f5. Leva o bispo de f8 a e7 e faz roque."]
+[Result "*"]
+
+1. e4 c6 2. Nf3 d5 3. Nc3 Bg4
+4. d4 e6 { O teu bispo já está cá fora. Apoia o centro com um peão e abre caminho ao outro bispo. }
+5. Be2 Nf6 { Desenvolve o cavalo do rei e ataca o peão de e4 mais uma vez. }
+6. e5 Nfd7 { O teu cavalo está atacado. Recua-o para uma casa de onde apoia o avanço de um peão contra o centro branco. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
 [Variante "Hillbilly Attack"]
 [Linha "Xeque em b5 (4.Bb5+)"]
 [Frequencia "13% 2.Bc4"]

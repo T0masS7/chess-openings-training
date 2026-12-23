@@ -43,6 +43,8 @@ describe('quem vem da versão 2', () => {
     const guardado = JSON.stringify({ tema: 'escuro', tabuleiro: 'verde', som: true, ultimo: { abertura, variante } });
     const { ultimo } = new Preferencias({ ler: () => guardado, gravar() {} });
     const escolha = escolher(ultimo!, aberturas, { estado: () => 'nova' });
-    expect(escolha?.linhas().map((l) => l.id)).toEqual(ids);
+    // A variante pode ter ganho linhas desde então, mas as antigas continuam lá, pela mesma ordem.
+    const antes = new Set(ids);
+    expect(escolha?.linhas().map((l) => l.id).filter((id) => antes.has(id))).toEqual(ids);
   });
 });

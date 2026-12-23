@@ -1,0 +1,419 @@
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Czech Variation"]
+[Linha "Dutch Variation: 6.e3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Dutch Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Leva o cavalo de b8 a d7. As brancas querem avançar o peão para e4. O teu bispo de f5 e o cavalo de f6 vigiam essa casa. Se a dama branca for a e2, joga o cavalo de f6 para e4 e troca peças. Mais tarde avança o peão para c5: ataca o peão de d4."]
+[Result "*"]
+
+1. d4 d5 { As brancas ocuparam o centro com um peão. Faz o mesmo: assim travas o avanço delas para e4. }
+2. c4 c6 { As brancas atacam o teu peão de d5. Apoia-o com outro peão, mas sem tapares a saída do bispo de c8. }
+3. Nf3 Nf6 { Desenvolve o cavalo do rei. Na casa habitual, defende d5 e controla e4. }
+4. Nc3 dxc4 { O peão branco de c4 está sem defesa. Toma-o agora: as brancas vão gastar tempo para o recuperar. }
+5. a4 Bf5 { As brancas impediram ...b5, mas gastaram um lance. Aproveita-o para pores cá fora o bispo que costuma ficar preso. }
+6. e3 e6 { O bispo de casas claras já saiu. Agora podes abrir caminho ao outro com um peão. }
+7. Bxc4 Bb4 { Desenvolve o bispo do rei para uma casa ativa, onde incomoda o cavalo de c3. }
+8. O-O O-O { As brancas já puseram o rei em segurança. Faz o mesmo. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Czech Variation"]
+[Linha "Krause Attack: 6.Ce5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Krause Attack"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Se o cavalo branco recuar, joga o peão para a5: impedes o avanço do peão branco de a4. Depois joga o peão para e6, o bispo de f8 para e7 e faz roque. Se as brancas trocarem os cavalos em b6, toma com o peão de a. A tua torre de a8 fica numa coluna meio aberta: sem peões teus à frente."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4 5. a4 Bf5
+6. Ne5 Nbd7 { O cavalo branco quer ir buscar o peão de c4. Desenvolve o teu outro cavalo e desafia-o já. }
+7. Nxc4 Nb6 { As brancas recuperaram o peão. Usa o mesmo cavalo para perguntares ao de c4 se quer trocar. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 4.Cc3, sem 5.a4"]
+[Linha "Alekhine Variation: 5.e3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Alekhine Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "As brancas vão recuperar o peão de c4. Não faz mal: o cavalo delas ficou na beira do tabuleiro, em a2. Leva o cavalo de b8 a d7 e o bispo de c8 a b7. O outro bispo vai para e7. Faz roque. Depois avança o peão para c5: atacas d4 e abres a diagonal do bispo de b7."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4
+5. e3 b5 { As brancas não impediram este avanço. Defende o peão que ganhaste com outro peão. }
+6. a4 b4 { O teu peão de b5 está atacado. Não o troques: avança-o e ataca o cavalo. }
+7. Na2 e6 { O cavalo branco foi para a beira. Não te agarres ao peão de c4: abre caminho às tuas peças do lado do rei. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 4.Cc3, sem 5.a4"]
+[Linha "Geller Gambit: 5.e4 e 6.e5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Geller Gambit"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Tens um peão a mais, mas as brancas têm mais espaço. Se elas tomarem em b5, troca primeiro os cavalos em c3. Só depois tomas em b5 com o peão de c6. Se elas esperarem, joga o peão para a5, para segurares a tua ala da dama. A seguir leva o bispo de f8 a e7 e faz roque."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 dxc4
+5. e4 b5 { As brancas ocuparam o centro e deixaram-te o peão. Defende-o com outro peão. }
+6. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro: ali nenhum peão branco o pode expulsar. }
+7. a4 e6 { As brancas atacam b5, para tirarem o apoio ao teu cavalo. Dá-lhe outro peão de apoio. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Quiet Variation"]
+[Linha "Caça ao bispo (6.Ch4)"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Slav Defense: Quiet Slav, até 6.Ch4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "As brancas têm os dois bispos, mas a tua posição é firme. A tua torre de h8 está numa coluna meio aberta: sem peões teus à frente. Leva o cavalo de b8 a d7 e o bispo de f8 a e7. Se o bispo branco for a d3, toma o peão de c4. Ele gasta outro lance para o recuperar."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6
+4. e3 Bf5 { As brancas fecharam a saída ao bispo delas de c1. Não faças o mesmo ao teu: tira-o já. }
+5. Nc3 e6 { O bispo já está cá fora. Apoia o centro com um peão e abre caminho ao outro bispo. }
+6. Nh4 Bg6 { O cavalo ataca o teu bispo. Recua-o para uma casa onde a troca te abre uma coluna. }
+7. Nxg6 hxg6 { Recaptura de forma a abrires uma coluna para a tua torre do rei. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Quiet Variation"]
+[Linha "Ataque a b7 (6.Db3)"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Quiet Slav"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Joga o peão para e6, o cavalo de b8 para c6 e o bispo de f8 para d6. Se o bispo branco der xeque em b5, tapa-o com esse cavalo em c6. Depois faz roque e leva uma torre a c8. A coluna c está aberta: já não tem peões de ninguém."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5
+5. cxd5 cxd5 { Recaptura de forma a manteres um peão no centro. }
+6. Qb3 Qc7 { O teu bispo saiu de c8, e a dama branca ataca b7. Defende-o com a peça que também ocupa a coluna aberta. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Quiet Variation"]
+[Linha "Troca de bispos (5.Bd3)"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Slav Defense: Quiet Slav, até 4...Bf5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Não tens nenhuma peça presa. Leva o bispo de f8 a e7, o cavalo de b8 a d7 e faz roque. As brancas querem avançar o peão para e4. Quando ele lá chegar, toma-o e troca também os cavalos. Se a dama branca for a b3 atacar b7, defende-o com a tua em b6."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. e3 Bf5
+5. Bd3 Bxd3 { As brancas oferecem a troca do bispo bom delas. Aceita. }
+6. Qxd3 e6 { Já não tens bispo para prender. Reforça d5 e abre caminho ao outro bispo. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation"]
+[Linha "Tudo igual (6.Bf4 Bf5)"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Slav Defense: Exchange Variation, 4.Nf3"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "As duas posições são iguais, por isso joga com calma. Leva o bispo de f8 a b4, onde incomoda o cavalo de c3. Faz o mesmo se a dama branca for a b3 atacar b7. Depois faz roque e leva a torre de a8 a c8. A coluna c está aberta: já não tem peões de ninguém."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6
+3. cxd5 cxd5 { Recaptura de forma a manteres um peão no centro. }
+4. Nc3 Nf6 { O peão de d5 está atacado. Defende-o com uma peça que se desenvolve. }
+5. Nf3 Nc6 { O peão já não está em c6. Usa essa casa para o outro cavalo, que ataca d4. }
+6. Bf4 Bf5 { As brancas tiraram o bispo antes de o fecharem. Faz o mesmo com o teu. }
+7. e3 e6 { O teu bispo já saiu. Apoia o centro e abre caminho ao outro. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation"]
+[Linha "Ataque a b7 (7.Db3)"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Slav Defense: Exchange Variation, 4.Nc3, até 7.Db3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Se as brancas derem xeque em b5 ou em a4, põe o bispo em d7. Tapas o xeque sem perderes nada. Depois joga o peão para e6 e o bispo de f8 para e7. O teu cavalo em a5 está na beira do tabuleiro. Quando a dama branca se afastar, volta com ele a c6."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. cxd5 cxd5 4. Nc3 Nf6
+5. Bf4 Nc6 { O peão já não está em c6. Usa essa casa para o outro cavalo, que ataca d4. }
+6. e3 Bf5 { As brancas já podem tirar os dois bispos. Tira o teu antes de o fechares com um peão. }
+7. Qb3 Na5 { A dama branca ataca b7. Defende-o com uma peça que também ataca a dama. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 3.Cc3"]
+[Linha "Semi-Slav Defense: Meran Variation"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Semi-Slav Defense: Meran Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Semi-Slav_Defense"]
+[Agora "O bispo branco está atacado e tem de recuar. Joga o peão para a6, para segurares b5. A seguir avança o peão para c5 e ataca o centro branco. Depois põe o bispo de c8 em b7: o peão de c já não lhe tapa a diagonal. Por fim, leva o rei para um lugar seguro com o roque."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6
+3. Nc3 Nf6 { O peão de d5 está atacado duas vezes. Defende-o com uma peça que se desenvolve. }
+4. e3 e6 { Atenção: aqui ...Bf5 era um erro. As brancas tomavam em d5 e jogavam a dama para b3, a atacar b7 e d5. Reforça antes d5 com um peão. }
+5. Nf3 Nbd7 { Desenvolve o cavalo da dama. Assim apoias o outro cavalo e preparas o avanço no centro. }
+6. Bd3 dxc4 { O bispo branco acabou de sair. É a melhor altura para esta troca: ele tem de gastar outro lance. }
+7. Bxc4 b5 { Ataca o bispo com um peão e ganha espaço na ala da dama. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 3.Cc3"]
+[Linha "4.Bg5 deixa o peão de c4"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais. Se as brancas trocarem os cavalos em d5, toma com a dama. Se não trocarem, joga já o peão para h6 e afasta o bispo de g5. Não mexas antes no peão de e7: ele tapa a tua dama. Se as brancas atacarem b5 com o peão em a4, joga na mesma h6. Depois avança o teu para b4 e atacas o cavalo."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nc3 Nf6
+4. Bg5 dxc4 { As brancas atacaram o teu cavalo, mas esqueceram-se de um peão. Toma-o. }
+5. e4 b5 { As brancas querem o peão de volta. Defende-o com outro peão. }
+6. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro: ali nenhum peão branco o pode expulsar. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Accelerated London System"]
+[Linha "Troca de bispos (5.Bd3)"]
+[Frequencia "18% 2.Bf4"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, London System: Symmetrical defence, até 4...e6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Agora "A tua posição não tem fraquezas. Leva o bispo de f8 a e7, o cavalo de b8 a d7 e faz roque. As brancas costumam pôr um cavalo em e5. Se ele lá chegar, troca-o pelo teu de d7. Mais tarde avança o peão para c5: atacas o peão de d4, que segura o centro branco."]
+[Result "*"]
+
+1. d4 d5
+2. Bf4 Nf6 { Não há ameaças. Desenvolve o cavalo do rei para a casa habitual, onde controla e4. }
+3. e3 Bf5 { As brancas tiraram o bispo antes de jogarem este peão. Faz como elas: tira já o teu. }
+4. Nf3 e6 { O bispo de casas claras já saiu. Apoia o centro e abre caminho ao outro. }
+5. Bd3 Bxd3 { As brancas oferecem a troca do bispo bom delas. Aceita. }
+6. Qxd3 c6 { Cuidado: a dama branca quer dar xeque em b5 e atacar b7. Tira-lhe essa casa com um peão. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Accelerated London System"]
+[Linha "Com 5.c4 e xeque em b4"]
+[Frequencia "18% 2.Bf4"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, London System: Symmetrical defence"]
+[FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Agora "Se as brancas taparem o xeque com o cavalo em d2, joga o teu cavalo para e4. O de d2 fica cravado: se ele sair, o rei branco fica em xeque. Ataca-lo duas vezes e ganhas material. Se o rei branco for a d1, já não pode fazer roque. Recua o bispo para e7 e põe o teu rei em segurança."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5 4. Nf3 e6
+5. c4 Bxb1 { As brancas querem levar a dama a b3 e atacar b7. Troca o teu bispo, para dares xeque a seguir. }
+6. Qxb1 Bb4+ { O cavalo que podia ir a c3 já não existe. Dá um xeque que incomoda o rei branco. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Accelerated London System"]
+[Linha "Jobava: 3.Cc3 e o salto a b5"]
+[Frequencia "18% 2.Bf4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Jobava London, 3...a6"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Nc3/2...d5/3._Bf4"]
+[Agora "Avança o peão para c5. O cavalo de c3 tapa o peão branco de c2, que assim não pode apoiar d4. Se as brancas tomarem em c5, toma com o bispo. Depois faz roque. Se elas avançarem o peão para g4, joga o teu para h6. Assim g5 não expulsa logo o teu cavalo."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6
+3. Nc3 a6 { O bispo branco aponta para c7 e o cavalo quer saltar para b5, para atacar a mesma casa. Impede-o com um peão. }
+4. e3 e6 { O salto a b5 já não existe. Abre caminho ao bispo do rei, para fazeres roque. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Colle System: 3.e3"]
+[Frequencia "14% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Colle System: 3...Bf5 (Anti-Colle); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Colle_System"]
+[Agora "O plano das brancas é avançar o peão para e4. Leva o cavalo de b8 a d7, o bispo de f8 a e7 e faz roque. Quando o peão chegar a e4, toma-o e troca também os cavalos. Depois avança o peão para c5: atacas o peão de d4."]
+[Result "*"]
+
+1. d4 d5
+2. Nf3 Nf6 { Não há ameaças. Desenvolve o cavalo do rei para a casa habitual, onde controla e4. }
+3. e3 Bf5 { As brancas fecharam a saída ao bispo delas de c1. Não faças o mesmo ao teu: tira-o já. }
+4. Bd3 Bxd3 { O plano das brancas precisa deste bispo. Troca-o. }
+5. Qxd3 c6 { Cuidado: a dama branca quer dar xeque em b5 e atacar b7. Tira-lhe essa casa com um peão. }
+6. O-O e6 { Já não tens bispo para prender. Reforça d5 e abre caminho ao outro bispo. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Bispo em g2 (3.g3)"]
+[Frequencia "14% 2.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 Nf6 2.Nf3 d5, tabela, 3.g3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Nf3/2...d5"]
+[Agora "Se o cavalo branco for a h4 atacar o teu bispo, leva-o a g4. Se não for, joga o peão para h6: o bispo ganha uma casa de fuga em h7. Depois leva o bispo de f8 a e7, o cavalo de b8 a d7 e faz roque. O bispo branco de g2 bate na tua parede de peões em d5 e c6."]
+[Result "*"]
+
+1. d4 d5 2. Nf3 Nf6
+3. g3 c6 { O bispo branco vai para g2 e aponta para d5. Reforça já esse peão com outro. }
+4. Bg2 Bf5 { O centro está firme. Tira o bispo da dama antes de jogares o peão de e. }
+5. O-O e6 { O bispo já saiu. Abre caminho ao outro, para também fazeres roque. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Torre Attack: 3.Bg5"]
+[Frequencia "14% 2.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 Nf6 2.Nf3 d5, tabela, Torre Attack"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Nf3/2...d5"]
+[Agora "Atacas b2 com a dama e d4 com o peão. Se as brancas tomarem em c5, toma em b2. Se jogarem o cavalo para c3, não tomes em b2: troca primeiro os cavalos em c3. Se defenderem b2 com a dama, leva o cavalo de b8 a c6 e ataca d4 outra vez."]
+[Result "*"]
+
+1. d4 d5 2. Nf3 Nf6
+3. Bg5 Ne4 { O bispo branco ataca o teu cavalo. Em vez de o defenderes, salta com ele para o centro e ataca o bispo. }
+4. Bf4 c5 { O teu cavalo está bem no centro. Ataca o peão de d4 com outro peão. }
+5. e3 Qb6 { O bispo branco saiu de c1 e deixou um peão sem defesa. Ataca-o com a dama. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Richter-Veresov Attack: 3.Bg5"]
+[Frequencia "10% 2.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Richter-Veresov Attack, 3...Nbd7"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Nc3/2...d5/3._Bg5"]
+[Agora "Avança o peão para c5. O cavalo de c3 tapa o peão branco de c2, que assim não pode apoiar d4. Depois joga o peão para a6: o cavalo branco já não pode ir a b5. O teu bispo de c8 sai por b7, depois de jogares o peão para b6. Faz roque antes de abrires o centro."]
+[Result "*"]
+
+1. d4 d5
+2. Nc3 Nf6 { As brancas querem avançar o peão para e4. Desenvolve uma peça que controla essa casa. }
+3. Bg5 Nbd7 { As brancas querem trocar o bispo pelo teu cavalo e estragar-te os peões. Apoia-o com o outro cavalo. }
+4. Nf3 e6 { Reforça d5 e abre caminho ao bispo do rei. O bispo de c8 sai mais tarde. }
+5. e3 Be7 { Põe uma peça entre o bispo de g5 e a tua dama. Assim o cavalo de f6 fica livre. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Blackmar-Diemer Gambit, Ziegler Defense"]
+[Frequencia "10% 2.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Blackmar-Diemer Gambit: Ziegler Defence"]
+[FonteUrl "https://en.wikipedia.org/wiki/Blackmar%E2%80%93Diemer_Gambit"]
+[Agora "Tens um peão a mais. As brancas atacam depressa, por isso joga com cuidado. Se um cavalo branco for a e5 ou a g5, recua o bispo para g6. Não tomes em c2: as brancas sacrificam o cavalo em f7. Leva o bispo de f8 a e7 e faz roque. Troca peças sempre que puderes."]
+[Result "*"]
+
+1. d4 d5 2. Nc3 Nf6
+3. e4 dxe4 { As brancas oferecem um peão para atacarem depressa. Aceita-o. }
+4. f3 exf3 { As brancas oferecem mais uma troca. Toma: ficas com um peão a mais. }
+5. Nxf3 c6 { As peças brancas saem depressa. Joga com calma: controla d5 e b5 com um peão. }
+6. Bc4 Bf5 { Tira o bispo da dama antes de o fechares com o peão de e. }
+7. O-O e6 { O bispo de c4 aponta para f7. Fecha-lhe a diagonal com um peão. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Levitsky Attack"]
+[Linha "Bispo atacado (2...h6)"]
+[Frequencia "3% 2.Bg5"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: Levitsky Attack, tabela, 2...h6"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bg5"]
+[Agora "Se a dama branca defender b2 em c1, joga o peão para e5. Repara no truque: se as brancas tomarem em e5, a tua dama dá xeque em b4. Esse xeque também ataca o bispo de h4, e ganhas o bispo. Se elas não tomarem, troca os peões em d4 e leva o cavalo de b8 a d7."]
+[Result "*"]
+
+1. d4 d5
+2. Bg5 h6 { O bispo branco saiu cedo e não ataca nada importante. Pergunta-lhe já, com um peão, para onde quer ir. }
+3. Bh4 c6 { Apoia o peão de d5 e abre caminho à tua dama. }
+4. e3 Qb6 { O bispo branco já não está em c1 para defender o peão de b2. Ataca-o com a dama. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 2.e3"]
+[Linha "Troca de bispos (3.Bd3)"]
+[Frequencia "17% 2.e3"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Com peões em d4 e f4, as brancas já não têm peões que defendam a casa e4. Põe lá o teu cavalo de f6. Apoia-o com o peão em f5. Leva o bispo de f8 a e7 e faz roque. O cavalo de b8 vai para d7 e pode depois ir para f6."]
+[Result "*"]
+
+1. d4 d5
+2. e3 Bf5 { As brancas fecharam a saída ao bispo delas de c1. Não faças o mesmo ao teu: tira-o já. }
+3. Bd3 Bxd3 { As brancas querem atacar com este bispo. Troca-o. }
+4. Qxd3 c6 { Cuidado: a dama branca quer dar xeque em b5 e atacar b7. Tira-lhe essa casa com um peão. }
+5. f4 e6 { Já não tens bispo para prender. Reforça d5 e abre caminho ao outro bispo. }
+6. Nf3 Nf6 { Desenvolve o cavalo do rei. Repara na casa que os peões brancos já não defendem. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 1.c4"]
+[Linha "Bispo em g2 (2.Cf3 e 3.g3)"]
+[Frequencia "3% 1.c4"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.c4 c6 2.Nf3, tabela"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._c4/1...c6/2._Nf3"]
+[Agora "Se o cavalo branco for a e5 atacar o teu bispo, leva-o a f5. Se a dama branca for a b3 atacar b7, responde com a tua em b6. Depois joga o peão para e6 e o cavalo de b8 para d7. Leva o bispo de f8 a e7 e faz roque."]
+[Result "*"]
+
+1. c4 c6 { As brancas controlam d5 com um peão de lado. Prepara o teu avanço no centro com um peão que o apoie. }
+2. Nf3 d5 { O teu centro está preparado. Avança: tens outro peão para recapturar. }
+3. g3 Nf6 { O bispo branco vai para g2 e aponta para d5. Defende o centro com uma peça que se desenvolve. }
+4. Bg2 Bg4 { Tira o bispo da dama antes de jogares o peão de e. Aqui, incomoda o cavalo que defende o centro branco. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 1.c4"]
+[Linha "Caro-Kann Defense: Panov Attack, por 2.e4"]
+[Frequencia "3% 1.c4"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, English Opening (1...c6 2.e4 d5) e Caro-Kann Defence: Panov, até 6...Bb4"]
+[FonteUrl "https://en.wikipedia.org/wiki/English_Opening"]
+[Agora "Esta posição também aparece na Caro-Kann. Faz roque. Se as brancas tomarem em d5, toma com o cavalo. O peão branco de d4 fica isolado: não tem peões ao lado que o defendam. Leva o cavalo de b8 a c6 para o atacares. Cada troca de peças torna esse peão mais fraco."]
+[Result "*"]
+
+1. c4 c6
+2. e4 d5 { As brancas querem impedir este avanço, mas podes fazê-lo na mesma: tens defensores que cheguem. }
+3. exd5 cxd5 { Recaptura de forma a manteres um peão no centro. }
+4. d4 Nf6 { O teu peão de d5 está atacado. Defende-o com uma peça que se desenvolve. }
+5. Nc3 e6 { As brancas atacam d5 com mais uma peça. Reforça-o com um peão e abre caminho ao bispo do rei. }
+6. Nf3 Bb4 { Desenvolve o bispo para uma casa ativa: incomoda o cavalo de c3, que ataca d5. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 1.Cf3"]
+[Linha "King's Indian Attack: 2.g3"]
+[Frequencia "3% 1.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.Nf3 d5 2.g3, tabela"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._Nf3/1...d5/2._g3"]
+[Agora "Tens dois peões no centro e todas as peças a sair. Leva o bispo de f8 a e7 e faz roque. Se as brancas atacarem o teu bispo com o peão em h3, recua-o para h5. Se elas avançarem o peão para e4, põe uma torre em e8 para apoiares o peão de e5."]
+[Result "*"]
+
+1. Nf3 d5 { As brancas ainda não ocuparam o centro. Ocupa-o tu com um peão. }
+2. g3 Nf6 { Não há ameaças. Desenvolve o cavalo do rei para a casa habitual. }
+3. Bg2 c6 { O bispo branco aponta para d5. Reforça esse peão com outro. }
+4. O-O Bg4 { Tira o bispo da dama antes de mexeres no peão de e. Daqui incomoda o cavalo de f3. }
+5. d3 Nbd7 { Desenvolve o outro cavalo e prepara o avanço de mais um peão no centro. }
+6. Nbd2 e5 { As brancas deixaram-te o centro. Ocupa-o com um segundo peão. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Contra 1.Cf3"]
+[Linha "Tennison Gambit: 2.e4"]
+[Frequencia "3% 1.Cf3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Tennison Gambit: 3...e5"]
+[FonteUrl "https://en.wikipedia.org/wiki/Tennison_Gambit"]
+[Agora "Tens dois peões no centro e as brancas nenhum. O cavalo branco tem de sair. Leva os teus cavalos a c6 e f6 e o bispo de f8 a c5 ou a d6. Se a dama branca der xeque em h5, tapa-o com o peão em g6. Faz roque assim que puderes: o peão de f já saiu e o rei está mais exposto."]
+[Result "*"]
+
+1. Nf3 d5
+2. e4 dxe4 { As brancas oferecem um peão. Aceita-o. }
+3. Ng5 e5 { O cavalo branco vem buscar o peão. Avança outro peão no centro, que abre a diagonal da tua dama para esse cavalo. }
+4. Nxe4 f5 { As brancas recuperaram o peão, mas o cavalo está sozinho no centro. Ataca-o com um peão. } *
+
+[Event "Slav Defense"]
+[Orientation "black"]
+[Variante "Jogadas imprecisas"]
+[Linha "3.c5 larga o centro"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu peão de d5 está firme e as tuas peças saem com facilidade. Leva o bispo de c8 a f5 e o cavalo de b8 a d7. O peão branco de e5 ficou longe dos outros: esse cavalo ataca-o. O outro cavalo vai para e7. Depois faz roque."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6
+3. c5 e5 { As brancas deixaram de atacar d5 e perderam tempo. Bate já no centro com um peão. }
+4. dxe5 Bxc5 { Recupera o teu peão com uma peça que se desenvolve. Não ganhas material, mas ficas bem: tens o centro e as peças a sair. } *

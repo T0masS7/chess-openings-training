@@ -26,13 +26,14 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 Aberturas incluídas:
 
-- **Caro-Kann** (39 linhas): Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
-- **Sistema London** com 2.Bf4 (30 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
-- As duas têm **Castigar erros** (ganhas material) e **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
+- **Caro-Kann** (41 linhas), de pretas contra 1.e4: Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
+- **Sistema London** com 2.Bf4, de brancas (32 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
+- **Slav Defense** (26 linhas), de pretas contra 1.d4: contra 2.c4 jogas 2...c6 (Czech, Quiet, Exchange e 3.Cc3). Também tens respostas a 2.Bf4 (London), 2.Cf3, 2.Cc3, 2.e3 e 2.Bg5. E contra 1.c4 e 1.Cf3 jogas o mesmo, com ...c6 e ...d5.
+- A Caro-Kann e o London têm **Castigar erros** (ganhas material). As três têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
 
 **Nomes.** São os nomes técnicos em inglês da base do Lichess, com o código ECO e as jogadas por baixo, para os poderes procurar noutros sítios. As linhas sem nome próprio ficam com uma descrição.
 
-**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou tudo misturado, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Na página da variante podes escolher já qualquer uma.
+**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou tudo misturado, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Na Slav, a frequência foi contada em 848 partidas de torneios públicos do Lichess, com os dois jogadores até 1500 de força. É uma amostra pequena: serve para a ordem, não para a percentagem exata. Na página da variante podes escolher já qualquer uma.
 
 **Até que ponto a teoria está confirmada.** Aparece no fim de cada linha:
 
