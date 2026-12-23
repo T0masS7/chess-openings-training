@@ -1,3 +1,4 @@
+import { acertarElo } from '../bot/niveis.ts';
 import type { Cor } from '../regras/jogo.ts';
 
 /** Formato do que fica guardado e do ficheiro exportado. */
@@ -29,7 +30,10 @@ export interface Importada {
 }
 
 export interface Dados {
+  /** O nível do bot até à versão 3, de 1 a 5. Fica para o ficheiro abrir também nessas versões. */
   nivel: number;
+  /** Força do bot. Só existe depois de lhe mexeres; antes disso vale o nível antigo. */
+  elo?: number;
   importadas: Importada[];
   linhas: Map<string, RegistoDaLinha>;
 }
@@ -37,9 +41,9 @@ export interface Dados {
 export const dadosVazios = (): Dados => ({ nivel: 1, importadas: [], linhas: new Map() });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, importadas, linhas } = dados;
+  const { nivel, elo, importadas, linhas } = dados;
   return JSON.stringify(
-    { app: APP, versao: VERSAO, nivel, linhas: Object.fromEntries(linhas), importadas },
+    { app: APP, versao: VERSAO, nivel, elo, linhas: Object.fromEntries(linhas), importadas },
     null,
     1,
   );
@@ -62,6 +66,7 @@ export function lerDados(texto: string): Dados {
   const nivel = numero(bruto['nivel'], 'nivel', 5);
   return {
     nivel: Math.max(1, Math.round(nivel)),
+    ...(bruto['elo'] !== undefined && { elo: acertarElo(numero(bruto['elo'], 'elo', 4000)) }),
     importadas: lerImportadas(bruto['importadas'] ?? []),
     linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
   };

@@ -17,7 +17,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - No fim da partida há um **gráfico da tua vantagem**. Toca num ponto para veres essa jogada no tabuleiro.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
-- No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
+- No fim da linha podes **continuar a partida** contra o bot. Escolhes a força dele numa barra, de cerca de 250 a cerca de 2000 de Elo. É uma estimativa: pode não bater certo com o teu Elo num site. Abaixo de 1350, erra como um jogador fraco: deixa peças por defender e não vê ameaças.
 - As linhas onde erras mais aparecem mais vezes.
 - Durante o treino, o nome no topo é o da posição que já está no tabuleiro. Assim não revela a jogada seguinte.
 - O botão *voltar* do telemóvel vai para a página anterior.
@@ -100,7 +100,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
 | `npm run avaliar` | Calcula quanto vale cada posição nova das linhas, para a barra de vantagem (`avaliacoes.json`) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
-| `npm run ensaiar` | Põe os níveis do bot a jogar entre si e mede quanto erram |
+| `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |
 
@@ -119,14 +119,14 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `aberturas/` | Um ficheiro PGN por abertura |
 | `src/regras/` | Regras do xadrez (chess.js) |
 | `src/repertorio/` | Lê os PGN, diz se uma jogada está na linha, dá os nomes técnicos e faz a pesquisa |
-| `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` tem os 5 níveis) |
+| `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` diz como ele joga em cada Elo) |
 | `src/motor/` | Fala com o Stockfish |
 | `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/progresso/` | Guarda, exporta e importa o progresso |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
-| `scripts/` | Validar linhas, criar a lista de nomes e medir níveis |
+| `scripts/` | Validar e avaliar linhas, criar a lista de nomes e medir a força do bot |
 | `testes/` | Testes automáticos |
 
 ## Adicionar uma abertura à app

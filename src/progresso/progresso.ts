@@ -1,3 +1,4 @@
+import { acertarElo, eloDoNivelAntigo, nivelAntigoDoElo } from '../bot/niveis.ts';
 import {
   dadosVazios,
   escreverDados,
@@ -45,12 +46,16 @@ export class Progresso {
     this.#dados = this.#ler();
   }
 
-  get nivel(): number {
-    return this.#dados.nivel;
+  /** Força do bot. Quem vem da versão 3 fica com o Elo mais próximo do nível que tinha. */
+  get elo(): number {
+    return this.#dados.elo ?? eloDoNivelAntigo(this.#dados.nivel);
   }
 
-  set nivel(nivel: number) {
-    this.#mudar((dados) => (dados.nivel = nivel));
+  set elo(elo: number) {
+    this.#mudar((dados) => {
+      dados.elo = acertarElo(elo);
+      dados.nivel = nivelAntigoDoElo(dados.elo);
+    });
   }
 
   registar(id: string, passagem: Passagem): void {

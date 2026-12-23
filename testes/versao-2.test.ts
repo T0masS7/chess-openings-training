@@ -30,8 +30,10 @@ describe('quem vem da versão 2', () => {
   it('abre a app com todo o progresso e exporta-o igual', () => {
     const p = new Progresso({ ler: (chave) => (chave === 'treino-de-aberturas' ? exportado : null), gravar() {} });
     expect(p.aviso).toBeNull();
-    expect(p.nivel).toBe(3);
-    const contar = (estado: string) => linhas.filter((l) => p.estado(l.id) === estado).length;
+    expect(p.elo).toBe(1350);
+    // Só as linhas que já havia: as que entraram depois são todas novas.
+    const ids = variantes.flatMap((v) => v.ids);
+    const contar = (estado: string) => ids.filter((id) => p.estado(id) === estado).length;
     expect([contar('sabida'), contar('a-treinar'), contar('nova')]).toEqual([4, 3, 62]);
     expect(p.exportar()).toBe(exportado);
   });

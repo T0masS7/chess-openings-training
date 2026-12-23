@@ -35,6 +35,8 @@ export function ligarTeclado({ andar }: ListaDeJogadas): () => void {
   function aoTeclar(e: KeyboardEvent): void {
     const passo = TECLAS[e.key];
     if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;
+    // Na barra da força do bot e nas caixas de texto, as setas são delas.
+    if (e.target instanceof HTMLInputElement) return;
     e.preventDefault();
     andar(passo);
   }

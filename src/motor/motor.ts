@@ -16,10 +16,17 @@ export interface Pedido {
   /** Quantas jogadas diferentes avaliar (por omissão, só a melhor). */
   jogadas?: number;
   tempoMs?: number;
+  /** Para jogar mais fraco: o `UCI_Elo` do Stockfish, que vai de 1320 a 3190. */
+  elo?: number;
   /** Esquece as posições anteriores, para o resultado ser sempre igual. */
   limpar?: boolean;
   /** Recebe a melhor jogada de cada vez que o motor vê mais longe, sem esperar pelo fim. */
   aoVer?: (melhor: Avaliacao, profundidade: number) => void;
+}
+
+interface Resposta {
+  escolhida: string;
+  avaliacoes: Avaliacao[];
 }
 
 /** Faz uma análise de cada vez; os pedidos seguintes esperam. */
@@ -45,18 +52,28 @@ export class Motor {
   }
 
   /** Avaliações da melhor para a pior jogada. */
-  analisar(pedido: Pedido, sinal?: AbortSignal): Promise<Avaliacao[]> {
-    const analise = this.#fila.then(() => this.#procurar(pedido, sinal));
-    this.#fila = analise.catch(() => {});
-    return analise;
+  async analisar(pedido: Pedido, sinal?: AbortSignal): Promise<Avaliacao[]> {
+    return (await this.#porNaFila(pedido, sinal)).avaliacoes;
+  }
+
+  /** A jogada que o motor faria. Com `elo`, nem sempre é a melhor. */
+  async jogar(pedido: Pedido, sinal?: AbortSignal): Promise<string> {
+    return (await this.#porNaFila(pedido, sinal)).escolhida;
   }
 
   fechar(): void {
     this.#ligacao.fechar();
   }
 
-  async #procurar(pedido: Pedido, sinal?: AbortSignal): Promise<Avaliacao[]> {
+  #porNaFila(pedido: Pedido, sinal?: AbortSignal): Promise<Resposta> {
+    const resposta = this.#fila.then(() => this.#procurar(pedido, sinal));
+    this.#fila = resposta.catch(() => {});
+    return resposta;
+  }
+
+  async #procurar(pedido: Pedido, sinal?: AbortSignal): Promise<Resposta> {
     sinal?.throwIfAborted();
+    let escolhida = '';
     const porOrdem = new Map<number, Avaliacao>();
     const parar = () => this.#ligacao.enviar('stop');
     sinal?.addEventListener('abort', parar, { once: true });
@@ -65,6 +82,9 @@ export class Motor {
         [
           ...(pedido.limpar ? ['ucinewgame'] : []),
           `setoption name MultiPV value ${pedido.jogadas ?? 1}`,
+          // Vai sempre, para uma jogada mais fraca não estragar a análise seguinte.
+          `setoption name UCI_LimitStrength value ${pedido.elo !== undefined}`,
+          ...(pedido.elo === undefined ? [] : [`setoption name UCI_Elo value ${pedido.elo}`]),
           `position fen ${pedido.fen}${pedido.lances?.length ? ` moves ${pedido.lances.join(' ')}` : ''}`,
           `go depth ${pedido.profundidade}${pedido.tempoMs ? ` movetime ${pedido.tempoMs}` : ''}`,
         ],
@@ -74,14 +94,16 @@ export class Motor {
             porOrdem.set(info.ordem, info.avaliacao);
             if (info.ordem === 1) pedido.aoVer?.(info.avaliacao, info.profundidade);
           }
-          return linha.startsWith('bestmove');
+          if (!linha.startsWith('bestmove')) return false;
+          escolhida = linha.split(' ')[1] ?? '';
+          return true;
         },
       );
     } finally {
       sinal?.removeEventListener('abort', parar);
     }
     sinal?.throwIfAborted();
-    return [...porOrdem.values()].sort((a, b) => b.pontos - a.pontos);
+    return { escolhida, avaliacoes: [...porOrdem.values()].sort((a, b) => b.pontos - a.pontos) };
   }
 
   /** Envia comandos e espera até `acabou` reconhecer a última linha da resposta. */

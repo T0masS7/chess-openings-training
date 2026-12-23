@@ -1,6 +1,6 @@
-import { BotFraco } from '../bot/bot-fraco.ts';
+import { Bot } from '../bot/bot.ts';
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
-import { nivelNumero } from '../bot/niveis.ts';
+import { nivelDoElo } from '../bot/niveis.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
 import { chaveDaPosicao, type FimDeJogo, type Lance } from '../regras/jogo.ts';
@@ -20,7 +20,7 @@ import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
-import { escolhaDeNivel } from './escolha-de-nivel.ts';
+import { escolhaDeElo } from './escolha-de-elo.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
@@ -102,7 +102,7 @@ export function ecraTreino({
   const pista = el('div', { className: 'pista', hidden: true });
   const detalhes = el('div', { className: 'detalhes', hidden: true });
   const jogadas = listaDeJogadas(irPara);
-  const nivel = escolhaDeNivel(progresso);
+  const nivel = escolhaDeElo(progresso);
   const desenho = barraDeDesenho(() => tabuleiro);
   const avaliacoes = new Avaliacoes();
   const avaliador = new Avaliador(motorDaVantagem.obter, avaliacoes);
@@ -408,9 +408,9 @@ export function ecraTreino({
     atualizar();
     dizer('O bot está a pensar…');
     try {
-      const pensar = new BotFraco(motorDoBot.obter()).pensar(
+      const pensar = new Bot(motorDoBot.obter()).pensar(
         treino.jogo,
-        nivelNumero(progresso.nivel),
+        nivelDoElo(progresso.elo),
         sinal,
       );
       const [uci] = await Promise.all([pensar, esperar(ESPERA_DO_BOT_MS)]);

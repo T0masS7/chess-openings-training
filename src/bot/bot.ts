@@ -2,19 +2,30 @@ import type { Motor } from '../motor/motor.ts';
 import type { Avaliacao } from '../motor/uci.ts';
 import type { Jogo, LancePossivel, Peca } from '../regras/jogo.ts';
 import type { Aleatorio } from './bot-repertorio.ts';
-import type { Nivel } from './niveis.ts';
+import type { Descuido, Nivel } from './niveis.ts';
 
 /**
- * Bot que erra como um jogador fraco.
+ * Bot com a força que lhe pedirem.
  *
- * Quando está atento, escolhe entre as boas jogadas do Stockfish. Quando se distrai, só olha
- * para a sua própria jogada: come o que puder, dá xeques e desenvolve peças, sem reparar que
- * deixou uma peça por defender, que a casa está atacada ou que havia uma ameaça.
+ * Nos níveis mais altos é o próprio Stockfish a jogar mais fraco (`UCI_Elo`), o que só existe a
+ * partir de 1320. Abaixo disso, erra como um jogador fraco. Quando está atento, escolhe entre as
+ * boas jogadas do Stockfish. Quando se distrai, só olha para a sua própria jogada: come o que
+ * puder, dá xeques e desenvolve peças, sem reparar que deixou uma peça por defender, que a casa
+ * está atacada ou que havia uma ameaça.
  */
 
 const VALOR: Record<Peca, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const CENTRO = new Set(['d4', 'e4', 'd5', 'e5']);
 const ALEM_DISTO_E_IGUAL = 1500;
+
+/** O mínimo que o `UCI_Elo` do Stockfish aceita. */
+const UCI_ELO_MINIMO = 1320;
+/**
+ * O Stockfish não fica mais forte aos poucos: de vez em quando dá um salto (de 1400 para 1450, por
+ * exemplo, ganha uns 300 pontos). A sortear à volta do valor pedido em cada jogada, os saltos
+ * espalham-se.
+ */
+const VARIACAO = 100;
 
 /** O que uma jogada parece valer a quem não pensa na resposta do adversário. */
 export function atracao(lance: LancePossivel): number {
@@ -41,7 +52,7 @@ const limitar = (pontos: number) =>
 export function escolherLance(
   possiveis: readonly LancePossivel[],
   avaliacoes: readonly Avaliacao[],
-  nivel: Nivel,
+  nivel: Descuido,
   aleatorio: Aleatorio = Math.random,
 ): string {
   const melhor = Math.max(...avaliacoes.map((a) => limitar(a.pontos)));
@@ -50,7 +61,7 @@ export function escolherLance(
   if (aleatorio() < nivel.distracao) {
     const tentadoras = possiveis
       .filter((l) => (perdas.get(l.uci) ?? Infinity) <= nivel.perdaMaxima)
-      .map((l) => ({ uci: l.uci, pontos: atracao(l) + aleatorio() * 1.6 }))
+      .map((l) => ({ uci: l.uci, pontos: atracao(l) + aleatorio() * nivel.confusao }))
       .sort((a, b) => b.pontos - a.pontos);
     if (tentadoras[0]) return tentadoras[0].uci;
   }
@@ -62,7 +73,7 @@ export function escolherLance(
   return pesos[0]!.uci;
 }
 
-export class BotFraco {
+export class Bot {
   #motor: Motor;
   #aleatorio: Aleatorio;
 
@@ -72,11 +83,21 @@ export class BotFraco {
   }
 
   async pensar(jogo: Jogo, nivel: Nivel, sinal?: AbortSignal): Promise<string> {
+    if ('uciElo' in nivel) {
+      return this.#motor.jogar(
+        { ...jogo.percurso, elo: this.#sortearElo(nivel.uciElo), profundidade: nivel.profundidade, tempoMs: 2000 },
+        sinal,
+      );
+    }
     const possiveis = jogo.possiveis;
     const avaliacoes = await this.#motor.analisar(
       { fen: jogo.fen, profundidade: nivel.profundidade, jogadas: possiveis.length, tempoMs: 2000 },
       sinal,
     );
     return escolherLance(possiveis, avaliacoes, nivel, this.#aleatorio);
+  }
+
+  #sortearElo(elo: number): number {
+    return Math.max(UCI_ELO_MINIMO, Math.round(elo + (this.#aleatorio() * 2 - 1) * VARIACAO));
   }
 }

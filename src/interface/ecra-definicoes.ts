@@ -4,7 +4,7 @@ import { VERSAO } from '../versao.ts';
 import { aplicarAspeto } from './aspeto.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
-import { escolhaDeNivel } from './escolha-de-nivel.ts';
+import { escolhaDeElo } from './escolha-de-elo.ts';
 import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
 import { painelProgresso } from './painel-progresso.ts';
 import type { CoresDoTabuleiro, Preferencias, Tema } from './preferencias.ts';
@@ -93,7 +93,7 @@ export function ecraDefinicoes({
       { className: 'cartao' },
       el('h2', {}, 'Força do bot'),
       el('p', { className: 'lado' }, 'Para quando continuas a partida depois da linha.'),
-      escolhaDeNivel(progresso),
+      escolhaDeElo(progresso),
     ),
     el(
       'section',

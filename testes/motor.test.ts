@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ligacaoNode } from '../scripts/ligacao-node.ts';
-import { escolherLance } from '../src/bot/bot-fraco.ts';
-import { NIVEIS } from '../src/bot/niveis.ts';
+import { Bot, escolherLance } from '../src/bot/bot.ts';
+import { nivelDoElo, type Descuido } from '../src/bot/niveis.ts';
 import { Motor, type Ligacao } from '../src/motor/motor.ts';
 import { lerInfo, MATE } from '../src/motor/uci.ts';
 import { Jogo } from '../src/regras/jogo.ts';
@@ -108,7 +108,7 @@ describe('com o Stockfish verdadeiro', () => {
   });
 
   // Com o PC ocupado, as contas do motor passam dos 5 segundos que o vitest dá.
-  it('cada nível erra menos do que o anterior', { timeout: 30_000 }, async () => {
+  it('cada patamar do bot fraco erra menos do que o anterior', { timeout: 30_000 }, async () => {
     const posicoes = [
       'e4 e5 Nf3 Nc6 Bc4 Nf6',
       'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5',
@@ -121,7 +121,8 @@ describe('com o Stockfish verdadeiro', () => {
     let semente = 7;
     const aleatorio = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
-    const perdas = NIVEIS.map(() => 0);
+    const patamares = [250, 450, 750, 1000, 1300].map((elo) => nivelDoElo(elo) as Descuido);
+    const perdas = patamares.map(() => 0);
     for (const jogo of posicoes) {
       const { possiveis } = jogo;
       const avaliacoes = await motor.analisar({
@@ -132,13 +133,23 @@ describe('com o Stockfish verdadeiro', () => {
       });
       expect(avaliacoes).toHaveLength(possiveis.length);
       const pontos = new Map(avaliacoes.map((a) => [a.uci, a.pontos]));
-      NIVEIS.forEach((nivel, i) => {
-        for (let n = 0; n < 300; n++) {
+      patamares.forEach((nivel, i) => {
+        for (let n = 0; n < 1000; n++) {
           const uci = escolherLance(possiveis, avaliacoes, nivel, aleatorio);
           perdas[i]! += avaliacoes[0]!.pontos - pontos.get(uci)!;
         }
       });
     }
-    for (let i = 1; i < perdas.length; i++) expect(perdas[i]).toBeLessThan(perdas[i - 1]! * 0.85);
+    // Em baixo a diferença é pequena: a força a sério mede-se em partidas, com "npm run ensaiar".
+    for (let i = 1; i < perdas.length; i++) expect(perdas[i]).toBeLessThan(perdas[i - 1]!);
+  });
+
+  it('a jogar com Elo faz jogadas legais, e a análise seguinte volta à força toda', async () => {
+    const jogo = depoisDe('e4 c6 d4 d5');
+    const legais = new Set(jogo.possiveis.map((l) => l.uci));
+    const bot = new Bot(motor);
+    for (const elo of [1350, 2000]) expect(legais).toContain(await bot.pensar(jogo, nivelDoElo(elo)));
+    const [melhor] = await motor.analisar({ fen: depoisDe('f3 e5 g4').fen, profundidade: 6 });
+    expect(melhor).toMatchObject({ uci: 'd8h4', pontos: MATE - 1 });
   });
 });

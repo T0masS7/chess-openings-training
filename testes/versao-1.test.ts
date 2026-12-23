@@ -26,7 +26,7 @@ describe('quem vem da versão 1', () => {
   it('abre a app com o progresso, o nível e as aberturas importadas', () => {
     const p = new Progresso({ ler: (chave) => (chave === 'treino-de-aberturas' ? exportado : null), gravar() {} });
     expect(p.aviso).toBeNull();
-    expect(p.nivel).toBe(2);
+    expect(p.elo).toBe(950);
     expect(p.estado(idsAntigos[0]!)).toBe('sabida');
     expect(p.registo(idsAntigos[1]!)).toMatchObject({ vezes: 1, erros: 2 });
     expect(p.estado(idsAntigos[15]!)).toBe('sabida');

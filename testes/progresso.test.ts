@@ -59,10 +59,10 @@ describe('Progresso', () => {
   it('guarda sozinho e volta a ler', () => {
     const armazem = emMemoria();
     const p = new Progresso(armazem);
-    p.nivel = 4;
+    p.elo = 1100;
     p.registar('a', comErro);
     const outro = new Progresso(armazem);
-    expect(outro.nivel).toBe(4);
+    expect(outro.elo).toBe(1100);
     expect(outro.registo('a')).toEqual(p.registo('a'));
   });
 
@@ -76,13 +76,20 @@ describe('Progresso', () => {
 
   it('exporta e importa sem perder nada, e importar substitui', () => {
     const origem = new Progresso(emMemoria());
-    origem.nivel = 3;
+    origem.elo = 400;
     origem.registar('Caro/e2e4 c7c6', comErro);
     const destino = new Progresso(emMemoria());
     destino.registar('antiga', limpa);
     destino.importar(origem.exportar());
     expect(destino.exportar()).toBe(origem.exportar());
     expect(destino.estado('antiga')).toBe('nova');
+    expect(destino.elo).toBe(400);
+  });
+
+  it('o Elo guardado leva também o nível antigo mais parecido, para a versão 3 abrir o ficheiro', () => {
+    const p = new Progresso(emMemoria());
+    p.elo = 1812;
+    expect(JSON.parse(p.exportar())).toMatchObject({ versao: 1, nivel: 4, elo: 1800 });
   });
 
   it.each([
@@ -90,6 +97,7 @@ describe('Progresso', () => {
     ['JSON de outra app', '{"linhas":{}}', /não é desta app/],
     ['outra versão', '{"app":"treino-de-aberturas","versao":9}', /outra versão/],
     ['números impossíveis', '{"app":"treino-de-aberturas","versao":1,"nivel":1,"linhas":{"a":{"vezes":-1}}}', /"vezes"/],
+    ['um Elo impossível', '{"app":"treino-de-aberturas","versao":1,"nivel":1,"elo":"alto","linhas":{}}', /elo/i],
     ['registo estragado', '{"app":"treino-de-aberturas","versao":1,"nivel":1,"linhas":{"a":null}}', /estragado/],
   ])('recusa %s e não mexe no que havia', (_, texto, erro) => {
     const p = new Progresso(emMemoria());
