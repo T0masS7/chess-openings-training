@@ -1,6 +1,6 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Abertura, Variante } from '../repertorio/catalogo.ts';
 import { VARIANTES_ANTIGAS } from '../repertorio/nomes-antigos.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { emTreino } from './entrada.ts';
@@ -9,6 +9,8 @@ import { emTreino } from './entrada.ts';
 export interface Origem {
   abertura?: string;
   variante?: string;
+  /** O id de uma linha, para treinar só essa. */
+  linha?: string;
 }
 
 /** O que o utilizador escolheu treinar. */
@@ -17,6 +19,13 @@ export interface Escolha {
   /** Pergunta-se no início de cada ronda, porque vão entrando linhas novas. */
   linhas(): readonly Linha[];
   origem: Origem;
+}
+
+/** A variante com este nome, mesmo que seja o que ela tinha na versão 2 e ficou guardado no aparelho. */
+export function encontrarVariante({ abertura, variante }: Origem, aberturas: readonly Abertura[]): Variante | undefined {
+  const variantes = aberturas.find((a) => a.nome === abertura)?.variantes;
+  const comNome = (nome: string | undefined) => variantes?.find((v) => v.nome === nome);
+  return comNome(variante) ?? comNome(VARIANTES_ANTIGAS[abertura ?? '']?.[variante ?? '']);
 }
 
 /** Encontra as linhas de uma origem. Devolve null se já não existirem (abertura apagada). */
@@ -36,10 +45,14 @@ export function escolher(
   if (origem.variante === undefined) {
     return { titulo: nome, linhas: () => emTreino(abertura.linhas, progresso), origem: { abertura: nome } };
   }
-  const comNome = (procurado: string | undefined) => abertura.variantes.find((v) => v.nome === procurado);
-  // O aparelho pode ter guardado o nome que a variante tinha na versão 2.
-  const variante = comNome(origem.variante) ?? comNome(VARIANTES_ANTIGAS[nome]?.[origem.variante]);
+  const variante = encontrarVariante(origem, aberturas);
   if (!variante) return null;
+  if (origem.linha !== undefined) {
+    const linha = variante.linhas.find((l) => l.id === origem.linha);
+    return linha
+      ? { titulo: `${variante.nome}: ${linha.nome}`, linhas: () => [linha], origem: origemDaLinha(linha) }
+      : null;
+  }
   return {
     titulo: `${nome}: ${variante.nome}`,
     // Escolhida à mão, treina-se logo toda, mesmo que seja rara.
@@ -47,6 +60,12 @@ export function escolher(
     origem: { abertura: nome, variante: variante.nome },
   };
 }
+
+export const origemDaLinha = ({ abertura, variante, id }: Linha): Required<Origem> => ({
+  abertura,
+  variante,
+  linha: id,
+});
 
 /** As linhas de uma abertura que já treinaste e ainda não sabes. Null se não houver. */
 export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado'>): Escolha | null {

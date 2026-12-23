@@ -14,12 +14,13 @@ export interface ListaDeJogadas {
 
 export type Passo = 'inicio' | 'anterior' | 'seguinte' | 'fim';
 
-const PASSOS: readonly { passo: Passo & NomeDoIcone; nome: string }[] = [
-  { passo: 'inicio', nome: 'Início da linha' },
-  { passo: 'anterior', nome: 'Jogada anterior' },
-  { passo: 'seguinte', nome: 'Jogada seguinte' },
-  { passo: 'fim', nome: 'Voltar ao jogo' },
-];
+/** Setas do teclado, para quem está no PC. */
+const TECLAS: Partial<Record<string, Passo>> = {
+  ArrowLeft: 'anterior',
+  ArrowRight: 'seguinte',
+  Home: 'inicio',
+  End: 'fim',
+};
 
 export const destino = (passo: Passo, posicao: number, total: number): number =>
   ({
@@ -29,8 +30,29 @@ export const destino = (passo: Passo, posicao: number, total: number): number =>
     fim: total,
   })[passo];
 
-/** As jogadas da partida. Tocar numa, ou usar as setas, chama `aoIr` com a posição a ver. */
-export function listaDeJogadas(aoIr: (posicao: number) => void): ListaDeJogadas {
+/** Liga as setas do teclado a uma lista. Devolve a função que as desliga. */
+export function ligarTeclado({ andar }: ListaDeJogadas): () => void {
+  function aoTeclar(e: KeyboardEvent): void {
+    const passo = TECLAS[e.key];
+    if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    andar(passo);
+  }
+  document.addEventListener('keydown', aoTeclar);
+  return () => document.removeEventListener('keydown', aoTeclar);
+}
+
+/**
+ * As jogadas da partida. Tocar numa, ou usar as setas, chama `aoIr` com a posição a ver.
+ * `nomeDoFim` é o que o último botão faz.
+ */
+export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Voltar ao jogo'): ListaDeJogadas {
+  const passos: readonly { passo: Passo & NomeDoIcone; nome: string }[] = [
+    { passo: 'inicio', nome: 'Início da linha' },
+    { passo: 'anterior', nome: 'Jogada anterior' },
+    { passo: 'seguinte', nome: 'Jogada seguinte' },
+    { passo: 'fim', nome: nomeDoFim },
+  ];
   let feitas = '';
   let total = 0;
   let atual = 0;
@@ -39,7 +61,7 @@ export function listaDeJogadas(aoIr: (posicao: number) => void): ListaDeJogadas 
   const lista = el('ol', { className: 'jogadas' });
   lista.setAttribute('aria-label', 'Jogadas');
 
-  const setas = PASSOS.map(({ passo, nome }) => {
+  const setas = passos.map(({ passo, nome }) => {
     const seta = el('button', { type: 'button', title: nome, onclick: () => andar(passo) }, icone(passo));
     seta.setAttribute('aria-label', nome);
     return seta;
@@ -95,7 +117,7 @@ export function listaDeJogadas(aoIr: (posicao: number) => void): ListaDeJogadas 
             }
           : { left: 0, top: 0 },
       );
-      setas.forEach((s, i) => (s.disabled = destino(PASSOS[i]!.passo, posicao, total) === posicao));
+      setas.forEach((s, i) => (s.disabled = destino(passos[i]!.passo, posicao, total) === posicao));
       navegacao.classList.toggle('no-passado', posicao < total);
     },
   };

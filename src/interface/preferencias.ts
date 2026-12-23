@@ -90,7 +90,8 @@ const umDe = <T extends string>(opcoes: readonly T[], valor: unknown): T =>
 
 function lerOrigem(bruto: unknown): Origem | null {
   if (typeof bruto !== 'object' || bruto === null) return null;
-  const { abertura, variante } = bruto as Record<string, unknown>;
+  const { abertura, variante, linha } = bruto as Record<string, unknown>;
   if (typeof abertura !== 'string') return {};
-  return { abertura, ...(typeof variante === 'string' && { variante }) };
+  if (typeof variante !== 'string') return { abertura };
+  return { abertura, variante, ...(typeof linha === 'string' && { linha }) };
 }

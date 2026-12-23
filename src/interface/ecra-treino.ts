@@ -4,21 +4,23 @@ import { nivelNumero } from '../bot/niveis.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
 import type { FimDeJogo, Lance } from '../regras/jogo.ts';
-import { escreverJogadas, notacaoPortuguesa } from '../regras/notacao.ts';
+import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import { nomeDuranteOTreino } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
-import type { Confianca } from '../repertorio/tipos.ts';
 import { julgarDesvio } from '../treino/juiz.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
-import { el, ligacaoSegura } from './dom.ts';
+import { botaoVoltar } from './botao-voltar.ts';
+import { detalhesDaLinha } from './detalhes-da-linha.ts';
+import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
 import { icone } from './icones.ts';
-import { listaDeJogadas, type Passo } from './lista-jogadas.ts';
+import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { obterMotor, reiniciarMotor } from './motor-da-app.ts';
+import type { Ecra } from './navegacao.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
@@ -33,23 +35,6 @@ const EMPATES: Record<Exclude<FimDeJogo['motivo'], 'mate'>, string> = {
   material: 'Empate: não há peças que cheguem para dar mate.',
   repeticao: 'Empate por repetição de posição.',
   'cinquenta-lances': 'Empate: 50 lances sem capturas nem peões.',
-};
-
-const CONFIANCA: Record<Confianca, { texto: string; classe: string }> = {
-  'fonte lida': { texto: 'Teoria confirmada na fonte.', classe: 'certo' },
-  'por confirmar': {
-    texto: 'Por confirmar: só foi visto um excerto da fonte, ou ela não cobre a linha toda.',
-    classe: 'fora',
-  },
-  'só Stockfish': { texto: 'Só Stockfish: as jogadas são boas, mas não é teoria de livro.', classe: '' },
-};
-
-/** Setas do teclado, para quem está no PC. */
-const TECLAS: Partial<Record<string, Passo>> = {
-  ArrowLeft: 'anterior',
-  ArrowRight: 'seguinte',
-  Home: 'inicio',
-  End: 'fim',
 };
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -76,7 +61,7 @@ export interface PedidoDeTreino {
   progresso: Progresso;
   preferencias: Preferencias;
   sons: Sons;
-  aoSair(): void;
+  aoVoltar(): void;
 }
 
 export function ecraTreino({
@@ -85,8 +70,8 @@ export function ecraTreino({
   progresso,
   preferencias,
   sons,
-  aoSair,
-}: PedidoDeTreino): { elemento: HTMLElement; iniciar: () => void } {
+  aoVoltar,
+}: PedidoDeTreino): Ecra {
   const bot = new BotRepertorio(linhas, Math.random, (l) => progresso.frequencia(l.id));
   let treino = sortearTreino();
   let passagem = new PassagemEmCurso();
@@ -99,6 +84,9 @@ export function ecraTreino({
   /** A jogada da pista, para voltar a mostrar a seta quando voltares ao jogo. */
   let setaDaPista: string | null = null;
   let saiu = false;
+  let largarTeclado: () => void;
+  /** Se só há uma linha para treinar, a próxima é outra vez a mesma. */
+  const soUma = linhas().length === 1;
   /** Cancela o que estiver pendente (esperas e contas do motor) quando a situação muda. */
   let tarefa = new AbortController();
 
@@ -108,7 +96,7 @@ export function ecraTreino({
   const mensagemDoPassado = el('p', { className: 'mensagem', hidden: true });
   mensagemDoPassado.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
-  const detalhes = el('div', { className: 'pista', hidden: true });
+  const detalhes = el('div', { hidden: true });
   const jogadas = listaDeJogadas(irPara);
   const nivel = escolhaDeNivel(progresso);
   const desenho = barraDeDesenho(() => tabuleiro);
@@ -117,22 +105,19 @@ export function ecraTreino({
     el('button', { type: 'button', className, onclick }, texto);
   const botaoPista = botao('Pista', () => void mostrarPista());
   const botaoRepetir = botao('Repetir', repetir, 'principal');
-  const botaoProxima = botao('Próxima linha', novaLinha, 'principal');
+  const botaoProxima = botao(soUma ? 'Repetir a linha' : 'Próxima linha', novaLinha, 'principal');
   const botaoContinuar = botao('Continuar a partida', continuarPartida);
-  const botaoOutra = botao('Outra linha', novaLinha);
+  const botaoOutra = botao(soUma ? 'Recomeçar' : 'Outra linha', novaLinha);
   const botaoSom = el('button', { type: 'button', className: 'redondo', title: 'Som', onclick: trocarSom });
   botaoSom.setAttribute('aria-label', 'Som');
   const botaoTentar = botao('Tentar outra vez', () => void jogadaDoBot(), 'principal');
 
   const titulo = el('h1', {});
-  const voltar = el('button', { type: 'button', className: 'redondo', title: 'Início', onclick: () => void sair() });
-  voltar.setAttribute('aria-label', 'Voltar ao início');
-  voltar.append(icone('voltar'));
 
   const elemento = el(
     'main',
     { className: 'treino' },
-    el('header', {}, voltar, titulo, botaoSom),
+    el('header', {}, botaoVoltar(aoVoltar), titulo, botaoSom),
     el('div', { className: 'mensagens' }, mensagem, mensagemDoPassado),
     caixa,
     el(
@@ -206,9 +191,8 @@ export function ecraTreino({
     mensagemDoPassado.hidden = aRever === null;
     if (aRever === null) return;
     const { ultimo } = vista;
-    const numero = `${Math.ceil(aRever / 2)}${ultimo?.cor === 'pretas' ? '...' : '.'}`;
     mensagemDoPassado.replaceChildren(
-      el('span', {}, ultimo ? `A ver ${numero}${notacaoPortuguesa(ultimo.san)}.` : 'A ver a posição inicial.'),
+      el('span', {}, ultimo ? `A ver ${jogadaComNumero(aRever, ultimo.san)}.` : 'A ver a posição inicial.'),
       el('small', {}, 'É só para ver. Volta à última jogada para continuares.'),
     );
   }
@@ -329,29 +313,9 @@ export function ecraTreino({
     void guardarPassagem(true).then((p) => {
       if (p) resultado.textContent = resumo(p, progresso.estado(treino.linhaFeita.id) === 'sabida');
     });
-    const { variante, nome, jogadas: daLinha, oficial, fonte, fonteUrl, confianca } = treino.linhaFeita;
-    const url = ligacaoSegura(fonteUrl);
     sons.tocar('fim');
     dizer('Linha completa!', 'fim', resultado);
-    detalhes.replaceChildren(
-      el('p', {}, el('strong', {}, `${variante}: ${nome}`)),
-      el(
-        'p',
-        { className: 'nota' },
-        `${oficial ? `${oficial.eco} · ` : ''}${escreverJogadas(daLinha.map((j) => j.san))}`,
-      ),
-      confianca
-        ? el('p', { className: `confianca ${CONFIANCA[confianca].classe}` }, CONFIANCA[confianca].texto)
-        : '',
-      fonte
-        ? el(
-            'p',
-            { className: 'nota' },
-            'Fonte: ',
-            url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, fonte) : fonte,
-          )
-        : '',
-    );
+    detalhes.replaceChildren(detalhesDaLinha(treino.linhaFeita));
     detalhes.hidden = false;
   }
 
@@ -490,34 +454,27 @@ export function ecraTreino({
     }
   }
 
-  function aoTeclar(e: KeyboardEvent): void {
-    const passo = TECLAS[e.key];
-    if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;
-    e.preventDefault();
-    jogadas.andar(passo);
-  }
-
-  async function sair(): Promise<void> {
+  async function fechar(): Promise<void> {
     if (saiu) return;
     saiu = true;
-    document.removeEventListener('keydown', aoTeclar);
+    largarTeclado();
     tarefa.abort();
     // Dá tempo a gravar, para o início já mostrar as linhas a rever. Se o motor ainda estiver
     // a fazer contas, não ficas à espera: o erro é gravado quando ele acabar.
     await Promise.race([guardarPassagem(false), esperar(ESPERA_AO_SAIR_MS)]);
     tabuleiro.destruir();
-    aoSair();
   }
 
   return {
     elemento,
+    fechar,
     // O tabuleiro precisa de já estar na página para saber o seu tamanho.
     iniciar: () => {
       tabuleiro = new Tabuleiro(caixa, treino.linha.cor, {
         aoMover: (de, para) => void aoMover(de, para),
         aoDesenhar: (quantos) => desenho.contar(quantos),
       });
-      document.addEventListener('keydown', aoTeclar);
+      largarTeclado = ligarTeclado(jogadas);
       mostrarSom();
       obterMotor(); // Começa já a carregar, para a primeira avaliação ser rápida.
       comecar();

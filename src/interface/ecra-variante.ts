@@ -1,0 +1,83 @@
+import type { EstadoDaLinha, Progresso } from '../progresso/progresso.ts';
+import type { Variante } from '../repertorio/catalogo.ts';
+import type { Linha } from '../repertorio/tipos.ts';
+import { origemDaLinha } from '../treino/escolha.ts';
+import { botaoVoltar } from './botao-voltar.ts';
+import { jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
+import { el } from './dom.ts';
+import { miniTabuleiro } from './mini-tabuleiro.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
+
+const ESTADOS: Record<EstadoDaLinha, string> = { nova: 'Nova', 'a-treinar': 'A rever', sabida: 'Sabida' };
+
+/** O estado em texto e cor, para não depender só da cor. */
+export const etiquetaDoEstado = (estado: EstadoDaLinha): HTMLElement =>
+  el('span', { className: `estado ${estado}` }, ESTADOS[estado]);
+
+export interface PedidoDaVariante {
+  variante: Variante;
+  progresso: Progresso;
+  aoAbrir(pagina: Pagina): void;
+  aoVoltar(): void;
+}
+
+export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoDaVariante): Ecra {
+  const { nome, linhas } = variante;
+  const { abertura, cor } = linhas[0]!;
+
+  function botao(texto: string, linha: Linha, tipo: Pagina['tipo']): HTMLElement {
+    const abrir = () => aoAbrir({ tipo, origem: origemDaLinha(linha) });
+    const feito = el('button', { type: 'button', onclick: abrir }, texto);
+    feito.setAttribute('aria-label', `${texto}: ${linha.nome}`);
+    return feito;
+  }
+
+  const cartao = (linha: Linha) =>
+    el(
+      'li',
+      { className: 'item' },
+      miniTabuleiro(linha.final, cor),
+      el(
+        'div',
+        { className: 'texto' },
+        el('strong', {}, linha.nome),
+        etiquetaDoEstado(progresso.estado(linha.id)),
+        el('small', {}, jogadasDaLinha(linha)),
+      ),
+      el(
+        'div',
+        { className: 'botoes' },
+        botao('Ver', linha, 'linha'),
+        botao('Treinar', linha, 'treino'),
+      ),
+    );
+
+  return {
+    elemento: el(
+      'main',
+      { className: 'inicio largo' },
+      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, nome)),
+      el(
+        'section',
+        { className: 'cartao baixo' },
+        el('div', { className: 'resumo' }, ...resumoDaVariante(variante, progresso, `${abertura}, com as ${cor}`)),
+        el(
+          'button',
+          {
+            type: 'button',
+            className: 'principal largura',
+            onclick: () => aoAbrir({ tipo: 'treino', origem: { abertura, variante: nome } }),
+          },
+          linhas.length === 1 ? 'Treinar' : `Treinar as ${linhas.length} linhas`,
+        ),
+      ),
+      el(
+        'h2',
+        { className: 'grupo' },
+        linhas.length === 1 ? 'A linha' : 'As linhas',
+        el('small', {}, 'Uma linha fica sabida à segunda vez seguida sem erros nem pistas.'),
+      ),
+      el('ul', { className: 'itens' }, ...linhas.map(cartao)),
+    ),
+  };
+}

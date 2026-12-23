@@ -1,0 +1,105 @@
+import type { Progresso } from '../progresso/progresso.ts';
+import { Jogo } from '../regras/jogo.ts';
+import { jogadaComNumero } from '../regras/notacao.ts';
+import { ultimoNome } from '../repertorio/nomes.ts';
+import type { Repertorio } from '../repertorio/repertorio.ts';
+import type { JogadaDaLinha, Linha } from '../repertorio/tipos.ts';
+import { origemDaLinha } from '../treino/escolha.ts';
+import { botaoVoltar } from './botao-voltar.ts';
+import { detalhesDaLinha } from './detalhes-da-linha.ts';
+import { el } from './dom.ts';
+import { etiquetaDoEstado } from './ecra-variante.ts';
+import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
+import { Tabuleiro } from './tabuleiro.ts';
+
+export interface PedidoDaLinha {
+  linha: Linha;
+  /** O da abertura toda: a explicação de uma jogada pode estar escrita noutra linha. */
+  repertorio: Repertorio;
+  progresso: Progresso;
+  aoAbrir(pagina: Pagina): void;
+  aoVoltar(): void;
+}
+
+/** Ver uma linha jogada a jogada. Não conta para o progresso. */
+export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
+  const jogo = new Jogo();
+  for (const { san } of linha.jogadas) jogo.jogarSan(san);
+  const { historico, posicoes } = jogo;
+
+  const caixa = el('div', { className: 'tabuleiro' });
+  const titulo = el('h1', {});
+  const mensagem = el('p', { className: 'mensagem' });
+  mensagem.setAttribute('role', 'status');
+  const jogadas = listaDeJogadas(irPara, 'Última jogada');
+  let tabuleiro: Tabuleiro;
+  let largarTeclado: () => void;
+
+  const dicaDe = ({ chave, uci, dica }: JogadaDaLinha) =>
+    dica ?? repertorio.jogadasEm(chave).find((j) => j.uci === uci)?.dica;
+
+  function irPara(n: number): void {
+    tabuleiro.mostrar(jogo.vista(n));
+    jogadas.mostrar(historico, n, false);
+    titulo.textContent = linha.oficial
+      ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
+      : linha.abertura;
+
+    const jogada = linha.jogadas[n - 1];
+    const tua = jogada?.cor === linha.cor;
+    mensagem.className = `mensagem ${tua ? 'certo' : ''}`;
+    mensagem.replaceChildren(
+      el(
+        'span',
+        {},
+        jogada ? `${jogadaComNumero(n, jogada.san)}: ${tua ? 'jogas tu' : 'joga o adversário'}` : 'Posição inicial',
+      ),
+      el('small', {}, jogada ? (dicaDe(jogada) ?? '') : 'Usa as setas para veres a linha jogada a jogada.'),
+    );
+  }
+
+  return {
+    elemento: el(
+      'main',
+      { className: 'treino ver' },
+      el('header', {}, botaoVoltar(aoVoltar), titulo, etiquetaDoEstado(progresso.estado(linha.id))),
+      caixa,
+      el(
+        'div',
+        { className: 'painel' },
+        jogadas.lista,
+        jogadas.navegacao,
+        mensagem,
+        detalhesDaLinha(linha),
+        el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas.'),
+      ),
+      el(
+        'div',
+        { className: 'barra' },
+        el(
+          'div',
+          { className: 'botoes' },
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'principal',
+              onclick: () => aoAbrir({ tipo: 'treino', origem: origemDaLinha(linha) }),
+            },
+            'Treinar esta linha',
+          ),
+        ),
+      ),
+    ),
+    iniciar() {
+      tabuleiro = new Tabuleiro(caixa, linha.cor);
+      largarTeclado = ligarTeclado(jogadas);
+      irPara(0);
+    },
+    fechar() {
+      largarTeclado();
+      tabuleiro.destruir();
+    },
+  };
+}

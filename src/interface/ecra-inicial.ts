@@ -3,12 +3,13 @@ import { resumir } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import { pesquisar } from '../repertorio/pesquisa.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import { escolher, escolherRevisao, type Escolha, type Origem } from '../treino/escolha.ts';
+import { escolher, escolherRevisao, origemDaLinha, type Origem } from '../treino/escolha.ts';
 import { agruparVariantes } from '../treino/grupos.ts';
-import { barraDeProgresso, cartaoDaVariante, jogadasDaLinha, plural } from './cartoes.ts';
+import { barraDeProgresso, jogadasDaLinha, plural, resumoDaVariante } from './cartoes.ts';
 import { el } from './dom.ts';
 import { icone } from './icones.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
+import type { Pagina } from './navegacao.ts';
 import { perguntar } from './pergunta.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
@@ -28,8 +29,7 @@ export interface PedidoDoInicio {
   /** Vai sendo atualizada à medida que mexes. */
   vista: VistaDoInicio;
   aviso?: string | undefined;
-  aoEscolher(escolha: Escolha): void;
-  aoAbrirDefinicoes(): void;
+  aoAbrir(pagina: Pagina): void;
   /** Alguma coisa mudou: mostrar o início outra vez, com este aviso. */
   aoMudar(aviso: string): void;
 }
@@ -40,43 +40,48 @@ export function ecraInicial({
   ultimo,
   vista,
   aviso,
-  aoEscolher,
-  aoAbrirDefinicoes,
+  aoAbrir,
   aoMudar,
 }: PedidoDoInicio): HTMLElement {
   const definicoes = el(
     'button',
-    { type: 'button', className: 'redondo', title: 'Definições', onclick: aoAbrirDefinicoes },
+    { type: 'button', className: 'redondo', title: 'Definições', onclick: () => aoAbrir({ tipo: 'definicoes' }) },
     icone('definicoes'),
   );
   definicoes.setAttribute('aria-label', 'Definições');
 
   /** Botão que começa um treino. */
-  const treinar = (texto: string, escolha: Escolha, className = '') =>
-    el('button', { type: 'button', className, onclick: () => aoEscolher(escolha) }, texto);
-
-  const tudo = escolher({}, aberturas, progresso)!;
+  const treinar = (texto: string, origem: Origem, className = '', rever = false) =>
+    el(
+      'button',
+      { type: 'button', className, onclick: () => aoAbrir({ tipo: 'treino', origem, rever }) },
+      texto,
+    );
 
   function comecar(): HTMLElement {
     // Se a abertura tiver sido apagada entretanto, treina-se tudo.
     const anterior = ultimo && escolher(ultimo, aberturas, progresso);
-    const escolha = anterior ?? tudo;
+    const { titulo, origem } = anterior ?? escolher({}, aberturas, progresso)!;
     return el(
       'div',
       { className: 'comecar' },
       el(
         'button',
-        { type: 'button', className: 'principal continuar', onclick: () => aoEscolher(escolha) },
+        {
+          type: 'button',
+          className: 'principal continuar',
+          onclick: () => aoAbrir({ tipo: 'treino', origem }),
+        },
         icone('jogar'),
         el(
           'span',
           {},
           el('strong', {}, anterior ? 'Continuar treino' : 'Começar a treinar'),
-          el('small', {}, escolha.titulo),
+          el('small', {}, titulo),
         ),
       ),
       // Só aparece quando faz alguma coisa diferente do botão grande.
-      escolha.origem.abertura !== undefined && treinar('ou treinar tudo misturado', tudo, 'ligacao'),
+      origem.abertura !== undefined && treinar('ou treinar tudo misturado', {}, 'ligacao'),
     );
   }
 
@@ -113,7 +118,7 @@ export function ecraInicial({
 
   function resultado(linha: Linha): HTMLElement {
     const { abertura, variante, nome, cor, final } = linha;
-    const abrir = () => aoEscolher(escolher({ abertura, variante }, aberturas, progresso)!);
+    const abrir = () => aoAbrir({ tipo: 'linha', origem: origemDaLinha(linha) });
     return el(
       'button',
       { type: 'button', className: 'item', onclick: abrir },
@@ -166,8 +171,8 @@ export function ecraInicial({
         el(
           'div',
           { className: 'botoes' },
-          treinar('Treinar tudo', escolher({ abertura: nome }, aberturas, progresso)!),
-          revisao && treinar(`Rever ${revisao.linhas().length}`, revisao),
+          treinar('Treinar tudo', { abertura: nome }),
+          revisao && treinar(`Rever ${revisao.linhas().length}`, { abertura: nome }, '', true),
         ),
       ),
       ...grupos.flatMap(({ titulo, nota, variantes: doGrupo }) => [
@@ -177,8 +182,14 @@ export function ecraInicial({
           'div',
           { className: 'itens' },
           ...doGrupo.map((v) =>
-            cartaoDaVariante(v, progresso, () =>
-              aoEscolher(escolher({ abertura: nome, variante: v.nome }, aberturas, progresso)!),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'item',
+                onclick: () => aoAbrir({ tipo: 'variante', origem: { abertura: nome, variante: v.nome } }),
+              },
+              ...resumoDaVariante(v, progresso, v.nome),
             ),
           ),
         ),

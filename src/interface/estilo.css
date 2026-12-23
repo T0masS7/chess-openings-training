@@ -160,13 +160,28 @@ button.ligacao { justify-self: center; min-height: 44px; background: none; color
 }
 .item .texto { display: grid; flex: 1; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
 .item strong { line-height: 1.25; }
-.item small { color: var(--suave); font-size: 0.85rem; font-weight: 400; }
-.item small:empty { display: none; }
+.item small, .resumo small { color: var(--suave); font-size: 0.85rem; font-weight: 400; }
+.item small:empty, .resumo small:empty { display: none; }
 /* Só as duas primeiras linhas das jogadas: o resto vê-se ao abrir. */
 .item .texto > small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.item .progresso { display: flex; align-items: center; gap: 0.6rem; }
-.item progress { flex: 1; height: 8px; margin: 0; }
-.item .progresso small { flex: none; }
+.texto .progresso { display: flex; align-items: center; gap: 0.6rem; }
+.texto progress { flex: 1; height: 8px; margin: 0; }
+.texto .progresso small { flex: none; }
+
+ul.itens { padding: 0; list-style: none; }
+/* Os botões de cada linha vão para baixo do texto. */
+li.item { flex-wrap: wrap; align-content: space-between; }
+li.item .texto { flex: 1 1 10rem; align-self: flex-start; }
+li.item .botoes { flex: 1 0 100%; margin: 0; }
+.resumo { display: flex; align-items: center; gap: 0.8rem; }
+.resumo .texto { display: grid; flex: 1; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.largura { width: 100%; margin-top: 0.8rem; }
+
+/* O estado de uma linha: um ponto de cor e o nome. */
+.estado { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.estado::before { width: 0.7rem; height: 0.7rem; border: 2px solid var(--suave); border-radius: 50%; content: ''; }
+.estado.a-treinar::before { border-color: var(--principal); background: linear-gradient(90deg, var(--principal) 50%, transparent 50%); }
+.estado.sabida::before { border-color: var(--certo); background: var(--certo); }
 
 .mini {
   flex: none;
@@ -224,6 +239,10 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 }
 
 .tabuleiro { flex: none; aspect-ratio: 1; margin: 0 calc(-1 * var(--margem)); touch-action: none; }
+/* A ver uma linha, o texto fica por baixo do tabuleiro: assim nada salta de jogada para jogada. */
+.ver .tabuleiro { touch-action: pan-y; }
+.ver .estado { margin-right: 0.5rem; }
+.ver .mensagem { min-height: 7rem; align-content: start; }
 /* Coordenadas dentro das casas: números em cima à esquerda, letras em baixo à direita. */
 .tabuleiro.cg-wrap coords { font-size: 10px; font-weight: 700; line-height: 1.2; opacity: 1; }
 .tabuleiro.cg-wrap coords.ranks { top: 0; left: 3px; }
@@ -318,8 +337,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 
 .navegacao { display: flex; gap: 0.5rem; }
 .navegacao button { display: grid; flex: 1 1 0; place-items: center; min-height: 48px; padding: 0; background: var(--painel); box-shadow: var(--sombra); }
-/* Quando estás a ver uma jogada anterior, mostra o caminho de volta. */
-.navegacao.no-passado button:last-child { background: var(--principal); color: var(--sobre-principal); }
+/* Quando estás a ver uma jogada anterior, mostra o caminho de volta. A ver uma linha, o de seguir. */
+.treino:not(.ver) .no-passado button:last-child, .ver .no-passado button:nth-child(3) { background: var(--principal); color: var(--sobre-principal); }
 
 .botoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
 .botoes button { flex: 1 1 8rem; }

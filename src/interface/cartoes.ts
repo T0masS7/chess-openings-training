@@ -23,19 +23,17 @@ export function barraDeProgresso(sabidas: number, total: number): HTMLElement {
   return barra;
 }
 
-/** O que se sabe de uma variante sem a abrir: a posição, o nome, as jogadas e como estás. */
-export function cartaoDaVariante(variante: Variante, progresso: Progresso, aoTocar: () => void): HTMLElement {
+/** O que se sabe de uma variante sem abrir as linhas: a posição, as jogadas e como estás. */
+export function resumoDaVariante(variante: Variante, progresso: Progresso, titulo: string): HTMLElement[] {
   const { nome, linhas } = variante;
   const { total, sabidas } = resumir(linhas, progresso);
   const { posicao, sans, exemplo } = retratoDaVariante(variante);
-  return el(
-    'button',
-    { type: 'button', className: 'item', onclick: aoTocar },
+  return [
     miniTabuleiro(posicao, linhas[0]!.cor),
     el(
       'span',
       { className: 'texto' },
-      el('strong', {}, nome),
+      el('strong', {}, titulo),
       el('small', {}, juntar(codigosEco(linhas), `${exemplo ? 'ex.: ' : ''}${escreverJogadas(sans)}`)),
       el('small', {}, ERROS_DO_ADVERSARIO.get(nome) ?? frequencia(linhas)),
       el(
@@ -45,7 +43,7 @@ export function cartaoDaVariante(variante: Variante, progresso: Progresso, aoToc
         el('small', {}, sabidas === total ? 'sabes tudo' : `${sabidas} de ${total}`),
       ),
     ),
-  );
+  ];
 }
 
 /** Quantas vezes aparece a jogada que leva a esta variante. Vazio se não foi medida. */

@@ -5,7 +5,7 @@ import { resumir } from '../src/progresso/resumo.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 import { organizar } from '../src/repertorio/catalogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
-import { escolher, escolherRevisao } from '../src/treino/escolha.ts';
+import { encontrarVariante, escolher, escolherRevisao, origemDaLinha } from '../src/treino/escolha.ts';
 
 function emMemoria(inicial: Record<string, string> = {}): Armazem & { textos: Map<string, string> } {
   const textos = new Map(Object.entries(inicial));
@@ -29,6 +29,15 @@ describe('Preferencias', () => {
     const outra = new Preferencias(armazem);
     expect([outra.tema, outra.tabuleiro, outra.som]).toEqual(['claro', 'azul', true]);
     expect(outra.ultimo).toEqual({ abertura: 'Caro-Kann', variante: 'Avanço' });
+  });
+
+  it('lembra-se de uma linha só, mas nunca sem a variante', () => {
+    const ultimo = { abertura: 'Caro-Kann', variante: 'Advance Variation', linha: 'Caro-Kann/e2e4 c7c6' };
+    const armazem = emMemoria();
+    new Preferencias(armazem).ultimo = ultimo;
+    expect(new Preferencias(armazem).ultimo).toEqual(ultimo);
+    const semVariante = emMemoria({ [CHAVE]: '{"ultimo":{"abertura":"Caro-Kann","linha":"x"}}' });
+    expect(new Preferencias(semVariante).ultimo).toEqual({ abertura: 'Caro-Kann' });
   });
 
   it('não mexe no progresso', () => {
@@ -74,6 +83,23 @@ describe('o que treinar', () => {
     const variante = escolher({ abertura: 'Teste', variante: 'Um' }, aberturas, novo());
     expect(variante?.titulo).toBe('Teste: Um');
     expect(variante?.linhas()).toHaveLength(2);
+  });
+
+  it('treina só uma linha, e o "Continuar treino" volta a encontrá-la', () => {
+    for (const linha of aberturas[0]!.linhas) {
+      const escolha = escolher(origemDaLinha(linha), aberturas, novo())!;
+      expect(escolha.linhas()).toEqual([linha]);
+      expect(escolha.titulo).toBe(`${linha.variante}: ${linha.nome}`);
+      expect(escolher(escolha.origem, aberturas, novo())?.linhas()).toEqual([linha]);
+    }
+    const origem = { abertura: 'Teste', variante: 'Um', linha: 'Teste/a2a4' };
+    expect(escolher(origem, aberturas, novo())).toBeNull();
+  });
+
+  it('encontra a página de uma variante', () => {
+    expect(encontrarVariante({ abertura: 'Teste', variante: 'Dois' }, aberturas)?.linhas).toHaveLength(1);
+    expect(encontrarVariante({ abertura: 'Teste' }, aberturas)).toBeUndefined();
+    expect(encontrarVariante({}, aberturas)).toBeUndefined();
   });
 
   it('devolve null se a abertura já não existir', () => {

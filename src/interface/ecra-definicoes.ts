@@ -1,9 +1,9 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { aplicarAspeto } from './aspeto.ts';
+import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
-import { icone } from './icones.ts';
 import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
 import { painelProgresso } from './painel-progresso.ts';
 import type { CoresDoTabuleiro, Preferencias, Tema } from './preferencias.ts';
@@ -49,17 +49,10 @@ export function ecraDefinicoes({
   importar,
   aoSair,
 }: PedidoDeDefinicoes): HTMLElement {
-  const voltar = el(
-    'button',
-    { type: 'button', className: 'redondo', title: 'Início', onclick: () => aoSair() },
-    icone('voltar'),
-  );
-  voltar.setAttribute('aria-label', 'Voltar ao início');
-
   return el(
     'main',
     { className: 'inicio' },
-    el('header', {}, voltar, el('h1', {}, 'Definições')),
+    el('header', {}, botaoVoltar(() => aoSair()), el('h1', {}, 'Definições')),
     el(
       'section',
       { className: 'cartao' },

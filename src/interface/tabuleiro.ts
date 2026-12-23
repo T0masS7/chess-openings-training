@@ -31,30 +31,33 @@ export class Tabuleiro implements Desenhavel {
   #cg: ReturnType<typeof Chessground>;
   #cor: Cor;
   #elemento: HTMLElement;
-  #aoDesenhar: (quantos: number) => void;
+  #aoDesenhar: ((quantos: number) => void) | undefined;
   #cancelarPromocao: (() => void) | null = null;
   #modoDesenhar = false;
   #fen = '';
   corDoDesenho: CorDoDesenho = 'green';
 
-  constructor(elemento: HTMLElement, cor: Cor, { aoMover, aoDesenhar }: AvisosDoTabuleiro) {
+  /** Sem `avisos`, o tabuleiro é só para ver: não mexe, não desenha e deixa deslizar a página. */
+  constructor(elemento: HTMLElement, cor: Cor, avisos?: AvisosDoTabuleiro) {
     this.#cor = cor;
     this.#elemento = elemento;
-    this.#aoDesenhar = aoDesenhar;
+    this.#aoDesenhar = avisos?.aoDesenhar;
     this.#cg = Chessground(elemento, {
       orientation: corDoTabuleiro(cor),
       coordinates: true,
+      viewOnly: !avisos,
       animation: { duration: 200 },
       highlight: { lastMove: true, check: true },
-      movable: { free: false, showDests: true, events: { after: aoMover } },
+      movable: { free: false, showDests: true, events: { after: avisos?.aoMover } },
       premovable: { enabled: false },
       drawable: {
         enabled: true,
         visible: true,
         brushes: PINCEIS as unknown as DrawBrushes, // Junta-se às cores que já lá estão.
-        onChange: (desenhos) => aoDesenhar(desenhos.length),
+        onChange: (desenhos) => avisos?.aoDesenhar(desenhos.length),
       },
     });
+    if (!avisos) return;
     // Antes do chessground, para um dedo poder desenhar em vez de mexer as peças.
     for (const tipo of ['touchstart', 'mousedown'] as const) {
       elemento.addEventListener(tipo, (e) => this.#talvezDesenhar(e), { capture: true, passive: false });
@@ -75,7 +78,7 @@ export class Tabuleiro implements Desenhavel {
 
   limparDesenhos(): void {
     this.#cg.setShapes([]);
-    this.#aoDesenhar(0);
+    this.#aoDesenhar?.(0);
   }
 
   #talvezDesenhar(e: MouchEvent): void {
@@ -91,7 +94,7 @@ export class Tabuleiro implements Desenhavel {
     if (novo) novo.brush = corDoEvento(e, this.#modoDesenhar ? this.corDoDesenho : 'green');
   }
 
-  /** Muda o lado do utilizador (por exemplo, no "Surpreende-me"). */
+  /** Muda o lado do utilizador (por exemplo, com tudo misturado). */
   virar(cor: Cor): void {
     this.#cor = cor;
     this.#cg.set({ orientation: corDoTabuleiro(cor) });
@@ -114,7 +117,7 @@ export class Tabuleiro implements Desenhavel {
         ? { color: corDoTabuleiro(this.#cor), dests: destinos as Map<Key, Key[]> }
         : { color: undefined, dests: new Map() },
     });
-    this.#aoDesenhar(desenhos.length);
+    this.#aoDesenhar?.(desenhos.length);
   }
 
   /** Mostra as quatro peças por cima do tabuleiro. Devolve null se o utilizador desistir. */
