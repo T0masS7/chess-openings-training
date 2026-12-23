@@ -26,6 +26,8 @@ export interface PedidoDoInicio {
   progresso: Progresso;
   /** O último treino, para continuar. */
   ultimo: Origem | null;
+  /** O que diz o botão do treino de hoje. */
+  hoje: { titulo: string; nota: string };
   /** Vai sendo atualizada à medida que mexes. */
   vista: VistaDoInicio;
   aviso?: string | undefined;
@@ -38,6 +40,7 @@ export function ecraInicial({
   aberturas,
   progresso,
   ultimo,
+  hoje,
   vista,
   aviso,
   aoAbrir,
@@ -84,7 +87,8 @@ export function ecraInicial({
     return el(
       'div',
       { className: 'comecar' },
-      grande('jogar', anterior ? 'Continuar treino' : 'Começar a treinar', titulo, { tipo: 'treino', origem }, 'principal'),
+      grande('hoje', hoje.titulo, hoje.nota, { tipo: 'hoje' }, 'principal'),
+      grande('jogar', anterior ? 'Continuar treino' : 'Treinar à vontade', titulo, { tipo: 'treino', origem }),
       osMeusErros(),
       // Só aparece quando faz alguma coisa diferente do botão grande.
       origem.abertura !== undefined && treinar('ou treinar tudo misturado', {}, 'ligacao'),

@@ -523,3 +523,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .promocao button { position: relative; width: 21%; aspect-ratio: 1; padding: 0; background: var(--casa-clara); }
 .tabuleiro .promocao piece { position: absolute; inset: 6%; width: auto; height: auto; pointer-events: none; }
 .nota { margin: 0.4rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
+/* O treino de hoje */
+.passo { display: grid; gap: 0.25rem; }
+.passo small { color: var(--suave); font-size: 0.9rem; }
+.passo progress { height: 6px; margin: 0; }

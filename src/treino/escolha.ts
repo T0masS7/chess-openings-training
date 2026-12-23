@@ -49,9 +49,7 @@ export function escolher(
   if (!variante) return null;
   if (origem.linha !== undefined) {
     const linha = variante.linhas.find((l) => l.id === origem.linha);
-    return linha
-      ? { titulo: `${variante.nome}: ${linha.nome}`, linhas: () => [linha], origem: origemDaLinha(linha) }
-      : null;
+    return linha ? soEsta(linha) : null;
   }
   return {
     titulo: `${nome}: ${variante.nome}`,
@@ -65,6 +63,13 @@ export const origemDaLinha = ({ abertura, variante, id }: Linha): Required<Orige
   abertura,
   variante,
   linha: id,
+});
+
+/** Treinar só uma linha. */
+export const soEsta = (linha: Linha): Escolha => ({
+  titulo: `${linha.variante}: ${linha.nome}`,
+  linhas: () => [linha],
+  origem: origemDaLinha(linha),
 });
 
 /** As linhas de uma abertura que já treinaste e ainda não sabes. Null se não houver. */

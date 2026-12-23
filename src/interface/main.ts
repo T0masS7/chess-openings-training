@@ -8,11 +8,13 @@ import {
   type Abertura,
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
-import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
+import { encontrarVariante, escolher, escolherRevisao, soEsta, type Origem } from '../treino/escolha.ts';
+import { descreverHoje, diaDeHoje, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
+import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraTreino } from './ecra-treino.ts';
@@ -37,6 +39,8 @@ try {
   const vista: VistaDoInicio = { pesquisa: '' };
   /** Para mostrar da próxima vez que o início aparecer. */
   let aviso: string | undefined;
+  /** O treino de hoje, enquanto a app estiver aberta: se saíres a meio, continuas onde ias. */
+  let hoje: SessaoDeHoje | null = null;
 
   const importar: PedidoDeImportacao = {
     reservados: new Set(daApp.map((a) => a.nome)),
@@ -76,6 +80,7 @@ try {
 
   function paginaPedida({ tipo, origem = {}, rever }: Pagina, aberturas: readonly Abertura[]): Ecra | null {
     if (tipo === 'treino') return treino(origem, rever ?? false, aberturas);
+    if (tipo === 'hoje') return treinarHoje(aberturas);
     if (tipo === 'erros') return osMeusErros(aberturas);
     if (tipo === 'definicoes') return definicoes(aberturas);
     const variante = encontrarVariante(origem, aberturas);
@@ -92,6 +97,7 @@ try {
       aberturas,
       progresso,
       ultimo: preferencias.ultimo,
+      hoje: oQueHaHoje(aberturas),
       vista,
       aviso,
       aoAbrir,
@@ -125,12 +131,51 @@ try {
     aoVoltar();
   }
 
+  // ---------- Os meus erros e o treino de hoje ----------
+
   function osMeusErros(aberturas: readonly Abertura[]): Ecra | null {
     const erros = progresso.errosPorRever().slice(0, ERROS_DE_CADA_VEZ);
     if (erros.length === 0) return null;
     sons.acordar();
     const repertorios = repertoriosPorAbertura(aberturas);
     return ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar: aoSair });
+  }
+
+  /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda existirem. */
+  function aMeio(aberturas: readonly Abertura[]): SessaoDeHoje | null {
+    if (!hoje || hoje.acabou || hoje.dia !== diaDeHoje()) return null;
+    const existe = (nome: string) => aberturas.some((a) => a.nome === nome);
+    return hoje.passos.every((p) => p.tipo === 'erro' || existe(p.linha.abertura)) ? hoje : null;
+  }
+
+  function oQueHaHoje(aberturas: readonly Abertura[]): { titulo: string; nota: string } {
+    const sessao = aMeio(aberturas);
+    if (sessao && sessao.feitos > 0) {
+      return { titulo: 'Continuar o treino de hoje', nota: `Vais em ${sessao.feitos} de ${sessao.passos.length}.` };
+    }
+    if (preferencias.hojeFeito === diaDeHoje()) {
+      return { titulo: 'Treino de hoje feito', nota: 'Se quiseres, podes fazer outro.' };
+    }
+    const passos = treinoDeHoje(aberturas, progresso);
+    return { titulo: 'Treino de hoje', nota: `Cerca de ${minutosDeHoje(passos)} minutos: ${descreverHoje(passos)}.` };
+  }
+
+  function treinarHoje(aberturas: readonly Abertura[]): Ecra {
+    const sessao = (hoje = aMeio(aberturas) ?? new SessaoDeHoje(treinoDeHoje(aberturas, progresso), progresso));
+    const repertorios = repertoriosPorAbertura(aberturas);
+    const comum = { repertorios, progresso, sons, aoVoltar };
+    sons.acordar();
+    return ecraHoje({
+      sessao,
+      criarPasso: (passo, faixa) =>
+        passo.tipo === 'erro'
+          ? ecraErros({ ...comum, erros: [passo.erro], passo: faixa, aoAcabar: aoSair })
+          : ecraTreino({ ...comum, escolha: soEsta(passo.linha), preferencias, passo: faixa }),
+      aoAcabar: () => {
+        preferencias.hojeFeito = sessao.dia;
+      },
+      aoVoltar,
+    });
   }
 
   comecar();

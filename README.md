@@ -4,6 +4,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
+- **Treino de hoje**: cerca de 10 minutos com linhas para rever, uma ou duas novas e alguns dos teus erros. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
 - **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta todas as aberturas. O bot responde com linhas do repertório.
 - Cada abertura tem um separador com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.

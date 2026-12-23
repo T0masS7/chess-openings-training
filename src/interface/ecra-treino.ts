@@ -27,6 +27,7 @@ import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
+import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
@@ -66,6 +67,8 @@ export interface PedidoDeTreino {
   progresso: Progresso;
   preferencias: Preferencias;
   sons: Sons;
+  /** Só quando faz parte do treino de hoje. */
+  passo?: Passo | undefined;
   aoVoltar(): void;
 }
 
@@ -75,6 +78,7 @@ export function ecraTreino({
   progresso,
   preferencias,
   sons,
+  passo,
   aoVoltar,
 }: PedidoDeTreino): Ecra {
   const bot = new BotRepertorio(linhas, Math.random, (l) => progresso.frequencia(l.id));
@@ -118,7 +122,9 @@ export function ecraTreino({
     el('button', { type: 'button', className, onclick }, texto);
   const botaoPista = botao('Pista', () => void mostrarPista());
   const botaoRepetir = botao('Repetir', repetir, 'principal');
-  const botaoProxima = botao(soUma ? 'Repetir a linha' : 'Próxima linha', novaLinha, 'principal');
+  const botaoProxima = passo
+    ? botao(passo.ultimo ? 'Acabar' : 'Seguinte', passo.seguinte, 'principal')
+    : botao(soUma ? 'Repetir a linha' : 'Próxima linha', novaLinha, 'principal');
   const botaoContinuar = botao('Continuar a partida', continuarPartida);
   const botaoOutra = botao(soUma ? 'Recomeçar' : 'Outra linha', novaLinha);
   const botaoSom = el('button', { type: 'button', className: 'redondo', title: 'Som', onclick: trocarSom });
@@ -131,7 +137,7 @@ export function ecraTreino({
     'main',
     { className: 'treino' },
     el('header', {}, botaoVoltar(aoVoltar), titulo, botaoSom),
-    el('div', { className: 'mensagens' }, mensagem, mensagemDoPassado),
+    el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem, mensagemDoPassado),
     el('div', { className: 'mesa' }, caixa, vantagem.barra),
     el(
       'div',
@@ -266,7 +272,8 @@ export function ecraTreino({
     botaoPista.disabled = estado !== 'vez-do-utilizador';
     botaoRepetir.hidden = estado !== 'desvio';
     botaoProxima.hidden = !acabou;
-    botaoContinuar.hidden = estado !== 'fim-da-linha' || jogo.fim !== null;
+    // No treino de hoje, não: uma partida inteira não cabe em 10 minutos.
+    botaoContinuar.hidden = estado !== 'fim-da-linha' || jogo.fim !== null || passo !== undefined;
     botaoOutra.hidden = acabou;
     botaoTentar.hidden = true;
     nivel.hidden = estado === 'acabou' || (!partida && botaoContinuar.hidden);
@@ -345,9 +352,9 @@ export function ecraTreino({
         dizer(
           `Fora do repertório: ${notacaoPortuguesa(lance.san)} é uma boa jogada, mas não é a da linha.`,
           'fora',
-          el('small', {}, 'Repete para treinares a linha, ou continua a partida a partir daqui.'),
+          el('small', {}, `Repete para treinares a linha${passo ? '' : ', ou continua a partida a partir daqui'}.`),
         );
-        botaoContinuar.hidden = treino.jogo.fim !== null;
+        botaoContinuar.hidden = treino.jogo.fim !== null || passo !== undefined;
         nivel.hidden = botaoContinuar.hidden;
       }
     } catch {

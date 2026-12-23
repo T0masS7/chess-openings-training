@@ -15,6 +15,7 @@ import { el } from './dom.ts';
 import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
+import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
@@ -24,13 +25,15 @@ export interface PedidoDosErros {
   repertorios: ReadonlyMap<string, Repertorio>;
   progresso: Progresso;
   sons: Sons;
+  /** Só quando faz parte do treino de hoje. */
+  passo?: Passo | undefined;
   aoVoltar(): void;
   /** Já não há mais posições. Recebe o resultado, para mostrar no início. */
   aoAcabar(resultado: string): void;
 }
 
 /** "Encontra melhor": volta às posições das partidas em que erraste. */
-export function ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar }: PedidoDosErros): Ecra {
+export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar, aoAcabar }: PedidoDosErros): Ecra {
   const porVer = [...erros];
   const total = erros.length;
   let vistos = 0;
@@ -59,7 +62,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAca
     'main',
     { className: 'treino' },
     el('header', {}, botaoVoltar(aoVoltar), titulo, el('span', { className: 'redondo' })),
-    el('div', { className: 'mensagens' }, mensagem),
+    el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
     el('div', { className: 'painel' }, el('div', { className: 'faixa' }, efeito), pista),
     el('div', { className: 'barra' }, el('div', { className: 'botoes' }, botaoTentar, botaoPista, botaoSeguinte)),
@@ -99,7 +102,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAca
     novaTarefa();
     limparPista();
     efeito.replaceChildren();
-    titulo.textContent = total === 1 ? 'Encontra melhor' : `Encontra melhor (${vistos} de ${total})`;
+    titulo.textContent = passo || total === 1 ? 'Encontra melhor' : `Encontra melhor (${vistos} de ${total})`;
     tabuleiro.virar(exercicio.cor);
     perguntar();
   }
@@ -133,6 +136,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAca
   }
 
   function seguinte(): void {
+    if (passo) return passo.seguinte();
     if (abrirProxima()) return comecar();
     const { aprendidos, total: guardados } = progresso.errosGuardados;
     aoAcabar(`Reviste ${total === 1 ? '1 erro' : `${total} erros`} e acertaste ${certos} à primeira. Já aprendeste ${aprendidos} de ${guardados}.`);
@@ -206,7 +210,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAca
     sons.tocar('fim');
     dizer(`Isso mesmo! ${notacaoPortuguesa(lance.san)} é uma boa jogada.`, 'certo', nota);
     limparPista();
-    botaoSeguinte.textContent = porVer.length === 0 ? 'Acabar' : 'Seguinte';
+    botaoSeguinte.textContent = passo?.ultimo || (!passo && porVer.length === 0) ? 'Acabar' : 'Seguinte';
     botaoSeguinte.hidden = false;
     void explicarOErro(sinal);
   }

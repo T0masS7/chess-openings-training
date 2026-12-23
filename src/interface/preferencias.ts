@@ -18,6 +18,8 @@ interface Dados {
   /** A barra de vantagem ao lado do tabuleiro. */
   barra: boolean;
   ultimo: Origem | null;
+  /** O último dia em que acabaste o treino de hoje, ou vazio. */
+  hojeFeito: string;
 }
 
 const CHAVE = 'treino-de-aberturas.preferencias';
@@ -67,6 +69,13 @@ export class Preferencias {
     this.#mudar({ ultimo });
   }
 
+  get hojeFeito(): string {
+    return this.#dados.hojeFeito;
+  }
+  set hojeFeito(hojeFeito: string) {
+    this.#mudar({ hojeFeito });
+  }
+
   #mudar(mudanca: Partial<Dados>): void {
     this.#dados = { ...this.#dados, ...mudanca };
     try {
@@ -92,6 +101,7 @@ function ler(armazem: Armazem): Dados {
     som: bruto['som'] === true,
     barra: bruto['barra'] !== false,
     ultimo: lerOrigem(bruto['ultimo']),
+    hojeFeito: typeof bruto['hojeFeito'] === 'string' ? bruto['hojeFeito'] : '',
   };
 }
 
