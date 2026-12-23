@@ -1,0 +1,146 @@
+{
+ "app": "treino-de-aberturas",
+ "versao": 1,
+ "nivel": 1,
+ "elo": 450,
+ "linhas": {
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c6c5 c1e3 c5d4 f3d4 g8e7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g2g4 f5e4 f2f3 e4g6 h2h4 h7h5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 f1b5 c8d7 b5d7 b8d7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 f1d3 f5d3 d1d3 e7e6 b1c3 d8b6 g1e2 g8e7 e1g1 b6a6": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 f1d3 b8c6 g1f3 c8g4": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 f8d6 f4g3 d6g3 h2g3": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 g8f6 c1f4 g7g6 e2e3 f8g7 g1f3 e8g8 f1e2 d7d6 h2h3 c7c5 c2c3 b7b6 e1g1 c8b7 b1d2 b8d7 a2a4": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 e7e6 c1f4 f8b4 c2c3 b4d6 f4d6 c7d6 e2e4": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 c7c5 c2c3 b8c6 g1f3 f8d6 f4g3 e8g8 f1d3 d8e7 f3e5": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Sistema London/d2d4 g8f6 c1f4 g7g6 e2e3 f8g7 g1f3 d7d5 h2h3 e8g8 f1e2 c7c5 c2c3": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  },
+  "Slav Defense/d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5 e2e3 e7e6 f1c4 f8b4 e1g1 e8g8": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Slav Defense/d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 e2e3 c8f5 c4d5 c6d5 d1b3 d8c7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Slav Defense/d2d4 d7d5 c2c4 c7c6 c4c5 e7e5 d4e5 f8c5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Slav Defense/d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5 f3e5 b8d7 e5c4 d7b6": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Slav Defense/d2d4 d7d5 c2c4 c7c6 c4d5 c6d5 b1c3 g8f6 g1f3 b8c6 c1f4 c8f5 e2e3 e7e6": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  },
+  "French Defense/e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3 b8c6 g1f3 c8d7": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 1,
+   "dificuldade": 0.3
+  }
+ },
+ "importadas": [
+  {
+   "nome": "A minha",
+   "pgn": "[Event \"A minha\"]\n[ChapterName \"Italiana\"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 *\n",
+   "cor": "brancas"
+  },
+  {
+   "nome": "French Defense",
+   "pgn": "[Event \"French Defense\"]\n[ChapterName \"Avanço\"]\n\n1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Bd7 *\n",
+   "cor": "pretas"
+  }
+ ],
+ "errosDasPartidas": [
+  {
+   "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+   "jogada": "e8e7",
+   "seguidos": 1,
+   "volta": 1797984000000
+  },
+  {
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+   "jogada": "g8f6",
+   "seguidos": 0,
+   "volta": 1797724800000
+  }
+ ]
+}
