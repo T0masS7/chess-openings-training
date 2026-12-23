@@ -1,0 +1,72 @@
+/** Formato do que fica guardado e do ficheiro exportado. */
+
+export const VERSAO = 1;
+const APP = 'treino-de-aberturas';
+const MAX_LINHAS = 5000;
+
+export interface RegistoDaLinha {
+  /** Quantas vezes chegaste ao fim. */
+  vezes: number;
+  /** Jogadas erradas, somadas de todas as passagens. */
+  erros: number;
+  /** Passagens em que pediste pista. */
+  ajudas: number;
+  /** Passagens seguidas sem erros nem pistas. */
+  seguidas: number;
+  /** De 0 (sabes de cor) a 1 (erras sempre). */
+  dificuldade: number;
+}
+
+export interface Dados {
+  nivel: number;
+  linhas: Map<string, RegistoDaLinha>;
+}
+
+export const dadosVazios = (): Dados => ({ nivel: 1, linhas: new Map() });
+
+export function escreverDados(dados: Dados): string {
+  const { nivel, linhas } = dados;
+  return JSON.stringify({ app: APP, versao: VERSAO, nivel, linhas: Object.fromEntries(linhas) }, null, 1);
+}
+
+/** Lê e confirma tudo antes de aceitar. Lança um erro com uma explicação simples. */
+export function lerDados(texto: string): Dados {
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(texto);
+  } catch {
+    throw new Error('O ficheiro não é um JSON válido.');
+  }
+  if (!eObjeto(bruto) || bruto['app'] !== APP) throw new Error('Este ficheiro não é desta app.');
+  if (bruto['versao'] !== VERSAO) throw new Error('Este ficheiro é de outra versão da app.');
+  if (!eObjeto(bruto['linhas'])) throw new Error('O ficheiro não tem o progresso das linhas.');
+
+  const entradas = Object.entries(bruto['linhas']);
+  if (entradas.length > MAX_LINHAS) throw new Error('O ficheiro tem linhas a mais.');
+  const nivel = numero(bruto['nivel'], 'nivel', 5);
+  return {
+    nivel: Math.max(1, Math.round(nivel)),
+    linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
+  };
+}
+
+function lerRegisto(id: string, bruto: unknown): RegistoDaLinha {
+  if (!eObjeto(bruto)) throw new Error(`O registo de "${id.slice(0, 60)}" está estragado.`);
+  return {
+    vezes: numero(bruto['vezes'], 'vezes'),
+    erros: numero(bruto['erros'], 'erros'),
+    ajudas: numero(bruto['ajudas'], 'ajudas'),
+    seguidas: numero(bruto['seguidas'], 'seguidas'),
+    dificuldade: numero(bruto['dificuldade'], 'dificuldade', 1),
+  };
+}
+
+function numero(valor: unknown, campo: string, maximo = 1e6): number {
+  if (typeof valor !== 'number' || !(valor >= 0 && valor <= maximo)) {
+    throw new Error(`O campo "${campo}" tem um valor inválido.`);
+  }
+  return valor;
+}
+
+const eObjeto = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);

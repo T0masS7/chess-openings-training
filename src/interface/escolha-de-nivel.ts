@@ -13,12 +13,16 @@ export function escolhaDeNivel(definicoes: Definicoes): HTMLElement {
 
   function escolher(numero: number): void {
     definicoes.nivel = numero;
+    mostrar(numero);
+  }
+
+  function mostrar(numero: number): void {
     const nivel = nivelNumero(numero);
     nome.textContent = `Nível ${nivel.numero}: ${nivel.nome}`;
     botoes.forEach((b, i) => b.setAttribute('aria-pressed', String(NIVEIS[i] === nivel)));
   }
 
-  escolher(definicoes.nivel);
+  mostrar(definicoes.nivel);
   const grupo = el('div', { className: 'nivel' }, el('div', { className: 'numeros' }, ...botoes), nome);
   grupo.setAttribute('role', 'group');
   grupo.setAttribute('aria-label', 'Nível do bot');

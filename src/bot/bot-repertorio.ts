@@ -6,22 +6,34 @@ export type Aleatorio = () => number;
 export class BotRepertorio {
   #linhas: readonly Linha[];
   #aleatorio: Aleatorio;
+  #frequencia: (linha: Linha) => number;
   #porJogar: Linha[] = [];
   #ultima?: Linha;
 
-  constructor(linhas: readonly Linha[], aleatorio: Aleatorio = Math.random) {
+  /** `frequencia` diz quantas vezes cada linha entra numa ronda (pelo menos uma). */
+  constructor(
+    linhas: readonly Linha[],
+    aleatorio: Aleatorio = Math.random,
+    frequencia: (linha: Linha) => number = () => 1,
+  ) {
     if (linhas.length === 0) throw new Error('O bot precisa de pelo menos uma linha.');
     this.#linhas = linhas;
     this.#aleatorio = aleatorio;
+    this.#frequencia = frequencia;
   }
 
-  /** Baralha as linhas e só repete depois de saírem todas. */
+  /** Em cada ronda saem todas as linhas; as mais frequentes saem mais do que uma vez. */
   proximaLinha(): Linha {
-    if (this.#porJogar.length === 0) this.#porJogar = [...this.#linhas];
-    let candidatas = this.#porJogar.filter((l) => l !== this.#ultima);
-    if (candidatas.length === 0) candidatas = this.#porJogar;
-    const escolhida = this.#sortear(candidatas);
-    this.#porJogar = this.#porJogar.filter((l) => l !== escolhida);
+    const semRepetir = () => this.#porJogar.filter((l) => l !== this.#ultima);
+    // Se só sobrar a que acabou de sair, começa outra ronda em vez de a repetir.
+    if (semRepetir().length === 0) {
+      this.#porJogar = this.#linhas.flatMap((l) =>
+        Array<Linha>(Math.max(1, this.#frequencia(l))).fill(l),
+      );
+    }
+    const candidatas = semRepetir();
+    const escolhida = this.#sortear(candidatas.length > 0 ? candidatas : this.#porJogar);
+    this.#porJogar.splice(this.#porJogar.indexOf(escolhida), 1);
     this.#ultima = escolhida;
     return escolhida;
   }

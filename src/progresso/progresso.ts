@@ -1,0 +1,138 @@
+import {
+  dadosVazios,
+  escreverDados,
+  lerDados,
+  type Dados,
+  type RegistoDaLinha,
+} from './dados.ts';
+
+/** Onde se guarda o texto: o localStorage na app, memória nos testes. */
+export interface Armazem {
+  ler(chave: string): string | null;
+  gravar(chave: string, texto: string): void;
+}
+
+/** O que aconteceu numa passagem por uma linha. */
+export interface Passagem {
+  erros: number;
+  comAjuda: boolean;
+  completa: boolean;
+}
+
+export type EstadoDaLinha = 'nova' | 'a-treinar' | 'sabida';
+
+const CHAVE = 'treino-de-aberturas';
+const CHAVE_ESTRAGADO = `${CHAVE}.estragado`;
+/** Passagens limpas seguidas para dar uma linha como sabida. */
+const SEGUIDAS_PARA_SABER = 2;
+/** Quanto pesa a última passagem na dificuldade. */
+const PESO_DA_ULTIMA = 0.4;
+
+const REGISTO_NOVO: RegistoDaLinha = { vezes: 0, erros: 0, ajudas: 0, seguidas: 0, dificuldade: 0.5 };
+
+/** O progresso deste aparelho. Grava sozinho a cada mudança. */
+export class Progresso {
+  /** Preenchido quando algo correu mal ao ler ou gravar, para mostrar no ecrã. */
+  aviso: string | null = null;
+  #armazem: Armazem;
+  #dados: Dados;
+  /** Falso se a última gravação falhou: aí, o que está em memória é o mais recente. */
+  #gravou = true;
+
+  constructor(armazem: Armazem) {
+    this.#armazem = armazem;
+    this.#dados = this.#ler();
+  }
+
+  get nivel(): number {
+    return this.#dados.nivel;
+  }
+
+  set nivel(nivel: number) {
+    this.#mudar((dados) => (dados.nivel = nivel));
+  }
+
+  registar(id: string, passagem: Passagem): void {
+    // Uma passagem deixada a meio sem erros não diz nada sobre a linha.
+    if (!passagem.completa && passagem.erros === 0) return;
+    this.#mudar(({ linhas }) => {
+      const antes = linhas.get(id) ?? REGISTO_NOVO;
+      const custo = passagem.erros > 0 ? 1 : passagem.comAjuda ? 0.5 : 0;
+      linhas.set(id, {
+        vezes: antes.vezes + (passagem.completa ? 1 : 0),
+        erros: antes.erros + passagem.erros,
+        ajudas: antes.ajudas + (passagem.comAjuda ? 1 : 0),
+        seguidas: custo === 0 ? antes.seguidas + 1 : 0,
+        dificuldade: antes.dificuldade * (1 - PESO_DA_ULTIMA) + custo * PESO_DA_ULTIMA,
+      });
+    });
+  }
+
+  registo(id: string): RegistoDaLinha {
+    return this.#dados.linhas.get(id) ?? REGISTO_NOVO;
+  }
+
+  estado(id: string): EstadoDaLinha {
+    if (!this.#dados.linhas.has(id)) return 'nova';
+    return this.registo(id).seguidas >= SEGUIDAS_PARA_SABER ? 'sabida' : 'a-treinar';
+  }
+
+  /** Quantas vezes a linha entra em cada ronda: as difíceis mais, mas nenhuma desaparece. */
+  frequencia(id: string): number {
+    const { dificuldade } = this.registo(id);
+    return dificuldade < 0.35 ? 1 : dificuldade < 0.65 ? 2 : 3;
+  }
+
+  exportar(): string {
+    return escreverDados(this.#dados);
+  }
+
+  /** Substitui tudo. Se o texto for inválido lança um erro e não mexe em nada. */
+  importar(texto: string): void {
+    const novos = lerDados(texto);
+    this.#dados = novos;
+    this.#gravar();
+  }
+
+  get linhasTreinadas(): number {
+    return this.#dados.linhas.size;
+  }
+
+  #mudar(mudanca: (dados: Dados) => void): void {
+    // Relê primeiro, para não apagar o que outra janela aberta tenha gravado.
+    if (this.#gravou) this.#dados = this.#ler(this.#dados);
+    mudanca(this.#dados);
+    this.#gravar();
+  }
+
+  #ler(seNaoHouver = dadosVazios()): Dados {
+    let texto: string | null = null;
+    try {
+      texto = this.#armazem.ler(CHAVE);
+      return texto === null ? seNaoHouver : lerDados(texto);
+    } catch {
+      this.aviso = 'O progresso guardado estava estragado. Comecei de novo e guardei uma cópia do antigo.';
+      try {
+        if (texto !== null) this.#armazem.gravar(CHAVE_ESTRAGADO, texto);
+      } catch {
+        // Sem espaço para a cópia: não há mais nada a fazer.
+      }
+      return seNaoHouver;
+    }
+  }
+
+  #gravar(): void {
+    try {
+      this.#armazem.gravar(CHAVE, escreverDados(this.#dados));
+      this.#gravou = true;
+    } catch {
+      this.#gravou = false;
+      this.aviso = 'O navegador não deixou guardar o progresso. Exporta-o antes de fechares a app.';
+    }
+  }
+}
+
+export const armazemDoNavegador: Armazem = {
+  ler: (chave) => localStorage.getItem(chave),
+  gravar: (chave, texto) => localStorage.setItem(chave, texto),
+};

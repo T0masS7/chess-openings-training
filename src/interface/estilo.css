@@ -151,6 +151,20 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
   .painel { margin-top: 0; }
 }
 
+/* Caixa de pergunta */
+.pergunta {
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 1.2rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--painel);
+  color: var(--texto);
+}
+.pergunta::backdrop { background: rgb(0 0 0 / 0.6); }
+.pergunta p { margin: 0; white-space: pre-line; }
+.aviso { margin: 1rem 0 0; padding: 0.8rem 1rem; border-left: 4px solid var(--desvio); border-radius: 8px; background: var(--painel); }
+.aviso.bom { border-color: var(--certo); }
+
 /* Nível do bot */
 .nivel { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
 .nivel .numeros { display: flex; gap: 0.4rem; }
@@ -172,3 +186,4 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 }
 .promocao button { position: relative; width: 21%; aspect-ratio: 1; padding: 0; background: #f0d9b5; }
 .tabuleiro .promocao piece { position: absolute; inset: 6%; width: auto; height: auto; pointer-events: none; }
+.nota { margin: 0.4rem 0 0; color: var(--suave); font-size: 0.85rem; }

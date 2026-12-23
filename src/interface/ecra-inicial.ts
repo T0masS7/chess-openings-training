@@ -1,8 +1,9 @@
 import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import type { Definicoes } from './definicoes.ts';
 import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
+import { painelProgresso } from './painel-progresso.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 
@@ -12,19 +13,28 @@ export interface Escolha {
   linhas: readonly Linha[];
 }
 
-const contar = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
 
 export function ecraInicial(
   aberturas: readonly Abertura[],
-  definicoes: Definicoes,
+  progresso: Progresso,
   aoEscolher: (escolha: Escolha) => void,
+  aoMudar: (aviso: string) => void,
+  aviso?: string,
 ): HTMLElement {
+  const todas = aberturas.flatMap((a) => a.linhas);
+
+  function contar(linhas: readonly Linha[]): string {
+    const sabidas = linhas.filter((l) => progresso.estado(l.id) === 'sabida').length;
+    const total = linhas.length === 1 ? '1 linha' : `${linhas.length} linhas`;
+    return sabidas === 0 ? total : `${total}, sabes ${sabidas}`;
+  }
+
   const botao = (nome: string, titulo: string, linhas: readonly Linha[], classe = 'variante') =>
     el(
       'button',
       { className: classe, type: 'button', onclick: () => aoEscolher({ titulo, linhas }) },
       el('span', {}, nome),
-      el('small', {}, contar(linhas.length)),
+      el('small', {}, contar(linhas)),
     );
 
   return el(
@@ -32,12 +42,9 @@ export function ecraInicial(
     { className: 'inicio' },
     el('h1', {}, 'Treino de Aberturas'),
     el('p', { className: 'subtitulo' }, 'Escolhe o que queres treinar.'),
-    botao(
-      'Surpreende-me',
-      'Surpreende-me',
-      aberturas.flatMap((a) => a.linhas),
-      'variante principal',
-    ),
+    aviso && el('p', { className: 'aviso bom' }, aviso),
+    progresso.aviso && el('p', { className: 'aviso' }, progresso.aviso),
+    botao('Surpreende-me', 'Surpreende-me', todas, 'variante principal'),
     ...aberturas.map((abertura) =>
       el(
         'section',
@@ -54,8 +61,9 @@ export function ecraInicial(
       { className: 'abertura' },
       el('h2', {}, 'Força do bot'),
       el('p', { className: 'lado' }, 'Para quando continuas a partida depois da linha.'),
-      escolhaDeNivel(definicoes),
+      escolhaDeNivel(progresso),
     ),
+    painelProgresso(progresso, todas, aoMudar),
     el(
       'footer',
       {},

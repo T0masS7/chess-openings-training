@@ -1,6 +1,8 @@
 import { BotFraco } from '../bot/bot-fraco.ts';
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import { nivelNumero } from '../bot/niveis.ts';
+import { PassagemEmCurso } from '../progresso/passagem.ts';
+import type { Passagem, Progresso } from '../progresso/progresso.ts';
 import type { FimDeJogo, Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -8,7 +10,6 @@ import { julgarDesvio } from '../treino/juiz.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
-import type { Definicoes } from './definicoes.ts';
 import { el, ligacaoSegura } from './dom.ts';
 import type { Escolha } from './ecra-inicial.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
@@ -36,14 +37,23 @@ const gravidade = (jogada: string, perda: number): string =>
       ? `Erro: ${jogada} piora bastante a tua posição.`
       : `Erro grave: ${jogada} piora muito a tua posição.`;
 
+const resumo = ({ erros, comAjuda }: Passagem, sabida: boolean): string => {
+  if (erros > 0) return `Com ${erros} ${erros === 1 ? 'erro' : 'erros'}. Vai aparecer mais vezes.`;
+  if (comAjuda) return 'Sem erros, mas com pistas.';
+  return sabida
+    ? 'Sem erros nem pistas. Já sabes esta linha!'
+    : 'Sem erros nem pistas. Mais uma vez assim e fica sabida.';
+};
+
 export function ecraTreino(
   { titulo, linhas }: Escolha,
   repertorios: ReadonlyMap<string, Repertorio>,
-  definicoes: Definicoes,
+  progresso: Progresso,
   aoSair: () => void,
 ): { elemento: HTMLElement; iniciar: () => void } {
-  const bot = new BotRepertorio(linhas);
+  const bot = new BotRepertorio(linhas, Math.random, (l) => progresso.frequencia(l.id));
   let treino = sortearTreino();
+  let passagem = new PassagemEmCurso();
   /** Só existe depois de escolheres continuar para lá da linha. */
   let partida: Partida | null = null;
   let pistaDaPartida: Required<Pista> | null = null;
@@ -56,7 +66,7 @@ export function ecraTreino(
   mensagem.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
   const jogadas = el('ol', { className: 'jogadas' });
-  const nivel = escolhaDeNivel(definicoes);
+  const nivel = escolhaDeNivel(progresso);
 
   const botao = (texto: string, onclick: () => void, className = '') =>
     el('button', { type: 'button', className, onclick }, texto);
@@ -182,7 +192,11 @@ export function ecraTreino(
     const { fenAntes, lance } = treino.desvio!;
     dizer('Saíste da linha.', 'desvio', el('small', {}, 'A ver se a jogada é boa…'));
     try {
-      const juizo = await julgarDesvio(obterMotor(), fenAntes, lance.uci, sinal);
+      // As contas continuam mesmo que repitas logo, para o erro ficar registado.
+      const contas = julgarDesvio(obterMotor(), fenAntes, lance.uci);
+      passagem.juntar(contas);
+      const juizo = await contas;
+      if (sinal.aborted) return;
       if (juizo.tipo === 'erro') {
         dizer(
           gravidade(notacaoPortuguesa(lance.san), juizo.perda),
@@ -205,19 +219,24 @@ export function ecraTreino(
         nivel.hidden = botaoContinuar.hidden;
       }
     } catch {
-      if (sinal.aborted) return;
       reiniciarMotor();
+      if (sinal.aborted) return;
       dizer('Saíste da linha.', 'desvio', el('small', {}, 'Não consegui avaliar a jogada.'));
     }
   }
 
   function mostrarFimDaLinha(): void {
+    const resultado = el('span', {});
+    void guardarPassagem(true).then((p) => {
+      if (p) resultado.textContent = resumo(p, progresso.estado(treino.linha.id) === 'sabida');
+    });
     const { variante, nome, fonte, fonteUrl } = treino.linha;
     const url = ligacaoSegura(fonteUrl);
     dizer(
       'Linha completa!',
       'fim',
       el('strong', {}, `${variante}: ${nome}`),
+      resultado,
       fonte
         ? el(
             'small',
@@ -229,14 +248,24 @@ export function ecraTreino(
     );
   }
 
+  /** Guarda o que aconteceu nesta linha. Chamar outra vez não conta a dobrar. */
+  async function guardarPassagem(completa: boolean): Promise<Passagem | null> {
+    const { id } = treino.linha;
+    const resultado = await passagem.terminar(completa);
+    if (resultado) progresso.registar(id, resultado);
+    return resultado;
+  }
+
   function repetir(): void {
     treino.repetir();
     avancar('Tenta outra vez.');
   }
 
   function novaLinha(): void {
+    void guardarPassagem(false);
     partida = null;
     treino = sortearTreino();
+    passagem = new PassagemEmCurso();
     comecar();
   }
 
@@ -249,6 +278,7 @@ export function ecraTreino(
   // ---------- Partida depois da linha ----------
 
   function continuarPartida(): void {
+    void guardarPassagem(false);
     partida = new Partida(treino.jogo, treino.linha.cor);
     avancarPartida('A partida continua. É a tua vez.');
   }
@@ -268,7 +298,7 @@ export function ecraTreino(
     try {
       const pensar = new BotFraco(obterMotor()).pensar(
         treino.jogo,
-        nivelNumero(definicoes.nivel),
+        nivelNumero(progresso.nivel),
         sinal,
       );
       const [uci] = await Promise.all([pensar, esperar(ESPERA_DO_BOT_MS)]);
@@ -311,8 +341,10 @@ export function ecraTreino(
   /** 1.º clique: a ideia. 2.º clique: a jogada. */
   async function mostrarPista(): Promise<void> {
     let dada: Pista | null;
-    if (!partida) dada = treino.pedirPista();
-    else {
+    if (!partida) {
+      dada = treino.pedirPista();
+      if (dada) passagem.comAjuda = true;
+    } else {
       if (pistaDaPartida) dada = pistaDaPartida;
       else {
         const sinal = novaTarefa();
@@ -342,6 +374,7 @@ export function ecraTreino(
 
   function sair(): void {
     tarefa.abort();
+    void guardarPassagem(false);
     tabuleiro.destruir();
     aoSair();
   }
