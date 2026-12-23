@@ -1,0 +1,83 @@
+{
+ "app": "treino-de-aberturas",
+ "versao": 1,
+ "nivel": 4,
+ "linhas": {
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c6c5 c1e3 c5d4 f3d4 g8e7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 f1d3 b8c6 g1f3 c8g4": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 f1c4 d7d5 e4d5 c6d5 c4b3 b8c6 d2d4 g8f6 g1f3 c8g4": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 c7c5 c2c3 b8c6 g1f3 f8d6 f4g3 e8g8 f1d3 d8e7 f3e5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 e7e5 d4e5 b8c6 g1f3 f7f6 e5f6 g8f6 c1g5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 b1c3 e7e6 g2g4 f5g6 g1e2 c6c5 h2h4 h7h5 e2f4 g6h7": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 b1d2 d5e4 d2e4 c8f5 e4g3 f5g6 g1f3 b8d7 h2h4 h7h6 h4h5 g6h7": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Sistema London/d2d4 g8f6 c1f4 g7g6 e2e3 f8g7 g1f3 d7d6 f1e2 e8g8 h2h3 b8d7 e1g1 d8e8 c2c4 e7e5 f4h2": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Sistema London/d2d4 e7e6 c1f4 f8b4 c2c3 b4d6 f4d6 c7d6 e2e4": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 f2f3 d5e4 f3e4 e7e5 g1f3 c8g4 f1c4 b8d7 e1g1 g8f6 c2c3 f8d6": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  }
+ },
+ "importadas": [
+  {
+   "nome": "A minha",
+   "pgn": "[Event \"A minha\"]\n[Orientation \"white\"]\n\n1. e4 e5 2. Nf3 *\n"
+  }
+ ]
+}
