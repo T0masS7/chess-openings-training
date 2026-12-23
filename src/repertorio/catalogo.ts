@@ -18,6 +18,8 @@ export interface Abertura {
   nome: string;
   linhas: Linha[];
   variantes: Variante[];
+  /** Nome do PGN importado de onde veio, se não for uma das aberturas da app. */
+  importada?: string;
 }
 
 export const carregarCatalogo = (): Abertura[] =>

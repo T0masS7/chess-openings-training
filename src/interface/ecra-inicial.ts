@@ -3,7 +3,9 @@ import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
+import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
 import { painelProgresso } from './painel-progresso.ts';
+import { perguntar } from './pergunta.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 
@@ -17,6 +19,7 @@ export interface Escolha {
 export function ecraInicial(
   aberturas: readonly Abertura[],
   progresso: Progresso,
+  importar: PedidoDeImportacao,
   aoEscolher: (escolha: Escolha) => void,
   aoMudar: (aviso: string) => void,
   aviso?: string,
@@ -36,6 +39,13 @@ export function ecraInicial(
       el('span', {}, nome),
       el('small', {}, contar(linhas)),
     );
+
+  async function apagar(nome: string): Promise<void> {
+    const sim = await perguntar(`Apagar "${nome}" deste aparelho?`, 'Apagar');
+    if (!sim) return;
+    progresso.apagarImportada(nome);
+    aoMudar(`Apaguei "${nome}".`);
+  }
 
   const offline = el('p', {});
   // Só fica pronto depois de tudo estar guardado no aparelho.
@@ -58,6 +68,37 @@ export function ecraInicial(
         ...abertura.variantes.map((v) => botao(v.nome, `${abertura.nome}: ${v.nome}`, v.linhas)),
         abertura.variantes.length > 1 &&
           botao('Todas misturadas', `${abertura.nome}: todas`, abertura.linhas, 'variante suave'),
+        abertura.importada !== undefined &&
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'variante suave',
+              onclick: () => void apagar(abertura.importada!),
+            },
+            'Apagar esta abertura',
+          ),
+      ),
+    ),
+    el(
+      'section',
+      { className: 'abertura' },
+      el('h2', {}, 'A tua abertura'),
+      el('p', { className: 'lado' }, 'Junta um PGN teu, por exemplo um estudo do Lichess.'),
+      el(
+        'div',
+        { className: 'botoes' },
+        el(
+          'button',
+          {
+            type: 'button',
+            onclick: async () => {
+              const feito = await importarPgn(importar);
+              if (feito) aoMudar(feito);
+            },
+          },
+          'Importar PGN',
+        ),
       ),
     ),
     el(

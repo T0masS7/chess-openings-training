@@ -1,8 +1,11 @@
+import type { Cor } from '../regras/jogo.ts';
+
 /** Formato do que fica guardado e do ficheiro exportado. */
 
 export const VERSAO = 1;
 const APP = 'treino-de-aberturas';
 const MAX_LINHAS = 5000;
+const MAX_IMPORTADAS = 50;
 
 export interface RegistoDaLinha {
   /** Quantas vezes chegaste ao fim. */
@@ -17,16 +20,29 @@ export interface RegistoDaLinha {
   dificuldade: number;
 }
 
+/** Um PGN trazido pelo utilizador. Guarda-se o texto, e as linhas leem-se dele. */
+export interface Importada {
+  nome: string;
+  pgn: string;
+  /** Só quando o utilizador escolheu o lado, em vez de usar o do PGN. */
+  cor?: Cor;
+}
+
 export interface Dados {
   nivel: number;
+  importadas: Importada[];
   linhas: Map<string, RegistoDaLinha>;
 }
 
-export const dadosVazios = (): Dados => ({ nivel: 1, linhas: new Map() });
+export const dadosVazios = (): Dados => ({ nivel: 1, importadas: [], linhas: new Map() });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, linhas } = dados;
-  return JSON.stringify({ app: APP, versao: VERSAO, nivel, linhas: Object.fromEntries(linhas) }, null, 1);
+  const { nivel, importadas, linhas } = dados;
+  return JSON.stringify(
+    { app: APP, versao: VERSAO, nivel, linhas: Object.fromEntries(linhas), importadas },
+    null,
+    1,
+  );
 }
 
 /** Lê e confirma tudo antes de aceitar. Lança um erro com uma explicação simples. */
@@ -46,8 +62,22 @@ export function lerDados(texto: string): Dados {
   const nivel = numero(bruto['nivel'], 'nivel', 5);
   return {
     nivel: Math.max(1, Math.round(nivel)),
+    importadas: lerImportadas(bruto['importadas'] ?? []),
     linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
   };
+}
+
+function lerImportadas(bruto: unknown): Importada[] {
+  if (!Array.isArray(bruto) || bruto.length > MAX_IMPORTADAS) {
+    throw new Error('As aberturas importadas estão estragadas.');
+  }
+  return bruto.map((i: unknown) => {
+    if (!eObjeto(i) || typeof i['nome'] !== 'string' || typeof i['pgn'] !== 'string') {
+      throw new Error('As aberturas importadas estão estragadas.');
+    }
+    const { nome, pgn, cor } = i;
+    return { nome, pgn, ...((cor === 'brancas' || cor === 'pretas') && { cor }) } as Importada;
+  });
 }
 
 function lerRegisto(id: string, bruto: unknown): RegistoDaLinha {

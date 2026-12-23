@@ -1,6 +1,20 @@
-import { parseComment, parsePgn, type ChildNode, type Node, type PgnNodeData } from 'chessops/pgn';
+import {
+  parseComment,
+  parsePgn,
+  type ChildNode,
+  type Game,
+  type Node,
+  type PgnNodeData,
+} from 'chessops/pgn';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import type { JogadaDaLinha, Linha } from './tipos.ts';
+
+type PartidaPgn = Game<PgnNodeData>;
+
+const etiqueta = (partida: PartidaPgn, nome: string): string | undefined => {
+  const valor = partida.headers.get(nome)?.trim();
+  return valor && valor !== '?' ? valor : undefined;
+};
 
 /**
  * Lê um ficheiro PGN de abertura. Cada partida do ficheiro é uma linha,
@@ -8,50 +22,136 @@ import type { JogadaDaLinha, Linha } from './tipos.ts';
  * Lança um erro se houver alguma jogada ilegal.
  */
 export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
-  const linhas: Linha[] = [];
-
-  parsePgn(pgn).forEach((partida, i) => {
-    const tag = (nome: string): string | undefined => {
-      const valor = partida.headers.get(nome)?.trim();
-      return valor && valor !== '?' ? valor : undefined;
-    };
+  const linhas = parsePgn(pgn).flatMap((partida, i) => {
     const onde = `${ficheiro}, partida ${i + 1}`;
-    if (tag('FEN')) throw new Error(`${onde}: só são aceites linhas a partir da posição inicial.`);
-
-    const abertura = tag('Event') ?? ficheiro;
-    const variante = tag('Variante') ?? 'Geral';
-    const nome = tag('Linha') ?? `Linha ${i + 1}`;
-
-    caminhos(partida.moves).forEach((caminho, n) => {
-      if (caminho.length === 0) return;
-      const jogadas = validar(caminho, onde);
-      linhas.push({
-        id: `${abertura}/${jogadas.map((j) => j.uci).join(' ')}`,
-        abertura,
-        variante,
-        nome: n === 0 ? nome : `${nome}, alternativa ${n}`,
-        cor: lerCor(tag('Orientation'), onde),
-        fonte: tag('Fonte'),
-        fonteUrl: tag('FonteUrl'),
-        jogadas,
-      });
+    return lerPartida(partida, onde, {
+      abertura: etiqueta(partida, 'Event') ?? ficheiro,
+      variante: etiqueta(partida, 'Variante') ?? 'Geral',
+      nome: etiqueta(partida, 'Linha') ?? `Linha ${i + 1}`,
+      cor: lerCor(etiqueta(partida, 'Orientation'), onde),
+      fonte: etiqueta(partida, 'Fonte'),
+      fonteUrl: etiqueta(partida, 'FonteUrl'),
     });
   });
-
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
   return linhas;
 }
 
+export const MAX_PGN = 1_000_000;
+const MAX_LINHAS = 500;
+
+export interface PgnImportado {
+  linhas: Linha[];
+  /** Capítulos que ficaram de fora, com o motivo. */
+  ignorados: string[];
+}
+
+/**
+ * Lê um PGN de fora, por exemplo um estudo do Lichess. É mais tolerante: aceita as etiquetas
+ * do Lichess e deixa de fora só os capítulos que não dá para treinar.
+ */
+export function lerImportado(pgn: string, nome: string, cor?: Cor): PgnImportado {
+  if (pgn.length > MAX_PGN) throw new Error('O PGN é grande demais (o máximo é 1 MB).');
+  const linhas: Linha[] = [];
+  const ignorados: string[] = [];
+
+  parsePgn(pgn).forEach((partida, i) => {
+    const ler = (n: string) => etiqueta(partida, n);
+    const capitulo = ler('Variante') ?? ler('ChapterName') ?? `Capítulo ${i + 1}`;
+    try {
+      const orientacao = ler('Orientation')?.toLowerCase();
+      linhas.push(
+        ...lerPartida(partida, capitulo, {
+          abertura: nome,
+          variante: capitulo,
+          nome: ler('Linha') ?? 'Linha principal',
+          cor: cor ?? lerCor(orientacao, capitulo),
+          fonte: ler('Fonte') ?? ler('StudyName') ?? 'PGN importado',
+          fonteUrl: ler('FonteUrl') ?? ler('ChapterURL') ?? ler('Site'),
+        }),
+      );
+    } catch (erro) {
+      if (erro instanceof FaltaOLado) throw erro;
+      ignorados.push(erro instanceof Error ? erro.message : capitulo);
+    }
+  });
+
+  // Um estudo pode ter capítulos dos dois lados: cada lado é uma abertura à parte.
+  if (new Set(linhas.map((l) => l.cor)).size > 1) {
+    for (const l of linhas) {
+      l.abertura = `${nome} (${l.cor})`;
+      l.id = idDaLinha(l.abertura, l.jogadas);
+    }
+  }
+  // Capítulos repetidos dariam a mesma linha duas vezes.
+  const unicas = [...new Map(linhas.map((l) => [l.id, l])).values()];
+  if (unicas.length > MAX_LINHAS) throw new Error(`O PGN tem linhas a mais (o máximo é ${MAX_LINHAS}).`);
+  if (unicas.length === 0) {
+    throw new Error(['Não encontrei nenhuma linha para treinar.', ...ignorados.slice(0, 3)].join(' '));
+  }
+  return { linhas: unicas, ignorados };
+}
+
+/** O nome do estudo, se o PGN o disser. */
+export function nomeDoPgn(pgn: string): string | undefined {
+  const partida = parsePgn(pgn.slice(0, MAX_PGN))[0];
+  if (!partida) return undefined;
+  // Os estudos do Lichess põem "Estudo: Capítulo" em Event.
+  return etiqueta(partida, 'StudyName') ?? etiqueta(partida, 'Event')?.split(': ')[0];
+}
+
+function lerPartida(
+  partida: PartidaPgn,
+  onde: string,
+  dados: Omit<Linha, 'id' | 'jogadas'>,
+): Linha[] {
+  const variante = etiqueta(partida, 'Variant');
+  if (etiqueta(partida, 'FEN') || (variante && variante !== 'Standard')) {
+    throw new Error(`${onde}: só são aceites linhas a partir da posição inicial.`);
+  }
+  return caminhos(partida.moves, dados.cor)
+    .filter((caminho) => caminho.length > 0)
+    .map((caminho, n) => {
+      const jogadas = validar(caminho, onde);
+      return {
+        ...dados,
+        id: idDaLinha(dados.abertura, jogadas),
+        nome: n === 0 ? dados.nome : `${dados.nome}, alternativa ${n}`,
+        jogadas,
+      };
+    });
+}
+
+const idDaLinha = (abertura: string, jogadas: readonly JogadaDaLinha[]): string =>
+  `${abertura}/${jogadas.map((j) => j.uci).join(' ')}`;
+
+/** O PGN não diz se treinas com brancas ou com pretas. */
+export class FaltaOLado extends Error {}
+
 function lerCor(orientacao: string | undefined, onde: string): Cor {
   if (orientacao === 'white') return 'brancas';
   if (orientacao === 'black') return 'pretas';
-  throw new Error(`${onde}: falta a etiqueta [Orientation "white"] ou [Orientation "black"].`);
+  throw new FaltaOLado(`${onde}: falta a etiqueta [Orientation "white"] ou [Orientation "black"].`);
 }
 
-/** Todos os caminhos da raiz até ao fim de cada ramo; o principal vem primeiro. */
-function caminhos(no: Node<PgnNodeData>): ChildNode<PgnNodeData>[][] {
-  if (no.children.length === 0) return [[]];
-  return no.children.flatMap((filho) => caminhos(filho).map((resto) => [filho, ...resto]));
+/** Códigos do PGN para "?" e "??". */
+const ERROS_ASSINALADOS = [2, 4];
+
+/**
+ * Todos os caminhos da raiz até ao fim de cada ramo; o principal vem primeiro.
+ * Corta as jogadas tuas marcadas como erro, para não as treinares.
+ */
+function caminhos(
+  no: Node<PgnNodeData>,
+  cor: Cor,
+  vez: Cor = 'brancas',
+): ChildNode<PgnNodeData>[][] {
+  const filhos = no.children.filter(
+    ({ data }) => vez !== cor || !data.nags?.some((nag) => ERROS_ASSINALADOS.includes(nag)),
+  );
+  if (filhos.length === 0) return [[]];
+  const seguinte = vez === 'brancas' ? 'pretas' : 'brancas';
+  return filhos.flatMap((f) => caminhos(f, cor, seguinte).map((resto) => [f, ...resto]));
 }
 
 function validar(caminho: ChildNode<PgnNodeData>[], onde: string): JogadaDaLinha[] {

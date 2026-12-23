@@ -26,7 +26,7 @@ export function painelProgresso(
     try {
       const novas = lerDados(texto).linhas.size;
       const sim = await perguntar(
-        `Importar apaga o progresso deste aparelho e põe o do ficheiro no lugar.\n\n` +
+        `Importar apaga o progresso e as aberturas importadas deste aparelho, e põe o que está no ficheiro no lugar.\n\n` +
           `Agora: ${progresso.linhasTreinadas} linhas com registo. No ficheiro: ${novas}.`,
         'Substituir',
       );

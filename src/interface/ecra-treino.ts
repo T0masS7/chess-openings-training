@@ -228,9 +228,9 @@ export function ecraTreino(
   function mostrarFimDaLinha(): void {
     const resultado = el('span', {});
     void guardarPassagem(true).then((p) => {
-      if (p) resultado.textContent = resumo(p, progresso.estado(treino.linha.id) === 'sabida');
+      if (p) resultado.textContent = resumo(p, progresso.estado(treino.linhaFeita.id) === 'sabida');
     });
-    const { variante, nome, fonte, fonteUrl } = treino.linha;
+    const { variante, nome, fonte, fonteUrl } = treino.linhaFeita;
     const url = ligacaoSegura(fonteUrl);
     dizer(
       'Linha completa!',
@@ -250,7 +250,7 @@ export function ecraTreino(
 
   /** Guarda o que aconteceu nesta linha. Chamar outra vez não conta a dobrar. */
   async function guardarPassagem(completa: boolean): Promise<Passagem | null> {
-    const { id } = treino.linha;
+    const { id } = completa ? treino.linhaFeita : treino.linha;
     const resultado = await passagem.terminar(completa);
     if (resultado) progresso.registar(id, resultado);
     return resultado;

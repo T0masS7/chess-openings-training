@@ -39,6 +39,18 @@ export class Treino {
     return this.jogo.vez === this.linha.cor ? 'vez-do-utilizador' : 'vez-do-bot';
   }
 
+  /**
+   * A linha que acabaste mesmo por fazer. Num PGN com várias jogadas tuas para a mesma
+   * posição, pode não ser a que o bot tinha escolhido.
+   */
+  get linhaFeita(): Linha {
+    const feitas = this.jogo.historico.map((l) => l.uci).join(' ');
+    return (
+      this.#repertorio.linhas.find((l) => l.jogadas.map((j) => j.uci).join(' ') === feitas) ??
+      this.linha
+    );
+  }
+
   get desvio(): Desvio | null {
     return this.#desvio;
   }

@@ -3,6 +3,7 @@ import {
   escreverDados,
   lerDados,
   type Dados,
+  type Importada,
   type RegistoDaLinha,
 } from './dados.ts';
 
@@ -81,6 +82,30 @@ export class Progresso {
   frequencia(id: string): number {
     const { dificuldade } = this.registo(id);
     return dificuldade < 0.35 ? 1 : dificuldade < 0.65 ? 2 : 3;
+  }
+
+  get importadas(): readonly Importada[] {
+    return this.#dados.importadas;
+  }
+
+  /** Junta uma abertura. Se já houver uma com o mesmo nome, troca-a. Devolve false se não couber. */
+  guardarImportada(nova: Importada): boolean {
+    const antes = this.#dados.importadas;
+    this.#mudar((dados) => {
+      dados.importadas = [...dados.importadas.filter((i) => i.nome !== nova.nome), nova];
+    });
+    if (this.#gravou) return true;
+    // Não coube: volta ao que estava, para o resto do progresso continuar a ser guardado.
+    this.#dados.importadas = [...antes];
+    this.#gravar();
+    if (this.#gravou) this.aviso = null;
+    return false;
+  }
+
+  apagarImportada(nome: string): void {
+    this.#mudar((dados) => {
+      dados.importadas = dados.importadas.filter((i) => i.nome !== nome);
+    });
   }
 
   exportar(): string {

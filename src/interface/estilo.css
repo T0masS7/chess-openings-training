@@ -153,7 +153,7 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 }
 
 /* Caixa de pergunta */
-.pergunta {
+.pergunta, .formulario {
   max-width: min(26rem, calc(100vw - 2rem));
   padding: 1.2rem;
   border: 0;
@@ -161,10 +161,33 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
   background: var(--painel);
   color: var(--texto);
 }
-.pergunta::backdrop { background: rgb(0 0 0 / 0.6); }
+.pergunta::backdrop, .formulario::backdrop { background: rgb(0 0 0 / 0.6); }
 .pergunta p { margin: 0; white-space: pre-line; }
 .aviso { margin: 1rem 0 0; padding: 0.8rem 1rem; border-left: 4px solid var(--desvio); border-radius: 8px; background: var(--painel); }
 .aviso.bom { border-color: var(--certo); }
+
+/* Importar PGN */
+.formulario[open] { display: grid; gap: 0.8rem; }
+.formulario { width: min(34rem, calc(100vw - 2rem)); max-width: none; }
+.formulario h2 { margin: 0; font-size: 1.25rem; }
+.formulario label { display: grid; gap: 0.3rem; color: var(--suave); font-size: 0.9rem; }
+.formulario .botoes { margin: 0; }
+.formulario .aviso { margin: 0; background: var(--fundo); }
+input[type='text'], textarea, select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--realce);
+  border-radius: 10px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+  /* Abaixo de 16px o iPhone amplia a página ao tocar. */
+  font-size: 1rem;
+}
+textarea { min-height: 8rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 1rem; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--principal); }
+.lado, .abertura h2, .variante span, .aviso, .pergunta p { overflow-wrap: anywhere; }
 
 /* Nível do bot */
 .nivel { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
