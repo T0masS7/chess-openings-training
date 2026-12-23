@@ -415,6 +415,7 @@ export function ecraTreino({
   // ---------- Ações do utilizador ----------
 
   async function aoMover(de: string, para: string): Promise<void> {
+    if (saiu) return;
     const { jogo } = treino;
     let promocao: string | undefined;
     if (jogo.promove(de, para)) {
