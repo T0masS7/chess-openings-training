@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#28312d"/>
+  <g fill="#34403a">
+    <path d="M0 0h128v128H0zM256 0h128v128H256zM128 128h128v128H128zM384 128h128v128H384zM0 256h128v128H0zM256 256h128v128H256zM128 384h128v128H128zM384 384h128v128H384z"/>
+  </g>
+  <g fill="#d9b26f">
+    <circle cx="256" cy="172" r="54"/>
+    <rect x="196" y="222" width="120" height="24" rx="12"/>
+    <path d="M224 246h64c2 52 16 84 44 108H180c28-24 42-56 44-108z"/>
+    <rect x="160" y="350" width="192" height="46" rx="14"/>
+  </g>
+</svg>

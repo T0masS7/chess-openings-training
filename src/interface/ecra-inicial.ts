@@ -37,6 +37,10 @@ export function ecraInicial(
       el('small', {}, contar(linhas)),
     );
 
+  const offline = el('p', {});
+  // Só fica pronto depois de tudo estar guardado no aparelho.
+  void navigator.serviceWorker?.ready.then(() => (offline.textContent = 'Pronta a funcionar sem internet.'));
+
   return el(
     'main',
     { className: 'inicio' },
@@ -69,6 +73,7 @@ export function ecraInicial(
       {},
       el('a', { href: CODIGO_FONTE, target: '_blank', rel: 'noopener noreferrer' }, 'Código-fonte'),
       ' (licença GPL-3.0)',
+      offline,
     ),
   );
 }

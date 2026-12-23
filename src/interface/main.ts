@@ -22,6 +22,8 @@ try {
   };
 
   abrirInicio();
+  // Pede ao navegador para não apagar o progresso quando faltar espaço.
+  void navigator.storage?.persist?.().catch(() => {});
 } catch (erro) {
   app.replaceChildren(
     el(
