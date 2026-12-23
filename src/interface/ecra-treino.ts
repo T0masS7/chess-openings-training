@@ -14,7 +14,7 @@ import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { detalhesDaLinha } from './detalhes-da-linha.ts';
+import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
 import { icone } from './icones.ts';
@@ -96,7 +96,7 @@ export function ecraTreino({
   const mensagemDoPassado = el('p', { className: 'mensagem', hidden: true });
   mensagemDoPassado.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
-  const detalhes = el('div', { hidden: true });
+  const detalhes = el('div', { className: 'detalhes', hidden: true });
   const jogadas = listaDeJogadas(irPara);
   const nivel = escolhaDeNivel(progresso);
   const desenho = barraDeDesenho(() => tabuleiro);
@@ -315,7 +315,7 @@ export function ecraTreino({
     });
     sons.tocar('fim');
     dizer('Linha completa!', 'fim', resultado);
-    detalhes.replaceChildren(detalhesDaLinha(treino.linhaFeita));
+    detalhes.replaceChildren(eAgora(treino.linhaFeita) ?? '', detalhesDaLinha(treino.linhaFeita));
     detalhes.hidden = false;
   }
 

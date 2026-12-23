@@ -38,7 +38,10 @@ try {
   const importar: PedidoDeImportacao = {
     reservados: new Set(daApp.map((a) => a.nome)),
     existe: (nome) => progresso.importadas.some((i) => i.nome === nome),
-    guardar: (nova) => progresso.guardarImportada(nova),
+    guardar: (nova) => {
+      vista.pesquisa = ''; // Senão, os resultados antigos escondiam a abertura nova.
+      return progresso.guardarImportada(nova);
+    },
   };
 
   let importadas: { texto: string; aberturas: Abertura[] } = { texto: '', aberturas: [] };

@@ -5,6 +5,7 @@
 [Confianca "por confirmar"]
 [Fonte "Lars Schandorff, Playing the Caro-Kann (excerto da editora); até 6.Be3 também na Wikipedia"]
 [FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/8413.pdf"]
+[Agora "Leva o cavalo de b8 a c6: ataca o cavalo branco de d4. O teu cavalo de e7 tapa o bispo de f8. Quando ele sair daí, joga o bispo para e7 e faz roque. Se as brancas jogarem o peão para h4, joga o teu para h6. O bispo de f5 ganha uma casa de fuga em h7."]
 [Result "*"]
 
 1. e4 c6 { Prepara a luta pelo centro: queres poder avançar um peão central no próximo lance e ter outro peão pronto a apoiá-lo. }
@@ -22,6 +23,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (melhoria sobre Nimzowitsch-Capablanca, 1927)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
+[Agora "Se as brancas trocarem as damas em a6, toma com o cavalo. Se não trocarem, leva esse cavalo de b8 a d7. Depois avança o peão para c5: ataca o peão de d4, que segura o centro branco. O cavalo de e7 tapa o bispo de f8: leva-o a g6 para o bispo poder sair."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -38,6 +40,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Agora "Avança o peão para c5: ataca o peão de d4, que segura o centro branco. Depois leva o cavalo de b8 a c6, para atacar d4 outra vez. Se o bispo branco for a g5, ataca a tua dama. Joga-a para b6: foge e ataca o peão de b2."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -52,6 +55,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Agora "Troca o teu peão de c5 pelo de d4. O rei branco ainda está no centro e isso abre linhas contra ele. Se a dama branca tomar em d4, ataca-a com o cavalo de b8 em c6. Se as brancas tomarem em h5, não percas tempo com esse peão: ataca d4 primeiro."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -72,6 +76,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Agora "Leva o cavalo de b8 a d7 e avança o peão para e5. Esse peão ataca d4 e abre caminho ao bispo de f8. Se tomarem em e5, toma de volta. Depois faz roque grande: o rei vai para c8."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -87,6 +92,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Agora "Joga o peão para e6 e o cavalo de g8 para e7. Depois avança o peão para c5, contra d4. Cuidado se o bispo branco for logo a g5. Nesse caso não jogues o peão para e6: ele tomava a tua dama. Joga a dama para b6."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -101,6 +107,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
+[Agora "O bispo branco de f4 está atacado e ninguém o defende: se não sair dali, toma-o. Depois faz roque e leva a torre de a8 a b8. Avança o peão de b7 para b5 e b4, para atacar os peões brancos desse lado. Com uma torre branca em e1, não avances para e5: perdes uma peça."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -120,6 +127,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 4...Nc6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6"]
+[Agora "Joga o peão para e6, o bispo de f8 para d6 e o cavalo para f6. Depois faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6
@@ -132,6 +140,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Lichess chess-openings (Exchange Variation, 4.Nf3 Nc6); depois é a mesma posição da página 4...Nc6 do Wikibooks"]
 [FonteUrl "https://github.com/lichess-org/chess-openings"]
+[Agora "Joga o peão para e6, o bispo de f8 para d6 e o cavalo para f6. Depois faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5
@@ -145,6 +154,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "por confirmar"]
 [Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa); até 6...Bb4 também na Wikipedia"]
 [FonteUrl "https://www.modern-chess.com/opening/caro-kann-defense-panov-attack/"]
+[Agora "O peão branco de d4 está isolado: não tem peões ao lado que o defendam. Recua o cavalo de d5 para f6. Assim atacas d4 duas vezes: com a dama e com o cavalo de c6. Se só uma peça branca o defender, toma-o. Não jogues já o peão para b6: o cavalo de c6 ficava sem defesa."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5
@@ -163,6 +173,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "por confirmar"]
 [Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.modern-chess.com/opening/caro-kann-defense-panov-attack/"]
+[Agora "As brancas vão tomar em c4. Faz roque, joga o peão para b6 e o bispo para b7. Leva o cavalo de b8 a d7. O peão branco de d4 fica isolado: sem peões ao lado que o defendam. O bispo de b7 e o cavalo de f6 guardam d5, para ele não avançar."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Bb4
@@ -175,6 +186,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Caro-Kann Defence: Classical Variation (10...e6 é da partida Milman-Fang, 2005)"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence#Classical_Variation"]
+[Agora "Leva o cavalo de g8 a f6 e o bispo a e7. Depois faz roque. Com o rei seguro, avança o peão para c5, contra d4. Mas se as brancas já tiverem o peão em c4, espera: respondem d5 e ficam melhor."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -194,6 +206,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5...Bg6; 3.Nd2 na Wikipedia"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Ng3/5...Bg6"]
+[Agora "Se o bispo branco for a d3, troca-o. Depois joga o peão para e6, o cavalo de g8 para f6 e o bispo para e7. Faz roque. Com o rei seguro, avança o peão para c5, contra d4. Mas se as brancas já tiverem o peão em c4, espera: respondem d5 e ficam melhor."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -210,6 +223,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5...Bg6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Ng3/5...Bg6"]
+[Agora "Joga a dama para c7: com o bispo de d6, ataca duas vezes o cavalo de f4. Se não o defenderem outra vez, toma-o. Se as brancas tomarem em g6, toma de volta com o peão de h. A tua torre fica numa coluna meio aberta: sem peões teus à frente."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 5. Ng3 Bg6
@@ -223,6 +237,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Clássica, 5.Bd3"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Bd3"]
+[Agora "Tens um peão a mais. Se o cavalo branco for a f3, ataca a tua dama: recua-a para d8. Depois troca o bispo de f5 pelo cavalo de e4 e joga o cavalo para f6. Com a dama branca em e2, não ponhas o cavalo em d7: Cd6 é mate."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5
@@ -236,6 +251,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5; acaba na posição da Troca com 5.Cf3"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Agora "Joga o peão para e6, o bispo de f8 para d6 e o cavalo para f6. Depois faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
 [Result "*"]
 
 1. e4 c6 2. Nf3 d5 { As brancas desenvolveram um cavalo em vez de ocuparem o centro. O teu plano não muda: desafia já o peão de e4. }
@@ -250,6 +266,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5; 4...Bxf3 e 6...Cd7 também na Wikipedia (Two Knights)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Agora "Leva o cavalo de g8 a f6, o bispo a e7 e faz roque. Se as brancas avançarem para d4, troca logo o teu peão de d5 pelo de e4. Assim esse peão já não pode avançar para e5, onde atacava o teu cavalo de f6."]
 [Result "*"]
 
 1. e4 c6 2. Nf3 d5
@@ -266,6 +283,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "por confirmar"]
 [Fonte "Wikipedia e Wikibooks até 6.Be3 (é a mesma posição do Avanço); as últimas jogadas são de um livro de Lars Schandorff (excerto da editora)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Nf3/4...e6/5._Be2"]
+[Agora "Leva o cavalo de b8 a c6: ataca o cavalo branco de d4. O teu cavalo de e7 tapa o bispo de f8. Quando ele sair daí, joga o bispo para e7 e faz roque. Se as brancas jogarem o peão para h4, joga o teu para h6. O bispo de f5 ganha uma casa de fuga em h7."]
 [Result "*"]
 
 1. e4 c6 2. Nf3 d5
@@ -280,6 +298,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nf3 d5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nf3/2...d5"]
+[Agora "As brancas já não podem fazer roque. Leva o cavalo de b8 a d7 e avança o peão para e5. Assim ocupas o centro e travas o peão de e4. Se as brancas avançarem primeiro para e5, salta com o cavalo de f6 para d5."]
 [Result "*"]
 
 1. e4 c6 2. Nf3 d5
@@ -295,6 +314,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Agora "Joga o peão para e6, o bispo para d6 e o cavalo de g8 para f6. Depois faz roque e põe a torre em c8. Essa coluna está meio aberta: sem peões teus à frente. Cuidado: se o bispo branco já estiver em f4, joga o teu para e7. Em d6 ficava sem defesa, porque o cavalo de d7 tapa a tua dama."]
 [Result "*"]
 
 1. e4 c6 2. Bc4 d5 { O bispo branco está numa casa que um peão teu pode atacar. Ganha tempo e ocupa o centro com a mesma jogada. }
@@ -310,6 +330,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5, só até 4.Bb3; o resto é desenvolvimento normal, confirmado com o Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Agora "Joga o peão para e6, o bispo de f8 para d6 e faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
 [Result "*"]
 
 1. e4 c6 2. Bc4 d5 3. exd5 cxd5
@@ -325,11 +346,12 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Caro-Kann Defence: Hillbilly Attack"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "Tens um peão a mais e a dama branca tem de fugir. Se ela for a e5, ataca a tua torre de h8. Responde com o cavalo em f6, para lhe tapar o caminho. Não respondas com o bispo em g7: ela tomava-o. Com o cavalo já em f6, põe o bispo em g7 e faz roque."]
 [Result "*"]
 
 1. e4 c6 2. Bc4 d5
 3. Bb3 dxe4 { O bispo recuou, mas quem ficou a defender o peão de e4? Conta os defensores e aproveita. }
-4. Qh5 g6 { Atenção: as brancas ameaçam mate em f7. Defende-te com uma jogada que também ataque a dama. } *
+4. Qh5 g6 { Atenção: a dama e o bispo brancos apontam os dois a f7. Defende-te com uma jogada que também ataque a dama. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
@@ -339,6 +361,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nc3 d5; segue a Clássica da Wikipedia"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nc3/2...d5"]
+[Agora "Leva o cavalo de g8 a f6 e o bispo a e7. Depois faz roque. Com o rei seguro, avança o peão para c5, contra d4. Mas se as brancas já tiverem o peão em c4, espera: respondem d5 e ficam melhor."]
 [Result "*"]
 
 1. e4 c6 2. Nc3 d5 { As brancas desenvolveram um cavalo em vez de ocuparem o centro. O plano é o de sempre: desafia já o peão de e4. }
@@ -352,6 +375,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Caro-Kann Defence: Two Knights Variation; também no Wikibooks"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "Leva o cavalo de g8 a f6, o bispo a e7 e faz roque. Se as brancas avançarem para d4, troca logo o teu peão de d5 pelo de e4. Assim esse peão já não pode avançar para e5, onde atacava o teu cavalo de f6."]
 [Result "*"]
 
 1. e4 c6 2. Nc3 d5 3. Nf3 Bg4 4. h3 Bxf3 5. Qxf3 e6 6. d3 Nd7 *
@@ -364,6 +388,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Nc3 d5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Nc3/2...d5"]
+[Agora "Com a dama branca em e2 ou e3, não jogues o cavalo de g8 para f6. Cd6 é mate! Joga antes o de d7 para f6. Se ela não estiver em e2 nem em e3, o de g8 pode ir a f6. Depois joga o peão para e6, para o bispo de f8 sair."]
 [Result "*"]
 
 1. e4 c6 2. Nc3 d5
@@ -378,6 +403,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.d3 d5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d3/2...d5"]
+[Agora "Tens dois peões no centro, em d5 e e5: segura-os. Põe a torre em e8 e o cavalo de b8 em d7: os dois defendem e5. Se as brancas tomarem em d5, toma com o peão de c. Assim continuas com dois peões no centro."]
 [Result "*"]
 
 1. e4 c6 2. d3 d5 { As brancas jogam devagar. Ocupa o centro e desafia o peão de e4. }
@@ -394,6 +420,7 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.d3 d5"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d3/2...d5"]
+[Agora "Se o bispo branco tomar em d3, há uma armadilha. Se jogares o peão para h6 ou o cavalo para f6, vem Cxf7. O rei toma, Bg6+ e perdes a dama. Joga antes o cavalo de b8 para d7: tapa a coluna d e a dama fica defendida."]
 [Result "*"]
 
 1. e4 c6 2. d3 d5 3. Nf3 dxe4
@@ -409,6 +436,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.c4"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._c4"]
+[Agora "Leva o cavalo de b8 a c6 e o bispo de c8 a f5. Só depois joga o peão para e6: antes disso, o bispo ficava preso atrás dele. Se o bispo branco for a c4 atacar o teu cavalo de d5, recua-o para b6."]
 [Result "*"]
 
 1. e4 c6 2. c4 d5 { As brancas querem impedir este avanço, mas podes fazê-lo na mesma: tens defensores que cheguem. }
@@ -424,6 +452,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.c4"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._c4"]
+[Agora "Vais ganhar o peão de d5 de volta. Se o bispo branco recuar para c4 ou a4, ataca-o com o peão em b5. Depois joga o bispo para b7 e o cavalo de d7 para b6. Os dois atacam o peão de d5."]
 [Result "*"]
 
 1. e4 c6 2. c4 d5 3. exd5 cxd5 4. cxd5 Nf6
@@ -438,6 +467,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "por confirmar"]
 [Fonte "Wikipedia, Caro-Kann Defence: Panov, até 6...Bb4; o resto é da Modern Chess (excerto lido numa pesquisa)"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "O peão branco de d4 está isolado: não tem peões ao lado que o defendam. Recua o cavalo de d5 para f6. Assim atacas d4 duas vezes: com a dama e com o cavalo de c6. Se só uma peça branca o defender, toma-o. Não jogues já o peão para b6: o cavalo de c6 ficava sem defesa."]
 [Result "*"]
 
 1. e4 c6 2. c4 d5 3. exd5 cxd5 4. d4 Nf6 5. Nc3 e6 6. Nf3 Bb4 7. cxd5 Nxd5 8. Bd2 Nc6 9. Bd3 O-O 10. O-O Be7 *
@@ -450,6 +480,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Caro-Kann Defence: Fantasy Variation; também no Wikibooks"]
 [FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "Faz roque. Depois põe a torre em e8, para atacar o peão de e4. Se as brancas jogarem o peão para h3, recua o bispo para h5. O cavalo de f3 continua cravado: se ele sair, tomas a dama branca."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -468,6 +499,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu peão de e5 ataca a dama branca. Quando ela fugir, avança o peão para d5: ficas com dois peões no centro. Depois tira o bispo de f8 e faz roque. As brancas gastaram muitas jogadas com a dama, por isso tens mais peças prontas."]
 [Result "*"]
 
 1. e4 c6 2. Qh5 Nf6 { A dama branca saiu cedo demais. Desenvolve uma peça que a ataque. }
@@ -482,6 +514,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Leva o cavalo de g8 a f6: defende d5. Depois põe o bispo de c8 em g4. Se a dama branca ainda estiver em f3, ataca-a e ela tem de fugir. A seguir joga o peão para e6, o bispo de f8 para d6 e faz roque."]
 [Result "*"]
 
 1. e4 c6 2. Qf3 d5 { A dama branca roubou a casa ao cavalo. Joga como sempre: desafia o peão de e4. }
@@ -496,6 +529,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (é a mesma posição, por outra ordem)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
+[Agora "Se as brancas trocarem as damas em a6, toma com o cavalo. Se não trocarem, leva esse cavalo de b8 a d7. Depois avança o peão para c5: ataca o peão de d4, que segura o centro branco. O cavalo de e7 tapa o bispo de f8: leva-o a g6 para o bispo poder sair."]
 [Result "*"]
 
 1. e4 c6 2. e5 d5 { As brancas avançaram cedo e ainda não têm apoio. Ocupa o centro ao lado do peão delas. }
@@ -509,6 +543,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 2.Bc4 d5 (diz que qualquer jogada que não salve o bispo o perde)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._Bc4/2...d5"]
+[Agora "Tens um bispo a mais. O peão de c4 não faz falta: não gastes jogadas a defendê-lo. Joga o cavalo para f6, o peão para e6 e o bispo de f8 para e7. Depois faz roque. Com uma peça a mais, trocar peças iguais ajuda-te."]
 [Result "*"]
 
 1. e4 c6 2. Bc4 d5
@@ -522,6 +557,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "A tua dama dá xeque e ataca a torre de h1. É um garfo: um ataque a duas peças ao mesmo tempo. Quando as brancas taparem o xeque, toma a torre. Se taparem com o bispo em e3, toma-o: ninguém o defende e é outra vez xeque. Depois tira a dama do canto, para não ficar presa."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5
@@ -536,6 +572,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais em e4. Leva o cavalo de g8 a f6, para o defender. Se as brancas atacarem o teu bispo com o peão em g4, recua-o para g6. Se o bispo branco for a c4, ataca f7 com o cavalo. Tapa-lhe o caminho com o peão em e6."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -550,6 +587,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, 3.Bd3"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Bd3"]
+[Agora "O teu cavalo ataca o bispo de e4. Se ele ficar lá, toma-o: ficas com dois bispos e as brancas só com um. Depois põe o bispo de c8 em f5 e só então joga o peão para e6. Se jogares o peão primeiro, o bispo fica preso atrás dele."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -564,6 +602,7 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Joga o peão para e6, o bispo para d6 e o cavalo de g8 para f6. Depois faz roque e põe a torre em c8. Essa coluna está meio aberta: sem peões teus à frente. Cuidado: se o bispo branco já estiver em f4, joga o teu para e7. Em d6 ficava sem defesa, porque o cavalo de d7 tapa a tua dama."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5

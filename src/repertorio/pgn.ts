@@ -8,7 +8,14 @@ import {
 } from 'chessops/pgn';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import { ultimoNome } from './nomes.ts';
-import { posicoes, type Confianca, type Frequencia, type JogadaDaLinha, type Linha } from './tipos.ts';
+import {
+  posicoes,
+  type Confianca,
+  type Frequencia,
+  type JogadaDaLinha,
+  type Linha,
+  type Plano,
+} from './tipos.ts';
 
 type PartidaPgn = Game<PgnNodeData>;
 
@@ -34,7 +41,11 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       fonteUrl: etiqueta(partida, 'FonteUrl'),
       confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
       frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
-    }).map((l) => ({ ...l, oficial: ultimoNome(posicoes(l)) }));
+    }).map((l, n) => {
+      // O plano é para a posição final da linha principal. As alternativas acabam noutro sítio.
+      const plano = n === 0 ? lerPlano(partida, onde) : undefined;
+      return { ...l, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }) };
+    });
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
   return linhas;
@@ -145,6 +156,14 @@ function lerConfianca(texto: string | undefined, onde: string): Confianca | unde
   const confianca = CONFIANCAS.find((c) => c === texto);
   if (!confianca) throw new Error(`${onde}: [Confianca "${texto}"] tem de ser ${CONFIANCAS.join(', ')}.`);
   return confianca;
+}
+
+function lerPlano(partida: PartidaPgn, onde: string): Plano | undefined {
+  const texto = etiqueta(partida, 'Agora');
+  const fonte = etiqueta(partida, 'AgoraFonte');
+  const fonteUrl = etiqueta(partida, 'AgoraFonteUrl');
+  if (!texto && (fonte || fonteUrl)) throw new Error(`${onde}: tem [AgoraFonte], mas falta o texto em [Agora].`);
+  return texto ? { texto, ...(fonte && { fonte }), ...(fonteUrl && { fonteUrl }) } : undefined;
 }
 
 /** Aceita "33% 2.Cf3" ou "por medir". */

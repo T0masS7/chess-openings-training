@@ -5,6 +5,9 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta 3...e6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
+[Agora "Põe o cavalo de g1 em f3, o bispo em d3 e o peão em c3. Depois leva esse cavalo a e5, onde o peão de d4 o segura. A tua torre de h1 está numa coluna meio aberta: sem peões teus à frente. Se as pretas avançarem para c5, joga c3 em vez de tomares. Se elas trocarem em d4, ficas com dois peões no centro."]
+[AgoraFonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.Bf4"]
+[AgoraFonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
 [Result "*"]
 
 1. d4 { Ocupa o centro com um peão e abre caminho ao bispo da dama. }
@@ -26,6 +29,9 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: partida Kamsky-Shankland, 2014"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Agora "Se as pretas jogarem o cavalo para d7, faz como Kamsky. Troca os cavalos em d7 e os bispos em d6. Depois toma o peão de c5. Se a dama preta tomar em c5, dá o bispo para atacares o rei: Bxh7+. O rei toma, e tu jogas Dh5+ e levas o outro cavalo a e4."]
+[AgoraFonte "Wikipedia, London System: Kamsky contra Shankland, 2014"]
+[AgoraFonteUrl "https://en.wikipedia.org/wiki/London_System"]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5
@@ -46,6 +52,7 @@
 [Confianca "por confirmar"]
 [Fonte "Chess.com, Openings: London System (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.chess.com/openings/London-System"]
+[Agora "O teu plano é avançar o peão para e4. A dama, o cavalo de d2 e o bispo de d3 apoiam-no. Se as pretas não o tomarem, avança outra vez, para e5. O peão ataca então o bispo de d6 e o cavalo de f6. É um garfo: um ataque a duas peças ao mesmo tempo."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 c5
@@ -62,6 +69,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: Symmetrical defence"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Agora "Já não podes fazer roque, mas tens dois bispos e as pretas só um. Joga a dama para c2, o bispo para d3 e o rei para e2. Assim as torres defendem-se uma à outra. Se um cavalo preto for a e4, ataca f2: a dama em c2 defende esse peão."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 Bf5
@@ -80,6 +88,7 @@
 [Confianca "por confirmar"]
 [Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.365chess.com/eco/London-System"]
+[Agora "Se as pretas trocarem as damas em b3, toma com o peão de a. A tua torre de a1 fica numa coluna meio aberta: sem peões teus à frente. Depois faz roque e leva o cavalo de b1 a d2. Se o bispo preto atacar a tua dama em e6, troca as damas ou recua-a para c2."]
 [Result "*"]
 
 1. d4 Nf6
@@ -104,6 +113,7 @@
 [Confianca "por confirmar"]
 [Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.365chess.com/eco/London-System"]
+[Agora "Recua o bispo de f4 para h2: foi para isso que jogaste h3. Lá fica a salvo do cavalo preto e continua na mesma diagonal. Depois põe a torre em e1 e avança o peão de e3 para e4. Assim ficas com dois peões no centro."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3 b6
@@ -120,6 +130,7 @@
 [Confianca "por confirmar"]
 [Fonte "Romero e de Prado, The Agile London System (New in Chess), cap. 3 (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/9035.pdf"]
+[Agora "Leva o cavalo de b1 a c3. O teu ataque é no lado da dama. Avança o peão para b4 e depois o de c4 para c5. Se as pretas avançarem o peão para e4, atacam o teu cavalo de f3. Recua-o para d2, onde ataca esse peão."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d6
@@ -138,6 +149,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta ...g6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
+[Agora "Faz roque e leva o cavalo de b1 a d2. Depois põe o cavalo de f3 em e5. O peão de d4 e o bispo de f4 seguram-no lá. Se a dama preta for a b6, ataca o teu peão de b2. Responde com a tua dama em b3."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d5
@@ -154,6 +166,7 @@
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, d-Pawn Specials, julho de 2013 (excerto lido numa pesquisa); até 5...Bf5 também no Wikibooks"]
 [FonteUrl "https://chesspublishing.com/content/8/jul13.htm"]
+[Agora "Se as pretas jogarem o peão para e6, põe o bispo em b5. O cavalo de c6 fica cravado: se ele sair, perdem a dama. Se avançarem para c4, atacam a tua dama. Recua-a para d1. Não tomes em b7: a dama preta de d7 defende esse peão."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 c5
@@ -172,6 +185,7 @@
 [Confianca "por confirmar"]
 [Fonte "Miles contra Minasian, 2001, até 8.Dxd5; Sedlak contra Mihok, 2012, até 8...Dxa1; 9.Db5 vem de um fórum do Lichess e do Stockfish (excertos lidos numa pesquisa)"]
 [FonteUrl "https://exeterchessclub.org.uk/content/london-system"]
+[Agora "Se puderes, toma em b7 com a dama. Atacas a torre de a8 e o cavalo de c6. Se as pretas defenderem b7, toma em c4 com o bispo. Cuidado com o teu cavalo de b1: só a tua dama o defende, pela coluna b. Não a tires dessa coluna sem dares xeque."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6
@@ -192,6 +206,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6 (é a mesma posição, por outra ordem)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
+[Agora "Se o bispo preto for a d6, ataca o teu bispo, que ninguém defende. Troca-o logo. Depois faz roque e põe uma torre em e1. Leva o cavalo de f3 a e5: o peão de d4 e a torre seguram-no lá."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 c5 3. e3 cxd4
@@ -216,6 +231,7 @@
 [Confianca "por confirmar"]
 [Fonte "Chess.com, fórum: London System early c5-line (excerto lido numa pesquisa); 3...Db6 é a linha crítica segundo a Wikipedia"]
 [FonteUrl "https://www.chess.com/forum/view/chess-openings/london-system-early-c5-line"]
+[Agora "O teu cavalo quer ir a c7: dá xeque e ataca a torre de a8. Mas não tenhas pressa. Joga primeiro a torre para b1, para a dama preta sair de b2. Depois leva o cavalo de g1 a f3, põe o bispo em d3 e faz roque."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 c5
@@ -233,6 +249,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: Symmetrical defence (é a mesma posição, por outra ordem)"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Agora "Já não podes fazer roque, mas tens dois bispos e as pretas só um. Joga a dama para c2, o bispo para d3 e o rei para e2. Assim as torres defendem-se uma à outra. Se um cavalo preto for a e4, ataca f2: a dama em c2 defende esse peão."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Bf5
@@ -247,6 +264,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O bispo preto saiu de c8 e deixou de defender b7. Leva o cavalo de b1 a c3 e a dama a b3, para atacar esse peão. Se as pretas trocarem os bispos em g3, toma com o peão de h. A tua torre fica com uma coluna meio aberta: sem peões teus à frente."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Bf5 3. e3 e6
@@ -264,6 +282,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit; também no Wikibooks"]
 [FonteUrl "https://en.wikipedia.org/wiki/Englund_Gambit"]
+[Agora "O teu cavalo de d5 quer tomar em c7: dá xeque e ataca a torre de a8. Se o bispo preto for a a5, defende c7. Nesse caso joga antes a torre para b5. Se tomarem em d2, toma de volta com a dama. Depois joga o peão para e4, o bispo para e2 e faz roque."]
 [Result "*"]
 
 1. d4 e5
@@ -289,6 +308,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit: Hartlaub-Charlick"]
 [FonteUrl "https://en.wikipedia.org/wiki/Englund_Gambit"]
+[Agora "Tens um peão a mais. Leva o cavalo de d2 a c4 ou a e4: ataca o bispo de d6. Joga o peão para c3, para o bispo não te dar xeque em b4. Se atacarem o teu bispo com o peão em h6, recua-o para h4."]
 [Result "*"]
 
 1. d4 e5 2. dxe5 d6
@@ -308,6 +328,7 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit: Soller"]
 [FonteUrl "https://en.wikipedia.org/wiki/Englund_Gambit"]
+[Agora "Tens um peão a mais e o rei preto perdeu o peão de f7, que o protegia. Joga o peão para e3, o bispo para d3 e faz roque. Se te derem xeque em b4, tapa com o peão em c3: também ataca esse bispo. Se atacarem o bispo de g5 com o peão em h6, recua-o para h4."]
 [Result "*"]
 
 1. d4 e5 2. dxe5 Nc6 3. Nf3 f6
@@ -323,6 +344,9 @@
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London (é a mesma posição, por outra ordem)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
+[Agora "Põe o cavalo de g1 em f3, o bispo em d3 e o peão em c3. Depois leva esse cavalo a e5, onde o peão de d4 o segura. A tua torre de h1 está numa coluna meio aberta: sem peões teus à frente. Se as pretas avançarem para c5, joga c3 em vez de tomares. Se elas trocarem em d4, ficas com dois peões no centro."]
+[AgoraFonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.Bf4"]
+[AgoraFonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
 [Result "*"]
 
 1. d4 e6
@@ -339,6 +363,9 @@
 [Confianca "por confirmar"]
 [Fonte "Wikibooks e Wikipedia só descrevem o plano das pretas (...b6, ...Bb7 e ...Be7); as tuas jogadas e 6.h3 foram confirmadas com o Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4"]
+[Agora "Faz como Carlsen: faz roque e joga o peão para c3. Leva o cavalo de b1 a d2 e a dama a e2. Mais tarde ele pôs o cavalo de f3 em e5 e segurou-o com o peão em f4. Se atacarem o teu bispo de f4, recua-o para h2: foi para isso que jogaste h3."]
+[AgoraFonte "Wikipedia, London System: Carlsen contra Tomashevsky, 2016"]
+[AgoraFonteUrl "https://en.wikipedia.org/wiki/London_System"]
 [Result "*"]
 
 1. d4 e6 2. Bf4 Nf6
@@ -358,6 +385,7 @@
 [Confianca "por confirmar"]
 [Fonte "Lichess chess-openings (A48) até 6.h3; o resto é do 365chess (excerto lido numa pesquisa)"]
 [FonteUrl "https://github.com/lichess-org/chess-openings"]
+[Agora "Se as pretas trocarem as damas em b3, toma com o peão de a. A tua torre de a1 fica numa coluna meio aberta: sem peões teus à frente. Depois faz roque e leva o cavalo de b1 a d2. Se o bispo preto atacar a tua dama em e6, troca as damas ou recua-a para c2."]
 [Result "*"]
 
 1. d4 d6
@@ -376,6 +404,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Leva os cavalos a c3 e f3 e a torre de a1 a c1. Se trocares o peão de c4 em d5, a torre fica numa coluna meio aberta: sem peões teus. Cuidado com o cavalo preto em b4: quer ir a c2 dar xeque. A torre em c1 defende essa casa."]
 [Result "*"]
 
 1. d4 Nc6
@@ -393,6 +422,7 @@
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, Daring Defences, fevereiro de 2025 (excerto lido numa pesquisa)"]
 [FonteUrl "https://chesspublishing.com/content/11/feb25.htm"]
+[Agora "Joga primeiro o peão para h3. Se atacarem o teu bispo, já o podes recuar para h2. Depois avança o peão para c4 e leva o cavalo de b1 a c3. Assim ganhas espaço no centro."]
 [Result "*"]
 
 1. d4 f5
@@ -414,6 +444,7 @@
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, Daring Defences, fevereiro de 2025 (excerto lido numa pesquisa)"]
 [FonteUrl "https://chesspublishing.com/content/11/feb25.htm"]
+[Agora "Avança o peão para c4 e leva o cavalo de b1 a c3: ganhas espaço no centro. Se um cavalo preto for a e4, troca-o. Quando as pretas fizerem roque, avança o peão para d5. Assim tapas o caminho ao bispo de b7."]
 [Result "*"]
 
 1. d4 f5 2. Bf4 Nf6 3. e3 e6 4. Nf3 b6
@@ -429,6 +460,7 @@
 [Confianca "por confirmar"]
 [Fonte "ChessBase, Active vs London System (excerto lido numa pesquisa)"]
 [FonteUrl "https://en.chessbase.com/portals/all/2021/03/CBM%20200%20Opening%20articles/199%20Active%20vs%20London%20System.pdf"]
+[Agora "As pretas querem prender o teu bispo com o peão em g5. Se o jogarem, toma-o com o cavalo. Se o peão de f tomar esse cavalo, a tua dama toma em h5 e dá xeque. Se não jogarem g5, põe o bispo em e2 e faz roque."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5 5. c3 Nc6 6. Ngf3 Nh5
@@ -444,6 +476,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Se as pretas tomarem o teu bispo em g3, toma com o peão de h. A tua torre de h1 fica numa coluna meio aberta: sem peões teus à frente. Põe o bispo em d3 e a torre ataca h7, ao lado do rei."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 Nh5
@@ -459,6 +492,7 @@
 [Confianca "por confirmar"]
 [Fonte "ChessBase, The Ultimate Antidote against the London System (excerto lido numa pesquisa)"]
 [FonteUrl "https://en.chessbase.com/post/review-the-ultimate-antidote-against-the-london-system"]
+[Agora "O cavalo preto em h5 não tem defesa. Avança o peão para e4: ocupas o centro e a tua dama passa a atacá-lo. Mas se ele voltar logo para f6, não jogues o peão para e4: ele tomava-o. Joga antes o peão para c4."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 Nh5
@@ -472,6 +506,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais e o rei preto já não pode fazer roque. Se atacarem o teu bispo de e5, recua-o para g3. Leva o cavalo de b1 a c3 e faz roque grande: o teu rei vai para c1. A torre fica em d1 e dá logo xeque, se nada tapar a coluna."]
 [Result "*"]
 
 1. d4 d6 2. Bf4 e5
@@ -489,6 +524,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais. Se atacarem a tua dama com o peão em g6, recua-a para d1. Depois joga o peão para c3, para segurar d4. Põe o cavalo de g1 em f3, o bispo em d3 e faz roque. Com uma peça a mais, trocar peças iguais ajuda-te."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 Nh5
@@ -502,6 +538,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens dois peões juntos no centro, em d4 e e4. Leva os cavalos a c3 e f3, o bispo a d3 e faz roque. As pretas têm peões dobrados: dois na mesma coluna, em d6 e d7. O de d7 tapa a saída ao bispo de c8."]
 [Result "*"]
 
 1. d4 e6 2. Bf4 Bd6
@@ -517,6 +554,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens dois peões juntos no centro, em d4 e e4. O peão de c3 segura d4. Põe o bispo em d3, o cavalo de g1 em f3 e o de b1 em d2. Depois faz roque. As pretas têm peões dobrados: dois na mesma coluna, em d6 e d7. O de d7 tapa a saída ao bispo de c8."]
 [Result "*"]
 
 1. d4 e6 2. Bf4 Bb4+

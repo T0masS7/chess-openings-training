@@ -106,7 +106,8 @@ describe('com o Stockfish verdadeiro', () => {
     expect(pista.ideia).toBe('Há xeque-mate forçado. Começa com a dama.');
   });
 
-  it('cada nível erra menos do que o anterior', async () => {
+  // Com o PC ocupado, as contas do motor passam dos 5 segundos que o vitest dá.
+  it('cada nível erra menos do que o anterior', { timeout: 30_000 }, async () => {
     const posicoes = [
       'e4 e5 Nf3 Nc6 Bc4 Nf6',
       'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5',

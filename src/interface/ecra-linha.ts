@@ -6,7 +6,7 @@ import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { JogadaDaLinha, Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { detalhesDaLinha } from './detalhes-da-linha.ts';
+import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { etiquetaDoEstado } from './ecra-variante.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
@@ -32,6 +32,7 @@ export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: P
   const titulo = el('h1', {});
   const mensagem = el('p', { className: 'mensagem' });
   mensagem.setAttribute('role', 'status');
+  const agora = eAgora(linha);
   const jogadas = listaDeJogadas(irPara, 'Última jogada');
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
@@ -45,6 +46,8 @@ export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: P
     titulo.textContent = linha.oficial
       ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
       : linha.abertura;
+
+    if (agora) agora.hidden = n < linha.jogadas.length;
 
     const jogada = linha.jogadas[n - 1];
     const tua = jogada?.cor === linha.cor;
@@ -71,6 +74,7 @@ export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: P
         jogadas.lista,
         jogadas.navegacao,
         mensagem,
+        agora,
         detalhesDaLinha(linha),
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas.'),
       ),

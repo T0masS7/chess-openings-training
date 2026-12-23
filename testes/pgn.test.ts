@@ -26,6 +26,23 @@ describe('lerAbertura', () => {
     expect(linha!.jogadas[1]!.dica).toBe('Prepara o centro.');
   });
 
+  it('lê o "E agora?", com ou sem fonte', () => {
+    const ler = (etiquetas: string) => lerAbertura(`${etiquetas}\n${cabecalho}1. e4 c6 *`, 't.pgn')[0]!.plano;
+    expect(ler('')).toBeUndefined();
+    expect(ler('[Agora "Faz roque."]')).toEqual({ texto: 'Faz roque.' });
+    expect(ler('[Agora "Faz roque."]\n[AgoraFonte "Livro"]\n[AgoraFonteUrl "https://a.pt"]')).toEqual({
+      texto: 'Faz roque.',
+      fonte: 'Livro',
+      fonteUrl: 'https://a.pt',
+    });
+    expect(() => ler('[AgoraFonte "Livro"]')).toThrow(/partida 1: .*\[Agora\]/);
+  });
+
+  it('o "E agora?" é só da linha principal, porque as alternativas acabam noutra posição', () => {
+    const linhas = lerAbertura(`[Agora "Faz roque."]\n${cabecalho}1. e4 c6 (1... e5) *`, 't.pgn');
+    expect(linhas.map((l) => l.plano?.texto)).toEqual(['Faz roque.', undefined]);
+  });
+
   it('recusa jogadas ilegais e diz onde estão', () => {
     expect(() => lerAbertura(`${cabecalho}1. e4 c6 2. Ke3 *`, 't.pgn')).toThrow(/t\.pgn, partida 1: a jogada 2\.Ke3 é ilegal/);
   });

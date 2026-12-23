@@ -6,6 +6,18 @@ import { Repertorio } from '../src/repertorio/repertorio.ts';
 const pasta = new URL('../aberturas/', import.meta.url);
 const ficheiros = readdirSync(pasta).filter((f) => f.endsWith('.pgn'));
 
+/** Os "E agora?" são para quem está a começar: cada termo técnico traz logo a explicação. */
+const TERMOS: [termo: RegExp, explicacao: RegExp][] = [
+  [/meio aberta/, /sem peões teus/],
+  [/garfo/, /ao mesmo tempo/],
+  [/cravad/, /se ele sair/],
+  [/isolado/, /(sem|não tem) peões ao lado/],
+  [/dobrados/, /na mesma coluna/],
+  [/roque grande/, /rei vai para c[18]/],
+];
+const SEM_EXPLICACAO = /desenvolv|iniciativa|compensação|fianchetto|par de bispos|minoria|profila/i;
+const palavras = (texto: string) => texto.split(/\s+/).length;
+
 /** Estas regras valem para qualquer ficheiro novo que entre na pasta. */
 describe.each(ficheiros)('aberturas/%s', (ficheiro) => {
   const linhas = lerAbertura(readFileSync(new URL(ficheiro, pasta), 'utf8'), ficheiro);
@@ -24,6 +36,28 @@ describe.each(ficheiros)('aberturas/%s', (ficheiro) => {
       // Só um excerto lido não chega para dar a linha como confirmada.
       if (/excerto/.test(l.fonte!)) expect(l.confianca, l.nome).toBe('por confirmar');
       expect(l.confianca === 'só Stockfish', l.nome).toBe(l.fonte!.startsWith('Stockfish'));
+    }
+  });
+
+  it('o "E agora?" tem frases curtas e explica os termos técnicos', () => {
+    for (const { nome, plano } of linhas) {
+      if (!plano) continue;
+      expect(palavras(plano.texto), nome).toBeLessThanOrEqual(70);
+      for (const frase of plano.texto.split(/(?<=[.!?])\s+/)) expect(palavras(frase), frase).toBeLessThanOrEqual(18);
+      for (const [termo, explicacao] of TERMOS) {
+        if (termo.test(plano.texto)) expect(plano.texto, nome).toMatch(explicacao);
+      }
+      expect(plano.texto, nome).not.toMatch(SEM_EXPLICACAO);
+    }
+  });
+
+  it('o "E agora?" traz a fonte completa ou nenhuma, e é igual para a mesma posição final', () => {
+    const porPosicao = new Map<string, string | undefined>();
+    for (const { nome, plano, final } of linhas) {
+      if (plano?.fonte) expect(plano.fonteUrl, nome).toMatch(/^https:\/\//);
+      else expect(plano?.fonteUrl, nome).toBeUndefined();
+      if (porPosicao.has(final)) expect(plano?.texto, nome).toBe(porPosicao.get(final));
+      porPosicao.set(final, plano?.texto);
     }
   });
 

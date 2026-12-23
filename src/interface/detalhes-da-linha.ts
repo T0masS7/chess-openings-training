@@ -2,6 +2,12 @@ import type { Confianca, Linha } from '../repertorio/tipos.ts';
 import { jogadasDaLinha } from './cartoes.ts';
 import { el, ligacaoSegura } from './dom.ts';
 
+const nivelDeConfianca = ({ texto, classe }: { texto: string; classe: string }) =>
+  el('p', { className: `confianca ${classe}` }, texto);
+
+const linhaDaFonte = (fonte: string, url: string | undefined) =>
+  el('p', { className: 'nota' }, 'Fonte: ', comLigacao(fonte, url));
+
 const CONFIANCA: Record<Confianca, { texto: string; classe: string }> = {
   'fonte lida': { texto: 'Teoria confirmada na fonte.', classe: 'certo' },
   'por confirmar': {
@@ -19,8 +25,26 @@ export function detalhesDaLinha(linha: Linha): HTMLElement {
     { className: 'pista' },
     el('p', {}, el('strong', {}, `${variante}: ${nome}`)),
     el('p', { className: 'nota' }, jogadasDaLinha(linha)),
-    confianca && el('p', { className: `confianca ${CONFIANCA[confianca].classe}` }, CONFIANCA[confianca].texto),
-    fonte && el('p', { className: 'nota' }, 'Fonte: ', comLigacao(fonte, fonteUrl)),
+    confianca && nivelDeConfianca(CONFIANCA[confianca]),
+    fonte && linhaDaFonte(fonte, fonteUrl),
+  );
+}
+
+/** O que fazer a seguir, para quando a linha acaba. Sem um bom plano, não há caixa. */
+export function eAgora({ plano }: Linha): HTMLElement | null {
+  if (!plano) return null;
+  const { texto, fonte, fonteUrl } = plano;
+  return el(
+    'div',
+    { className: 'pista agora' },
+    el('p', {}, el('strong', {}, 'E agora?')),
+    el('p', {}, texto),
+    fonte
+      ? linhaDaFonte(fonte, fonteUrl)
+      : nivelDeConfianca({
+          texto: 'Por confirmar: o Stockfish aprova estas jogadas, mas nenhum livro foi lido sobre este plano.',
+          classe: 'fora',
+        }),
   );
 }
 

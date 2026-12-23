@@ -22,6 +22,13 @@ export interface Frequencia {
   jogada: string;
 }
 
+/** O que fazer quando a linha acaba. Sem fonte, está por confirmar. */
+export interface Plano {
+  texto: string;
+  fonte?: string;
+  fonteUrl?: string;
+}
+
 export interface Linha {
   /** Abertura + jogadas: não muda se só mudares o nome da linha. */
   id: string;
@@ -41,6 +48,8 @@ export interface Linha {
   final: string;
   /** O último nome técnico da linha. As aberturas importadas não têm. */
   oficial?: Nome;
+  /** O "E agora?" da posição final. Só existe quando há um bom plano. */
+  plano?: Plano;
 }
 
 /** As posições por que a linha passa, depois de cada jogada. */

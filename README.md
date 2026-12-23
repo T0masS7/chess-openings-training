@@ -4,25 +4,32 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- **Continuar treino** volta à última abertura ou variante que treinaste.
-- Cada abertura tem um cartão com o teu progresso. *Treinar* usa a abertura toda, *Rever* só as linhas que já viste e ainda não sabes, e *Variantes* deixa-te escolher uma.
-- **Surpreende-me** mistura tudo. O bot responde com linhas do repertório.
+- **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta todas as aberturas. O bot responde com linhas do repertório.
+- Cada abertura tem um separador com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
+- As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
+- **Procurar** encontra linhas pelo nome (novo ou antigo), pelo código ECO ou por uma jogada: `Fantasy`, `B12`, `Cf3`, `Nf3` ou `1.e4 c6 2.Cf3`.
+- **Página da variante**: toca numa variante para veres as linhas dela e se cada uma é nova, está a rever ou já a sabes. *Ver* mostra a linha jogada a jogada, sem contar para o progresso. *Treinar* treina só essa.
+- **E agora?** No fim de cada linha, diz-te onde pôr as peças, que peão avançar e o que evitar.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
 - No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
 - As linhas onde erras mais aparecem mais vezes.
+- Durante o treino, o nome no topo é o da posição que já está no tabuleiro. Assim não revela a jogada seguinte.
+- O botão *voltar* do telemóvel vai para a página anterior.
 - Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
 - Funciona sem internet depois da primeira visita.
 
 Aberturas incluídas:
 
-- **Caro-Kann** (39 linhas): Avanço, Troca com Panov, Clássica e Fantasia (3.f3), e ainda 2.Cf3, 2.Bc4, 2.Cc3, 2.d3, 2.c4, 2.Dh5, 2.Df3 e 2.e5.
-- **Sistema London** com 2.Bf4 (30 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Gambito Englund), ...e6, ...d6, ...Cc6, ...f5, e ...Ch5 a atacar o bispo.
+- **Caro-Kann** (39 linhas): Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
+- **Sistema London** com 2.Bf4 (30 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
 - As duas têm **Castigar erros** (ganhas material) e **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
 
-**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou em *Surpreende-me*, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Em *Variantes* podes escolher já qualquer uma.
+**Nomes.** São os nomes técnicos em inglês da base do Lichess, com o código ECO e as jogadas por baixo, para os poderes procurar noutros sítios. As linhas sem nome próprio ficam com uma descrição.
+
+**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou tudo misturado, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Na página da variante podes escolher já qualquer uma.
 
 **Até que ponto a teoria está confirmada.** Aparece no fim de cada linha:
 
@@ -33,6 +40,8 @@ Aberturas incluídas:
 | Só Stockfish | As jogadas são boas, mas não é teoria de livro |
 
 Todas passam pelo Stockfish à profundidade 18.
+
+O **E agora?** tem a sua própria fonte, que só aparece se disser tudo o que está no texto. Sem ela, diz *Por confirmar*: o Stockfish aprova as jogadas, mas nenhum livro foi lido sobre esse plano.
 
 ## Usar
 
@@ -86,6 +95,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm test` | Corre todos os testes |
 | `npm run validar` | Passa todas as linhas pelo Stockfish e avisa se houver erros |
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
+| `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
 | `npm run ensaiar` | Põe os níveis do bot a jogar entre si e mede quanto erram |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |
@@ -104,14 +114,14 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 |---|---|
 | `aberturas/` | Um ficheiro PGN por abertura |
 | `src/regras/` | Regras do xadrez (chess.js) |
-| `src/repertorio/` | Lê os PGN e diz se uma jogada está na linha |
+| `src/repertorio/` | Lê os PGN, diz se uma jogada está na linha, dá os nomes técnicos e faz a pesquisa |
 | `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` tem os 5 níveis) |
 | `src/motor/` | Fala com o Stockfish |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/progresso/` | Guarda, exporta e importa o progresso |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
-| `scripts/` | Validar linhas e medir níveis |
+| `scripts/` | Validar linhas, criar a lista de nomes e medir níveis |
 | `testes/` | Testes automáticos |
 
 ## Adicionar uma abertura à app
@@ -127,6 +137,9 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 [Confianca "fonte lida"]
 [Fonte "De onde vem a teoria"]
 [FonteUrl "https://..."]
+[Agora "O que fazer quando a linha acaba."]
+[AgoraFonte "De onde vem este plano"]
+[AgoraFonteUrl "https://..."]
 
 1. e4 c6 { Pista para a jogada c6. } 2. d4 d5 { Pista para a jogada d5. } *
 ```
@@ -134,6 +147,9 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - `Orientation` é o lado que jogas: `white` ou `black`.
 - `Confianca` é `fonte lida`, `por confirmar` ou `só Stockfish`. Se só leste um excerto da fonte, é `por confirmar`.
 - `Frequencia` é opcional: quantas vezes, em cada 100 partidas, o adversário faz essa jogada. Usa `por medir` se não souberes. Com esta etiqueta, a linha entra aos poucos. Sem ela, entra logo.
+- `Agora` é opcional: o texto do "E agora?". Usa frases curtas (até 18 palavras) e explica os termos técnicos. Se não tiveres um bom plano, não ponhas a etiqueta.
+- `AgoraFonte` e `AgoraFonteUrl` só entram se a fonte disser tudo o que está no texto. Sem elas, a app mostra *Por confirmar*.
+- `Variante` e `Linha` podem mudar de nome sem perderes progresso.
 - A pista de uma jogada é o comentário logo a seguir a ela. Escreve a ideia, sem dizer a jogada.
 - Uma pista só precisa de estar escrita numa das linhas que passam por essa posição.
 - Podes pôr variantes entre parênteses. Cada uma conta como mais uma linha.
@@ -141,8 +157,10 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - Não mudes as jogadas nem o `Event` de uma linha que já exista: o progresso de quem a treinou está preso a eles. Junta uma linha nova.
 - Em cada posição, ensina só uma jogada tua. Assim a app sabe sempre qual é a certa.
 
-Depois corre `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
+Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
 
 ## Licença
 
 GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chessops.
+
+Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0, sem restrições).
