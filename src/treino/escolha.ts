@@ -1,6 +1,7 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
+import { VARIANTES_ANTIGAS } from '../repertorio/nomes-antigos.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { emTreino } from './entrada.ts';
 
@@ -35,7 +36,9 @@ export function escolher(
   if (origem.variante === undefined) {
     return { titulo: nome, linhas: () => emTreino(abertura.linhas, progresso), origem: { abertura: nome } };
   }
-  const variante = abertura.variantes.find((v) => v.nome === origem.variante);
+  const comNome = (procurado: string | undefined) => abertura.variantes.find((v) => v.nome === procurado);
+  // O aparelho pode ter guardado o nome que a variante tinha na versão 2.
+  const variante = comNome(origem.variante) ?? comNome(VARIANTES_ANTIGAS[nome]?.[origem.variante]);
   if (!variante) return null;
   return {
     titulo: `${nome}: ${variante.nome}`,

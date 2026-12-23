@@ -186,15 +186,15 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   padding-top: max(0.25rem, env(safe-area-inset-top));
   padding-bottom: 0;
 }
-.treino header { display: flex; align-items: center; gap: 0.25rem; margin: 0 -0.5rem -0.4rem; }
+/* A altura chega para um nome de três linhas, para o tabuleiro não saltar quando o nome muda. */
+.treino header { display: flex; align-items: center; gap: 0.25rem; min-height: 56px; margin: 0 -0.5rem -0.4rem; }
 .treino h1 {
   flex: 1;
   margin: 0;
-  overflow: hidden;
-  font-size: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.2;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .tabuleiro { flex: none; aspect-ratio: 1; margin: 0 calc(-1 * var(--margem)); touch-action: none; }

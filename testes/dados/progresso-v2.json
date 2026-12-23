@@ -1,0 +1,62 @@
+{
+ "app": "treino-de-aberturas",
+ "versao": 1,
+ "nivel": 3,
+ "linhas": {
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c6c5 c1e3 c5d4 f3d4 g8e7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g2g4 f5e4 f2f3 e4g6 h2h4 h7h5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 g1f3 d7d5 e4d5 c6d5 d2d4 b8c6 f1d3 c8g4": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Sistema London/d2d4 e7e5 d4e5 b8c6 g1f3 d8e7 c1f4 e7b4 f4d2 b4b2 b1c3 f8b4 a1b1 b2a3 c3d5": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g2g4 f5e4 f2f3 e4g6 e5e6 d8d6 e6f7 g6f7": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 f2f3 d5e4 f3e4 e7e5 g1f3 c8g4 f1c4 b8d7 e1g1 g8f6 c2c3 f8d6": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 c7c5 c2c3 b8c6 g1f3 f8d6 f4g3 e8g8 f1d3 d8e7 f3e5": {
+   "vezes": 0,
+   "erros": 1,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  }
+ },
+ "importadas": [
+  {
+   "nome": "A minha",
+   "pgn": "[Orientation \"white\"]\n\n1. e4 e5 2. Nf3 *"
+  }
+ ]
+}

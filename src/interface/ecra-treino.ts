@@ -4,7 +4,8 @@ import { nivelNumero } from '../bot/niveis.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
 import type { FimDeJogo, Lance } from '../regras/jogo.ts';
-import { notacaoPortuguesa } from '../regras/notacao.ts';
+import { escreverJogadas, notacaoPortuguesa } from '../regras/notacao.ts';
+import { nomeDuranteOTreino } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { Confianca } from '../repertorio/tipos.ts';
 import { julgarDesvio } from '../treino/juiz.ts';
@@ -79,7 +80,7 @@ export interface PedidoDeTreino {
 }
 
 export function ecraTreino({
-  escolha: { titulo, linhas },
+  escolha: { linhas },
   repertorios,
   progresso,
   preferencias,
@@ -123,6 +124,7 @@ export function ecraTreino({
   botaoSom.setAttribute('aria-label', 'Som');
   const botaoTentar = botao('Tentar outra vez', () => void jogadaDoBot(), 'principal');
 
+  const titulo = el('h1', {});
   const voltar = el('button', { type: 'button', className: 'redondo', title: 'Início', onclick: () => void sair() });
   voltar.setAttribute('aria-label', 'Voltar ao início');
   voltar.append(icone('voltar'));
@@ -130,7 +132,7 @@ export function ecraTreino({
   const elemento = el(
     'main',
     { className: 'treino' },
-    el('header', {}, voltar, el('h1', {}, titulo), botaoSom),
+    el('header', {}, voltar, titulo, botaoSom),
     el('div', { className: 'mensagens' }, mensagem, mensagemDoPassado),
     caixa,
     el(
@@ -211,6 +213,14 @@ export function ecraTreino({
     );
   }
 
+  /** Só o nome do que já está no tabuleiro: o da variante escolhida denunciava as jogadas a seguir. */
+  function mostrarNome(): void {
+    const { abertura, oficial } = treino.linha;
+    titulo.textContent = oficial
+      ? (nomeDuranteOTreino(treino.jogo.posicoes)?.nome ?? 'Posição inicial')
+      : abertura;
+  }
+
   function irPara(posicao: number): void {
     aRever = posicao === treino.jogo.historico.length ? null : posicao;
     mostrarPosicao();
@@ -222,6 +232,7 @@ export function ecraTreino({
     const acabou = estado === 'fim-da-linha' || estado === 'acabou';
     aRever = null; // Uma jogada nova traz-te sempre de volta ao jogo.
     mostrarPosicao();
+    mostrarNome();
     botaoPista.hidden = estado === 'desvio' || acabou;
     botaoPista.disabled = estado !== 'vez-do-utilizador';
     botaoRepetir.hidden = estado !== 'desvio';
@@ -318,12 +329,17 @@ export function ecraTreino({
     void guardarPassagem(true).then((p) => {
       if (p) resultado.textContent = resumo(p, progresso.estado(treino.linhaFeita.id) === 'sabida');
     });
-    const { variante, nome, fonte, fonteUrl, confianca } = treino.linhaFeita;
+    const { variante, nome, jogadas: daLinha, oficial, fonte, fonteUrl, confianca } = treino.linhaFeita;
     const url = ligacaoSegura(fonteUrl);
     sons.tocar('fim');
     dizer('Linha completa!', 'fim', resultado);
     detalhes.replaceChildren(
       el('p', {}, el('strong', {}, `${variante}: ${nome}`)),
+      el(
+        'p',
+        { className: 'nota' },
+        `${oficial ? `${oficial.eco} · ` : ''}${escreverJogadas(daLinha.map((j) => j.san))}`,
+      ),
       confianca
         ? el('p', { className: `confianca ${CONFIANCA[confianca].classe}` }, CONFIANCA[confianca].texto)
         : '',

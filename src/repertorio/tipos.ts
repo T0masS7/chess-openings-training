@@ -1,4 +1,5 @@
 import type { Cor } from '../regras/jogo.ts';
+import type { Nome } from './nomes.ts';
 
 export interface JogadaDaLinha {
   san: string;
@@ -25,6 +26,7 @@ export interface Linha {
   /** Abertura + jogadas: não muda se só mudares o nome da linha. */
   id: string;
   abertura: string;
+  /** Nome técnico em inglês ou, se não tiver um só dela, uma descrição. O mesmo vale para `nome`. */
   variante: string;
   nome: string;
   /** Lado que o utilizador joga. */
@@ -35,4 +37,14 @@ export interface Linha {
   /** Só nas linhas que entram aos poucos (ver treino/entrada.ts). */
   frequencia?: Frequencia;
   jogadas: JogadaDaLinha[];
+  /** Posição depois da última jogada. */
+  final: string;
+  /** O último nome técnico da linha. As aberturas importadas não têm. */
+  oficial?: Nome;
 }
+
+/** As posições por que a linha passa, depois de cada jogada. */
+export const posicoes = ({ jogadas, final }: Pick<Linha, 'jogadas' | 'final'>): string[] => [
+  ...jogadas.slice(1).map((j) => j.chave),
+  final,
+];

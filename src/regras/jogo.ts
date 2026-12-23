@@ -79,6 +79,11 @@ export class Jogo {
     return this.#chess.history({ verbose: true }).map(paraLance);
   }
 
+  /** As posições depois de cada jogada feita. */
+  get posicoes(): string[] {
+    return this.#chess.history({ verbose: true }).map((m) => chaveDaPosicao(m.after));
+  }
+
   /** Como estava o tabuleiro depois de `n` jogadas (por omissão, como está agora). */
   vista(n?: number): Vista {
     const historico = this.#chess.history({ verbose: true });

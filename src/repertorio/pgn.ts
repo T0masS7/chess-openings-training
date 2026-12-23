@@ -7,7 +7,8 @@ import {
   type PgnNodeData,
 } from 'chessops/pgn';
 import { Jogo, type Cor } from '../regras/jogo.ts';
-import type { Confianca, Frequencia, JogadaDaLinha, Linha } from './tipos.ts';
+import { ultimoNome } from './nomes.ts';
+import { posicoes, type Confianca, type Frequencia, type JogadaDaLinha, type Linha } from './tipos.ts';
 
 type PartidaPgn = Game<PgnNodeData>;
 
@@ -33,7 +34,7 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       fonteUrl: etiqueta(partida, 'FonteUrl'),
       confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
       frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
-    });
+    }).map((l) => ({ ...l, oficial: ultimoNome(posicoes(l)) }));
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
   return linhas;
@@ -105,7 +106,7 @@ export function nomeDoPgn(pgn: string): string | undefined {
 function lerPartida(
   partida: PartidaPgn,
   onde: string,
-  dados: Omit<Linha, 'id' | 'jogadas'>,
+  dados: Omit<Linha, 'id' | 'jogadas' | 'final'>,
 ): Linha[] {
   const variante = etiqueta(partida, 'Variant');
   if (etiqueta(partida, 'FEN') || (variante && variante !== 'Standard')) {
@@ -114,12 +115,13 @@ function lerPartida(
   return caminhos(partida.moves, dados.cor)
     .filter((caminho) => caminho.length > 0)
     .map((caminho, n) => {
-      const jogadas = validar(caminho, onde);
+      const { jogadas, final } = validar(caminho, onde);
       return {
         ...dados,
         id: idDaLinha(dados.abertura, jogadas),
         nome: n === 0 ? dados.nome : `${dados.nome}, alternativa ${n}`,
         jogadas,
+        final,
       };
     });
 }
@@ -174,9 +176,9 @@ function caminhos(
   return filhos.flatMap((f) => caminhos(f, cor, seguinte).map((resto) => [f, ...resto]));
 }
 
-function validar(caminho: ChildNode<PgnNodeData>[], onde: string): JogadaDaLinha[] {
+function validar(caminho: ChildNode<PgnNodeData>[], onde: string): Pick<Linha, 'jogadas' | 'final'> {
   const jogo = new Jogo();
-  return caminho.map(({ data }, i) => {
+  const jogadas = caminho.map(({ data }, i) => {
     const chave = jogo.chave;
     const lance = jogo.jogarSan(data.san);
     if (!lance) {
@@ -189,4 +191,5 @@ function validar(caminho: ChildNode<PgnNodeData>[], onde: string): JogadaDaLinha
       .join(' ');
     return { san: lance.san, uci: lance.uci, cor: lance.cor, chave, ...(dica && { dica }) };
   });
+  return { jogadas, final: jogo.chave };
 }

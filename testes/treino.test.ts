@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BotRepertorio } from '../src/bot/bot-repertorio.ts';
 import { chaveDaPosicao, Jogo } from '../src/regras/jogo.ts';
-import { notacaoPortuguesa } from '../src/regras/notacao.ts';
+import { escreverJogadas, notacaoPortuguesa } from '../src/regras/notacao.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 import { Repertorio } from '../src/repertorio/repertorio.ts';
 import { Treino } from '../src/treino/treino.ts';
@@ -125,5 +125,10 @@ describe('notacaoPortuguesa', () => {
     expect(['Nf3', 'Rxe8+', 'Kd2', 'Qh5', 'Bb5', 'exd5', 'O-O', 'e8=Q'].map(notacaoPortuguesa)).toEqual([
       'Cf3', 'Txe8+', 'Rd2', 'Dh5', 'Bb5', 'exd5', 'O-O', 'e8=D',
     ]);
+  });
+
+  it('escreve uma linha com os números das jogadas', () => {
+    expect(escreverJogadas(['e4', 'c6', 'Nf3', 'd5', 'exd5'])).toBe('1.e4 c6 2.Cf3 d5 3.exd5');
+    expect(escreverJogadas([])).toBe('');
   });
 });
