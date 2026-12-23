@@ -37,6 +37,10 @@ export function escreverVantagem(pontos: number): string {
   return `${sinal}${Math.abs(peoes).toFixed(1).replace('.', ',')}`;
 }
 
+/** O mesmo, mas num mate diz também contra quem é: "mate em 3 contra ti". */
+export const escreverComLado = (pontos: number): string =>
+  escreverVantagem(pontos) + (jogadasParaMate(pontos) !== null && pontos < 0 ? ' contra ti' : '');
+
 /** Em palavras, para quem ainda não sabe ler os números. Do teu lado. */
 export function explicarVantagem(pontos: number): string {
   const mate = jogadasParaMate(pontos);

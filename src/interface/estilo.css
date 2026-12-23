@@ -96,8 +96,6 @@ a { color: inherit; }
   border-radius: 14px;
   text-align: left;
 }
-/* Sem o "ou treinar tudo misturado" por baixo, o botão ficava colado à pesquisa. */
-.continuar:last-child { margin-bottom: 0.8rem; }
 .continuar .icone { flex: none; width: 38px; height: 38px; }
 .continuar span { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .continuar strong { font-size: 1.3rem; }
@@ -136,6 +134,9 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 
 /* Início: lista de variantes, com um tabuleiro pequeno em cada uma */
 .comecar { display: grid; }
+/* Sem o "ou treinar tudo misturado" por baixo, os botões ficavam colados à pesquisa. */
+.comecar:not(:has(.ligacao)) { margin-bottom: 0.8rem; }
+.comecar .lado { margin-top: 0.6rem; }
 button.ligacao { justify-self: center; min-height: 44px; background: none; color: var(--suave); font-weight: 500; text-decoration: underline; }
 .separadores { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
 .separadores button {
@@ -199,6 +200,9 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
 @media (min-width: 860px) {
   .inicio.largo { max-width: 62rem; }
   .largo .itens { grid-template-columns: 1fr 1fr; }
+  /* Os botões de começar cabem lado a lado. */
+  .largo .comecar { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: 0.6rem; }
+  .largo .comecar > .ligacao, .largo .comecar > .lado { grid-column: 1 / -1; }
 }
 
 .discreto { width: 100%; margin-top: 0.6rem; background: none; color: var(--suave); }
@@ -338,7 +342,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .cor.yellow { background-color: #e68f00; }
 .barra-desenho .limpar { flex: none; margin-left: auto; padding-inline: 0.8rem; }
 
-.mensagens { display: grid; }
+.mensagens { display: grid; gap: 0.6rem; }
 .mensagem {
   display: grid;
   align-content: center;

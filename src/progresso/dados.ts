@@ -1,5 +1,6 @@
 import { acertarElo } from '../bot/niveis.ts';
 import type { Cor } from '../regras/jogo.ts';
+import { MAX_ERROS, type ErroGuardado } from './erros.ts';
 
 /** Formato do que fica guardado e do ficheiro exportado. */
 
@@ -36,14 +37,25 @@ export interface Dados {
   elo?: number;
   importadas: Importada[];
   linhas: Map<string, RegistoDaLinha>;
+  /** Os erros das partidas contra o bot. */
+  erros: ErroGuardado[];
 }
 
-export const dadosVazios = (): Dados => ({ nivel: 1, importadas: [], linhas: new Map() });
+export const dadosVazios = (): Dados => ({ nivel: 1, importadas: [], linhas: new Map(), erros: [] });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas } = dados;
+  const { nivel, elo, importadas, linhas, erros } = dados;
+  // O Elo e os erros só entram se existirem: um ficheiro da versão 3 volta a sair igual.
   return JSON.stringify(
-    { app: APP, versao: VERSAO, nivel, elo, linhas: Object.fromEntries(linhas), importadas },
+    {
+      app: APP,
+      versao: VERSAO,
+      nivel,
+      elo,
+      linhas: Object.fromEntries(linhas),
+      importadas,
+      ...(erros.length > 0 && { errosDasPartidas: erros }),
+    },
     null,
     1,
   );
@@ -69,7 +81,25 @@ export function lerDados(texto: string): Dados {
     ...(bruto['elo'] !== undefined && { elo: acertarElo(numero(bruto['elo'], 'elo', 4000)) }),
     importadas: lerImportadas(bruto['importadas'] ?? []),
     linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
+    erros: lerErros(bruto['errosDasPartidas'] ?? []),
   };
+}
+
+/** Só confirma o aspeto dos textos: ver as regras em centenas de posições demorava no telemóvel. */
+const FEN = /^[pnbrqkPNBRQK1-8/]{15,71} [wb] [KQkq-]{1,4} (-|[a-h][36]) \d{1,3} \d{1,4}$/;
+const UCI = /^([a-h][1-8]){2}[nbrq]?$/;
+
+/** Um erro estragado fica de fora: é um extra e não pode pôr em risco o progresso das linhas. */
+function lerErros(bruto: unknown): ErroGuardado[] {
+  if (!Array.isArray(bruto)) return [];
+  return bruto.slice(0, MAX_ERROS).flatMap((e: unknown) => {
+    if (!eObjeto(e)) return [];
+    const { fen, jogada, seguidos, volta } = e;
+    if (typeof fen !== 'string' || !FEN.test(fen)) return [];
+    if (typeof jogada !== 'string' || !UCI.test(jogada)) return [];
+    if (!Number.isInteger(seguidos) || !Number.isFinite(volta)) return [];
+    return [{ fen, jogada, seguidos: seguidos as number, volta: volta as number }];
+  });
 }
 
 function lerImportadas(bruto: unknown): Importada[] {

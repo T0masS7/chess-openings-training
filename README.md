@@ -4,6 +4,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
+- **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
 - **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta todas as aberturas. O bot responde com linhas do repertório.
 - Cada abertura tem um separador com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
 - As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
@@ -68,7 +69,7 @@ Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial.
 
 **Progresso**
 
-Fica guardado só no aparelho onde treinas. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
+Fica guardado só no aparelho onde treinas, com os teus erros e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
 
 **Importar um PGN teu**
 
@@ -124,7 +125,7 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/motor/` | Fala com o Stockfish |
 | `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
-| `src/progresso/` | Guarda, exporta e importa o progresso |
+| `src/progresso/` | Guarda, exporta e importa o progresso e os teus erros |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
 | `scripts/` | Validar e avaliar linhas, criar a lista de nomes e medir a força do bot |

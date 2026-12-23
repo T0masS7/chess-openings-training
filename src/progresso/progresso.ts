@@ -7,6 +7,7 @@ import {
   type Importada,
   type RegistoDaLinha,
 } from './dados.ts';
+import { aprendido, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
 
 /** Onde se guarda o texto: o localStorage na app, memória nos testes. */
 export interface Armazem {
@@ -87,6 +88,41 @@ export class Progresso {
   frequencia(id: string): number {
     const { dificuldade } = this.registo(id);
     return dificuldade < 0.35 ? 1 : dificuldade < 0.65 ? 2 : 3;
+  }
+
+  /** Guarda um erro de uma partida contra o bot, para o voltares a ver. */
+  guardarErro(erro: Pick<ErroGuardado, 'fen' | 'jogada'>, agora = Date.now()): void {
+    this.#mudar((dados) => {
+      dados.erros = juntarErro(dados.erros, erro, agora);
+    });
+  }
+
+  /** Voltaste a uma posição onde tinhas errado. Devolve como o erro ficou. */
+  responderAoErro({ fen }: Pick<ErroGuardado, 'fen'>, acertou: boolean, agora = Date.now()): ErroGuardado | null {
+    let depois: ErroGuardado | null = null;
+    this.#mudar((dados) => {
+      const i = dados.erros.findIndex((e) => e.fen === fen);
+      if (i >= 0) dados.erros[i] = depois = responderAoErro(dados.erros[i]!, acertou, agora);
+    });
+    return depois;
+  }
+
+  /** Tira um erro da lista, se a posição não servir. */
+  esquecerErro({ fen }: Pick<ErroGuardado, 'fen'>): void {
+    this.#mudar((dados) => {
+      dados.erros = dados.erros.filter((e) => e.fen !== fen);
+    });
+  }
+
+  /** Os erros que já podes voltar a ver hoje. */
+  errosPorRever(agora = Date.now()): ErroGuardado[] {
+    return errosPorRever(this.#dados.erros, agora);
+  }
+
+  /** Quantos erros já guardaste, e quantos desses aprendeste. */
+  get errosGuardados(): { total: number; aprendidos: number } {
+    const { erros } = this.#dados;
+    return { total: erros.length, aprendidos: erros.filter(aprendido).length };
   }
 
   get importadas(): readonly Importada[] {

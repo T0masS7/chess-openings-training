@@ -7,7 +7,7 @@ import { escolher, escolherRevisao, origemDaLinha, type Origem } from '../treino
 import { agruparVariantes } from '../treino/grupos.ts';
 import { barraDeProgresso, jogadasDaLinha, plural, resumoDaVariante } from './cartoes.ts';
 import { el } from './dom.ts';
-import { icone } from './icones.ts';
+import { icone, type NomeDoIcone } from './icones.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Pagina } from './navegacao.ts';
 import { perguntar } from './pergunta.ts';
@@ -58,6 +58,25 @@ export function ecraInicial({
       texto,
     );
 
+  const grande = (desenho: NomeDoIcone, titulo: string, nota: string, pagina: Pagina, className = '') =>
+    el(
+      'button',
+      { type: 'button', className: `continuar ${className}`, onclick: () => aoAbrir(pagina) },
+      icone(desenho),
+      el('span', {}, el('strong', {}, titulo), el('small', {}, nota)),
+    );
+
+  /** Só aparece depois do primeiro erro guardado. */
+  function osMeusErros(): HTMLElement | null {
+    const { total, aprendidos } = progresso.errosGuardados;
+    if (total === 0) return null;
+    const porRever = progresso.errosPorRever().length;
+    const nota = `Aprendeste ${aprendidos} de ${total}.`;
+    return porRever > 0
+      ? grande('erro', 'Os meus erros', `${porRever} para rever. ${nota}`, { tipo: 'erros' })
+      : el('p', { className: 'lado' }, `Os meus erros: nada para rever hoje. ${nota}`);
+  }
+
   function comecar(): HTMLElement {
     // Se a abertura tiver sido apagada entretanto, treina-se tudo.
     const anterior = ultimo && escolher(ultimo, aberturas, progresso);
@@ -65,21 +84,8 @@ export function ecraInicial({
     return el(
       'div',
       { className: 'comecar' },
-      el(
-        'button',
-        {
-          type: 'button',
-          className: 'principal continuar',
-          onclick: () => aoAbrir({ tipo: 'treino', origem }),
-        },
-        icone('jogar'),
-        el(
-          'span',
-          {},
-          el('strong', {}, anterior ? 'Continuar treino' : 'Começar a treinar'),
-          el('small', {}, titulo),
-        ),
-      ),
+      grande('jogar', anterior ? 'Continuar treino' : 'Começar a treinar', titulo, { tipo: 'treino', origem }, 'principal'),
+      osMeusErros(),
       // Só aparece quando faz alguma coisa diferente do botão grande.
       origem.abertura !== undefined && treinar('ou treinar tudo misturado', {}, 'ligacao'),
     );

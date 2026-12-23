@@ -12,6 +12,7 @@ import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../tr
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
+import { ecraErros } from './ecra-erros.ts';
 import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraTreino } from './ecra-treino.ts';
@@ -22,6 +23,8 @@ import { Preferencias } from './preferencias.ts';
 import { Sons } from './sons.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+/** Chega para uns minutos. Os outros ficam para a vez seguinte. */
+const ERROS_DE_CADA_VEZ = 10;
 
 const preferencias = new Preferencias(armazemDoNavegador);
 aplicarAspeto(preferencias);
@@ -73,6 +76,7 @@ try {
 
   function paginaPedida({ tipo, origem = {}, rever }: Pagina, aberturas: readonly Abertura[]): Ecra | null {
     if (tipo === 'treino') return treino(origem, rever ?? false, aberturas);
+    if (tipo === 'erros') return osMeusErros(aberturas);
     if (tipo === 'definicoes') return definicoes(aberturas);
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
@@ -112,11 +116,21 @@ try {
 
   function definicoes(aberturas: readonly Abertura[]): Ecra {
     const linhas = aberturas.flatMap((a) => a.linhas);
-    const aoSair = (novo?: string) => {
-      aviso = novo;
-      aoVoltar();
-    };
     return { elemento: ecraDefinicoes({ linhas, progresso, preferencias, sons, importar, aoSair }) };
+  }
+
+  /** Volta ao início com um aviso para mostrar lá. */
+  function aoSair(novo?: string): void {
+    aviso = novo;
+    aoVoltar();
+  }
+
+  function osMeusErros(aberturas: readonly Abertura[]): Ecra | null {
+    const erros = progresso.errosPorRever().slice(0, ERROS_DE_CADA_VEZ);
+    if (erros.length === 0) return null;
+    sons.acordar();
+    const repertorios = repertoriosPorAbertura(aberturas);
+    return ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar: aoSair });
   }
 
   comecar();

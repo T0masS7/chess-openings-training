@@ -9,6 +9,7 @@ import { nomeDuranteOTreino } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import { julgarJogada } from '../treino/juiz.ts';
 import type { Escolha } from '../treino/escolha.ts';
+import { ErrosDaPartida } from '../treino/erros-da-partida.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
@@ -81,6 +82,7 @@ export function ecraTreino({
   let passagem = new PassagemEmCurso();
   /** Só existe depois de escolheres continuar para lá da linha. */
   let partida: Partida | null = null;
+  let errosDaPartida = new ErrosDaPartida(progresso);
   let pistaDaPartida: Required<Pista> | null = null;
   let tabuleiro: Tabuleiro;
   /** Quantas jogadas estão feitas na posição que andas a rever, ou null se vês o jogo. */
@@ -215,19 +217,26 @@ export function ecraTreino({
   function mostrarVantagem(): void {
     const { jogo, linha } = treino;
     const repertorio = repertorios.get(linha.abertura)!;
-    vantagem.mostrar({
+    const minhas = vantagem.mostrar({
       jogo,
       cor: linha.cor,
       n: aRever ?? jogo.historico.length,
       acabou: partida?.estado === 'acabou',
       doRepertorio: (chave, uci) => repertorio.julgar(chave, uci) === 'na-linha',
     });
+    if (partida) errosDaPartida.guardar(jogo, minhas);
   }
 
   /** Só nas partidas livres: as posições das linhas já vêm avaliadas. */
   function avaliarPosicao(): void {
-    if (treino.jogo.fim) return;
-    avaliador.avaliar(treino.jogo, mostrarVantagem).then(mostrarVantagem, () => {
+    const { jogo } = treino;
+    if (jogo.fim) return;
+    const { chave } = jogo;
+    const contasFeitas = () => {
+      errosDaPartida.confirmar(chave);
+      mostrarVantagem();
+    };
+    avaliador.avaliar(jogo, mostrarVantagem).then(contasFeitas, () => {
       // Sem avaliação joga-se na mesma: só a barra e o efeito é que ficam por mostrar.
       if (!saiu) motorDaVantagem.reiniciar();
     });
@@ -391,6 +400,7 @@ export function ecraTreino({
   function continuarPartida(): void {
     void guardarPassagem(false);
     partida = new Partida(treino.jogo, treino.linha.cor);
+    errosDaPartida = new ErrosDaPartida(progresso);
     avancarPartida('A partida continua. É a tua vez.');
   }
 
@@ -428,9 +438,10 @@ export function ecraTreino({
 
   function mostrarFimDaPartida(fim: FimDeJogo): void {
     if (fim.vencedor) sons.tocar(fim.vencedor === treino.linha.cor ? 'fim' : 'erro');
-    if (fim.motivo !== 'mate') dizer(EMPATES[fim.motivo], 'fim');
-    else if (fim.vencedor === partida!.cor) dizer('Xeque-mate! Ganhaste.', 'fim');
-    else dizer('Xeque-mate. Desta vez ganhou o bot.', 'desvio');
+    const nota = errosDaPartida.quantos > 0 && el('small', {}, 'Guardei os teus erros em "Os meus erros", no início.');
+    if (fim.motivo !== 'mate') dizer(EMPATES[fim.motivo], 'fim', nota || '');
+    else if (fim.vencedor === partida!.cor) dizer('Xeque-mate! Ganhaste.', 'fim', nota || '');
+    else dizer('Xeque-mate. Desta vez ganhou o bot.', 'desvio', nota || '');
   }
 
   // ---------- Ações do utilizador ----------
