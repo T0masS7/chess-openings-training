@@ -5,10 +5,11 @@ import { aplicarAspeto } from './aspeto.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
+import { icone } from './icones.ts';
 import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
 import { painelProgresso } from './painel-progresso.ts';
-import type { CoresDoTabuleiro, Preferencias, Tema } from './preferencias.ts';
-import type { Sons } from './sons.ts';
+import { VOLUME_MINIMO, type CoresDoTabuleiro, type Preferencias, type Tema } from './preferencias.ts';
+import { SONS, type Som, type Sons } from './sons.ts';
 
 const TEMAS: readonly Opcao<Tema>[] = [
   { valor: 'auto', nome: 'Automático' },
@@ -32,6 +33,16 @@ const BARRA: readonly Opcao<boolean>[] = [
   { valor: false, nome: 'Desligada' },
   { valor: true, nome: 'Ligada' },
 ];
+
+const NOMES_DOS_SONS: Record<Som, string> = {
+  jogada: 'Jogada',
+  captura: 'Captura',
+  xeque: 'Xeque',
+  roque: 'Roque',
+  promocao: 'Promoção',
+  erro: 'Erro',
+  fim: 'Fim',
+};
 
 interface Opcao<T> {
   valor: T;
@@ -62,7 +73,7 @@ export function ecraDefinicoes({
     el(
       'section',
       { className: 'cartao' },
-      el('h2', {}, 'Aspeto e som'),
+      el('h2', {}, 'Aspeto'),
       escolha('Tema', TEMAS, preferencias.tema, (tema) => {
         preferencias.tema = tema;
         aplicarAspeto(preferencias);
@@ -81,12 +92,19 @@ export function ecraDefinicoes({
           return amostra;
         },
       ),
-      escolha('Sons', SOM, preferencias.som, (som) => {
+      escolha('Barra de vantagem', BARRA, preferencias.barra, (barra) => (preferencias.barra = barra)),
+      el('p', { className: 'nota' }, 'Mostra ao lado do tabuleiro quem está melhor. Nunca diz qual é a jogada certa.'),
+    ),
+    el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, 'Sons'),
+      escolha('Durante o treino', SOM, preferencias.som, (som) => {
         preferencias.som = som;
         sons.tocar('jogada');
       }),
-      escolha('Barra de vantagem', BARRA, preferencias.barra, (barra) => (preferencias.barra = barra)),
-      el('p', { className: 'nota' }, 'Mostra ao lado do tabuleiro quem está melhor. Nunca diz qual é a jogada certa.'),
+      escolhaDoVolume(preferencias, sons),
+      ouvirOsSons(sons),
     ),
     el(
       'section',
@@ -118,6 +136,40 @@ export function ecraDefinicoes({
     ),
     painelProgresso(progresso, linhas, aoSair),
     el('footer', {}, `Versão ${VERSAO}`),
+  );
+}
+
+function escolhaDoVolume(preferencias: Preferencias, sons: Sons): HTMLElement {
+  const valor = el('strong', {}, `${preferencias.volume}%`);
+  const barra = el('input', {
+    type: 'range',
+    min: String(VOLUME_MINIMO),
+    max: '100',
+    step: '5',
+    value: String(preferencias.volume),
+    oninput: () => {
+      preferencias.volume = barra.valueAsNumber;
+      valor.textContent = `${preferencias.volume}%`;
+    },
+    // Ao largar, toca uma jogada para ouvires como ficou.
+    onchange: () => sons.ouvir('jogada'),
+  });
+  barra.setAttribute('aria-label', 'Volume dos sons');
+  return el('div', { className: 'nivel' }, el('p', {}, 'Volume: ', valor), barra);
+}
+
+/** Um botão por som. Tocam mesmo com os sons desligados, para poderes experimentar. */
+function ouvirOsSons(sons: Sons): HTMLElement {
+  const botoes = SONS.map((som) => {
+    const botao = el('button', { type: 'button', onclick: () => sons.ouvir(som) }, icone('som'), NOMES_DOS_SONS[som]);
+    botao.setAttribute('aria-label', `Ouvir: ${NOMES_DOS_SONS[som]}`);
+    return botao;
+  });
+  return el(
+    'div',
+    { className: 'escolha' },
+    el('p', { className: 'lado' }, 'Toca para ouvir'),
+    el('div', { className: 'opcoes sons' }, ...botoes),
   );
 }
 

@@ -24,6 +24,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - Durante o treino, o nome no topo é o da posição que já está no tabuleiro. Assim não revela a jogada seguinte.
 - O botão *voltar* do telemóvel vai para a página anterior.
 - Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
+- **Sons de madeira**: jogada, captura, xeque, roque, promoção, erro e fim. Nas Definições ligas e desligas, mudas o volume e ouves cada um.
 - Funciona sem internet depois da primeira visita.
 
 Aberturas incluídas:
@@ -129,7 +130,8 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/progresso/` | Guarda, exporta e importa o progresso e os teus erros |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
-| `scripts/` | Validar e avaliar linhas, criar a lista de nomes e medir a força do bot |
+| `public/sons/` | Os sons, com a origem e a licença |
+| `scripts/` | Validar e avaliar linhas, criar a lista de nomes, medir a força do bot e fazer os sons |
 | `testes/` | Testes automáticos |
 
 ## Adicionar uma abertura à app
@@ -172,3 +174,5 @@ Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `n
 GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chessops.
 
 Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0, sem restrições).
+
+Os sons são batidas de madeira do pacote [Impact Sounds](https://kenney.nl/assets/impact-sounds), de Kenney (CC0, sem restrições). Em `public/sons/LEIA-ME.md` está o que foi mudado.

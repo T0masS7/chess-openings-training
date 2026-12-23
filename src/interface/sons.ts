@@ -1,62 +1,97 @@
-export type Som = 'jogada' | 'captura' | 'erro' | 'fim';
+export const SONS = ['jogada', 'captura', 'xeque', 'roque', 'promocao', 'erro', 'fim'] as const;
+export type Som = (typeof SONS)[number];
 
-interface Nota {
-  /** Hz. */
-  tom: number;
-  /** Segundos depois do início do som. */
-  quando: number;
-  dura: number;
-  volume: number;
-  forma: OscillatorType;
+/** Estes vêm logo a seguir a uma jogada: esperam que ela acabe de soar. */
+const DEPOIS_DA_JOGADA: ReadonlySet<Som> = new Set(['erro', 'fim']);
+/** Um som que ainda não estava pronto só toca se não chegar tarde demais. */
+const TARDE_DEMAIS_MS = 600;
+
+/** Cada jogada tem um som só: o do que ela tem de mais importante. */
+export function somDoLance(san: string): Som {
+  if (/[+#]$/.test(san)) return 'xeque';
+  if (san.includes('=')) return 'promocao';
+  if (san.startsWith('O-O')) return 'roque';
+  return san.includes('x') ? 'captura' : 'jogada';
 }
 
-const toque = (tom: number, quando = 0): Nota => ({ tom, quando, dura: 0.09, volume: 0.5, forma: 'triangle' });
-const nota = (tom: number, quando: number): Nota => ({ tom, quando, dura: 0.22, volume: 0.22, forma: 'sine' });
+/** O ouvido não sente o volume em linha reta: assim, meio volume soa mesmo a metade. */
+const ganhoDoVolume = (volume: number): number => (volume / 100) ** 1.6;
 
-const SONS: Record<Som, readonly Nota[]> = {
-  jogada: [toque(240)],
-  captura: [toque(320), toque(170, 0.05)],
-  // Um pouco depois da jogada, para não se atropelarem.
-  erro: [nota(294, 0.05), nota(208, 0.18)],
-  fim: [nota(523, 0.12), nota(659, 0.24), nota(784, 0.36)],
-};
+export interface GostosDeSom {
+  readonly som: boolean;
+  /** De 0 a 100. */
+  readonly volume: number;
+}
 
-/** Sons feitos na hora pelo navegador: não há ficheiros para descarregar. */
+/** Batidas de madeira gravadas (ver public/sons/LEIA-ME.md). Ficam em memória, para tocarem logo. */
 export class Sons {
-  #preferencias: { readonly som: boolean };
+  #gostos: GostosDeSom;
   #audio: AudioContext | null = null;
+  #volume: GainNode | null = null;
+  #prontos = new Map<Som, AudioBuffer>();
+  #aCarregar: Promise<unknown> | null = null;
+  /** Quando acaba o último som, no relógio do áudio. */
+  #acabaAs = 0;
 
-  constructor(preferencias: { readonly som: boolean }) {
-    this.#preferencias = preferencias;
+  constructor(gostos: GostosDeSom) {
+    this.#gostos = gostos;
   }
 
   /** O navegador só deixa haver som depois de um toque. Chamar em resposta a um. */
-  acordar(): AudioContext | null {
-    if (!this.#preferencias.som) return null;
+  acordar(): void {
+    if (this.#gostos.som) this.#ligar();
+  }
+
+  tocar(som: Som): void {
+    if (this.#gostos.som) this.ouvir(som);
+  }
+
+  /** Toca mesmo com os sons desligados: é para os experimentares nas Definições. */
+  ouvir(som: Som): void {
+    const audio = this.#ligar();
+    if (!audio) return;
+    if (this.#prontos.has(som)) return this.#lancar(audio, som);
+    const pedido = performance.now();
+    void this.#aCarregar?.then(() => {
+      if (performance.now() - pedido < TARDE_DEMAIS_MS) this.#lancar(audio, som);
+    });
+  }
+
+  #ligar(): AudioContext | null {
     try {
-      this.#audio ??= new AudioContext();
+      if (!this.#audio) {
+        this.#audio = new AudioContext();
+        this.#volume = this.#audio.createGain();
+        this.#volume.connect(this.#audio.destination);
+      }
       if (this.#audio.state !== 'running') void this.#audio.resume().catch(() => {});
+      this.#aCarregar ??= this.#carregar(this.#audio);
       return this.#audio;
     } catch {
       return null; // Aparelho sem som: a app continua na mesma.
     }
   }
 
-  tocar(som: Som): void {
-    const audio = this.acordar();
-    if (!audio) return;
-    for (const { tom, quando, dura, volume, forma } of SONS[som]) {
-      const inicio = audio.currentTime + quando;
-      const oscilador = audio.createOscillator();
-      const ganho = audio.createGain();
-      oscilador.type = forma;
-      oscilador.frequency.setValueAtTime(tom, inicio);
-      if (forma === 'triangle') oscilador.frequency.exponentialRampToValueAtTime(tom / 2, inicio + dura);
-      ganho.gain.setValueAtTime(volume, inicio);
-      ganho.gain.exponentialRampToValueAtTime(0.001, inicio + dura);
-      oscilador.connect(ganho).connect(audio.destination);
-      oscilador.start(inicio);
-      oscilador.stop(inicio + dura);
-    }
+  async #carregar(audio: AudioContext): Promise<void> {
+    const abrir = async (som: Som) => {
+      const resposta = await fetch(`${import.meta.env.BASE_URL}sons/${som}.wav`);
+      if (!resposta.ok) throw new Error(`Falta o som ${som}.`);
+      this.#prontos.set(som, await audio.decodeAudioData(await resposta.arrayBuffer()));
+    };
+    const feitos = await Promise.allSettled(SONS.map(abrir));
+    // Se algum falhou (sem rede na primeira visita, por exemplo), tenta outra vez no próximo.
+    if (feitos.some((f) => f.status === 'rejected')) this.#aCarregar = null;
+  }
+
+  #lancar(audio: AudioContext, som: Som): void {
+    const gravacao = this.#prontos.get(som);
+    if (!gravacao) return;
+    this.#volume!.gain.value = ganhoDoVolume(this.#gostos.volume);
+    const agora = audio.currentTime;
+    const inicio = DEPOIS_DA_JOGADA.has(som) ? Math.max(agora, this.#acabaAs) : agora;
+    const fonte = new AudioBufferSourceNode(audio, { buffer: gravacao });
+    fonte.connect(this.#volume!);
+    fonte.start(inicio);
+    this.#acabaAs = inicio + gravacao.duration;
   }
 }

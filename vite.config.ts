@@ -25,8 +25,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Tudo o que a app usa, incluindo o Stockfish (1,8 MB), fica guardado no aparelho.
-        globPatterns: ['**/*.{html,js,css,wasm,png,svg}'],
+        // Tudo o que a app usa, incluindo o Stockfish (1,8 MB) e os sons, fica guardado no aparelho.
+        globPatterns: ['**/*.{html,js,css,wasm,png,svg,wav}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Uma versão nova entra logo ao serviço e aparece da próxima vez que abrires a app.
         skipWaiting: true,

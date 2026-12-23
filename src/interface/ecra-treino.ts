@@ -29,7 +29,7 @@ import type { Ecra } from './navegacao.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
-import type { Sons } from './sons.ts';
+import { somDoLance, type Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
 const ESPERA_DO_BOT_MS = 450;
@@ -280,7 +280,7 @@ export function ecraTreino({
   }
 
   /** O som de uma jogada acabada de fazer. */
-  const soar = (lance: Lance): void => sons.tocar(lance.san.includes('x') ? 'captura' : 'jogada');
+  const soar = (lance: Lance): void => sons.tocar(somDoLance(lance.san));
 
   function trocarSom(): void {
     preferencias.som = !preferencias.som;

@@ -15,12 +15,17 @@ interface Dados {
   tema: Tema;
   tabuleiro: CoresDoTabuleiro;
   som: boolean;
+  /** De 10 a 100. Para não ouvir nada, desligam-se os sons. */
+  volume: number;
   /** A barra de vantagem ao lado do tabuleiro. */
   barra: boolean;
   ultimo: Origem | null;
   /** O último dia em que acabaste o treino de hoje, ou vazio. */
   hojeFeito: string;
 }
+
+const VOLUME_DE_ORIGEM = 70;
+export const VOLUME_MINIMO = 10;
 
 const CHAVE = 'treino-de-aberturas.preferencias';
 
@@ -52,6 +57,13 @@ export class Preferencias {
   }
   set som(som: boolean) {
     this.#mudar({ som });
+  }
+
+  get volume(): number {
+    return this.#dados.volume;
+  }
+  set volume(volume: number) {
+    this.#mudar({ volume: acertarVolume(volume) });
   }
 
   get barra(): boolean {
@@ -99,11 +111,17 @@ function ler(armazem: Armazem): Dados {
     tema: umDe(TEMAS, bruto['tema']),
     tabuleiro: umDe(TABULEIROS, bruto['tabuleiro']),
     som: bruto['som'] === true,
+    volume: acertarVolume(bruto['volume']),
     barra: bruto['barra'] !== false,
     ultimo: lerOrigem(bruto['ultimo']),
     hojeFeito: typeof bruto['hojeFeito'] === 'string' ? bruto['hojeFeito'] : '',
   };
 }
+
+const acertarVolume = (valor: unknown): number =>
+  typeof valor === 'number' && Number.isFinite(valor)
+    ? Math.round(Math.min(100, Math.max(VOLUME_MINIMO, valor)))
+    : VOLUME_DE_ORIGEM;
 
 const umDe = <T extends string>(opcoes: readonly T[], valor: unknown): T =>
   opcoes.find((o) => o === valor) ?? opcoes[0]!;

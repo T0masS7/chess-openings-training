@@ -211,6 +211,9 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
 .opcoes button { display: flex; flex: 1 1 6.5rem; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.6rem; }
 
+.opcoes.sons button { flex-basis: 7.5rem; justify-content: flex-start; padding-inline: 0.8rem; font-weight: 500; }
+.opcoes.sons .icone { flex: none; width: 20px; height: 20px; }
+
 .opcoes.aos-pares { display: grid; grid-template-columns: 1fr 1fr; }
 
 .amostra { width: 28px; height: 28px; border-radius: 4px; }

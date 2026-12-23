@@ -16,7 +16,7 @@ import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
-import type { Sons } from './sons.ts';
+import { somDoLance, type Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
 export interface PedidoDosErros {
@@ -152,7 +152,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     }
     const lance = exercicio.tentar(de, para, promocao);
     if (!lance) return mostrarPosicao();
-    sons.tocar(lance.san.includes('x') ? 'captura' : 'jogada');
+    sons.tocar(somDoLance(lance.san));
     tabuleiro.mostrarPista(null);
     mostrarPosicao();
     await avaliar(lance);
