@@ -1,0 +1,208 @@
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...d5"]
+[Linha "Troca de bispos em g3"]
+[Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta 3...e6"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
+[Result "*"]
+
+1. d4 { Ocupa o centro com um peão e abre caminho ao bispo da dama. }
+1... d5
+2. Bf4 { É a jogada que dá nome ao sistema: tira o bispo da dama antes de o fechares com o peão de e. }
+2... Nf6
+3. e3 { Apoia o peão de d4 e abre caminho ao outro bispo. }
+3... e6
+4. Nd2 { Desenvolve o cavalo da dama sem tapares o peão de c, que vai apoiar o centro. }
+4... Bd6
+5. Bg3 { As pretas querem trocar o teu bispo bom. Recua-o e deixa que sejam elas a trocar. }
+5... Bxg3
+6. hxg3 { Recaptura de forma a abrires uma coluna para a tua torre do rei. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...d5"]
+[Linha "Kamsky contra Shankland, 2014 (9.Ce5)"]
+[Fonte "Wikipedia, London System: partida Kamsky-Shankland, 2014"]
+[FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5
+5. c3 { As pretas atacam d4. Apoia-o com outro peão, para ficares sempre com um peão no centro. }
+5... Nc6
+6. Ngf3 { Desenvolve o outro cavalo. Já defende d4 e olha para e5. }
+6... Bd6
+7. Bg3 { As pretas querem trocar o teu bispo bom. Recua-o e deixa que sejam elas a trocar. }
+7... O-O
+8. Bd3 { Falta-te desenvolver o bispo do rei. Aponta-o ao roque preto. }
+8... Qe7
+9. Ne5 { As pretas preparam ...e5. Ocupa essa casa com uma peça bem apoiada. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...d5"]
+[Linha "Com 8...b6 e 9.De2"]
+[Fonte "Chess.com, Openings: London System (excerto lido numa pesquisa)"]
+[FonteUrl "https://www.chess.com/openings/London-System"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 c5
+4. c3 { As pretas atacam d4. Apoia-o com outro peão, para ficares sempre com um peão no centro. }
+4... Nc6
+5. Nd2 { Desenvolve o cavalo da dama. O peão de c já saiu, por isso não o tapas. }
+5... e6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6
+9. Qe2 { Liga as tuas peças: a dama sai da primeira fila, controla a6 e prepara o avanço do peão de e. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...d5"]
+[Linha "Simétrica com ...Bf5 (7.Rd1)"]
+[Fonte "Wikipedia, London System: Symmetrical defence"]
+[FonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nf6 3. e3 Bf5
+4. Nf3 { As pretas copiam-te. Desenvolve o cavalo do rei com calma. }
+4... e6
+5. c4 { O bispo preto saiu e já não defende b7. Ataca o centro com um peão, em vez de o apoiares. }
+5... Bxb1
+6. Qxb1 { Recaptura com a peça que mantém a torre pronta a defender. Ficas com o par de bispos. }
+6... Bb4+
+7. Kd1 { Cuidado: se tapares o xeque com o cavalo, ele fica cravado e as pretas atacam-no com ...Ce4. Perdes o roque, mas ficas com os dois bispos, e as pretas não têm forma rápida de atacar o teu rei. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...Cf6 e ...g6"]
+[Linha "Com ...c5 e ...Db6"]
+[Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
+[FonteUrl "https://www.365chess.com/eco/London-System"]
+[Result "*"]
+
+1. d4 Nf6
+2. Bf4 { É a jogada que dá nome ao sistema: tira o bispo da dama antes de o fechares com o peão de e. }
+2... g6
+3. e3 { Apoia o peão de d4 e abre caminho ao outro bispo. }
+3... Bg7
+4. Nf3 { Desenvolve o cavalo do rei: ajuda a controlar e5, onde as pretas querem avançar. }
+4... O-O
+5. Be2 { Com o peão em g6, o teu bispo não tem alvo em d3. Desenvolve-o de forma mais modesta. }
+5... d6
+6. h3 { O cavalo preto pode ir a h5 atacar o teu bispo. Prepara-lhe uma casa de fuga. }
+6... c5
+7. c3 { As pretas atacam d4. Apoia-o com outro peão e fecha a diagonal do bispo de g7. }
+7... Qb6
+8. Qb3 { A dama preta ataca b2. Defende-o com uma peça que também oferece uma troca. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...Cf6 e ...g6"]
+[Linha "Com ...c5 e ...b6"]
+[Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
+[FonteUrl "https://www.365chess.com/eco/London-System"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3 b6
+8. O-O { Não há ameaças. Põe o teu rei em segurança. }
+8... Bb7
+9. Nbd2 { Falta-te uma peça leve. Desenvolve-a, a controlar e4. }
+9... Nbd7
+10. a4 { As peças já saíram. Ganha espaço na ala da dama, contra o peão de b6. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...Cf6 e ...g6"]
+[Linha "Com ...Cbd7 e ...e5"]
+[Fonte "Romero e de Prado, The Agile London System (New in Chess), cap. 3 (excerto lido numa pesquisa)"]
+[FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/9035.pdf"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d6
+5. Be2 { Com o peão em g6, o teu bispo não tem alvo em d3. Desenvolve-o de forma mais modesta. }
+5... O-O 6. h3 Nbd7
+7. O-O { Não há ameaças. Põe o teu rei em segurança. }
+7... Qe8
+8. c4 { As pretas preparam ...e5. Aqui não precisas de apoiar d4 com o peão de c: ganha espaço com ele. }
+8... e5
+9. Bh2 { O bispo está atacado. Usa a casa que preparaste. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...Cf6 e ...g6"]
+[Linha "Com ...d5"]
+[Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta ...g6"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d5
+5. h3 { O cavalo preto pode ir a h5 atacar o teu bispo. Prepara-lhe uma casa de fuga. }
+5... O-O
+6. Be2 { Com o peão em g6, o teu bispo não tem alvo em d3. Desenvolve-o de forma mais modesta. }
+6... c5
+7. c3 { As pretas atacam d4. Apoia-o com outro peão e fecha a diagonal do bispo de g7. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "Com ...Bf5 (6.Db3)"]
+[Fonte "ChessPublishing, d-Pawn Specials, julho de 2013 (excerto lido numa pesquisa); até 5...Bf5 também no Wikibooks"]
+[FonteUrl "https://chesspublishing.com/content/8/jul13.htm"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5
+3. e3 { Não captures em c5: apoia o peão de d4 e abre caminho ao outro bispo. }
+3... Nc6
+4. c3 { Reforça d4 com outro peão, para ficares sempre com um peão no centro. }
+4... Nf6 5. Nd2 Bf5
+6. Qb3 { O bispo preto saiu e deixou b7 sem defesa. Ataca-o, antes que seja a dama preta a atacar b2. }
+6... Qd7
+7. Ngf3 { Desenvolve o último cavalo. Já defende d4 e olha para e5. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "Com ...Db6 (5.Db3)"]
+[Fonte "ChessBase, curso sobre a London, secção 4...Qb6 (excerto lido numa pesquisa)"]
+[FonteUrl "https://videos.chessbase.com/electron/details?id=421"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6
+5. Qb3 { A dama preta ataca b2. Defende-o com uma peça que também oferece uma troca. }
+5... c4
+6. Qc2 { O peão ataca a tua dama. Recua-a, a controlar e4, e não troques: abrias a coluna a para a torre preta. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "Troca em d4 (como na Caro-Kann)"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6 (é a mesma posição, por outra ordem)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 cxd4
+4. exd4 { Recaptura de forma a manteres um peão no centro e abrires a coluna e. }
+4... Nc6
+5. c3 { O cavalo preto ataca d4. Apoia-o com um peão. }
+5... Nf6
+6. Bd3 { Desenvolve o bispo do rei e tira a casa f5 ao bispo preto. }
+6... Bg4
+7. Qb3 { O bispo preto saiu e deixou b7 sem defesa. Ataca-o. }
+7... Qd7
+8. Nd2 { Desenvolve o cavalo da dama. Prepara também o outro cavalo, que assim fica apoiado. }
+8... e6
+9. Ngf3 { Desenvolve o último cavalo, a olhar para e5. }
+9... Bxf3
+10. Nxf3 { Recaptura com a peça que mantém a tua estrutura de peões intacta. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "Gambito de b2 (4.Cc3)"]
+[Fonte "Chess.com, fórum: London System early c5-line (excerto lido numa pesquisa); 3...Db6 é a linha crítica segundo a Wikipedia"]
+[FonteUrl "https://www.chess.com/forum/view/chess-openings/london-system-early-c5-line"]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 c5
+3. e3 { Não captures em c5: apoia o peão de d4 e abre caminho ao outro bispo. }
+3... Qb6
+4. Nc3 { A dama preta ataca b2. Em vez de o defenderes, desenvolve uma peça: se ela o comer, tens uma ameaça a seguir. }
+4... Qxb2
+5. Nb5 { A dama preta afastou-se da defesa de c7. Ameaça um ataque duplo ao rei e à torre nessa casa. } *

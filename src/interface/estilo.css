@@ -69,7 +69,7 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 .treino { max-width: 34rem; }
 .treino header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
 .treino h1 { margin: 0; font-size: 1.1rem; }
-.voltar { min-height: 44px; padding: 0.4rem 0.8rem; }
+.voltar { flex: none; min-height: 44px; padding: 0.4rem 0.8rem; white-space: nowrap; }
 
 .tabuleiro { width: 100%; aspect-ratio: 1; touch-action: none; }
 .tabuleiro cg-board { border-radius: 4px; }

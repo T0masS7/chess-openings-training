@@ -1,6 +1,6 @@
 /**
  * Confirma com o Stockfish que as linhas de aberturas/*.pgn não têm erros graves.
- * Uso: npm run validar [-- profundidade]
+ * Uso: npm run validar [-- profundidade [ficheiro]]   (por exemplo: -- 18 london)
  */
 import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import { notacaoPortuguesa } from '../src/regras/notacao.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 
 const PROFUNDIDADE = Number(process.argv[2] ?? 18);
+const FICHEIRO = process.argv[3] ?? '';
 /** Em centésimos de peão, para as jogadas que a app te ensina. */
 const LIMITE_AVISO = 50;
 const LIMITE_ERRO = 100;
@@ -49,7 +50,7 @@ function criarMotor() {
 
 const pasta = `${raiz}aberturas/`;
 const linhas = readdirSync(pasta)
-  .filter((f) => f.endsWith('.pgn'))
+  .filter((f) => f.endsWith('.pgn') && f.startsWith(FICHEIRO))
   .flatMap((f) => lerAbertura(readFileSync(pasta + f, 'utf8'), f));
 
 const posicoes = new Set<string>();
