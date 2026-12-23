@@ -102,7 +102,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
       comecar(puzzle);
     } catch {
       if (saiu || esta !== vez) return;
-      dizer('Não consegui abrir os puzzles.', 'desvio', 'Liga a internet uma vez. Depois funcionam sem ela.');
+      dizer('Não consegui abrir os puzzles.', 'desvio', 'Fecha e volta a abrir a app. Da primeira vez, é preciso internet.');
       // No treino de hoje, um puzzle em falta não pode prender o resto.
       mostrarBotoes(...(passo ? [botaoSeguinte] : []));
     }
