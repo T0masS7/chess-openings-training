@@ -34,11 +34,20 @@ Aberturas incluídas:
 - **Caro-Kann** (41 linhas), de pretas contra 1.e4: Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
 - **Sistema London** com 2.Bf4, de brancas (32 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
 - **Slav Defense** (26 linhas), de pretas contra 1.d4: contra 2.c4 jogas 2...c6 (Czech, Quiet, Exchange e 3.Cc3). Também tens respostas a 2.Bf4 (London), 2.Cf3, 2.Cc3, 2.e3 e 2.Bg5. E contra 1.c4 e 1.Cf3 jogas o mesmo, com ...c6 e ...d5.
-- A Caro-Kann e o London têm **Castigar erros** (ganhas material). As três têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
+- **Danish Gambit** (12 linhas), de brancas depois de 1.e4 e5: aceite com dois peões, aceite com um, e recusado com 3...d5 (Sörensen), 3...d6, 3...Cf6, 3...Cc6, 2...d6 (Maróczy) e 2...Cc6.
+- **King's Gambit** (12 linhas), de brancas depois de 1.e4 e5: Fischer, Schallopp, Kieseritzky, Abbazia, Cunningham e MacLeod, e ainda 2...Bc5, 2...d5 (Falkbeer), 2...d6 e 2...Dh4+ (Keene).
+- **Smith-Morra Gambit** (12 linhas), de brancas contra 1...c5: Classical, Scheveningen, Siberian, Fianchetto e Kan, e o que fazer quando recusam.
+- **French Defense** (12 linhas), de pretas contra 1.e4: Advance, Exchange, 3.Cc3 (Steinitz e Classical), Tarrasch, 2.Cf3 e 2.Bc4.
+- **1.e4: outras respostas** (5 linhas curtas), de brancas contra 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6. Se ligares um dos três gambitos, a app sugere que ligues também este grupo.
+- A Caro-Kann, o London, o Danish e o Smith-Morra têm **Castigar erros** (ganhas material). A Caro-Kann, o London e a Slav têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
+
+As cinco últimas começam **desligadas**. Ligas as que quiseres em *Escolher*.
+
+**Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 
 **Nomes.** São os nomes técnicos em inglês da base do Lichess, com o código ECO e as jogadas por baixo, para os poderes procurar noutros sítios. As linhas sem nome próprio ficam com uma descrição.
 
-**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou tudo misturado, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Na Slav, a frequência foi contada em 848 partidas de torneios públicos do Lichess, com os dois jogadores até 1500 de força. É uma amostra pequena: serve para a ordem, não para a percentagem exata. Na página da variante podes escolher já qualquer uma.
+**As linhas novas entram aos poucos.** Quando treinas uma abertura inteira, ou tudo misturado, entram quatro de cada vez, da mais comum para a mais rara ao nível 400 a 1000 do Lichess. As raras só entram depois de treinares todas as comuns. Na Slav, a frequência foi contada em 848 partidas de torneios públicos do Lichess, com os dois jogadores até 1500 de força. É uma amostra pequena: serve para a ordem, não para a percentagem exata. Nas aberturas da versão 5, contei partidas de um mês da [base do Lichess](https://database.lichess.org): 44 559 com os dois jogadores até 1000 e, quando havia menos de 500 exemplos, 78 706 até 1500. Na página da variante podes escolher já qualquer uma.
 
 **Até que ponto a teoria está confirmada.** Aparece no fim de cada linha:
 
@@ -146,6 +155,7 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 [Variante "Nome da variante"]
 [Linha "Nome da linha"]
 [Frequencia "33% 2.Cf3"]
+[EmTroca "Só num gambito: o que ganhas em troca do material."]
 [Confianca "fonte lida"]
 [Fonte "De onde vem a teoria"]
 [FonteUrl "https://..."]
@@ -159,6 +169,7 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - `Orientation` é o lado que jogas: `white` ou `black`.
 - `Confianca` é `fonte lida`, `por confirmar` ou `só Stockfish`. Se só leste um excerto da fonte, é `por confirmar`.
 - `Frequencia` é opcional: quantas vezes, em cada 100 partidas, o adversário faz essa jogada. Usa `por medir` se não souberes. Com esta etiqueta, a linha entra aos poucos. Sem ela, entra logo.
+- `EmTroca` é obrigatória se a linha acabar com material a menos. `npm run validar` aceita aí jogadas que percam até 1,5 peões, e marca-as como *gambito*.
 - `Agora` é opcional: o texto do "E agora?". Usa frases curtas (até 18 palavras) e explica os termos técnicos. Se não tiveres um bom plano, não ponhas a etiqueta.
 - `AgoraFonte` e `AgoraFonteUrl` só entram se a fonte disser tudo o que está no texto. Sem elas, a app mostra *Por confirmar*.
 - `Variante` e `Linha` podem mudar de nome sem perderes progresso.

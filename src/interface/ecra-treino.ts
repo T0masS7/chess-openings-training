@@ -17,10 +17,11 @@ import { Treino, type Pista } from '../treino/treino.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
 import type { Efeito } from '../vantagem/efeito.ts';
+import { explicacaoDaPosicao } from '../vantagem/gambito.ts';
 import { doLado } from '../vantagem/vantagem.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
+import { detalhesDaLinha, eAgora, emTroca } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { icone } from './icones.ts';
@@ -227,14 +228,16 @@ export function ecraTreino({
   function mostrarVantagem(): void {
     const { jogo, linha } = treino;
     const repertorio = repertorios.get(linha.abertura)!;
+    const n = aRever ?? jogo.historico.length;
     const minhas = vantagem.mostrar({
       jogo,
       cor: linha.cor,
-      n: aRever ?? jogo.historico.length,
+      n,
       acabou: partida?.estado === 'acabou',
       doRepertorio: (chave, uci) =>
         repertorio.julgar(chave, uci) === 'na-linha' ||
         aberturaDaJogada(repertorios, linha, chave, uci) !== undefined,
+      explicar: explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor),
     });
     if (partida) errosDaPartida.guardar(jogo, minhas);
   }
@@ -384,7 +387,8 @@ export function ecraTreino({
     });
     sons.tocar('fim');
     dizer('Linha completa!', 'fim', resultado);
-    detalhes.replaceChildren(eAgora(treino.linhaFeita) ?? '', detalhesDaLinha(treino.linhaFeita));
+    const { linhaFeita } = treino;
+    detalhes.replaceChildren(emTroca(linhaFeita) ?? '', eAgora(linhaFeita) ?? '', detalhesDaLinha(linhaFeita));
     detalhes.hidden = false;
   }
 

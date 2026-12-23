@@ -41,6 +41,8 @@ export function escreverVantagem(pontos: number): string {
 export const escreverComLado = (pontos: number): string =>
   escreverVantagem(pontos) + (jogadasParaMate(pontos) !== null && pontos < 0 ? ' contra ti' : '');
 
+export type Explicacao = (pontos: number) => string;
+
 /** Em palavras, para quem ainda não sabe ler os números. Do teu lado. */
 export function explicarVantagem(pontos: number): string {
   const mate = jogadasParaMate(pontos);

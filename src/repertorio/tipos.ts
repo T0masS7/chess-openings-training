@@ -48,6 +48,8 @@ export interface Linha {
   final: string;
   /** O último nome técnico da linha. As aberturas importadas não têm. */
   oficial?: Nome;
+  /** Só nos gambitos: o que ganhas em troca do que deste. */
+  emTroca?: string;
   /** O "E agora?" da posição final. Só existe quando há um bom plano. */
   plano?: Plano;
 }

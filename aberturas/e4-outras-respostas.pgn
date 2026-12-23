@@ -1,0 +1,78 @@
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...d5"]
+[Linha "Scandinavian Defense: 3...De6+"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Scandinavian Defense: 3.Cc3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3"]
+[Agora "Se a dama tomar em g2, leva a torre a g1 e ela foge para h3. Depois joga a torre para g3 e ataca-a outra vez. Dás um peão, mas as pretas só mexeram a dama. Tu já tens quatro peças a jogar. Se ela não tomar, joga o peão para d4 e faz roque."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } d5
+2. exd5 { As pretas atacam o teu peão. Toma o delas. } Qxd5
+3. Nc3 { A dama preta saiu cedo. Ataca-a com uma peça e ganha tempo. } Qe6+
+4. Be2 { É xeque. Tapa-o com uma peça que te deixa perto do roque. } Qg6
+5. Nf3 { A dama ataca o peão de g2. Não percas tempo a defendê-lo: põe outra peça a jogar. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...e6"]
+[Linha "French Defense: Exchange Variation"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Exchange Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "O jogo está igual e é simples. Faz roque. Depois leva o bispo de c1 a g5: o cavalo de f6 fica preso à dama preta. Leva o cavalo de b1 a c3 e põe uma torre em e1, na coluna aberta."]
+[Result "*"]
+
+1. e4 e6
+2. d4 { As pretas deixaram-te o centro. Ocupa-o com o segundo peão. } d5
+3. exd5 { O teu peão de e4 está atacado. Troca-o: o jogo fica simples e as tuas peças saem à vontade. } exd5
+4. Nf3 { Põe um cavalo na casa habitual, a controlar o centro. } Nf6
+5. Bd3 { Põe o bispo a apontar a h7 e prepara o roque. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...c6"]
+[Linha "Caro-Kann Defense: Exchange Variation"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Caro–Kann Defence: Exchange Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence"]
+[Agora "Leva o bispo de c1 a f4: fica do lado de fora dos teus peões. Se o bispo preto for para g4, leva a dama a b3. Ela ataca b7 e d5 ao mesmo tempo. Depois leva o cavalo de b1 a d2 e o de g1 a f3. Por fim, faz roque."]
+[Result "*"]
+
+1. e4 c6
+2. d4 { As pretas deixaram-te o centro. Ocupa-o com o segundo peão. } d5
+3. exd5 { O teu peão de e4 está atacado. Troca-o: o jogo fica simples e o teu centro continua seguro. } cxd5
+4. Bd3 { Põe um bispo a jogar, na casa que impede o bispo preto de ir a f5. } Nc6
+5. c3 { O cavalo preto ataca d4. Defende esse peão com outro. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...d6"]
+[Linha "Pirc Defense: Classical Variation"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Pirc Defence: Classical System"]
+[FonteUrl "https://en.wikipedia.org/wiki/Pirc_Defence"]
+[Agora "Faz roque. Tens dois peões no centro e estão bem assim. Joga o peão para h3, para o bispo preto não ir a g4. Depois leva o bispo de c1 a e3. Se as pretas atacarem d4 com o peão em e5, avança o teu para d5. O centro fica fechado."]
+[Result "*"]
+
+1. e4 d6
+2. d4 { As pretas deixaram-te o centro. Ocupa-o com o segundo peão. } Nf6
+3. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça que ainda não saiu. } g6
+4. Nf3 { Põe o outro cavalo na casa habitual. Agora d4 tem mais uma defesa. } Bg7
+5. Be2 { Põe o bispo numa casa segura. A seguir já podes fazer roque. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...Cc6"]
+[Linha "Nimzowitsch Defense: Kennedy Variation, 3.d5"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, 1.e4 Cc6 2.d4 e5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...Nc6/2._d4/2...e5"]
+[Agora "Atacas o peão de e5 e tens muito mais espaço. Se as pretas o defenderem com o cavalo em g6, avança o peão de h para h4. Vais atacar esse cavalo. Se o defenderem com o peão em d6, joga o teu para c4. Depois leva o cavalo de b1 a c3 e faz roque."]
+[Result "*"]
+
+1. e4 Nc6
+2. d4 { As pretas deixaram-te o centro. Ocupa-o com o segundo peão. } e5
+3. d5 { O cavalo preto está num sítio onde um peão teu o pode atacar. Ganha tempo e espaço. } Nce7
+4. Nf3 { O cavalo recuou e tapa as peças pretas. Ataca o peão de e5, que ficou sem defesa. } *

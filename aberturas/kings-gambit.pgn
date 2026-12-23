@@ -1,0 +1,201 @@
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "King's Gambit Accepted"]
+[Linha "Fischer Defense: 3...d6"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, King's Gambit: Fischer Defense, até 4.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4/2...d6"]
+[Agora "Recuperaste o peão e tens o centro todo. Leva a dama a d2 e faz roque grande: o rei vai para c1. Depois joga o peão para h3, para o bispo preto decidir. Se as pretas trocarem em f3 e tomarem em d4, leva a dama a d3. A seguir dás xeque em b5 e tomas em b7."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. f4 { Oferece um peão do lado do rei. Se as pretas o tomarem, deixam de ter um peão no centro. } exf4
+3. Nf3 { Antes de tudo, impede o xeque da dama preta em h4. Usa uma peça que ainda não saiu. } d6
+4. d4 { As pretas querem segurar f4 com outro peão. Aproveita para pores o teu segundo peão no centro. } Bg4
+5. Bxf4 { O peão de f4 ficou sem defesa. Recupera-o com uma peça que fica logo a jogar. } Nc6
+6. Nc3 { Tens dois peões no centro, mas o de e4 ainda não tem defesa. Dá-lhe uma, com uma peça nova. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "King's Gambit Accepted"]
+[Linha "Schallopp Defense: 4.e5 Cd5"]
+[EmTroca "Tomas o peão de f4 já a seguir. Tens mais espaço e os dois bispos prontos a sair."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Gambit: Schallopp Defense, até 4.e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "Toma o peão de f4 com o bispo de c1. As pretas costumam atacar e5 com o peão em d6. Nesse caso, põe a dama em e2 e faz roque grande: o rei vai para c1. A torre fica logo na coluna d, sem peões teus à frente. O outro bispo vai para d3."]
+[Result "*"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 Nf6
+4. e5 { O cavalo preto ataca o teu peão do centro. Obriga-o a mexer-se outra vez. } Nd5
+5. Nc3 { O cavalo preto defende f4. Põe o teu à frente dele, para os trocares. } Nxc3
+6. dxc3 { Podes tomar com dois peões. Escolhe o que abre caminho ao bispo de c1, que quer ir buscar f4. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "King's Gambit Accepted"]
+[Linha "Schallopp Defense: 4.e5 Cg4"]
+[EmTroca "O peão de f4 está quase a cair. O cavalo preto ficou na beira e o centro é teu."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Gambit: Schallopp Defense, até 4.e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "O teu bispo de c1 ataca o peão de f4. Se as pretas não o defenderem, toma-o. Se o defenderem com o peão em g5, ataca esse peão com o teu em h4. O cavalo de h6 está longe do centro. Leva as tuas peças para lá e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 Nf6 4. e5 Ng4
+5. h3 { O cavalo preto entrou no teu lado e tem poucas casas para fugir. Ataca-o com um peão. } Nh6
+6. d4 { O cavalo foi para a beira. Ocupa o centro com um peão que também abre caminho ao bispo de c1. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Outras defesas ao gambito"]
+[Linha "Kieseritzky Gambit: 3...g5"]
+[Frequencia "7% 3...g5"]
+[EmTroca "Tens um cavalo forte em e5, dois peões no centro e o peão de f4 atacado. O preço é um rei mais exposto."]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, King's Gambit: Kieseritzky Gambit"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "O teu bispo de c1 ataca agora o peão de f4. Se as pretas fizerem roque, toma-o. Se o defenderem com o cavalo em h5, faz tu primeiro roque. A torre de f1 fica na coluna f e também aponta a esse peão."]
+[Result "*"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 g5
+4. h4 { Dois peões pretos seguram-se um ao outro. Ataca-os já, antes de o bispo de f8 os vir apoiar. } g4
+5. Ne5 { O teu cavalo está atacado. Leva-o para o centro, de onde ataca g4 e f7. } Nf6
+6. Bc4 { As pretas atacam e4. Responde com outro ataque: aponta mais uma peça a f7. } d5
+7. exd5 { As pretas taparam a diagonal do teu bispo com um peão. Toma-o. } Bd6
+8. d4 { O bispo preto ataca o teu cavalo. Defende-o com um peão que também abre caminho ao bispo de c1. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Outras defesas ao gambito"]
+[Linha "Abbazia Defense: 3...d5"]
+[Frequencia "8% 3...d5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, King's Gambit: Modern Defense (Abbazia)"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "Joga o peão para d4: abres caminho ao bispo de c1, que ataca f4. Depois faz roque e toma esse peão. Os peões pretos de a7 e c6 ficaram isolados, ou seja, sem peões ao lado que os defendam. Mais tarde são bons alvos."]
+[Result "*"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 d5
+4. exd5 { As pretas devolvem o peão para abrirem o jogo. Toma-o. } Nf6
+5. Bb5+ { O cavalo preto quer tomar em d5. Dá primeiro um xeque que obrigue as pretas a responder. } c6
+6. dxc6 { As pretas taparam com um peão. Troca-o: os peões delas ficam separados. } bxc6
+7. Bc4 { O teu bispo está atacado. Leva-o para onde aponta a f7. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Outras defesas ao gambito"]
+[Linha "Cunningham Defense: 3...Be7 e 4...Bh4+"]
+[Frequencia "4% 3...Be7"]
+[EmTroca "Tens dois peões no centro. As pretas gastaram duas jogadas com o mesmo bispo, e o peão de f4 está atacado."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Gambit: Cunningham Defense, até 5.Rf1; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "Se as pretas puserem o cavalo em f6, toma o bispo de h4. A dama delas já não o defende. Se o bispo recuar, leva o cavalo de b1 a c3 e toma em f4 com o bispo. Mais tarde joga o peão para h3. O rei vai para h2, por g1, e a torre de h1 fica livre."]
+[Result "*"]
+
+1. e4 e5 2. f4 exf4 3. Nf3 Be7
+4. Bc4 { As pretas querem dar xeque em h4. Põe um bispo a jogar: assim o rei ganha uma casa para fugir. } Bh4+
+5. Kf1 { É xeque. Já não vais fazer roque, mas o teu rei tem ao lado uma casa segura. } d6
+6. d4 { As pretas mexeram duas vezes o mesmo bispo. Aproveita e põe o segundo peão no centro. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "MacLeod Defense: 3...exf4 e 4...d5"]
+[Frequencia "19% 2...Cc6"]
+[EmTroca "A dama preta está atacada e tem de fugir. Ganhas tempo, e o peão de f4 cai a seguir."]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, King's Gambit 2...Cc6, até 4.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4/2...Nc6"]
+[Agora "Quando a dama preta sair, toma o peão de f4 com o bispo de c1. Se ela der xeque em e6, tapa com o bispo em e2. Depois faz roque. A tua torre de f1 fica na coluna f, meio aberta: sem peões teus à frente."]
+[Result "*"]
+
+1. e4 e5 2. f4 Nc6
+3. Nf3 { Cuidado: se tomares já em e5, a dama preta dá xeque em h4. Tapa essa casa e ataca e5 na mesma jogada. } exf4
+4. d4 { As pretas tomaram o peão. O centro é teu: ocupa-o com o segundo peão. } d5
+5. exd5 { As pretas atacam o teu centro. Troca os peões: a dama delas tem de sair cedo. } Qxd5
+6. Nc3 { Ataca a dama preta com uma peça que ainda não saiu. Ganhas tempo. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...d6"]
+[Linha "3.Cf3 Cc6 4.d4"]
+[Frequencia "11% 2...d6"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Gambit, até 3.Cf3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "Tens mais espaço no centro. Se o bispo preto for para e7, leva o teu a b5. O cavalo de c6 fica preso ao rei. Se for para d7, põe o teu em c4. Depois faz roque. A torre de f1 fica atrás do peão de f4 e ajuda-o a avançar."]
+[Result "*"]
+
+1. e4 e5 2. f4 d6
+3. Nf3 { As pretas defenderam e5. Põe um cavalo a atacá-lo, na casa que também impede o xeque em h4. } Nc6
+4. d4 { O teu peão de f4 já ataca e5. Junta-lhe outro e abre o centro. } exd4
+5. Nxd4 { Recupera o peão com o cavalo. Se houver xeque em h4, tapas com o peão de g e não perdes nada. } Nf6
+6. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça que ainda não saiu. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...d5 (Falkbeer)"]
+[Linha "Falkbeer Countergambit: 3...e4"]
+[Frequencia "4% 2...d5"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Falkbeer Countergambit: 3...e4 4.d3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4/2...d5"]
+[Agora "Tens um peão a mais, em d5. O cavalo de e4 é a melhor peça preta: ataca-o. Se o bispo preto for para c5, leva a dama a e2. Ela ataca o cavalo e defende f2. Depois leva o cavalo de b1 a c3, para os trocares, e o bispo de c1 a e3."]
+[Result "*"]
+
+1. e4 e5 2. f4 d5
+3. exd5 { Há dois peões para tomar. Não tomes o de e5: a dama preta dava xeque em h4 e perdias uma torre. } e4
+4. d3 { O peão preto de e4 tapa o teu jogo. Ataca-o já com outro peão. } Nf6
+5. dxe4 { Troca os peões: ficas com um a mais. } Nxe4
+6. Nf3 { Cuidado com o xeque da dama preta em h4. Tapa essa casa e põe uma peça a jogar. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...d5 (Falkbeer)"]
+[Linha "3...Dxd5 e a dama sai cedo"]
+[Frequencia "4% 2...d5"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Falkbeer Countergambit, até 3.exd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4/2...d5"]
+[Agora "Joga o peão para d4: atacas outra vez a dama preta e abres caminho ao bispo de c1. Depois leva o cavalo de g1 a f3 e faz roque. A torre de f1 fica na coluna f, meio aberta: sem peões teus à frente. O bispo de c1 pode ir a g5."]
+[Result "*"]
+
+1. e4 e5 2. f4 d5 3. exd5 Qxd5
+4. Nc3 { A dama preta saiu muito cedo. Ataca-a com uma peça e ganha tempo. } Qe6
+5. fxe5 { Agora já podes tomar em e5: a dama preta está em e6 e não consegue ir a h4. } Qxe5+
+6. Be2 { É xeque. Tapa-o com uma peça que te deixa perto do roque. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...Dh4+"]
+[Linha "Keene Defense"]
+[Frequencia "4% 2...Dh4+"]
+[EmTroca "Muitas vezes recuperas o peão logo a seguir. Tens o centro, e a dama preta tapa o bispo e o cavalo delas."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Gambit: Keene Defense, até 3...De7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Gambit"]
+[Agora "Se as pretas não fizerem nada, toma em f4 com o bispo. Se elas tomarem em g3, toma com o peão de h. A torre de h1 fica numa coluna meio aberta: sem peões teus à frente. Fica atento à casa d5: um cavalo aí ataca a dama de e7 e o peão de c7."]
+[Result "*"]
+
+1. e4 e5 2. f4 Qh4+
+3. g3 { É xeque, mas não há perigo. Tapa-o com um peão que também obriga a dama a fugir. } Qe7
+4. Nc3 { A dama aponta ao teu peão de e4. Defende-o com uma peça que também olha para d5. } exf4
+5. d4 { As pretas tomaram o peão. Ocupa o centro e abre caminho ao bispo de c1, que quer ir buscar f4. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Contra 2...Bc5"]
+[Linha "Classical Defense: 3...exf4"]
+[Frequencia "3% 2...Bc5"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, King's Gambit 2...Bc5, até 4.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._f4/2...Bc5"]
+[Agora "Tens o mesmo material e o centro todo. Leva o cavalo de b1 a c3 e a dama a d2. Depois faz roque grande: o rei vai para c1, longe do bispo de b6. Se o cavalo preto for já para f6, avança o peão para e5 e ataca-o."]
+[Result "*"]
+
+1. e4 e5 2. f4 Bc5
+3. Nf3 { O bispo preto não te deixa fazer roque. Primeiro impede o xeque em h4 e ataca e5 na mesma jogada. } exf4
+4. d4 { As pretas tomaram o peão. Ocupa o centro com um peão que também ataca o bispo delas. } Bb6
+5. Bxf4 { O bispo preto recuou. Recupera o peão de f4 com uma peça que ainda não saiu. } *

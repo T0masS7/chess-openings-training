@@ -2,6 +2,8 @@ import type { Confianca, Linha } from '../repertorio/tipos.ts';
 import { jogadasDaLinha } from './cartoes.ts';
 import { el, ligacaoSegura } from './dom.ts';
 
+export const EM_TROCA = 'O que tens em troca';
+
 const nivelDeConfianca = ({ texto, classe }: { texto: string; classe: string }) =>
   el('p', { className: `confianca ${classe}` }, texto);
 
@@ -28,6 +30,12 @@ export function detalhesDaLinha(linha: Linha): HTMLElement {
     confianca && nivelDeConfianca(CONFIANCA[confianca]),
     fonte && linhaDaFonte(fonte, fonteUrl),
   );
+}
+
+/** Só nos gambitos: deste material de propósito, e isto é o que tens em troca. */
+export function emTroca({ emTroca: texto }: Linha): HTMLElement | null {
+  if (!texto) return null;
+  return el('div', { className: 'pista troca' }, el('p', {}, el('strong', {}, EM_TROCA)), el('p', {}, texto));
 }
 
 /** O que fazer a seguir, para quando a linha acaba. Sem um bom plano, não há caixa. */

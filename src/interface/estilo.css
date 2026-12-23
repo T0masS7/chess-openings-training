@@ -185,6 +185,7 @@ button.ligacao { justify-self: center; min-height: 44px; background: none; color
 .item small:empty, .resumo small:empty { display: none; }
 /* Só as duas primeiras linhas das jogadas: o resto vê-se ao abrir. */
 .item .texto > small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.item .texto > small.inteiro { display: block; }
 .texto .progresso { display: flex; align-items: center; gap: 0.6rem; }
 .texto progress { flex: 1; height: 8px; margin: 0; }
 .texto .progresso small { flex: none; }
@@ -392,7 +393,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .pista p { margin: 0; }
 .pista p + p { margin-top: 0.4rem; }
 .detalhes { display: grid; gap: 0.6rem; }
-.agora { border-left: 4px solid var(--principal); line-height: 1.5; }
+.agora, .troca { border-left: 4px solid var(--principal); line-height: 1.5; }
 .confianca { display: flex; gap: 0.5rem; }
 .confianca::before { flex: none; width: 0.7rem; height: 0.7rem; margin-top: 0.4rem; border-radius: 50%; background: var(--suave); content: ''; }
 .confianca.certo::before { background: var(--certo); }

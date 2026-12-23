@@ -6,10 +6,11 @@ import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { JogadaDaLinha, Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import { explicacaoDaPosicao } from '../vantagem/gambito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { barraDeVantagem } from './barra-vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
+import { detalhesDaLinha, eAgora, emTroca } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { etiquetaDoEstado } from './ecra-variante.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
@@ -39,7 +40,8 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
   const titulo = el('h1', {});
   const mensagem = el('p', { className: 'mensagem' });
   mensagem.setAttribute('role', 'status');
-  const agora = eAgora(linha);
+  /** O que só faz sentido com a linha toda no tabuleiro. */
+  const doFim = [emTroca(linha), eAgora(linha)].filter((caixa) => caixa !== null);
   const jogadas = listaDeJogadas(irPara, 'Última jogada');
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
@@ -50,12 +52,12 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
   function irPara(n: number): void {
     tabuleiro.mostrar(jogo.vista(n));
     jogadas.mostrar(historico, n, false);
-    vantagem.mostrar(avaliadas[n]);
+    vantagem.mostrar(avaliadas[n], explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor));
     titulo.textContent = linha.oficial
       ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
       : linha.abertura;
 
-    if (agora) agora.hidden = n < linha.jogadas.length;
+    for (const caixa of doFim) caixa.hidden = n < linha.jogadas.length;
 
     const jogada = linha.jogadas[n - 1];
     const tua = jogada?.cor === linha.cor;
@@ -83,7 +85,7 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
         jogadas.lista,
         jogadas.navegacao,
         mensagem,
-        agora,
+        ...doFim,
         detalhesDaLinha(linha),
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas.'),
       ),

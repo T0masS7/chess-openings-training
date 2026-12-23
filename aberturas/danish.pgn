@@ -1,0 +1,202 @@
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Danish Gambit Accepted"]
+[Linha "Classical Defense: 5...Cf6"]
+[EmTroca "Tens os dois bispos apontados ao lado do rei preto e as peças saem depressa. As pretas gastaram três jogadas a tomar peões."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Danish Gambit, até 5.Bxb2; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "Leva o cavalo de c3 a d5: fica forte no centro. Abres também a diagonal do bispo de b2. Se as pretas tomarem o peão de e4 antes de fazerem roque, leva a torre a e1. O rei delas ainda está no meio e nessa coluna. Se elas já fizeram roque, defende o peão com essa torre."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. d4 { Ataca já o peão de e5. Se as pretas trocarem, o centro abre-se para as tuas peças. } exd4
+3. c3 { Não recuperes o peão com a dama. Oferece outro: quem o tomar gasta tempo, e tu ganhas jogadas. } dxc3
+4. Bc4 { Podias recuperar um peão. Em vez disso, põe mais uma peça a jogar, apontada a f7, o ponto fraco do rei preto. } cxb2
+5. Bxb2 { Este peão já o podes tomar. A peça que o toma fica numa diagonal longa, apontada a g7. } Nf6
+6. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça que ainda não saiu. } Nc6
+7. Nf3 { Põe o outro cavalo a jogar, para poderes fazer roque depressa. } Bb4
+8. O-O { O teu cavalo de c3 está preso ao rei. Põe o rei em segurança e o cavalo volta a ficar livre. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Danish Gambit Accepted"]
+[Linha "Copenhagen Defense: 5...Bb4+"]
+[EmTroca "A tua dama e o teu bispo apontam os dois a g7. As pretas só têm um cavalo a jogar."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Danish Gambit, até 6.Cc3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "A dama e o bispo de b2 apontam a g7. Se o cavalo preto tomar em e4, toma em g7 com a dama: atacas a torre. Se as pretas fizerem roque, leva o cavalo de g1 a e2 e faz tu também roque. Depois leva esse cavalo a g3, mais perto do rei preto."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Bb4+
+6. Nc3 { É xeque. Tapa-o com uma peça que ainda não saiu. } Nf6
+7. Qb3 { Há uma peça que pode fazer três coisas de uma vez: defender c3, atacar o bispo de b4 e apontar a f7. } Bxc3+
+8. Qxc3 { Toma com a peça que se junta ao bispo de b2 na mesma diagonal. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Danish Gambit Accepted"]
+[Linha "Schlechter Defense: 5...d5"]
+[EmTroca "Aqui recuperas os dois peões. As pretas devolvem-nos para poderem respirar."]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Danish Gambit: Schlechter Defense"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "As damas saíram e o jogo está igual, com o mesmo material. Leva o cavalo de g1 a e2 e a torre de a1 a c1. Se as pretas atacarem o peão de e4 com uma torre, defende-o com o peão em f3. O teu bispo de b2 é forte: as pretas já não têm o bispo das casas escuras."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 d5
+6. Bxd5 { As pretas devolvem um peão para abrirem as peças. Toma-o com a peça que já lhe apontava. } Nf6
+7. Bxf7+ { O teu bispo está atacado. Procura um xeque que afaste o rei preto da dama dele. } Kxf7
+8. Qxd8 { A dama preta ficou sem defesa. Toma-a. } Bb4+
+9. Qd2 { É xeque, e a tua dama está atacada pela torre de h8. Vais perdê-la: troca-a pelo bispo que dá xeque. } Bxd2+
+10. Nxd2 { Recupera a peça com o cavalo, que assim entra no jogo. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Só aceitam um peão"]
+[Linha "4...Cc6 e 5...d6"]
+[Frequencia "11% 4...Cc6"]
+[EmTroca "Tens três peças a jogar e as pretas só têm uma. O teu bispo já aponta a f7."]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Danish Gambit: Göring Gambit, por outra ordem de jogadas"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "Faz roque. Depois leva a dama a b3: ataca b7 e volta a apontar a f7. Se o bispo preto for para e6, troca-o pelo teu. A dama em b3 passa então a atacar b7 e e6 ao mesmo tempo. Isso é um garfo. A seguir põe uma torre na coluna d, onde não tens peões."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 Nc6
+5. Nxc3 { As pretas não quiseram o segundo peão. Toma o delas com uma peça que fica logo a jogar. } d6
+6. Nf3 { Põe o outro cavalo na casa habitual, para fazeres roque a seguir. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Só aceitam um peão"]
+[Linha "4...Cf6 e 5...Bb4"]
+[Frequencia "11% 4...Cf6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu peão de g7 ataca a torre de h8. Quando ela sair, dá xeque com o bispo em g5. Depois faz roque grande: o rei vai para c1 e a torre fica na coluna d, aberta. Se as pretas tomarem o cavalo de c3, toma com o peão de b2."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 Nf6
+5. Nxc3 { O cavalo preto ataca e4. Recupera um peão com uma peça que também defende esse. } Bb4
+6. e5 { O cavalo que defendia e4 ficou preso ao rei. Não defendas: ataca tu o cavalo preto. } d5
+7. exf6 { As pretas atacam o teu bispo. Não fujas com ele: toma primeiro a peça delas. } dxc4
+8. Qxd8+ { Cada um tomou uma peça. Troca as damas: o rei preto perde o direito ao roque. } Kxd8
+9. fxg7 { O teu peão de f6 pode tomar outro. Repara no que ele passa a atacar. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...Cc6"]
+[Linha "4...d5 e o avanço em e5"]
+[Frequencia "15% 3...Cc6"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Danish Gambit, até 5.e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._d4/2...exd4/3._c3"]
+[Agora "Tens mais espaço, graças ao peão de e5. Leva o cavalo de g1 a f3 e o bispo de f1 a e2. Depois faz roque: o cavalo de c3 deixa de estar preso ao rei. Se as pretas atacarem e5 com o peão em f6, põe o bispo em b5. Assim o cavalo de c6 fica preso ao rei delas."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 Nc6
+4. cxd4 { As pretas deixaram o peão de d4. Recupera-o: ficas com dois peões juntos no centro. } d5
+5. e5 { As pretas atacam e4. Não troques: ganha espaço e tira a casa f6 ao cavalo delas. } Bb4+
+6. Nc3 { É xeque. Tapa-o com uma peça que ainda não saiu. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...d5"]
+[Linha "Sörensen Defense"]
+[Frequencia "3% 3...d5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Danish Gambit: Capablanca Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "A dama preta está atacada. Quando ela sair, faz roque: o cavalo de c3 deixa de estar preso ao rei. Depois joga o peão para h3, para o bispo preto decidir. Se ele tomar em f3, toma com o teu bispo. O teu peão de d4 está isolado: não tem peões ao lado. Defende-o com as peças."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 d5
+4. exd5 { As pretas não aceitam e atacam o teu centro. Troca os peões: a dama delas vai sair cedo. } Qxd5
+5. cxd4 { Recupera o teu peão e fica com ele no centro. } Nc6
+6. Nf3 { O teu peão de d4 está atacado duas vezes. Defende-o com uma peça que ainda não saiu. } Bg4
+7. Be2 { O cavalo de f3 ficou preso à tua dama. Solta-o e prepara o roque. } Bb4+
+8. Nc3 { É xeque. Tapa-o com uma peça que também ataca a dama preta. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...d6"]
+[Linha "4...Cf6 e 5...Be7"]
+[Frequencia "2% 3...d6"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Danish Gambit, até 3...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Danish_Gambit"]
+[Agora "Tens dois peões no centro e mais espaço. Faz roque. Joga o peão para h3, para o bispo preto não ir a g4. Depois leva o bispo de c1 a e3 e apoia d4. Se as pretas jogarem o peão para d5, avança o teu para e5: ataca o cavalo de f6."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 d6
+4. cxd4 { As pretas não tomaram. Recupera o peão: ficas com dois peões juntos no centro. } Nf6
+5. Nc3 { O cavalo preto ataca e4. Defende esse peão com uma peça que ainda não saiu. } Be7
+6. Nf3 { O centro é teu. Continua a pôr peças a jogar do lado onde vais fazer roque. } O-O
+7. Bd3 { Põe o bispo onde defende e4 e aponta a h7. A seguir já podes fazer roque. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...Cf6"]
+[Linha "4.e5 Cd5 e 5...Cb6"]
+[Frequencia "3% 3...Cf6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu peão de e5 tira espaço às pretas. Leva o bispo de f1 a d3: ele e a dama ficam apontados a h7. Depois faz roque e leva o cavalo de b1 a d2. Se as pretas avançarem o peão para d5, o teu de e5 pode tomá-lo ao passar (en passant)."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 Nf6
+4. e5 { O cavalo preto ataca o teu peão. Não o defendas: obriga esse cavalo a mexer-se outra vez. } Nd5
+5. Qxd4 { Recupera o peão com a peça que também ataca o cavalo de d5. } Nb6
+6. Nf3 { O teu peão de e5 vai precisar de apoio. Põe um cavalo a jogar e a defendê-lo. } Nc6
+7. Qe4 { A tua dama está atacada. Leva-a para onde continua no centro e defende e5. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Não tomam: 2...d6"]
+[Linha "Maróczy Defense"]
+[Frequencia "11% 2...d6"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Maróczy Defense, até 5.Bc4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._d4/2...d6"]
+[Agora "As damas saíram e o rei preto ficou no meio, sem roque. Leva o bispo de c1 a e3 e o cavalo de b1 a c3. Depois faz roque grande: o rei vai para c1 e a torre fica na coluna d, aberta. Se o rei preto ainda estiver em d8, é logo xeque."]
+[Result "*"]
+
+1. e4 e5 2. d4 d6
+3. dxe5 { As pretas defenderam e5. Troca os peões: abre-se a coluna das damas. } dxe5
+4. Qxd8+ { Troca as damas. Só o rei preto pode tomar, e perde o direito ao roque. } Kxd8
+5. Bc4 { O rei preto ficou no centro. Põe uma peça a apontar a f7, que já ninguém defende. } f6
+6. Nf3 { As pretas gastaram uma jogada com um peão. Põe mais uma peça a jogar. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Não tomam: 2...Cc6"]
+[Linha "Kennedy Variation: 3.d5 Cce7"]
+[Frequencia "20% 2...Cc6"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, 1.e4 Cc6 2.d4 e5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...Nc6/2._d4/2...e5"]
+[Agora "Atacas o peão de e5 e tens muito mais espaço. Se as pretas o defenderem com o cavalo em g6, avança o peão de h para h4. Vais atacar esse cavalo. Se o defenderem com o peão em d6, joga o teu para c4. Depois leva o cavalo de b1 a c3 e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. d4 Nc6
+3. d5 { O cavalo preto está num sítio onde um peão teu o pode atacar. Ganha tempo e espaço. } Nce7
+4. Nf3 { O cavalo recuou e tapa as peças pretas. Ataca o peão de e5, que ficou sem defesa. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "2...Cc6 e 3...Cd4 perde o cavalo"]
+[Frequencia "20% 2...Cc6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais. Se as pretas atacarem o bispo com o peão em c6, leva-o para c4. Põe o cavalo de g1 em f3, onde ataca e5, e faz roque. Depois troca peças quando puderes: quanto menos houver, mais conta o teu cavalo a mais."]
+[Result "*"]
+
+1. e4 e5 2. d4 Nc6 3. d5 Nd4
+4. c3 { O cavalo preto entrou sozinho no teu lado. Ataca-o com um peão e conta as casas para onde pode fugir. } Nb5
+5. Bxb5 { O cavalo não tinha nenhuma casa segura. Toma-o. } *

@@ -1,0 +1,204 @@
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Smith-Morra Gambit Accepted"]
+[Linha "Classical Main Line: 8...Be7 e 9...e5"]
+[EmTroca "Tens as peças quase todas a jogar. As colunas c e d ficam livres para as tuas torres."]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Morra Gambit: Classical Main Line"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Leva a torre de a1 a c1: ficas com as duas torres em colunas sem peões teus. Nenhum peão preto pode atacar a casa d5. É um bom sítio para o cavalo de c3. Se o bispo preto for para e6, joga o peão para b4. Queres avançá-lo a b5 e atacar o cavalo de c6."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } c5
+2. d4 { As pretas querem impedir-te de avançar no centro. Avança já, para abrires o jogo. } cxd4
+3. c3 { Não recuperes o peão com a dama: o cavalo preto atacava-a. Oferece outro e abre caminho às tuas peças. } dxc3
+4. Nxc3 { Recupera um dos peões com uma peça que fica logo a jogar. } Nc6
+5. Nf3 { Põe o outro cavalo na casa habitual, a controlar o centro. } d6
+6. Bc4 { Põe o bispo a apontar a f7, o ponto fraco do rei preto. } e6
+7. O-O { Põe o rei em segurança e traz uma torre para mais perto do centro. } Nf6
+8. Qe2 { Defende e4 e deixa livre a casa d1. É lá que vais querer uma torre. } Be7
+9. Rd1 { Não tens peões na coluna d. Põe lá uma torre, à frente da dama preta. } e5
+10. Be3 { Falta pôr um bispo a jogar. Escolhe uma casa onde não tape a torre. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Smith-Morra Gambit Accepted"]
+[Linha "Scheveningen Formation: 8...a6 e 9...Dc7"]
+[EmTroca "A torre de d1 e o bispo de f4 apontam ao peão de d6. As peças pretas têm pouco espaço."]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Morra Gambit: Scheveningen Formation"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Leva a torre de a1 a c1: fica à frente da dama preta de c7. Recua o bispo de c4 para b3, para ninguém o atacar. Se o cavalo preto for a h5 atacar o outro bispo, leva-o para e3. O peão de d6 é o teu alvo principal."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 e6 7. O-O Nf6 8. Qe2 a6
+9. Rd1 { Segue o plano de sempre: uma torre na coluna onde já não tens peões. } Qc7
+10. Bf4 { A dama preta já não está atrás de d6. Aponta mais uma peça a esse peão. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Smith-Morra Gambit Accepted"]
+[Linha "Siberian Variation: evitar a armadilha"]
+[EmTroca "O teu cavalo e o teu peão entram no lado das pretas. A dama delas fica em b8, a tapar uma torre."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Morra Gambit: Siberian Variation, até 7...Dc7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "O teu peão de e5 ataca o cavalo de f6. Se ele for para g4, leva a torre a e1 e defende e5. Se as pretas atacarem o teu cavalo com o peão em a6, toma primeiro em f6. A casa d6 é o ponto fraco delas: o teu cavalo pode dar lá xeque."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 e6
+6. Bc4 { Segue o plano de sempre: põe um bispo a jogar e fica perto do roque. } Nf6
+7. O-O { Põe o rei em segurança antes de abrires o centro. } Qc7
+8. Nb5 { Há uma armadilha: as pretas querem o cavalo em g4, com a dama apontada a h2. Ataca já essa dama. } Qb8
+9. e5 { A dama fugiu. Ataca agora o cavalo de f6 com um peão. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Outras defesas ao gambito"]
+[Linha "Fianchetto Defense: 5...g6"]
+[Frequencia "15% 5...g6"]
+[EmTroca "As tuas peças saem mais depressa. As colunas c e d ficam livres para as tuas torres."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Morra Gambit: Fianchetto Formation, até 6...Bg7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Se o cavalo preto for para f6, avança o peão para e5 e obriga-o a sair. Se as pretas jogarem o peão para d6, leva o bispo de c1 a e3. Joga também o peão para h3. Depois põe a dama em e2 e uma torre em d1, à frente da dama preta."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 g6
+6. Bc4 { As pretas preparam um bispo em g7. Põe o teu a apontar a f7. } Bg7
+7. O-O { Põe o rei em segurança. Depois já podes abrir o centro. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Outras defesas ao gambito"]
+[Linha "Kan Formation: 4...e6 e 5...a6"]
+[Frequencia "10% 4...e6"]
+[EmTroca "O teu rei já está seguro e tens três peças a jogar. As pretas só têm uma, o bispo de b7."]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Morra Gambit: Chicago Defense, até 7...Bb7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Leva a dama a e2: defende e4, que o bispo de b7 ataca. Se as pretas atacarem o teu cavalo com o peão em b4, leva-o a a4. Depois põe uma torre em d1. Mais tarde, o peão em e5 tira a casa f6 ao cavalo preto."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 e6
+5. Nf3 { Põe um cavalo na casa habitual, antes de decidires o resto. } a6
+6. Bc4 { As pretas gastaram uma jogada com um peão. Põe um bispo a jogar, apontado a e6 e f7. } b5
+7. Bb3 { O teu bispo está atacado. Recua-o, mas sem largar a mesma diagonal. } Bb7
+8. O-O { O rei preto ainda está no meio. Põe o teu em segurança, antes de abrires o jogo. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...Cc6"]
+[Linha "4...d5, como na Scandinavian"]
+[Frequencia "10% 3...Cc6"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Morra Gambit: Scandinavian Formation, por outra ordem; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Leva o cavalo de b1 a c3 e ataca a dama preta. Depois joga o peão para h3, para o bispo preto decidir. Leva o teu de c1 a e3. O teu peão de d4 está isolado: não tem peões ao lado. Quando tiveres as peças prontas, avança-o para d5 e abre o jogo."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 Nc6
+4. cxd4 { As pretas não aceitaram. Recupera o peão: ficas com dois peões juntos no centro. } d5
+5. exd5 { As pretas atacam e4. Troca os peões: a dama delas tem de sair cedo. } Qxd5
+6. Nf3 { O teu peão de d4 está atacado duas vezes. Defende-o com uma peça que ainda não saiu. } Bg4
+7. Be2 { O cavalo de f3 ficou preso à tua dama. Solta-o e prepara o roque. } e6
+8. O-O { Põe o rei em segurança. A seguir podes atacar a dama preta com o outro cavalo. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Recusam com 3...Cf6"]
+[Linha "Alapin Formation: 4.e5 Cd5"]
+[Frequencia "3% 3...Cf6"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Morra Gambit: Alapin Variation, até 4...Cd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Morra_Gambit"]
+[Agora "Se o cavalo preto for a b6 atacar o teu bispo, leva-o a b5. O cavalo de c6 fica preso ao rei. Se as pretas trocarem em e5, toma com o peão de d4 e faz roque. Depois leva o cavalo de b1 a c3 e a dama a e2."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 Nf6
+4. e5 { O cavalo preto ataca o teu peão. Não o defendas: obriga esse cavalo a sair. } Nd5
+5. cxd4 { Recupera o peão com outro que também apoia o de e5. } d6
+6. Nf3 { As pretas atacam e5. Defende-o com uma peça que ainda não saiu. } Nc6
+7. Bc4 { Ataca o cavalo preto do centro com uma peça nova, que também aponta a f7. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Não tomam em d4"]
+[Linha "2...d6 e troca de damas"]
+[Frequencia "11% 2...d6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O rei preto ficou no meio, sem roque. Leva o bispo de c1 a e3: ataca o peão de c5. Depois faz roque grande: o rei vai para c1 e a torre fica na coluna d, aberta. Se o rei preto ainda estiver em d8, é logo xeque. Leva também o cavalo de g1 a f3."]
+[Result "*"]
+
+1. e4 c5 2. d4 d6
+3. dxc5 { As pretas não tomaram. Troca tu os peões: abre-se a coluna das damas. } dxc5
+4. Qxd8+ { Troca as damas. Só o rei preto pode tomar, e perde o direito ao roque. } Kxd8
+5. Nc3 { O rei preto ficou no centro. Põe um cavalo a jogar, apontado a d5. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Não tomam em d4"]
+[Linha "2...e6 e o avanço em d5"]
+[Frequencia "9% 2...e6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu peão de d5 tira espaço às pretas. Apoia-o com o peão em c4. Depois leva o cavalo de b1 a c3 e faz roque. Se o bispo preto for para g4, joga o peão para h3. Se ele tomar em f3, toma com a dama."]
+[Result "*"]
+
+1. e4 c5 2. d4 e6
+3. d5 { As pretas não tomaram. Ganha espaço com o peão que elas atacavam. } exd5
+4. exd5 { Toma com o peão: continuas com um peão bem avançado no centro. } d6
+5. Nf3 { Tens mais espaço. Começa a pôr as peças a jogar, com um cavalo na casa habitual. } Nf6
+6. Bd3 { Põe o bispo numa diagonal que aponta a h7 e prepara o teu roque. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Não tomam em d4"]
+[Linha "2...Cc6 e o cavalo sempre a fugir"]
+[Frequencia "8% 2...Cc6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens muito mais espaço e as pretas só mexeram um cavalo. Leva o cavalo de b1 a c3, para defenderes e4. Depois avança o peão para f5: volta a atacar o cavalo de g6. Se ele for para e5, troca-o pelo teu de f3."]
+[Result "*"]
+
+1. e4 c5 2. d4 Nc6
+3. d5 { O cavalo preto saiu cedo demais. Ataca-o com um peão e ganha espaço. } Ne5
+4. f4 { O cavalo foi para o centro, mas há outro peão teu que o pode atacar. } Ng6
+5. Nf3 { Já tens três peões avançados. Agora põe as peças a jogar, a começar pelo lado do rei. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "6...Bg4 deixa o bispo sem defesa"]
+[Frequencia "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Recuperaste o peão e o rei preto já não pode fazer roque. A tua dama e o teu cavalo apontam a e6. Se o cavalo preto for a f6 atacar a dama, leva-a a e6. Se for a h6, leva-a a g3. Depois faz roque e põe as torres em c1 e d1."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 Bg4
+7. Bxf7+ { As pretas prenderam o teu cavalo à dama, mas o bispo de g4 não tem defesa. Procura um xeque que tire o rei de casa. } Kxf7
+8. Ng5+ { Dá outro xeque, com a peça que tapa a tua dama. Assim ela passa a atacar g4. } Ke8
+9. Qxg4 { As pretas trataram do xeque. Toma a peça que ficou sem defesa. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "6...Cf6 e 7...Cxe5 perde a dama"]
+[Frequencia "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens a dama, e as pretas só têm um bispo e um peão por ela. Se a tua dama for atacada, leva-a a c7. Põe o bispo de c1 em g5 ou e3 e faz roque. Não tenhas pressa: troca peças sempre que puderes."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. c3 dxc3 4. Nxc3 Nc6 5. Nf3 d6 6. Bc4 Nf6
+7. e5 { As duas damas estão na mesma coluna, só com o peão de d6 no meio. Abre o centro com um peão. } Nxe5
+8. Nxe5 { Troca os cavalos. Se o peão de d6 tomar, as damas ficam frente a frente. } dxe5
+9. Bxf7+ { Só o rei defende a dama preta. Procura um xeque que o obrigue a afastar-se. } Kxf7
+10. Qxd8 { A dama preta ficou sem defesa. Toma-a. } *

@@ -1,0 +1,213 @@
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Advance Variation"]
+[Linha "6.a3 e fechar com ...c4"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Advance Variation, 6.a3"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "As tuas peças controlam a casa b3. Leva o bispo de c8 a d7 e o cavalo de g8 a e7. Depois faz roque grande: o rei vai para c8. O centro está fechado, por isso tens tempo. Mais tarde joga o peão para f6 e ataca o peão branco de e5."]
+[Result "*"]
+
+1. e4 e6 { Prepara a entrada do peão de d no centro, já com apoio. }
+2. d4 d5 { As brancas têm dois peões no centro. Ataca já o de e4, com o apoio que preparaste. }
+3. e5 c5 { As brancas fecharam o centro. O peão de d4 segura o de e5: ataca-o com um peão. }
+4. c3 Nc6 { Põe mais uma peça a atacar d4. }
+5. Nf3 Qb6 { Junta uma peça forte ao ataque a d4. Escolhe uma casa de onde ela também olhe para b2. }
+6. a3 c4 { As brancas querem avançar o peão de b. Fecha esse lado: se ele andar duas casas, podes tomá-lo ao passar (en passant). }
+7. Nbd2 Na5 { A casa b3 é agora o ponto fraco das brancas. Aponta-lhe um cavalo. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Advance Variation"]
+[Linha "6.Be2 e três ataques a d4"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Advance Variation, 6.Be2"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Atacas d4 três vezes: com a dama e com os dois cavalos. As brancas só o defendem duas vezes. Se elas não fizerem nada, toma-o com o cavalo de f5 e ganhas um peão. Se puserem o bispo em e3, b2 fica sem defesa: toma-o com a dama."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6
+6. Be2 Nh6 { O teu cavalo do rei não pode ir a f6. Procura outro caminho para ele chegar a f5 e atacar d4. }
+7. O-O cxd4 { Troca agora os peões: d4 fica sem o apoio do peão de c3. }
+8. cxd4 Nf5 { Põe a terceira peça a atacar d4. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Advance Variation"]
+[Linha "4.dxc5 larga o centro"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, French Defence: Advance, 4.dxc5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e6/2._d4/2...d5/3._e5/3...c5"]
+[Agora "Atacas o peão de e5 duas vezes. Se as brancas não o defenderem bem, toma-o com o peão de f6. Depois leva o cavalo de g8 a f6 e faz roque. Se elas tomarem em f6, toma com esse cavalo. Depois do roque, a torre fica na coluna f, sem peões à frente."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5
+4. dxc5 Nc6 { As brancas largaram o centro. Não tenhas pressa em recuperar o peão: ataca primeiro e5. }
+5. Nf3 Bxc5 { Recupera agora o peão com uma peça que fica logo a jogar. }
+6. Bd3 f6 { O peão branco de e5 já não tem um peão a apoiá-lo. Ataca-o também com um peão teu. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Com troca: 3.exd5"]
+[Frequencia "41% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, French Defence: Exchange Variation, por outra ordem; parte é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "O jogo está igual dos dois lados. Joga o peão para c6: defende d5 e tira a casa b5 ao cavalo branco. Se as brancas atacarem o teu bispo com o peão em h3, recua-o para h5. Depois leva o cavalo de b8 a d7 e uma torre a e8, na coluna aberta."]
+[Result "*"]
+
+1. e4 e6
+2. Nf3 d5 { As brancas puseram um cavalo a jogar. Faz o que tinhas preparado: ocupa o centro e ataca e4. }
+3. exd5 exd5 { Toma com o peão. O teu bispo de c8, que estava tapado, fica livre. }
+4. d4 Nf6 { Põe o cavalo do rei na casa habitual, a defender d5. }
+5. Nc3 Bd6 { Põe o bispo numa casa ativa, apontado a h2, e prepara o roque. }
+6. Bd3 O-O { O centro está aberto. Põe o rei em segurança. }
+7. O-O Bg4 { Falta pôr um bispo a jogar. Prende o cavalo de f3 à dama branca. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Com avanço: 3.e5"]
+[Frequencia "41% 2.Cf3"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O peão branco de e5 é o teu alvo. Leva o cavalo de g8 a e7 e depois a g6: ataca outra vez e5. A seguir põe o bispo de f8 em e7 e faz roque. Os teus peões de c6, d5 e e6 seguram bem o centro."]
+[Result "*"]
+
+1. e4 e6 2. Nf3 d5
+3. e5 c5 { O peão de e5 é mais fraco sem outro em d4 a apoiá-lo. Luta já por essa casa com um peão. }
+4. d4 cxd4 { Troca os peões: e5 volta a ficar sem o apoio de um peão. }
+5. Nxd4 Nc6 { Põe um cavalo a jogar, a atacar d4 e e5 ao mesmo tempo. }
+6. Nxc6 bxc6 { Toma com o peão, que reforça o teu centro. }
+7. Bd3 Qc7 { O peão branco de e5 ficou sem defesa. Ataca-o com uma peça. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3"]
+[Linha "Two Knights Variation: 3.Cc3"]
+[Frequencia "41% 2.Cf3"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, French Defence: Two Knights, até 5.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Joga o peão para a6, para o cavalo branco não ir a b5. Cuidado: se o bispo branco estiver em d3, não faças já roque. As brancas podem dar o bispo em h7 e atacar o teu rei. Recua antes o teu bispo para e7: passa a guardar a casa g5."]
+[Result "*"]
+
+1. e4 e6 2. Nf3 d5
+3. Nc3 Nf6 { As brancas defenderam e4. Ataca outra vez esse peão, com uma peça que ainda não saiu. }
+4. e5 Nfd7 { O teu cavalo está atacado. Recua-o para onde ajuda a atacar e5. }
+5. d4 c5 { O peão de d4 segura o de e5. Ataca-o com um peão. }
+6. dxc5 Nc6 { Não tenhas pressa em recuperar o peão. Põe primeiro outro cavalo a atacar e5. }
+7. Bf4 Bxc5 { Recupera o peão com uma peça que fica logo a jogar. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation"]
+[Linha "4.Cf3 e tudo igual dos dois lados"]
+[Frequencia "22% 3.exd5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Exchange Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Leva o cavalo de b8 a d7 e joga o peão para c6, para defenderes d5. Depois põe a dama em c7: ela e o bispo de d6 apontam a h2. Por fim, leva uma torre a e8, na coluna aberta."]
+[AgoraFonte "Wikipedia, French Defence: partida Capablanca–Maróczy, 1926"]
+[AgoraFonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5
+3. exd5 exd5 { Toma com o peão. O teu bispo de c8, que estava tapado, fica livre. }
+4. Nf3 Nf6 5. Bd3 Bd6 { Faz como as brancas: põe o bispo a apontar ao lado do rei delas. }
+6. O-O O-O { As brancas já puseram o rei em segurança. Faz o mesmo. }
+7. Bg5 Bg4 { As brancas prenderam o teu cavalo à dama. Faz-lhes o mesmo do outro lado. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation"]
+[Linha "4.Cc3 e 5.Bg5"]
+[Frequencia "22% 3.exd5"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, French Defence: Exchange Variation, até 3...exd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Faz roque. Se o cavalo branco for para f3, leva o teu bispo a g4. Esse cavalo fica preso à dama e defende pior d4. O teu cavalo de c6 pode ir a b4 atacar o bispo de d3. Depois põe uma torre em e8, na coluna aberta."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. exd5 exd5
+4. Nc3 Nf6 { O teu peão de d5 está atacado. Defende-o com uma peça que ainda não saiu. }
+5. Bg5 Be7 { O teu cavalo ficou preso à dama. Solta-o com um bispo e prepara o roque. }
+6. Bd3 Nc6 { Põe o outro cavalo a jogar, a atacar d4. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 3.Cc3"]
+[Linha "Steinitz Variation: 4.e5"]
+[Frequencia "21% 3.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Steinitz Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Atacas o cavalo de d4 com o bispo e com o cavalo. Faz roque. Depois troca as peças em d4 e só então leva a dama a b6. Daí ela ataca d4 e b2. Tens menos espaço, por isso as trocas ajudam-te. Mais tarde ataca e5 com o peão em f6."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5
+3. Nc3 Nf6 { As brancas defenderam e4 com um cavalo. Ataca outra vez esse peão com o teu. }
+4. e5 Nfd7 { O teu cavalo está atacado. Recua-o para onde vai ajudar a atacar o centro branco. }
+5. f4 c5 { As brancas apoiaram e5 com um peão. Ataca o outro, em d4. }
+6. Nf3 Nc6 { Junta mais uma peça ao ataque a d4. }
+7. Be3 cxd4 { As brancas voltaram a defender d4. Abre o jogo agora, com uma troca. }
+8. Nxd4 Bc5 { Põe o bispo na diagonal que ataca d4 e aponta a e3. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 3.Cc3"]
+[Linha "Classical Variation: 4.Bg5"]
+[Frequencia "21% 3.Cc3"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Classical Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Leva o cavalo de b8 a c6: ataca d4 e e5. Se as brancas tomarem em c5, toma com o outro cavalo. Cuidado com o bispo delas em d3, apontado a h7. Nesse caso, joga primeiro o peão para f6: atacas e5 e defendes a casa g5."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6
+4. Bg5 Be7 { O teu cavalo ficou preso à dama. Solta-o com um bispo. }
+5. e5 Nfd7 { O teu cavalo está atacado. Recua-o: assim os bispos ficam frente a frente. }
+6. Bxe7 Qxe7 { Toma com a peça que te deixa pronto para o roque. }
+7. f4 O-O { Põe o rei em segurança antes de atacares o centro. }
+8. Nf3 c5 { Chegou a altura de atacar d4 com um peão. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Bc4"]
+[Linha "2.Bc4 e o bispo a fugir"]
+[Frequencia "10% 2.Bc4"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O bispo branco de b3 bate no teu peão de d5, que está bem defendido. Leva o bispo de c8 a g4: o cavalo de f3 fica preso à dama. Depois joga o peão para c6 e reforça d5. Por fim, põe uma torre em e8, na coluna aberta."]
+[Result "*"]
+
+1. e4 e6
+2. Bc4 d5 { O bispo branco está num sítio onde um peão teu o pode atacar. Ganha tempo e ocupa o centro. }
+3. exd5 exd5 { Toma com o peão: voltas a atacar o bispo branco e o teu de c8 fica livre. }
+4. Bb3 Nf6 { O teu peão de d5 está atacado. Defende-o com uma peça que ainda não saiu. }
+5. d4 Bd6 { Põe um bispo numa casa ativa, apontado a h2, e prepara o roque. }
+6. Nf3 O-O { O centro está aberto. Põe o rei em segurança. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Tarrasch Variation"]
+[Linha "Closed Variation: 3...Cf6"]
+[Frequencia "2% 3.Cd2"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, French Defence: Tarrasch, Closed Variation"]
+[FonteUrl "https://en.wikipedia.org/wiki/French_Defence"]
+[Agora "Faz roque. A tua torre fica na coluna f, meio aberta: sem peões teus à frente. O teu peão de e6 é o ponto fraco: apoia-o com o bispo de c8 em d7. Se as brancas puserem um bispo em f4, troca-o. Depois leva a torre de a8 a c8."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5
+3. Nd2 Nf6 { As brancas defenderam e4 com um cavalo. Ataca outra vez esse peão com o teu. }
+4. e5 Nfd7 { O teu cavalo está atacado. Recua-o para onde vai ajudar a atacar o centro branco. }
+5. Bd3 c5 { O centro está fechado. O peão de d4 segura o de e5: ataca-o com um peão. }
+6. c3 Nc6 { Põe mais uma peça a atacar d4. }
+7. Ne2 cxd4 { Abre a coluna c antes de atacares o resto do centro. }
+8. cxd4 f6 { Já atacaste d4. Ataca agora o outro peão branco, em e5. }
+9. exf6 Nxf6 { Toma com a peça que volta para o lado do teu rei. }
+10. Nf3 Bd6 { Põe o bispo numa casa ativa e prepara o roque. } *

@@ -1,7 +1,7 @@
 import type { Cor, Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
-import { doLado } from '../vantagem/vantagem.ts';
+import { doLado, type Explicacao } from '../vantagem/vantagem.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { barraDeVantagem } from './barra-vantagem.ts';
 import { el } from './dom.ts';
@@ -25,6 +25,8 @@ export interface EstadoDoJogo {
   /** A partida acabou: mostrar o gráfico. */
   acabou: boolean;
   doRepertorio(chave: string, uci: string): boolean;
+  /** Como dizer em palavras o valor da posição à vista. */
+  explicar: Explicacao;
 }
 
 /** Junta a barra, o efeito de cada jogada e o gráfico do fim: são três formas de ver o mesmo. */
@@ -63,11 +65,11 @@ export function painelDaVantagem(
     barra: barra.elemento,
     faixa,
     grafico: caixaDoGrafico,
-    mostrar({ jogo, cor, n, acabou, doRepertorio }) {
+    mostrar({ jogo, cor, n, acabou, doRepertorio, explicar }) {
       const todas = vantagens(jogo, avaliacoes);
       const minhas = jogadasAvaliadas(jogo, cor, todas, doRepertorio);
       barra.virar(cor);
-      barra.mostrar(todas[n]);
+      barra.mostrar(todas[n], explicar);
       // No jogo, a tua última jogada fica à vista enquanto o bot responde.
       const noJogo = n === jogo.historico.length;
       mostrarEfeito(minhas.find((m) => m.n === n || (noJogo && m.n === n - 1)));

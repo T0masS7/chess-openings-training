@@ -4,6 +4,7 @@ import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
+import { EM_TROCA } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
@@ -43,6 +44,7 @@ export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoD
         el('strong', {}, linha.nome),
         etiquetaDoEstado(progresso.estado(linha.id)),
         el('small', {}, jogadasDaLinha(linha)),
+        linha.emTroca && el('small', { className: 'inteiro' }, el('strong', {}, `${EM_TROCA}: `), linha.emTroca),
       ),
       el(
         'div',

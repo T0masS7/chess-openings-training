@@ -9,6 +9,7 @@ import { Motor } from '../src/motor/motor.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 import { notacaoPortuguesa } from '../src/regras/notacao.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
+import { Repertorio } from '../src/repertorio/repertorio.ts';
 import { ligacaoNode } from './ligacao-node.ts';
 
 const PROFUNDIDADE = Number(process.argv[2] ?? 18);
@@ -16,13 +17,16 @@ const FICHEIRO = process.argv[3] ?? '';
 /** Em centésimos de peão, para as jogadas que a app te ensina. */
 const LIMITE_AVISO = 50;
 const LIMITE_ERRO = 100;
+/** Num gambito dás material de propósito (ver [EmTroca] no PGN), mas nem aí vale tudo. */
+const LIMITE_GAMBITO = 150;
 
 const raiz = fileURLToPath(new URL('..', import.meta.url));
 
 const pasta = `${raiz}aberturas/`;
-const linhas = readdirSync(pasta)
+const aberturas = readdirSync(pasta)
   .filter((f) => f.endsWith('.pgn') && f.startsWith(FICHEIRO))
-  .flatMap((f) => lerAbertura(readFileSync(pasta + f, 'utf8'), f));
+  .map((f) => new Repertorio(lerAbertura(readFileSync(pasta + f, 'utf8'), f)));
+const linhas = aberturas.flatMap((a) => a.linhas);
 
 const posicoes = new Set<string>();
 for (const linha of linhas) {
@@ -55,6 +59,7 @@ for (const linha of linhas) {
   const jogo = new Jogo();
   const texto: string[] = [];
   const notas: string[] = [];
+  const repertorio = aberturas.find((a) => a.linhas.includes(linha))!;
   linha.jogadas.forEach((j, i) => {
     const antes = avaliacoes.get(jogo.fen)!;
     jogo.jogarSan(j.san);
@@ -65,8 +70,10 @@ for (const linha of linhas) {
     texto.push(j.cor === 'brancas' ? `${numero}${san}` : san);
     const tua = j.cor === linha.cor;
     if (perda < LIMITE_AVISO) return;
-    if (tua && perda >= LIMITE_ERRO) erros++;
-    const etiqueta = !tua ? 'info (adversário)' : perda >= LIMITE_ERRO ? 'ERRO' : 'aviso';
+    const gambito = repertorio.eGambito(jogo.chave);
+    const errada = tua && perda >= (gambito ? LIMITE_GAMBITO : LIMITE_ERRO);
+    if (errada) erros++;
+    const etiqueta = !tua ? 'info (adversário)' : errada ? 'ERRO' : gambito ? 'gambito' : 'aviso';
     notas.push(`  ${etiqueta}: ${numero}${san} perde ${(perda / 100).toFixed(2)}`);
   });
   const final = avaliacoes.get(jogo.fen)! * (jogo.vez === linha.cor ? 1 : -1);

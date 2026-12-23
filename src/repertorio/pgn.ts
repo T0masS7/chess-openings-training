@@ -42,9 +42,10 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
       frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
     }).map((l, n) => {
-      // O plano é para a posição final da linha principal. As alternativas acabam noutro sítio.
+      // O plano e o que ganhas em troca são da posição final da linha principal. As alternativas acabam noutro sítio.
       const plano = n === 0 ? lerPlano(partida, onde) : undefined;
-      return { ...l, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }) };
+      const emTroca = n === 0 ? etiqueta(partida, 'EmTroca') : undefined;
+      return { ...l, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }), ...(emTroca && { emTroca }) };
     });
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
