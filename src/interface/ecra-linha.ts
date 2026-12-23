@@ -5,6 +5,9 @@ import { ultimoNome } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { JogadaDaLinha, Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
+import { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import { vantagens } from '../vantagem/vantagens.ts';
+import { barraDeVantagem } from './barra-vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
@@ -18,15 +21,19 @@ export interface PedidoDaLinha {
   /** O da abertura toda: a explicação de uma jogada pode estar escrita noutra linha. */
   repertorio: Repertorio;
   progresso: Progresso;
+  comBarra: boolean;
   aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
 
 /** Ver uma linha jogada a jogada. Não conta para o progresso. */
-export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
+export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
   const jogo = new Jogo();
   for (const { san } of linha.jogadas) jogo.jogarSan(san);
   const { historico, posicoes } = jogo;
+  const avaliadas = vantagens(jogo, new Avaliacoes());
+  // Uma abertura importada não vem avaliada: sem valores, a barra não faz falta.
+  const vantagem = barraDeVantagem(linha.cor, comBarra && avaliadas.some(Boolean));
 
   const caixa = el('div', { className: 'tabuleiro' });
   const titulo = el('h1', {});
@@ -43,6 +50,7 @@ export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: P
   function irPara(n: number): void {
     tabuleiro.mostrar(jogo.vista(n));
     jogadas.mostrar(historico, n, false);
+    vantagem.mostrar(avaliadas[n]);
     titulo.textContent = linha.oficial
       ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
       : linha.abertura;
@@ -67,10 +75,11 @@ export function ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar }: P
       'main',
       { className: 'treino ver' },
       el('header', {}, botaoVoltar(aoVoltar), titulo, etiquetaDoEstado(progresso.estado(linha.id))),
-      caixa,
+      el('div', { className: 'mesa' }, caixa, vantagem.elemento),
       el(
         'div',
         { className: 'painel' },
+        vantagem.valor,
         jogadas.lista,
         jogadas.navegacao,
         mensagem,

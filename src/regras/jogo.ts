@@ -54,6 +54,8 @@ export const chaveDaPosicao = (fen: string): string => fen.split(' ').slice(0, 4
 
 export class Jogo {
   #chess: Chess;
+  /** O chess.js volta a jogar a partida toda de cada vez que se pede o histórico. */
+  #jogadas: Move[] | null = null;
 
   constructor(fen?: string) {
     this.#chess = new Chess(fen);
@@ -75,18 +77,22 @@ export class Jogo {
     return this.#chess.inCheck();
   }
 
+  get #feitas(): Move[] {
+    return (this.#jogadas ??= this.#chess.history({ verbose: true }));
+  }
+
   get historico(): Lance[] {
-    return this.#chess.history({ verbose: true }).map(paraLance);
+    return this.#feitas.map(paraLance);
   }
 
   /** As posições depois de cada jogada feita. */
   get posicoes(): string[] {
-    return this.#chess.history({ verbose: true }).map((m) => chaveDaPosicao(m.after));
+    return this.#feitas.map((m) => chaveDaPosicao(m.after));
   }
 
   /** Como estava o tabuleiro depois de `n` jogadas (por omissão, como está agora). */
   vista(n?: number): Vista {
-    const historico = this.#chess.history({ verbose: true });
+    const historico = this.#feitas;
     const ultimo = n === 0 ? undefined : historico.at(n === undefined ? -1 : n - 1);
     const fen = ultimo?.after ?? historico[0]?.before ?? this.fen;
     return {
@@ -99,7 +105,7 @@ export class Jogo {
 
   /** Posição inicial e jogadas feitas, para o motor também ver as repetições. */
   get percurso(): { fen: string; lances: string[] } {
-    const historico = this.#chess.history({ verbose: true });
+    const historico = this.#feitas;
     return { fen: historico[0]?.before ?? this.fen, lances: historico.map((m) => m.lan) };
   }
 
@@ -158,10 +164,12 @@ export class Jogo {
   }
 
   desfazer(): void {
+    this.#jogadas = null;
     this.#chess.undo();
   }
 
   #tentar(jogada: () => Move): Lance | null {
+    this.#jogadas = null;
     try {
       return paraLance(jogada());
     } catch {

@@ -18,6 +18,7 @@ describe('lerInfo', () => {
   it('lê pontos, ordem e variante', () => {
     expect(lerInfo('info depth 8 multipv 2 score cp -31 nodes 9 pv e7e5 g1f3')).toEqual({
       ordem: 2,
+      profundidade: 8,
       avaliacao: { uci: 'e7e5', pontos: -31, variante: ['e7e5', 'g1f3'] },
     });
   });
@@ -88,7 +89,7 @@ describe('com o Stockfish verdadeiro', () => {
 
   it('dar mate nunca é um erro', async () => {
     const juizo = await julgarDesvio(motor, depoisDe('f3 e5 g4').fen, 'd8h4');
-    expect(juizo).toEqual({ tipo: 'fora-do-repertorio', perda: 0 });
+    expect(juizo).toEqual({ tipo: 'fora-do-repertorio', perda: 0, depois: MATE - 1 });
   });
 
   it('cancelar uma análise não estraga a seguinte', async () => {

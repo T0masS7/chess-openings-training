@@ -18,6 +18,8 @@ export interface Pedido {
   tempoMs?: number;
   /** Esquece as posições anteriores, para o resultado ser sempre igual. */
   limpar?: boolean;
+  /** Recebe a melhor jogada de cada vez que o motor vê mais longe, sem esperar pelo fim. */
+  aoVer?: (melhor: Avaliacao, profundidade: number) => void;
 }
 
 /** Faz uma análise de cada vez; os pedidos seguintes esperam. */
@@ -68,7 +70,10 @@ export class Motor {
         ],
         (linha) => {
           const info = lerInfo(linha);
-          if (info) porOrdem.set(info.ordem, info.avaliacao);
+          if (info) {
+            porOrdem.set(info.ordem, info.avaliacao);
+            if (info.ordem === 1) pedido.aoVer?.(info.avaliacao, info.profundidade);
+          }
           return linha.startsWith('bestmove');
         },
       );

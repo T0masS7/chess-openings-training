@@ -15,6 +15,8 @@ interface Dados {
   tema: Tema;
   tabuleiro: CoresDoTabuleiro;
   som: boolean;
+  /** A barra de vantagem ao lado do tabuleiro. */
+  barra: boolean;
   ultimo: Origem | null;
 }
 
@@ -50,6 +52,13 @@ export class Preferencias {
     this.#mudar({ som });
   }
 
+  get barra(): boolean {
+    return this.#dados.barra;
+  }
+  set barra(barra: boolean) {
+    this.#mudar({ barra });
+  }
+
   /** O último treino escolhido, ou null se ainda não houve nenhum. */
   get ultimo(): Origem | null {
     return this.#dados.ultimo;
@@ -81,6 +90,7 @@ function ler(armazem: Armazem): Dados {
     tema: umDe(TEMAS, bruto['tema']),
     tabuleiro: umDe(TABULEIROS, bruto['tabuleiro']),
     som: bruto['som'] === true,
+    barra: bruto['barra'] !== false,
     ultimo: lerOrigem(bruto['ultimo']),
   };
 }

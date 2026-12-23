@@ -19,6 +19,14 @@ describe('Preferencias', () => {
     expect([p.tema, p.tabuleiro, p.som, p.ultimo]).toEqual(['auto', 'castanho', false, null]);
   });
 
+  it('quem vem da versão 3 fica com a barra de vantagem ligada, e pode desligá-la', () => {
+    const armazem = emMemoria({ [CHAVE]: '{"tema":"escuro","tabuleiro":"azul","som":true,"ultimo":null}' });
+    const p = new Preferencias(armazem);
+    expect([p.tema, p.barra]).toEqual(['escuro', true]);
+    p.barra = false;
+    expect(new Preferencias(armazem).barra).toBe(false);
+  });
+
   it('lembra-se de tudo', () => {
     const armazem = emMemoria();
     const p = new Preferencias(armazem);

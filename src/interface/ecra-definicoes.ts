@@ -28,6 +28,11 @@ const SOM: readonly Opcao<boolean>[] = [
   { valor: true, nome: 'Ligados' },
 ];
 
+const BARRA: readonly Opcao<boolean>[] = [
+  { valor: false, nome: 'Desligada' },
+  { valor: true, nome: 'Ligada' },
+];
+
 interface Opcao<T> {
   valor: T;
   nome: string;
@@ -80,6 +85,8 @@ export function ecraDefinicoes({
         preferencias.som = som;
         sons.tocar('jogada');
       }),
+      escolha('Barra de vantagem', BARRA, preferencias.barra, (barra) => (preferencias.barra = barra)),
+      el('p', { className: 'nota' }, 'Mostra ao lado do tabuleiro quem está melhor. Nunca diz qual é a jogada certa.'),
     ),
     el(
       'section',

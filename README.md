@@ -12,6 +12,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **E agora?** No fim de cada linha, diz-te onde pôr as peças, que peão avançar e o que evitar.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
+- **Barra de vantagem** ao lado do tabuleiro, como no Lichess, com a tua cor em baixo. Por baixo tens o valor em peões, ou "mate em N". Com + estás melhor. Desliga-se nas Definições.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
 - No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
@@ -95,6 +96,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm test` | Corre todos os testes |
 | `npm run validar` | Passa todas as linhas pelo Stockfish e avisa se houver erros |
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
+| `npm run avaliar` | Calcula quanto vale cada posição nova das linhas, para a barra de vantagem (`avaliacoes.json`) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
 | `npm run ensaiar` | Põe os níveis do bot a jogar entre si e mede quanto erram |
 | `npm run build` | Cria a versão final em `dist/` |
@@ -117,6 +119,7 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/repertorio/` | Lê os PGN, diz se uma jogada está na linha, dá os nomes técnicos e faz a pesquisa |
 | `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` tem os 5 níveis) |
 | `src/motor/` | Fala com o Stockfish |
+| `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/progresso/` | Guarda, exporta e importa o progresso |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
@@ -157,7 +160,7 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - Não mudes as jogadas nem o `Event` de uma linha que já exista: o progresso de quem a treinou está preso a eles. Junta uma linha nova.
 - Em cada posição, ensina só uma jogada tua. Assim a app sabe sempre qual é a certa.
 
-Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
+Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `npm run avaliar` (avalia as posições novas), `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
 
 ## Licença
 

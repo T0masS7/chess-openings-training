@@ -240,7 +240,38 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   text-wrap: balance;
 }
 
-.tabuleiro { flex: none; aspect-ratio: 1; margin: 0 calc(-1 * var(--margem)); touch-action: none; }
+/* A mesa é o tabuleiro com a barra de vantagem ao lado. */
+.mesa { display: flex; flex: none; gap: 3px; margin: 0 calc(-1 * var(--margem)); }
+.tabuleiro { flex: 1; min-width: 0; aspect-ratio: 1; touch-action: none; }
+
+.vantagem {
+  --em-cima: #403d39;
+  position: relative;
+  flex: none;
+  width: 14px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--em-cima);
+  box-shadow: inset 0 0 0 1px var(--suave);
+  transition: opacity 0.3s;
+}
+.vantagem .tua {
+  position: absolute;
+  inset: 0;
+  background: #f5f5f5;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  transition: transform 0.4s ease-out;
+}
+.vantagem.de-pretas { --em-cima: #f5f5f5; }
+.vantagem.de-pretas .tua { background: #403d39; }
+/* O risco do meio: jogo igual. */
+.vantagem::after { position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: var(--desvio); content: ''; }
+.valor { display: flex; align-items: baseline; gap: 0.5rem; min-height: 1.5rem; margin: 0; transition: opacity 0.3s; }
+.valor strong { font-variant-numeric: tabular-nums; }
+.valor small { color: var(--suave); }
+.sem-valor { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) { .vantagem .tua { transition: none; } }
 /* A ver uma linha, o texto fica por baixo do tabuleiro: assim nada salta de jogada para jogada. */
 .ver .tabuleiro { touch-action: pan-y; }
 .ver .estado { margin-right: 0.5rem; }
@@ -376,7 +407,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   }
   .treino header { grid-area: topo; margin: 0; }
   .treino h1 { text-align: left; }
-  .tabuleiro { grid-area: tabuleiro; align-self: start; margin: 0; }
+  .mesa { grid-area: tabuleiro; gap: 6px; align-self: start; margin: 0; }
+  .vantagem { width: 20px; }
   .mensagens { grid-area: mensagens; }
   .painel { grid-area: painel; }
   .barra { grid-area: barra; margin: 0; padding: 0; }
@@ -398,7 +430,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
     padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
   }
   .treino header { grid-area: topo; }
-  .tabuleiro { position: sticky; top: 0.5rem; grid-area: tabuleiro; align-self: start; margin: 0; }
+  .mesa { position: sticky; top: 0.5rem; grid-area: tabuleiro; align-self: start; margin: 0; }
   .mensagens { grid-area: mensagens; }
   .painel { grid-area: painel; }
   .barra { grid-area: barra; margin: 0; padding-inline: 0; }

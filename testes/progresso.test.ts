@@ -125,8 +125,8 @@ describe('Progresso', () => {
 describe('PassagemEmCurso', () => {
   it('espera pelo motor, só conta erros verdadeiros e só termina uma vez', async () => {
     const passagem = new PassagemEmCurso();
-    passagem.juntar(new Promise((r) => setTimeout(() => r({ tipo: 'erro', perda: 300 }), 10)));
-    passagem.juntar(Promise.resolve({ tipo: 'fora-do-repertorio', perda: 10 }));
+    passagem.juntar(new Promise((r) => setTimeout(() => r({ tipo: 'erro', perda: 300, depois: -300 }), 10)));
+    passagem.juntar(Promise.resolve({ tipo: 'fora-do-repertorio', perda: 10, depois: 0 }));
     passagem.juntar(Promise.reject(new Error('sem motor')));
     expect(await passagem.terminar(true)).toEqual({ erros: 1, comAjuda: false, completa: true });
     expect(await passagem.terminar(true)).toBeNull();

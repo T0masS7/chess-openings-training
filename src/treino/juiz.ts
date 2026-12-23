@@ -12,6 +12,8 @@ export interface Juizo {
   tipo: 'fora-do-repertorio' | 'erro';
   /** Quanto se perde em relação à melhor jogada, em centésimos de peão. */
   perda: number;
+  /** Quanto vale a posição depois da jogada, do lado de quem a fez. */
+  depois: number;
   /** A melhor resposta do adversário (SAN), se houver. */
   resposta?: string;
 }
@@ -29,7 +31,7 @@ export async function julgarDesvio(
   depois.jogarUci(uci);
   const limites = { profundidade: PROFUNDIDADE, tempoMs: TEMPO_MS };
   const [melhor] = await motor.analisar({ fen: fenAntes, ...limites }, sinal);
-  if (melhor?.uci === uci) return { tipo: 'fora-do-repertorio', perda: 0 };
+  if (melhor?.uci === uci) return { tipo: 'fora-do-repertorio', perda: 0, depois: melhor.pontos };
   const [resposta] = await motor.analisar({ fen: depois.fen, ...limites }, sinal);
   if (!melhor || !resposta) throw new Error('O motor não deu uma avaliação.');
 
@@ -38,6 +40,7 @@ export async function julgarDesvio(
   return {
     tipo: perda < LIMITE_ERRO ? 'fora-do-repertorio' : 'erro',
     perda,
+    depois: 0 - resposta.pontos,
     ...(lance && { resposta: lance.san }),
   };
 }

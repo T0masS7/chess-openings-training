@@ -80,7 +80,7 @@ try {
     const linha = variante.linhas.find((l) => l.id === origem.linha);
     if (tipo !== 'linha' || !linha) return null;
     const repertorio = repertoriosPorAbertura(aberturas).get(linha.abertura)!;
-    return ecraLinha({ linha, repertorio, progresso, aoAbrir, aoVoltar });
+    return ecraLinha({ linha, repertorio, progresso, comBarra: preferencias.barra, aoAbrir, aoVoltar });
   }
 
   function inicio(aberturas: readonly Abertura[]): HTMLElement {

@@ -15,6 +15,8 @@ export interface Avaliacao {
 export interface Info {
   /** 1 = melhor jogada, 2 = segunda melhor... */
   ordem: number;
+  /** Quantas jogadas à frente já tinha visto. */
+  profundidade: number;
   avaliacao: Avaliacao;
 }
 
@@ -29,6 +31,7 @@ export function lerInfo(linha: string): Info | null {
   const variante = / pv (.+)$/.exec(linha)?.[1]?.trim().split(/\s+/) ?? [];
   return {
     ordem: Number(/\bmultipv (\d+)/.exec(linha)?.[1] ?? 1),
+    profundidade: Number(/\bdepth (\d+)/.exec(linha)?.[1] ?? 0),
     avaliacao: { uci: variante[0] ?? '', pontos, variante },
   };
 }

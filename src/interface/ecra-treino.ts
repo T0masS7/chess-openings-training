@@ -12,14 +12,19 @@ import type { Escolha } from '../treino/escolha.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
+import { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import { Avaliador } from '../vantagem/avaliador.ts';
+import { doLado } from '../vantagem/vantagem.ts';
+import { vantagens } from '../vantagem/vantagens.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
+import { barraDeVantagem } from './barra-vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { detalhesDaLinha, eAgora } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
-import { obterMotor, reiniciarMotor } from './motor-da-app.ts';
+import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
@@ -100,6 +105,9 @@ export function ecraTreino({
   const jogadas = listaDeJogadas(irPara);
   const nivel = escolhaDeNivel(progresso);
   const desenho = barraDeDesenho(() => tabuleiro);
+  const avaliacoes = new Avaliacoes();
+  const avaliador = new Avaliador(motorDaVantagem.obter, avaliacoes);
+  const vantagem = barraDeVantagem(treino.linha.cor, preferencias.barra);
 
   const botao = (texto: string, onclick: () => void, className = '') =>
     el('button', { type: 'button', className, onclick }, texto);
@@ -119,10 +127,11 @@ export function ecraTreino({
     { className: 'treino' },
     el('header', {}, botaoVoltar(aoVoltar), titulo, botaoSom),
     el('div', { className: 'mensagens' }, mensagem, mensagemDoPassado),
-    caixa,
+    el('div', { className: 'mesa' }, caixa, vantagem.elemento),
     el(
       'div',
       { className: 'painel' },
+      vantagem.valor,
       detalhes,
       pista,
       jogadas.lista,
@@ -186,6 +195,7 @@ export function ecraTreino({
     tabuleiro.mostrar(vista, podeMover ? jogo.destinos : undefined);
     tabuleiro.mostrarPista(aRever === null ? setaDaPista : null);
     jogadas.mostrar(historico, aRever ?? historico.length, estado === 'desvio');
+    mostrarVantagem();
 
     mensagem.hidden = aRever !== null;
     mensagemDoPassado.hidden = aRever === null;
@@ -195,6 +205,19 @@ export function ecraTreino({
       el('span', {}, ultimo ? `A ver ${jogadaComNumero(aRever, ultimo.san)}.` : 'A ver a posição inicial.'),
       el('small', {}, 'É só para ver. Volta à última jogada para continuares.'),
     );
+  }
+
+  /** A barra é sempre da posição que está à vista. */
+  const mostrarVantagem = (): void =>
+    vantagem.mostrar(vantagens(treino.jogo, avaliacoes)[aRever ?? treino.jogo.historico.length]);
+
+  /** Só nas partidas livres: as posições das linhas já vêm avaliadas. */
+  function avaliarPosicao(): void {
+    if (!preferencias.barra || treino.jogo.fim) return;
+    avaliador.avaliar(treino.jogo, mostrarVantagem).then(mostrarVantagem, () => {
+      // Sem avaliação joga-se na mesma: só a barra é que fica parada.
+      if (!saiu) motorDaVantagem.reiniciar();
+    });
   }
 
   /** Só o nome do que já está no tabuleiro: o da variante escolhida denunciava as jogadas a seguir. */
@@ -275,10 +298,12 @@ export function ecraTreino({
     dizer('Saíste da linha.', 'desvio', el('small', {}, 'A ver se a jogada é boa…'));
     try {
       // As contas continuam mesmo que repitas logo, para o erro ficar registado.
-      const contas = julgarDesvio(obterMotor(), fenAntes, lance.uci);
+      const contas = julgarDesvio(motorDoBot.obter(), fenAntes, lance.uci);
       passagem.juntar(contas);
       const juizo = await contas;
       if (sinal.aborted) return;
+      avaliacoes.guardar(treino.jogo.chave, { pontos: doLado(juizo.depois, lance.cor) });
+      mostrarVantagem();
       if (juizo.tipo === 'erro') {
         sons.tocar('erro');
         dizer(
@@ -302,7 +327,7 @@ export function ecraTreino({
         nivel.hidden = botaoContinuar.hidden;
       }
     } catch {
-      reiniciarMotor();
+      motorDoBot.reiniciar();
       if (sinal.aborted) return;
       dizer('Saíste da linha.', 'desvio', el('small', {}, 'Não consegui avaliar a jogada.'));
     }
@@ -343,6 +368,7 @@ export function ecraTreino({
   function comecar(): void {
     limparPista();
     tabuleiro.virar(treino.linha.cor);
+    vantagem.virar(treino.linha.cor);
     avancar(treino.linha.cor === 'brancas' ? 'Jogas de brancas. Começas tu.' : 'Jogas de pretas.');
   }
 
@@ -357,6 +383,7 @@ export function ecraTreino({
   function avancarPartida(textoDaVez: string): void {
     limparPista();
     atualizar();
+    avaliarPosicao();
     if (partida!.estado === 'vez-do-bot') void jogadaDoBot();
     else if (partida!.estado === 'vez-do-utilizador') dizer(textoDaVez);
     else mostrarFimDaPartida(partida!.fim!);
@@ -367,7 +394,7 @@ export function ecraTreino({
     atualizar();
     dizer('O bot está a pensar…');
     try {
-      const pensar = new BotFraco(obterMotor()).pensar(
+      const pensar = new BotFraco(motorDoBot.obter()).pensar(
         treino.jogo,
         nivelNumero(progresso.nivel),
         sinal,
@@ -379,7 +406,7 @@ export function ecraTreino({
       avancarPartida(`O bot jogou ${notacaoPortuguesa(lance.san)}. É a tua vez.`);
     } catch {
       if (sinal.aborted) return;
-      reiniciarMotor();
+      motorDoBot.reiniciar();
       dizer('O bot não conseguiu jogar.', 'desvio');
       botaoTentar.hidden = false;
     }
@@ -431,10 +458,10 @@ export function ecraTreino({
         const sinal = novaTarefa();
         botaoPista.disabled = true;
         try {
-          pistaDaPartida = await pistaDoMotor(obterMotor(), partida.jogo, sinal);
+          pistaDaPartida = await pistaDoMotor(motorDoBot.obter(), partida.jogo, sinal);
         } catch {
           if (sinal.aborted) return;
-          reiniciarMotor();
+          motorDoBot.reiniciar();
           dizer('Não consegui calcular uma pista.', 'desvio');
         }
         botaoPista.disabled = false;
@@ -462,6 +489,7 @@ export function ecraTreino({
     // Dá tempo a gravar, para o início já mostrar as linhas a rever. Se o motor ainda estiver
     // a fazer contas, não ficas à espera: o erro é gravado quando ele acabar.
     await Promise.race([guardarPassagem(false), esperar(ESPERA_AO_SAIR_MS)]);
+    motorDaVantagem.reiniciar(); // Só faz falta durante as partidas: fora delas gastava memória.
     tabuleiro.destruir();
   }
 
@@ -476,7 +504,7 @@ export function ecraTreino({
       });
       largarTeclado = ligarTeclado(jogadas);
       mostrarSom();
-      obterMotor(); // Começa já a carregar, para a primeira avaliação ser rápida.
+      motorDoBot.obter(); // Começa já a carregar, para a primeira avaliação ser rápida.
       comecar();
     },
   };
