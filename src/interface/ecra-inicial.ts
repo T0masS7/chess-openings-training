@@ -1,35 +1,49 @@
-import type { Abertura, Variante } from '../repertorio/catalogo.ts';
+import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Linha } from '../repertorio/tipos.ts';
 import { el } from './dom.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 
+/** O que o utilizador escolheu treinar. */
+export interface Escolha {
+  titulo: string;
+  linhas: readonly Linha[];
+}
+
+const contar = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
+
 export function ecraInicial(
   aberturas: readonly Abertura[],
-  aoEscolher: (abertura: Abertura, variante: Variante) => void,
+  aoEscolher: (escolha: Escolha) => void,
 ): HTMLElement {
+  const botao = (nome: string, titulo: string, linhas: readonly Linha[], classe = 'variante') =>
+    el(
+      'button',
+      { className: classe, type: 'button', onclick: () => aoEscolher({ titulo, linhas }) },
+      el('span', {}, nome),
+      el('small', {}, contar(linhas.length)),
+    );
+
   return el(
     'main',
     { className: 'inicio' },
     el('h1', {}, 'Treino de Aberturas'),
     el('p', { className: 'subtitulo' }, 'Escolhe o que queres treinar.'),
+    botao(
+      'Surpreende-me',
+      'Surpreende-me',
+      aberturas.flatMap((a) => a.linhas),
+      'variante principal',
+    ),
     ...aberturas.map((abertura) =>
       el(
         'section',
         { className: 'abertura' },
         el('h2', {}, abertura.nome),
         el('p', { className: 'lado' }, `Jogas com as ${abertura.linhas[0]!.cor}`),
-        ...abertura.variantes.map((variante) =>
-          el(
-            'button',
-            { className: 'variante', type: 'button', onclick: () => aoEscolher(abertura, variante) },
-            el('span', {}, variante.nome),
-            el(
-              'small',
-              {},
-              variante.linhas.length === 1 ? '1 linha' : `${variante.linhas.length} linhas`,
-            ),
-          ),
-        ),
+        ...abertura.variantes.map((v) => botao(v.nome, `${abertura.nome}: ${v.nome}`, v.linhas)),
+        abertura.variantes.length > 1 &&
+          botao('Todas misturadas', `${abertura.nome}: todas`, abertura.linhas, 'variante suave'),
       ),
     ),
     el(

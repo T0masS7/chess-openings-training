@@ -21,10 +21,10 @@ export class Treino {
   #emDesvio = false;
   #pistasPedidas = 0;
 
-  constructor(repertorio: Repertorio, bot: BotRepertorio) {
+  constructor(linha: Linha, repertorio: Repertorio, bot: BotRepertorio) {
+    this.linha = linha;
     this.#repertorio = repertorio;
     this.#bot = bot;
-    this.linha = bot.proximaLinha();
   }
 
   get estado(): Estado {

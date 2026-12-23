@@ -1,5 +1,5 @@
 import './estilo.css';
-import { carregarCatalogo } from '../repertorio/catalogo.ts';
+import { carregarCatalogo, repertoriosPorAbertura } from '../repertorio/catalogo.ts';
 import { el } from './dom.ts';
 import { ecraInicial } from './ecra-inicial.ts';
 import { ecraTreino } from './ecra-treino.ts';
@@ -8,10 +8,11 @@ const app = document.querySelector<HTMLDivElement>('#app')!;
 
 try {
   const aberturas = carregarCatalogo();
+  const repertorios = repertoriosPorAbertura(aberturas);
   const abrirInicio = (): void =>
     app.replaceChildren(
-      ecraInicial(aberturas, (abertura, variante) => {
-        const treino = ecraTreino(abertura, variante, abrirInicio);
+      ecraInicial(aberturas, (escolha) => {
+        const treino = ecraTreino(escolha, repertorios, abrirInicio);
         app.replaceChildren(treino.elemento);
         treino.iniciar();
       }),

@@ -1,10 +1,10 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
-import type { Abertura, Variante } from '../repertorio/catalogo.ts';
-import { Repertorio } from '../repertorio/repertorio.ts';
+import type { Repertorio } from '../repertorio/repertorio.ts';
 import { Treino } from '../treino/treino.ts';
 import { el, ligacaoSegura } from './dom.ts';
+import type { Escolha } from './ecra-inicial.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
 const ESPERA_DO_BOT_MS = 450;
@@ -12,14 +12,12 @@ const ESPERA_DO_BOT_MS = 450;
 type Tom = 'normal' | 'certo' | 'desvio' | 'fim';
 
 export function ecraTreino(
-  abertura: Abertura,
-  variante: Variante,
+  { titulo, linhas }: Escolha,
+  repertorios: ReadonlyMap<string, Repertorio>,
   aoSair: () => void,
 ): { elemento: HTMLElement; iniciar: () => void } {
-  const repertorio = new Repertorio(abertura.linhas);
-  const bot = new BotRepertorio(variante.linhas);
-  const cor = variante.linhas[0]!.cor;
-  let treino = new Treino(repertorio, bot);
+  const bot = new BotRepertorio(linhas);
+  let treino = sortearTreino();
   let tabuleiro: Tabuleiro;
   let espera: number | undefined;
 
@@ -49,7 +47,7 @@ export function ecraTreino(
       'header',
       {},
       el('button', { type: 'button', className: 'voltar', onclick: sair }, '‹ Início'),
-      el('h1', {}, `${abertura.nome}: ${variante.nome}`),
+      el('h1', {}, titulo),
     ),
     caixa,
     el(
@@ -61,6 +59,11 @@ export function ecraTreino(
       jogadas,
     ),
   );
+
+  function sortearTreino(): Treino {
+    const linha = bot.proximaLinha();
+    return new Treino(linha, repertorios.get(linha.abertura)!, bot);
+  }
 
   function dizer(texto: string, tom: Tom = 'normal', ...extra: (Node | string)[]): void {
     mensagem.className = `mensagem ${tom}`;
@@ -124,12 +127,12 @@ export function ecraTreino(
   }
 
   function mostrarFim(): void {
-    const { nome, fonte, fonteUrl } = treino.linha;
+    const { variante, nome, fonte, fonteUrl } = treino.linha;
     const url = ligacaoSegura(fonteUrl);
     dizer(
       'Linha completa!',
       'fim',
-      el('strong', {}, nome),
+      el('strong', {}, `${variante}: ${nome}`),
       fonte
         ? el(
             'small',
@@ -169,9 +172,14 @@ export function ecraTreino(
 
   function novaLinha(): void {
     window.clearTimeout(espera);
-    treino = new Treino(repertorio, bot);
+    treino = sortearTreino();
+    comecar();
+  }
+
+  function comecar(): void {
     limparPista();
-    avancar(cor === 'brancas' ? 'Começas tu.' : 'O bot joga de brancas.');
+    tabuleiro.virar(treino.linha.cor);
+    avancar(treino.linha.cor === 'brancas' ? 'Jogas de brancas. Começas tu.' : 'Jogas de pretas.');
   }
 
   function sair(): void {
@@ -184,9 +192,8 @@ export function ecraTreino(
     elemento,
     // O tabuleiro precisa de já estar na página para saber o seu tamanho.
     iniciar: () => {
-      tabuleiro = new Tabuleiro(caixa, cor, aoMover);
-      limparPista();
-      avancar(cor === 'brancas' ? 'Começas tu.' : 'O bot joga de brancas.');
+      tabuleiro = new Tabuleiro(caixa, treino.linha.cor, aoMover);
+      comecar();
     },
   };
 }

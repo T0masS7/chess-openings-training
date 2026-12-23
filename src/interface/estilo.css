@@ -60,6 +60,8 @@ a { color: inherit; }
   margin-top: 0.9rem;
 }
 .variante small { color: var(--suave); font-weight: 400; }
+.variante.principal small { color: inherit; }
+.variante.suave { background: none; box-shadow: inset 0 0 0 1px var(--realce); }
 
 footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 

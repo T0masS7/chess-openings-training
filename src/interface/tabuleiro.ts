@@ -25,6 +25,12 @@ export class Tabuleiro {
     });
   }
 
+  /** Muda o lado do utilizador (por exemplo, no "Surpreende-me"). */
+  virar(cor: Cor): void {
+    this.#cor = cor;
+    this.#cg.set({ orientation: corDoTabuleiro(cor) });
+  }
+
   mostrar(jogo: Jogo, podeMover: boolean): void {
     const ultimo = jogo.historico.at(-1);
     this.#cg.set({

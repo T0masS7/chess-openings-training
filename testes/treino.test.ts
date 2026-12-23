@@ -14,7 +14,8 @@ const PGN = `[Event "Teste"]
 /** Com () => 0, o bot escolhe sempre a primeira linha disponível. */
 function criar(pgn = PGN) {
   const linhas = lerAbertura(pgn, 't.pgn');
-  return new Treino(new Repertorio(linhas), new BotRepertorio(linhas, () => 0));
+  const bot = new BotRepertorio(linhas, () => 0);
+  return new Treino(bot.proximaLinha(), new Repertorio(linhas), bot);
 }
 
 const posicao = (...sans: string[]) => {
