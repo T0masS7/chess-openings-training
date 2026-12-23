@@ -1,0 +1,145 @@
+:root {
+  color-scheme: dark;
+  --fundo: #1d2421;
+  --painel: #28312d;
+  --realce: #34403a;
+  --texto: #eef1ec;
+  --suave: #a9b5ae;
+  --certo: #8ccf8f;
+  --desvio: #f0a878;
+  --principal: #d9b26f;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+main {
+  margin: 0 auto;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+button {
+  min-height: 48px;
+  padding: 0.6rem 1.1rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--realce);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { filter: brightness(1.15); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.principal { background: var(--principal); color: #241c0c; }
+
+a { color: inherit; }
+
+/* Início */
+.inicio { max-width: 32rem; }
+.inicio h1 { margin: 1.5rem 0 0.25rem; font-size: 1.8rem; }
+.subtitulo, .lado { margin: 0; color: var(--suave); }
+.abertura { margin-top: 1.5rem; padding: 1.1rem; border-radius: 14px; background: var(--painel); }
+.abertura h2 { margin: 0; font-size: 1.25rem; }
+.variante {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 0.9rem;
+}
+.variante small { color: var(--suave); font-weight: 400; }
+
+/* Treino */
+.treino { max-width: 34rem; }
+.treino header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.treino h1 { margin: 0; font-size: 1.1rem; }
+.voltar { min-height: 44px; padding: 0.4rem 0.8rem; }
+
+.tabuleiro { width: 100%; aspect-ratio: 1; touch-action: none; }
+.tabuleiro cg-board { border-radius: 4px; }
+/* Coordenadas dentro das casas: números em cima à esquerda, letras em baixo à direita. */
+.tabuleiro.cg-wrap coords { font-size: 10px; font-weight: 600; line-height: 1.2; }
+.tabuleiro.cg-wrap coords.ranks { top: 0; left: 3px; }
+.tabuleiro.cg-wrap coords.ranks coord { flex: 1 1 0; padding-top: 2px; transform: none; }
+.tabuleiro.cg-wrap coords.files {
+  bottom: 2px;
+  left: 0;
+  height: auto;
+  text-align: right;
+  text-transform: none;
+}
+.tabuleiro.cg-wrap coords.files coord { flex: 1 1 0; padding-right: 3px; }
+
+.painel { margin-top: 1rem; }
+.mensagem {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--suave);
+  border-radius: 8px;
+  background: var(--painel);
+}
+.mensagem.certo, .mensagem.fim { border-color: var(--certo); }
+.mensagem.desvio { border-color: var(--desvio); }
+.mensagem small { color: var(--suave); }
+
+.pista { margin-top: 0.6rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); }
+.pista p { margin: 0; }
+.pista p + p { margin-top: 0.4rem; }
+
+.botoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
+.botoes button { flex: 1 1 8rem; }
+
+.jogadas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: numero;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+.jogadas li { counter-increment: numero; }
+.jogadas li::before { content: counter(numero) '. '; }
+.jogadas span { color: var(--texto); }
+.jogadas span + span { margin-left: 0.4rem; }
+.jogadas .errada { color: var(--desvio); text-decoration: line-through; }
+
+/* PC: tabuleiro à esquerda, painel à direita */
+@media (min-width: 860px) {
+  .treino {
+    display: grid;
+    grid-template-columns: min(calc(100dvh - 7rem), 60vw, 44rem) minmax(16rem, 22rem);
+    column-gap: 1.5rem;
+    max-width: max-content;
+  }
+  .treino header { grid-column: 1 / -1; }
+  .painel { margin-top: 0; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .treino {
+    display: grid;
+    grid-template-columns: calc(100dvh - 2rem) 1fr;
+    column-gap: 1rem;
+    max-width: none;
+  }
+  .treino header { grid-column: 2; }
+  .tabuleiro { grid-row: 1 / span 2; }
+  .painel { margin-top: 0; }
+}

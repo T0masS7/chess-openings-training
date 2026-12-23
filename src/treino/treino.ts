@@ -1,0 +1,74 @@
+import type { BotRepertorio } from '../bot/bot-repertorio.ts';
+import { Jogo, type Lance } from '../regras/jogo.ts';
+import type { Repertorio } from '../repertorio/repertorio.ts';
+import type { Linha } from '../repertorio/tipos.ts';
+
+export type Estado = 'vez-do-utilizador' | 'vez-do-bot' | 'desvio' | 'fim-da-linha';
+
+export interface Pista {
+  /** A ideia, em texto. */
+  ideia: string;
+  /** Só vem preenchido ao segundo pedido. */
+  jogada?: { san: string; uci: string };
+}
+
+/** Uma passagem por uma linha. Não conhece o ecrã: só guarda o estado do treino. */
+export class Treino {
+  readonly jogo = new Jogo();
+  readonly linha: Linha;
+  #repertorio: Repertorio;
+  #bot: BotRepertorio;
+  #emDesvio = false;
+  #pistasPedidas = 0;
+
+  constructor(repertorio: Repertorio, bot: BotRepertorio) {
+    this.#repertorio = repertorio;
+    this.#bot = bot;
+    this.linha = bot.proximaLinha();
+  }
+
+  get estado(): Estado {
+    if (this.#emDesvio) return 'desvio';
+    if (this.#repertorio.jogadasEm(this.jogo.chave).length === 0) return 'fim-da-linha';
+    return this.jogo.vez === this.linha.cor ? 'vez-do-utilizador' : 'vez-do-bot';
+  }
+
+  /** Jogada do utilizador. Devolve null se for ilegal ou se não for a vez dele. */
+  jogar(de: string, para: string, promocao?: string): Lance | null {
+    if (this.estado !== 'vez-do-utilizador') return null;
+    const chave = this.jogo.chave;
+    const lance = this.jogo.jogar(de, para, promocao);
+    if (!lance) return null;
+    this.#emDesvio = this.#repertorio.julgar(chave, lance.uci) === 'desvio';
+    if (!this.#emDesvio) this.#pistasPedidas = 0;
+    return lance;
+  }
+
+  /** Desfaz o desvio para tentares outra vez. */
+  repetir(): void {
+    if (!this.#emDesvio) return;
+    this.jogo.desfazer();
+    this.#emDesvio = false;
+  }
+
+  jogarBot(): Lance | null {
+    if (this.estado !== 'vez-do-bot') return null;
+    const { chave } = this.jogo;
+    const resposta = this.#bot.responder(chave, this.linha, this.#repertorio.jogadasEm(chave));
+    return resposta && this.jogo.jogarSan(resposta.san);
+  }
+
+  /** 1.º pedido: a ideia. 2.º pedido: a jogada. */
+  pedirPista(): Pista | null {
+    if (this.estado !== 'vez-do-utilizador') return null;
+    const { chave } = this.jogo;
+    const opcoes = this.#repertorio.jogadasEm(chave);
+    const jogada = this.linha.jogadas.find((j) => j.chave === chave) ?? opcoes[0]!;
+    const comDica = opcoes.find((j) => j.uci === jogada.uci) ?? jogada;
+    this.#pistasPedidas++;
+    return {
+      ideia: comDica.dica ?? 'Esta jogada ainda não tem pista escrita.',
+      ...(this.#pistasPedidas > 1 && { jogada: { san: jogada.san, uci: jogada.uci } }),
+    };
+  }
+}

@@ -1,0 +1,73 @@
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Avanço"]
+[Linha "Variante Curta (4.Cf3)"]
+[Fonte "Lars Schandorff, Playing the Caro-Kann (excerto da editora); até 6.Be3 também na Wikipedia"]
+[FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/8413.pdf"]
+[Result "*"]
+
+1. e4 c6 { Prepara a luta pelo centro: queres poder avançar um peão central no próximo lance e ter outro peão pronto a apoiá-lo. }
+2. d4 d5 { As brancas ocuparam o centro com dois peões. Desafia já o peão de e4. }
+3. e5 Bf5 { Antes de fechares a tua cadeia de peões, põe cá fora a peça que ficaria presa atrás dela. }
+4. Nf3 e6 { O bispo já está cá fora. Agora apoia o centro com um peão e abre caminho à outra peça que está ao lado do rei. }
+5. Be2 c5 { O teu bispo já saiu e o centro está firme. É a altura do teu plano principal: bater na base da cadeia de peões. }
+6. Be3 cxd4 { As brancas defenderam d4 com mais uma peça. Resolve a tensão no centro com uma troca. }
+7. Nxd4 Ne7 { Falta desenvolver o cavalo do rei. A casa habitual está controlada pelo peão de e5, por isso usa outra, que também defende o bispo. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Avanço"]
+[Linha "Troca de bispos (4.Bd3)"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (melhoria sobre Nimzowitsch-Capablanca, 1927)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5
+4. Bd3 Bxd3 { As brancas oferecem a troca do seu bispo bom. Aceita: as casas claras delas ficam mais fracas. }
+5. Qxd3 e6 { O teu bispo de casas claras já foi trocado, por isso não prendes nada. Consolida o centro. }
+6. Nc3 Qb6 { Põe a tua peça mais forte numa casa ativa, de onde olha para d4 e b2. }
+7. Nge2 Ne7 { Desenvolve o cavalo do rei. A casa habitual está controlada pelo peão de e5. }
+8. O-O Qa6 { As casas claras brancas estão fracas. Oferece a troca de damas numa diagonal clara. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Avanço"]
+[Linha "Variante Tal (4.h4)"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5
+4. h4 h5 { Cuidado: as brancas querem jogar g4 e apanhar o teu bispo. Trava esse avanço com um peão. }
+5. Bd3 Bxd3 { Os bispos estão frente a frente. Troca-os: ficas sem o problema do bispo perseguido. }
+6. Qxd3 e6 { Já não tens bispo para prender. Reforça o centro e abre caminho ao outro bispo. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Avanço"]
+[Linha "Ataque Van der Wiel (4.Cc3 e 5.g4)"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5
+4. Nc3 e6 { Joga como de costume: o bispo já saiu, por isso apoia o centro. }
+5. g4 Bg6 { O teu bispo está atacado por um peão. Recua-o pela mesma diagonal. }
+6. Nge2 c5 { As brancas estão a atacar na ala do rei. Responde no centro, batendo na base da cadeia de peões. }
+7. h4 h5 { A ameaça é h5, a apanhar o teu bispo. Impede-a com um peão. }
+8. Nf4 Bh7 { O bispo está atacado pelo cavalo. Guarda-o numa casa segura, na mesma diagonal. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Avanço"]
+[Linha "Ataque Baioneta (4.g4)"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 3...Bf5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. e5 Bf5
+4. g4 Be4 { O bispo está atacado. Há uma casa ativa no centro que obriga as brancas a enfraquecer o rei para o expulsar. }
+5. f3 Bg6 { Já provocaste a fraqueza. Agora recua o bispo para a ala do rei. }
+6. e6 ( 6. h4 h5 { As brancas querem prender o bispo com h5. Chega lá primeiro. } )
+6... Qd6 { As brancas oferecem um peão para te estragar a estrutura. Não o tomes: desenvolve uma peça forte que o vigie. }
+7. exf7+ Bxf7 { Estás em xeque. Recaptura com a peça, para o rei não ter de se mexer. } *
