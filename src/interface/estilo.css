@@ -90,9 +90,9 @@ a { color: inherit; }
   align-items: center;
   gap: 0.9rem;
   width: 100%;
-  min-height: 84px;
-  margin-top: 1rem;
-  padding: 0.9rem 1.2rem;
+  min-height: 76px;
+  margin-top: 0.6rem;
+  padding: 0.7rem 1.2rem;
   border-radius: 14px;
   text-align: left;
 }
@@ -108,6 +108,7 @@ a { color: inherit; }
   background: var(--painel);
   box-shadow: var(--sombra);
 }
+.cartao.baixo { margin-top: 0.8rem; padding: 0.8rem 1rem; }
 .cartao h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-size: 1.25rem; }
 .cartao .botoes button { min-height: 52px; }
 
@@ -131,33 +132,58 @@ progress::-webkit-progress-bar { background: var(--realce); }
 progress::-webkit-progress-value { border-radius: 5px; background: var(--principal); }
 progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); }
 
-summary { display: flex; align-items: center; min-height: 48px; margin-top: 0.4rem; font-weight: 600; cursor: pointer; }
-summary::-webkit-details-marker { display: none; }
-summary::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  margin: 0 0.8rem 0 0.2rem;
-  border: solid var(--suave);
-  border-width: 0 2px 2px 0;
-  transform: rotate(-45deg);
+/* Início: lista de variantes, com um tabuleiro pequeno em cada uma */
+.comecar { display: grid; }
+button.ligacao { justify-self: center; min-height: 44px; background: none; color: var(--suave); font-weight: 500; text-decoration: underline; }
+.separadores { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.separadores button {
+  display: flex;
+  flex: 1 1 9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 0.6rem;
+  overflow-wrap: anywhere;
 }
-[open] > summary::before { transform: rotate(45deg); }
-summary:focus-visible { outline: 3px solid var(--principal); outline-offset: 2px; border-radius: 6px; }
-
-.variante {
+.grupo { margin: 1.6rem 0 0; font-size: 1.1rem; }
+.grupo small { display: block; color: var(--suave); font-size: 0.85rem; font-weight: 400; }
+.itens { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
+.item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.8rem;
-  width: 100%;
-  margin-top: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 14px;
+  background: var(--painel);
+  box-shadow: var(--sombra);
   text-align: left;
 }
-.cartoes + .variante { min-height: 56px; margin-top: 1rem; }
-.variante small { flex: none; color: var(--suave); font-weight: 400; }
-.variante span { min-width: 0; }
-.variante span small { display: block; }
+.item .texto { display: grid; flex: 1; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.item strong { line-height: 1.25; }
+.item small { color: var(--suave); font-size: 0.85rem; font-weight: 400; }
+.item small:empty { display: none; }
+/* Só as duas primeiras linhas das jogadas: o resto vê-se ao abrir. */
+.item .texto > small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.item .progresso { display: flex; align-items: center; gap: 0.6rem; }
+.item progress { flex: 1; height: 8px; margin: 0; }
+.item .progresso small { flex: none; }
+
+.mini {
+  flex: none;
+  align-self: flex-start;
+  width: 96px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: repeating-conic-gradient(var(--casa-escura) 0 25%, var(--casa-clara) 0 50%) 0 0 / 25% 25%;
+  pointer-events: none;
+}
+
+@media (min-width: 860px) {
+  .inicio.largo { max-width: 62rem; }
+  .largo .itens { grid-template-columns: 1fr 1fr; }
+}
+
 .discreto { width: 100%; margin-top: 0.6rem; background: none; color: var(--suave); }
 
 .escolha { margin-top: 0.9rem; }
@@ -376,7 +402,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .formulario label { display: grid; gap: 0.3rem; color: var(--suave); font-size: 0.9rem; }
 .formulario .botoes { margin: 0; }
 .formulario .aviso { margin: 0; background: var(--fundo); }
-input[type='text'], textarea, select {
+input[type='text'], input[type='search'], textarea, select {
   width: 100%;
   min-height: 48px;
   padding: 0.6rem 0.8rem;
@@ -388,9 +414,11 @@ input[type='text'], textarea, select {
   /* Abaixo de 16px o iPhone amplia a página ao tocar. */
   font-size: 1rem;
 }
+input.pesquisa { background: var(--painel); }
+.pesquisa + .lado { margin-top: 0.8rem; }
 textarea { min-height: 8rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 1rem; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--principal); }
-.lado, .cartao h2, .variante span, .aviso, .pergunta p { overflow-wrap: anywhere; }
+.lado, .cartao h2, .aviso, .pergunta p { overflow-wrap: anywhere; }
 
 /* Nível do bot */
 .nivel { display: grid; gap: 0.35rem; margin-top: 0.8rem; }

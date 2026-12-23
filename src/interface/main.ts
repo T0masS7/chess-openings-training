@@ -11,7 +11,7 @@ import type { Escolha } from '../treino/escolha.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
-import { ecraInicial } from './ecra-inicial.ts';
+import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
 import { Preferencias } from './preferencias.ts';
@@ -27,6 +27,7 @@ try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
   const sons = new Sons(preferencias);
+  const vista: VistaDoInicio = { pesquisa: '' };
 
   const importar: PedidoDeImportacao = {
     reservados: new Set(daApp.map((a) => a.nome)),
@@ -60,6 +61,7 @@ try {
         aberturas,
         progresso,
         ultimo: preferencias.ultimo,
+        vista,
         aviso,
         aoEscolher: (escolha) => abrirTreino(escolha, aberturas),
         aoAbrirDefinicoes: () => abrirDefinicoes(aberturas),
