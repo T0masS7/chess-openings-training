@@ -4,8 +4,9 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- **Treino de hoje**: cerca de 10 minutos com linhas para rever, uma ou duas novas e alguns dos teus erros. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
+- **Treino de hoje**: cerca de 10 minutos com linhas para rever, uma ou duas novas, alguns dos teus erros e quatro puzzles. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
+- **Puzzles**: mais de 2000, escolhidos da base do Lichess, com peças soltas, mates em 1 e 2, garfos e cravadas. Começas no nível 450 e ele sobe e desce com os teus resultados. O tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
 - **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta as aberturas ligadas. O bot responde com linhas do repertório.
 - **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
 - Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
@@ -27,7 +28,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - O botão *voltar* do telemóvel vai para a página anterior.
 - Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
 - **Sons de madeira**: jogada, captura, xeque, roque, promoção, erro e fim. Nas Definições ligas e desligas, mudas o volume e ouves cada um.
-- Funciona sem internet depois da primeira visita.
+- Funciona sem internet depois da primeira visita, incluindo os sons e os puzzles.
 
 Aberturas incluídas:
 
@@ -82,7 +83,7 @@ Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial.
 
 **Progresso**
 
-Fica guardado só no aparelho onde treinas, com os teus erros, as aberturas ligadas e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
+Fica guardado só no aparelho onde treinas, com os teus erros, os puzzles, as aberturas ligadas e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
 
 **Importar um PGN teu**
 
@@ -115,6 +116,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
 | `npm run avaliar` | Calcula quanto vale cada posição nova das linhas, para a barra de vantagem (`avaliacoes.json`) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
+| `npm run puzzles` | Volta a escolher os puzzles da base do Lichess (`puzzles.json`). Precisa de internet e lê uns 300 MB |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |
@@ -138,11 +140,12 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/motor/` | Fala com o Stockfish |
 | `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
-| `src/progresso/` | Guarda, exporta e importa o progresso e os teus erros |
+| `src/puzzles/` | Os puzzles, o teu nível, a escolha do seguinte e a resolução |
+| `src/progresso/` | Guarda, exporta e importa o progresso, os teus erros e os puzzles feitos |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
 | `public/sons/` | Os sons, com a origem e a licença |
-| `scripts/` | Validar e avaliar linhas, criar a lista de nomes, medir a força do bot e fazer os sons |
+| `scripts/` | Validar e avaliar linhas, criar a lista de nomes, escolher os puzzles, medir a força do bot e fazer os sons |
 | `testes/` | Testes automáticos |
 
 ## Adicionar uma abertura à app
@@ -187,5 +190,7 @@ Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `n
 GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chessops.
 
 Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0, sem restrições).
+
+Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 2040 de 400 a 1000 de rating, com pelo menos 200 tentativas e bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. Abaixo de 500 a base quase só tem mates: há poucas peças soltas e cravadas tão fáceis.
 
 Os sons são batidas de madeira do pacote [Impact Sounds](https://kenney.nl/assets/impact-sounds), de Kenney (CC0, sem restrições). Em `public/sons/LEIA-ME.md` está o que foi mudado.

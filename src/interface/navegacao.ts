@@ -11,7 +11,7 @@ export interface Ecra {
 
 /** O que abrir. Fica guardado no histórico do navegador, por isso só leva dados simples. */
 export interface Pagina {
-  tipo: 'inicio' | 'aberturas' | 'abertura' | 'variante' | 'linha' | 'treino' | 'hoje' | 'erros' | 'definicoes';
+  tipo: 'inicio' | 'aberturas' | 'abertura' | 'variante' | 'linha' | 'treino' | 'hoje' | 'erros' | 'puzzles' | 'definicoes';
   origem?: Origem;
   /** Num treino, só as linhas que já treinaste e ainda não sabes. */
   rever?: boolean;

@@ -22,7 +22,7 @@ export const MAX_ERROS = 200;
 export const aprendido = ({ seguidos }: ErroGuardado): boolean => seguidos >= SEGUIDAS_PARA_APRENDER;
 
 /** O começo do dia, daqui a `dias` dias: um erro que volta amanhã aparece logo de manhã. */
-function daquiA(dias: number, agora: number): number {
+export function daquiA(dias: number, agora: number): number {
   const data = new Date(agora);
   data.setHours(0, 0, 0, 0);
   data.setDate(data.getDate() + dias);

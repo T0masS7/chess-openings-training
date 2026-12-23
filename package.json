@@ -16,6 +16,7 @@
     "nomes": "node scripts/nomes.ts",
     "validar": "node scripts/validar-linhas.ts",
     "avaliar": "node scripts/avaliar.ts",
+    "puzzles": "node scripts/puzzles.ts",
     "ensaiar": "node scripts/ensaiar-niveis.ts"
   },
   "dependencies": {

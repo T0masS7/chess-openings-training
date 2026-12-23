@@ -71,6 +71,16 @@ export function ecraInicial({
       : el('p', { className: 'lado' }, `Os meus erros: nada para rever hoje. ${nota}`);
   }
 
+  function osPuzzles(): HTMLElement {
+    const { nivel, feitos, certos } = progresso.puzzles;
+    const porRever = progresso.puzzlesPorRever().length;
+    const nota = [
+      porRever > 0 && `${porRever} para rever.`,
+      feitos > 0 ? `Acertaste ${certos} de ${feitos} à primeira.` : 'Mates, garfos, cravadas e peças soltas.',
+    ];
+    return grande('puzzle', `Puzzles · nível ${nivel}`, nota.filter(Boolean).join(' '), { tipo: 'puzzles' });
+  }
+
   function comecar(): HTMLElement {
     // Se a abertura tiver sido apagada entretanto, treina-se tudo.
     const anterior = ultimo && escolher(ultimo, aberturas, progresso);
@@ -80,6 +90,7 @@ export function ecraInicial({
       { className: 'comecar' },
       grande('hoje', hoje.titulo, hoje.nota, { tipo: 'hoje' }, 'principal'),
       grande('jogar', anterior ? 'Continuar treino' : 'Treinar à vontade', titulo, { tipo: 'treino', origem }),
+      osPuzzles(),
       osMeusErros(),
       // Só aparece quando faz alguma coisa diferente do botão grande.
       origem.abertura !== undefined &&

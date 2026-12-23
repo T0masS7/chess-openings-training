@@ -1,6 +1,7 @@
 import './estilo.css';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
+import { EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import {
   carregarCatalogo,
   distinguirDasDaApp,
@@ -21,6 +22,7 @@ import { ecraErros } from './ecra-erros.ts';
 import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
+import { ecraPuzzles } from './ecra-puzzles.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
@@ -41,6 +43,7 @@ try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
   const sons = new Sons(preferencias);
+  const escolhaDePuzzles = new EscolhaDePuzzles();
   const vista: VistaDoInicio = { pesquisa: '', outras: false };
   /** Para mostrar da próxima vez que o início aparecer. */
   let aviso: string | undefined;
@@ -91,6 +94,7 @@ try {
     if (tipo === 'treino') return treino(origem, rever ?? false, aberturas);
     if (tipo === 'hoje') return treinarHoje(aberturas);
     if (tipo === 'erros') return osMeusErros(aberturas);
+    if (tipo === 'puzzles') return puzzles();
     if (tipo === 'definicoes') return definicoes(aberturas);
     if (tipo === 'aberturas') return escolherAberturas(aberturas);
     if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas);
@@ -183,7 +187,7 @@ try {
     aoVoltar();
   }
 
-  // ---------- Os meus erros e o treino de hoje ----------
+  // ---------- Os meus erros, puzzles e o treino de hoje ----------
 
   function osMeusErros(aberturas: readonly Abertura[]): Ecra | null {
     const erros = progresso.errosPorRever().slice(0, ERROS_DE_CADA_VEZ);
@@ -193,11 +197,16 @@ try {
     return ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar: aoSair });
   }
 
+  function puzzles(): Ecra {
+    sons.acordar();
+    return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, aoVoltar });
+  }
+
   /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda estiverem ligadas. */
   function aMeio(ativas: readonly Abertura[]): SessaoDeHoje | null {
     if (!hoje || hoje.acabou || hoje.dia !== diaDeHoje()) return null;
     const ligada = (nome: string) => ativas.some((a) => a.nome === nome);
-    return hoje.passos.every((p) => p.tipo === 'erro' || ligada(p.linha.abertura)) ? hoje : null;
+    return hoje.passos.every((p) => !('linha' in p) || ligada(p.linha.abertura)) ? hoje : null;
   }
 
   function oQueHaHoje(ativas: readonly Abertura[]): { titulo: string; nota: string } {
@@ -220,10 +229,15 @@ try {
     sons.acordar();
     return ecraHoje({
       sessao,
-      criarPasso: (passo, faixa) =>
-        passo.tipo === 'erro'
-          ? ecraErros({ ...comum, erros: [passo.erro], passo: faixa, aoAcabar: aoSair })
-          : ecraTreino({ ...comum, escolha: soEsta(passo.linha), preferencias, passo: faixa }),
+      criarPasso: (passo, faixa) => {
+        if (passo.tipo === 'puzzle') {
+          return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, passo: faixa, rever: passo.rever, aoVoltar });
+        }
+        if (passo.tipo === 'erro') {
+          return ecraErros({ ...comum, erros: [passo.erro], passo: faixa, aoAcabar: aoSair });
+        }
+        return ecraTreino({ ...comum, escolha: soEsta(passo.linha), preferencias, passo: faixa });
+      },
       aoAcabar: () => {
         preferencias.hojeFeito = sessao.dia;
       },

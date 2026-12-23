@@ -1,0 +1,272 @@
+import type { Progresso } from '../progresso/progresso.ts';
+import { carregarPuzzles, type Puzzle } from '../puzzles/base.ts';
+import type { EscolhaDePuzzles } from '../puzzles/escolha.ts';
+import { Resolucao } from '../puzzles/resolucao.ts';
+import { EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
+import type { Lance } from '../regras/jogo.ts';
+import { notacaoPortuguesa } from '../regras/notacao.ts';
+import { botaoVoltar } from './botao-voltar.ts';
+import { el } from './dom.ts';
+import type { Ecra } from './navegacao.ts';
+import { faixaDoPasso, type Passo } from './passo.ts';
+import { somDoLance, type Sons } from './sons.ts';
+import { Tabuleiro } from './tabuleiro.ts';
+
+/** Para veres a posição antes de o adversário jogar. */
+const ESPERA_DO_ADVERSARIO_MS = 500;
+
+export interface PedidoDosPuzzles {
+  progresso: Progresso;
+  sons: Sons;
+  escolha: EscolhaDePuzzles;
+  /** Só quando faz parte do treino de hoje: aí é um puzzle só, e pode ter de ser um dos que falhaste. */
+  passo?: Passo | undefined;
+  rever?: boolean;
+  aoVoltar(): void;
+}
+
+/** Puzzles do Lichess perto do teu nível. Os que falhares voltam noutro dia. */
+export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoVoltar }: PedidoDosPuzzles): Ecra {
+  let resolucao: Resolucao;
+  let tabuleiro: Tabuleiro | null = null;
+  /** É um dos que falhaste noutro dia: não mexe no nível. */
+  let aRever = false;
+  let comIdeia = false;
+  let saiu = false;
+  /** Muda a cada puzzle, para uma espera antiga não mexer no seguinte. */
+  let vez = 0;
+
+  const caixa = el('div', { className: 'tabuleiro' });
+  const mensagem = el('p', { className: 'mensagem' });
+  mensagem.setAttribute('role', 'status');
+  const pista = el('div', { className: 'pista', hidden: true });
+  const nivel = el('p', { className: 'efeito' });
+
+  const botao = (texto: string, onclick: () => void, className = '') =>
+    el('button', { type: 'button', className, onclick }, texto);
+  const botaoTentar = botao('Tentar outra vez', repetir, 'principal');
+  const botaoPista = botao('Pista', mostrarPista);
+  const botaoSeguinte = botao(passo?.ultimo ? 'Acabar' : 'Seguinte', seguinte, 'principal');
+
+  const elemento = el(
+    'main',
+    { className: 'treino' },
+    el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Puzzle'), el('span', { className: 'redondo' })),
+    el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
+    el('div', { className: 'mesa' }, caixa),
+    el('div', { className: 'painel' }, el('div', { className: 'faixa' }, nivel), pista),
+    el('div', { className: 'barra' }, el('div', { className: 'botoes' }, botaoTentar, botaoPista, botaoSeguinte)),
+  );
+
+  function dizer(texto: string, tom = '', nota = ''): void {
+    mensagem.className = `mensagem ${tom}`;
+    mensagem.replaceChildren(el('span', {}, texto), nota && el('small', {}, nota));
+  }
+
+  function mostrarBotoes(...visiveis: HTMLElement[]): void {
+    for (const b of [botaoTentar, botaoPista, botaoSeguinte]) b.hidden = !visiveis.includes(b);
+  }
+
+  function mostrarPosicao(): void {
+    const { jogo, eATuaVez } = resolucao;
+    tabuleiro?.mostrar(jogo.vista(), eATuaVez ? jogo.destinos : undefined);
+  }
+
+  function limparPista(): void {
+    comIdeia = false;
+    pista.hidden = true;
+    botaoPista.textContent = 'Pista';
+    botaoPista.disabled = false;
+    tabuleiro?.mostrarPista(null);
+  }
+
+  // ---------- Escolher ----------
+
+  function proximo(todos: readonly Puzzle[]): Puzzle | undefined {
+    // Um que já não exista na app fica guardado, mas não se mostra.
+    const falhado = rever
+      ? progresso
+          .puzzlesPorRever()
+          .map(({ id }) => todos.find((p) => p.id === id))
+          .find((p) => p !== undefined)
+      : undefined;
+    aRever = falhado !== undefined;
+    return falhado ?? escolha.escolher(todos, progresso.puzzles);
+  }
+
+  async function abrir(): Promise<void> {
+    const esta = ++vez;
+    try {
+      const puzzle = proximo(await carregarPuzzles());
+      if (saiu || esta !== vez || !puzzle) return;
+      comecar(puzzle);
+    } catch {
+      if (saiu || esta !== vez) return;
+      dizer('Não consegui abrir os puzzles.', 'desvio', 'Liga a internet uma vez. Depois funcionam sem ela.');
+      // No treino de hoje, um puzzle em falta não pode prender o resto.
+      mostrarBotoes(...(passo ? [botaoSeguinte] : []));
+    }
+  }
+
+  function comecar(puzzle: Puzzle): void {
+    resolucao = new Resolucao(puzzle);
+    tabuleiro ??= new Tabuleiro(caixa, puzzle.cor, {
+      aoMover: (de, para) => void aoMover(de, para),
+      aoDesenhar: () => {},
+    });
+    tabuleiro.virar(puzzle.cor);
+    limparPista();
+    mostrarNivel();
+    mostrarBotoes();
+    mostrarPosicao();
+    dizer(`Jogas de ${puzzle.cor}.`, '', 'O adversário joga primeiro.');
+    jogaOAdversario();
+  }
+
+  /** Só há uma solução. O tema não se diz, porque já era meia resposta. */
+  function perguntar(jogada: Lance | null): void {
+    const jogou = jogada && `O adversário jogou ${notacaoPortuguesa(jogada.san)}.`;
+    if (resolucao.noInicio) {
+      dizer('Encontra a melhor jogada.', '', `Jogas de ${resolucao.puzzle.cor}. ${jogou ?? ''}`);
+    } else dizer('Certo! E agora?', 'certo', `${jogou ?? ''} Encontra a jogada seguinte.`);
+    mostrarBotoes(botaoPista);
+  }
+
+  // ---------- Jogar ----------
+
+  function jogaOAdversario(): void {
+    const esta = vez;
+    setTimeout(() => {
+      if (saiu || esta !== vez) return;
+      const lance = resolucao.jogarAdversario();
+      if (lance) sons.tocar(somDoLance(lance.san));
+      mostrarPosicao();
+      perguntar(lance);
+    }, ESPERA_DO_ADVERSARIO_MS);
+  }
+
+  async function aoMover(de: string, para: string): Promise<void> {
+    if (saiu || !resolucao.eATuaVez) return;
+    let promocao: string | undefined;
+    if (resolucao.jogo.promove(de, para)) {
+      const escolhida = await tabuleiro!.escolherPromocao();
+      if (saiu) return;
+      if (!escolhida) return mostrarPosicao();
+      promocao = escolhida;
+    }
+    const eraAPrimeira = resolucao.aPrimeira;
+    const jogada = resolucao.tentar(de, para, promocao);
+    if (!jogada) return mostrarPosicao();
+    const { lance, resultado } = jogada;
+    sons.tocar(somDoLance(lance.san));
+    limparPista();
+    mostrarPosicao();
+    if (resultado === 'errada') falhaste(lance, eraAPrimeira);
+    else if (resultado === 'resolvido') resolveste(lance);
+    else {
+      mostrarBotoes();
+      dizer('Certo!', 'certo', 'Vamos ver o que o adversário responde.');
+      jogaOAdversario();
+    }
+  }
+
+  function falhaste(lance: Lance, eraAPrimeira: boolean): void {
+    if (eraAPrimeira) registar(false);
+    sons.tocar('erro');
+    dizer(`Ainda não é ${notacaoPortuguesa(lance.san)}.`, 'desvio', 'Tenta outra vez, ou pede uma pista.');
+    mostrarBotoes(botaoTentar);
+  }
+
+  function repetir(): void {
+    resolucao.repetir();
+    mostrarPosicao();
+    dizer('Encontra a melhor jogada.', '', `Jogas de ${resolucao.puzzle.cor}.`);
+    mostrarBotoes(botaoPista);
+  }
+
+  function resolveste(lance: Lance): void {
+    const { aPrimeira, puzzle } = resolucao;
+    if (aPrimeira) registar(true);
+    sons.tocar('fim');
+    dizer(`Resolvido com ${notacaoPortuguesa(lance.san)}!`, 'certo', quandoVolta(aPrimeira));
+    const { nome, texto } = EXPLICACOES[puzzle.tema];
+    pista.replaceChildren(
+      el('p', {}, el('strong', {}, `Tema: ${nome}`)),
+      el('p', {}, texto),
+      el(
+        'p',
+        { className: 'nota' },
+        `Dificuldade ${puzzle.rating} · `,
+        el(
+          'a',
+          { href: `https://lichess.org/training/${puzzle.id}`, target: '_blank', rel: 'noopener noreferrer' },
+          'ver no Lichess',
+        ),
+      ),
+    );
+    pista.hidden = false;
+    mostrarBotoes(botaoSeguinte);
+  }
+
+  function quandoVolta(aPrimeira: boolean): string {
+    if (!aPrimeira) return 'Volta a aparecer daqui a 3 dias, para tentares sem ajuda.';
+    if (!aRever) return 'Acertaste à primeira.';
+    const aindaVolta = progresso.puzzles.falhados.some((f) => f.id === resolucao.puzzle.id);
+    return aindaVolta ? 'Volta mais uma vez, daqui a 7 dias.' : 'Acertaste duas vezes seguidas: está aprendido.';
+  }
+
+  function seguinte(): void {
+    if (passo) passo.seguinte();
+    else void abrir();
+  }
+
+  // ---------- Nível e pistas ----------
+
+  /** Só a primeira tentativa conta. */
+  function registar(acertou: boolean): void {
+    const antes = progresso.puzzles.nivel;
+    progresso.responderAoPuzzle(resolucao.puzzle, acertou);
+    mostrarNivel(antes);
+  }
+
+  function mostrarNivel(antes?: number): void {
+    const agora = progresso.puzzles.nivel;
+    const diferenca = agora - (antes ?? agora);
+    nivel.replaceChildren(
+      `O teu nível: ${agora}`,
+      el('small', {}, aRever ? 'revisão, não muda o nível' : diferenca ? `${diferenca > 0 ? '+' : '−'}${Math.abs(diferenca)}` : ''),
+    );
+  }
+
+  /** 1.º clique: a ideia. 2.º clique: a jogada. Pedir pista conta como falhar. */
+  function mostrarPista(): void {
+    const { certa } = resolucao;
+    if (!certa) return;
+    if (resolucao.aPrimeira) {
+      resolucao.aPrimeira = false;
+      registar(false);
+    }
+    pista.replaceChildren(el('p', {}, ideiaDoPuzzle(resolucao)));
+    if (comIdeia) {
+      pista.append(el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(certa.san))));
+      tabuleiro?.mostrarPista(certa.uci);
+      botaoPista.disabled = true;
+    }
+    comIdeia = true;
+    pista.hidden = false;
+    botaoPista.textContent = 'Mostrar a jogada';
+  }
+
+  return {
+    elemento,
+    iniciar: () => {
+      mostrarBotoes();
+      dizer('A abrir os puzzles…');
+      void abrir();
+    },
+    fechar: () => {
+      saiu = true;
+      tabuleiro?.destruir();
+    },
+  };
+}

@@ -7,7 +7,7 @@ import type { Passo } from './passo.ts';
 
 export interface PedidoDeHoje {
   sessao: SessaoDeHoje;
-  /** O ecrã de um passo: uma linha ou a posição de um erro. */
+  /** O ecrã de um passo: uma linha, a posição de um erro ou um puzzle. */
   criarPasso(passo: PassoDeHoje, faixa: Passo): Ecra;
   aoAcabar(): void;
   aoVoltar(): void;
@@ -18,6 +18,7 @@ const NOMES: Record<PassoDeHoje['tipo'], string> = {
   nova: 'linha nova, usa a Pista',
   'outra-vez': 'a linha nova, outra vez',
   erro: 'um erro teu',
+  puzzle: 'puzzle',
 };
 
 /** Mostra os passos um a seguir ao outro, com os mesmos ecrãs do treino e dos erros. */
@@ -68,7 +69,7 @@ export function ecraHoje({ sessao, criarPasso, aoAcabar, aoVoltar }: PedidoDeHoj
 }
 
 function fim(sessao: SessaoDeHoje, aoVoltar: () => void): HTMLElement {
-  const { linhas, sabidas, erros, aprendidos } = sessao.resultado;
+  const { linhas, sabidas, erros, aprendidos, puzzles, puzzlesCertos } = sessao.resultado;
   const linha = (texto: string) => el('li', {}, texto);
   const lista = el(
     'ul',
@@ -77,6 +78,7 @@ function fim(sessao: SessaoDeHoje, aoVoltar: () => void): HTMLElement {
     sabidas > 0 && linha(sabidas === 1 ? 'Há 1 linha que passaste a saber.' : `Há ${sabidas} linhas que passaste a saber.`),
     erros > 0 && linha(`Voltaste a ${erros === 1 ? '1 erro teu' : `${erros} erros teus`}.`),
     aprendidos > 0 && linha(aprendidos === 1 ? '1 erro ficou aprendido.' : `${aprendidos} erros ficaram aprendidos.`),
+    puzzles > 0 && linha(`Puzzles: ${puzzlesCertos} de ${puzzles} certos à primeira.`),
   );
   const cartao = el(
     'section',

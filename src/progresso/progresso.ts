@@ -8,6 +8,7 @@ import {
   type RegistoDaLinha,
 } from './dados.ts';
 import { aprendido, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
+import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado } from './puzzles.ts';
 
 /** Onde se guarda o texto: o localStorage na app, memória nos testes. */
 export interface Armazem {
@@ -123,6 +124,23 @@ export class Progresso {
   get errosGuardados(): { total: number; aprendidos: number } {
     const { erros } = this.#dados;
     return { total: erros.length, aprendidos: erros.filter(aprendido).length };
+  }
+
+  /** O teu nível nos puzzles, os que já fizeste e os que falhaste. */
+  get puzzles(): Readonly<DadosDosPuzzles> {
+    return this.#dados.puzzles;
+  }
+
+  /** Só a primeira tentativa de cada puzzle conta. */
+  responderAoPuzzle(puzzle: { id: string; rating: number }, acertou: boolean, agora = Date.now()): void {
+    this.#mudar((dados) => {
+      dados.puzzles = responderAoPuzzle(dados.puzzles, puzzle, acertou, agora);
+    });
+  }
+
+  /** Os puzzles falhados que já podes voltar a ver hoje. */
+  puzzlesPorRever(agora = Date.now()): PuzzleFalhado[] {
+    return puzzlesPorRever(this.#dados.puzzles, agora);
   }
 
   /** As aberturas que ligaste ou desligaste à mão (ver treino/ativas.ts). */

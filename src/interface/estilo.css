@@ -222,6 +222,8 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
   .largo .itens.de-aberturas { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
   /* Os botões de começar cabem lado a lado. */
   .largo .comecar { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: 0.6rem; }
+  /* Com quatro botões, dois a dois em vez de três e um sozinho. */
+  .largo .comecar:has(> .continuar:nth-of-type(4)) { grid-template-columns: 1fr 1fr; }
   .largo .comecar > .ligacao, .largo .comecar > .lado { grid-column: 1 / -1; }
 }
 

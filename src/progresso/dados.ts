@@ -1,6 +1,7 @@
 import { acertarElo } from '../bot/niveis.ts';
 import type { Cor } from '../regras/jogo.ts';
 import { MAX_ERROS, type ErroGuardado } from './erros.ts';
+import { escreverPuzzles, lerPuzzles, semPuzzles, type DadosDosPuzzles } from './puzzles.ts';
 
 /** Formato do que fica guardado e do ficheiro exportado. */
 
@@ -42,6 +43,7 @@ export interface Dados {
   erros: ErroGuardado[];
   /** As aberturas que ligaste (true) ou desligaste (false) à mão. */
   escolhas: Map<string, boolean>;
+  puzzles: DadosDosPuzzles;
 }
 
 export const dadosVazios = (): Dados => ({
@@ -50,10 +52,11 @@ export const dadosVazios = (): Dados => ({
   linhas: new Map(),
   erros: [],
   escolhas: new Map(),
+  puzzles: semPuzzles(),
 });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas, erros, escolhas } = dados;
+  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles } = dados;
   // O que veio depois da versão 3 só entra se existir: um ficheiro antigo volta a sair igual.
   return JSON.stringify(
     {
@@ -65,6 +68,7 @@ export function escreverDados(dados: Dados): string {
       importadas,
       ...(erros.length > 0 && { errosDasPartidas: erros }),
       ...(escolhas.size > 0 && { aberturasLigadas: Object.fromEntries(escolhas) }),
+      ...(puzzles.feitos > 0 && { puzzles: escreverPuzzles(puzzles) }),
     },
     null,
     1,
@@ -93,6 +97,7 @@ export function lerDados(texto: string): Dados {
     linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
     erros: lerErros(bruto['errosDasPartidas'] ?? []),
     escolhas: lerEscolhas(bruto['aberturasLigadas'] ?? {}),
+    puzzles: lerPuzzles(bruto['puzzles']),
   };
 }
 

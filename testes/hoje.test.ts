@@ -29,32 +29,33 @@ function comEstados(estados: [EstadoDaLinha, readonly Linha[]][], quantosErros =
 }
 const tipos = (passos: readonly PassoDeHoje[]) => passos.map((p) => p.tipo);
 const linhasDe = (passos: readonly PassoDeHoje[], tipo: PassoDeHoje['tipo']) =>
-  passos.flatMap((p) => (p.tipo === tipo && p.tipo !== 'erro' ? [p.linha] : []));
+  passos.flatMap((p) => (p.tipo === tipo && 'linha' in p ? [p.linha] : []));
 
 describe('treino de hoje', () => {
-  it('com muito para rever: cinco linhas, uma nova e quatro erros, sem repetir nenhum', () => {
+  it('com muito para rever: quatro linhas, uma nova, três erros e quatro puzzles, sem repetir nada', () => {
     const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', caro.slice(0, 12)]], 6));
     expect(tipos(passos)).toEqual([
-      ...['rever', 'rever', 'rever', 'nova', 'rever', 'rever'],
-      ...['erro', 'erro', 'erro', 'erro'],
+      ...['rever', 'rever', 'nova', 'rever', 'rever'],
+      ...['erro', 'erro', 'erro'],
+      ...['puzzle', 'puzzle', 'puzzle', 'puzzle'],
     ]);
-    expect(new Set(linhasDe(passos, 'rever')).size).toBe(5);
-    expect(descreverHoje(passos)).toBe('5 para rever, 1 linha nova e 4 erros teus');
+    expect(new Set(linhasDe(passos, 'rever')).size).toBe(4);
+    expect(descreverHoje(passos)).toBe('4 para rever, 1 linha nova, 3 erros teus e 4 puzzles');
     expect(minutosDeHoje(passos)).toBe(10);
   });
 
   it('no primeiro dia há duas linhas novas, e repetem-se no fim', () => {
     const passos = treinoDeHoje(aberturas, comEstados([]));
-    expect(tipos(passos)).toEqual(['nova', 'nova', 'outra-vez', 'outra-vez']);
+    expect(tipos(passos)).toEqual(['nova', 'nova', ...Array(4).fill('puzzle'), 'outra-vez', 'outra-vez']);
     expect(linhasDe(passos, 'outra-vez')).toEqual(linhasDe(passos, 'nova'));
-    expect(descreverHoje(passos)).toBe('2 linhas novas');
-    expect(minutosDeHoje(passos)).toBe(6);
+    expect(descreverHoje(passos)).toBe('2 linhas novas e 4 puzzles');
+    expect(minutosDeHoje(passos)).toBe(8);
   });
 
   it('as novas vêm de aberturas diferentes, a começar na que viste menos', () => {
     const progresso = comEstados([['sabida', [...caro, ...london.slice(0, 20)]]]);
     const novas = linhasDe(treinoDeHoje(aberturas, progresso, () => 0), 'nova');
-    // Cinco sabidas para relembrar enchem a parte de rever: só entra uma nova.
+    // Quatro sabidas para relembrar enchem a parte de rever: só entra uma nova.
     expect(novas.map((l) => l.abertura)).toEqual(['Slav Defense']);
     const quase = comEstados([['a-treinar', caro.slice(0, 3)]]);
     expect(linhasDe(treinoDeHoje(aberturas, quase), 'nova').map((l) => l.abertura)).toEqual([
@@ -73,13 +74,25 @@ describe('treino de hoje', () => {
 
   it('sem nada por aprender, relembra as linhas que já sabes', () => {
     const passos = treinoDeHoje(aberturas, comEstados([['sabida', [...caro, ...london, ...slav]]]));
-    expect(tipos(passos)).toEqual(Array(5).fill('rever'));
+    expect(tipos(passos)).toEqual([...Array(4).fill('rever'), ...Array(4).fill('puzzle')]);
   });
 
   it('os erros que só voltam noutro dia ficam de fora', () => {
     const progresso = comEstados([], 3);
     for (const erro of progresso.errosPorRever() as ErroGuardado[]) progresso.responderAoErro(erro, true);
     expect(tipos(treinoDeHoje(aberturas, progresso))).not.toContain('erro');
+  });
+
+  it('dos quatro puzzles, no máximo dois são dos que falhaste', () => {
+    const aRever = (falhados: number) => {
+      const progresso = comEstados([]);
+      const haDias = Date.now() - 5 * 24 * 60 * 60 * 1000;
+      for (let i = 0; i < falhados; i++) progresso.responderAoPuzzle({ id: `falh${i}`, rating: 450 }, false, haDias);
+      return treinoDeHoje(aberturas, progresso).flatMap((p) => (p.tipo === 'puzzle' ? [p.rever] : []));
+    };
+    expect(aRever(0)).toEqual([false, false, false, false]);
+    expect(aRever(1)).toEqual([true, false, false, false]);
+    expect(aRever(5)).toEqual([true, true, false, false]);
   });
 });
 
@@ -91,6 +104,8 @@ describe('SessaoDeHoje', () => {
       [
         ...caro.slice(0, 3).map((linha) => ({ tipo: 'rever' as const, linha })),
         { tipo: 'erro', erro },
+        { tipo: 'puzzle', rever: false },
+        { tipo: 'puzzle', rever: false },
         { tipo: 'outra-vez', linha: caro[1]! },
       ],
       progresso,
@@ -98,9 +113,14 @@ describe('SessaoDeHoje', () => {
     expect([sessao.dia, sessao.atual, sessao.acabou]).toEqual([diaDeHoje(), sessao.passos[0], false]);
     for (let i = 0; i < 2; i++) progresso.registar(caro[1]!.id, { erros: 0, comAjuda: false, completa: true });
     for (let i = 0; i < 2; i++) progresso.responderAoErro(erro, true);
-    sessao.feitos = 5;
+    progresso.responderAoPuzzle({ id: 'aaaaa', rating: 450 }, true);
+    progresso.responderAoPuzzle({ id: 'bbbbb', rating: 450 }, false);
+    sessao.feitos = 7;
     expect([sessao.acabou, sessao.atual]).toEqual([true, undefined]);
-    expect(sessao.resultado).toEqual({ linhas: 3, sabidas: 1, erros: 1, aprendidos: 1 });
+    expect(sessao.resultado).toEqual({
+      ...{ linhas: 3, sabidas: 1, erros: 1, aprendidos: 1 },
+      ...{ puzzles: 2, puzzlesCertos: 1 },
+    });
   });
 
   it('o dia é o do relógio do aparelho', () => {
