@@ -55,7 +55,11 @@
 5. g4 Bg6 { O teu bispo está atacado por um peão. Recua-o pela mesma diagonal. }
 6. Nge2 c5 { As brancas estão a atacar na ala do rei. Responde no centro, batendo na base da cadeia de peões. }
 7. h4 h5 { A ameaça é h5, a apanhar o teu bispo. Impede-a com um peão. }
-8. Nf4 Bh7 { O bispo está atacado pelo cavalo. Guarda-o numa casa segura, na mesma diagonal. } *
+8. Nf4 Bh7 { O bispo está atacado pelo cavalo. Guarda-o numa casa segura, na mesma diagonal.
+E se as brancas tomarem o peão com 9.Cxh5? Ficas com um peão a menos, mas o jogo está equilibrado, por três razões:
+o teu bispo aponta para c2; o rei branco ainda está no centro, com os peões à volta dele já avançados;
+e o cavalo branco gastou tempo a ir para a beira do tabuleiro.
+Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ...cxd4, e usa ...Db6 para atacar b2. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]

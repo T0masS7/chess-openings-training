@@ -61,6 +61,8 @@ a { color: inherit; }
 }
 .variante small { color: var(--suave); font-weight: 400; }
 
+footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
+
 /* Treino */
 .treino { max-width: 34rem; }
 .treino header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }

@@ -1,6 +1,8 @@
 import type { Abertura, Variante } from '../repertorio/catalogo.ts';
 import { el } from './dom.ts';
 
+const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
+
 export function ecraInicial(
   aberturas: readonly Abertura[],
   aoEscolher: (abertura: Abertura, variante: Variante) => void,
@@ -29,6 +31,12 @@ export function ecraInicial(
           ),
         ),
       ),
+    ),
+    el(
+      'footer',
+      {},
+      el('a', { href: CODIGO_FONTE, target: '_blank', rel: 'noopener noreferrer' }, 'Código-fonte'),
+      ' (licença GPL-3.0)',
     ),
   );
 }

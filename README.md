@@ -2,6 +2,12 @@
 
 App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
+## Usar
+
+<https://t0mass7.github.io/chess-openings-training/>
+
+Cada alteração que chega à `main` é testada e publicada sozinha pelo GitHub Actions (`.github/workflows/publicar.yml`).
+
 ## Correr no PC
 
 Precisa do [Node.js](https://nodejs.org) 22.18 ou mais recente.
@@ -61,4 +67,4 @@ Depois corre `npm test` e `npm run validar`.
 
 ## Licença
 
-GPL-3.0 ou posterior, porque usa Stockfish, chessground e chessops.
+GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chessops.
