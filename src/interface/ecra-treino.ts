@@ -10,6 +10,7 @@ import { julgarDesvio } from '../treino/juiz.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
+import { barraDeDesenho } from './barra-desenho.ts';
 import { el, ligacaoSegura } from './dom.ts';
 import type { Escolha } from './ecra-inicial.ts';
 import { escolhaDeNivel } from './escolha-de-nivel.ts';
@@ -67,6 +68,7 @@ export function ecraTreino(
   const pista = el('div', { className: 'pista', hidden: true });
   const jogadas = el('ol', { className: 'jogadas' });
   const nivel = escolhaDeNivel(progresso);
+  const desenho = barraDeDesenho(() => tabuleiro);
 
   const botao = (texto: string, onclick: () => void, className = '') =>
     el('button', { type: 'button', className, onclick }, texto);
@@ -95,8 +97,10 @@ export function ecraTreino(
         botaoProxima,
         botaoContinuar,
         botaoPista,
+        desenho.botao,
         botaoOutra,
       ),
+      desenho.elemento,
       nivel,
       jogadas,
     ),
@@ -125,7 +129,7 @@ export function ecraTreino(
     pista.hidden = true;
     pista.replaceChildren();
     botaoPista.textContent = 'Pista';
-    tabuleiro.mostrarSeta(null);
+    tabuleiro.mostrarPista(null);
   }
 
   function atualizar(): void {
@@ -365,7 +369,7 @@ export function ecraTreino(
     pista.replaceChildren(el('p', {}, dada.ideia));
     if (dada.jogada) {
       pista.append(el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(dada.jogada.san))));
-      tabuleiro.mostrarSeta(dada.jogada.uci);
+      tabuleiro.mostrarPista(dada.jogada.uci);
       botaoPista.disabled = true;
     } else {
       botaoPista.textContent = 'Mostrar a jogada';
@@ -383,7 +387,10 @@ export function ecraTreino(
     elemento,
     // O tabuleiro precisa de já estar na página para saber o seu tamanho.
     iniciar: () => {
-      tabuleiro = new Tabuleiro(caixa, treino.linha.cor, (de, para) => void aoMover(de, para));
+      tabuleiro = new Tabuleiro(caixa, treino.linha.cor, {
+        aoMover: (de, para) => void aoMover(de, para),
+        aoDesenhar: (quantos) => desenho.contar(quantos),
+      });
       obterMotor(); // Começa já a carregar, para a primeira avaliação ser rápida.
       comecar();
     },

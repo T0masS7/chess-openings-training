@@ -87,6 +87,20 @@ footer { margin-top: 2rem; color: var(--suave); font-size: 0.85rem; }
 }
 .tabuleiro.cg-wrap coords.files coord { flex: 1 1 0; padding-right: 3px; }
 
+/* Desenhar no tabuleiro */
+.tabuleiro.a-desenhar { outline: 4px solid var(--principal); outline-offset: 0; border-radius: 4px; }
+.tabuleiro.a-desenhar cg-board, .tabuleiro.a-desenhar cg-board square { cursor: crosshair; }
+button[aria-pressed='true'] { background: var(--principal); color: #241c0c; }
+.barra-desenho { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+.cores { display: flex; flex: 1; gap: 0.6rem; }
+.cores .cor { flex: 1 1 0; min-width: 48px; padding: 0; border: 3px solid transparent; background-clip: padding-box; }
+.cores .cor[aria-pressed='true'] { border-color: var(--texto); }
+.cor.green { background-color: #15781b; }
+.cor.red { background-color: #882020; }
+.cor.blue { background-color: #003088; }
+.cor.yellow { background-color: #e68f00; }
+.barra-desenho .limpar { margin-left: auto; }
+
 .painel { margin-top: 1rem; }
 .mensagem {
   display: grid;
@@ -193,7 +207,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .nivel { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
 .nivel .numeros { display: flex; gap: 0.4rem; }
 .nivel button { flex: 1 1 0; min-width: 0; padding: 0.4rem 0; }
-.nivel button[aria-pressed='true'] { background: var(--principal); color: #241c0c; }
 .nivel small { color: var(--suave); }
 
 /* Escolha da peça na promoção, por cima do tabuleiro */

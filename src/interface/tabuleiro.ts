@@ -1,9 +1,11 @@
 import { Chessground } from '@lichess-org/chessground';
-import type { Key } from '@lichess-org/chessground/types';
+import { cancel as largarDesenho, start as comecarDesenho, type DrawBrushes } from '@lichess-org/chessground/draw';
+import type { Key, MouchEvent } from '@lichess-org/chessground/types';
 import '@lichess-org/chessground/assets/chessground.base.css';
 import '@lichess-org/chessground/assets/chessground.brown.css';
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
 import type { Cor, Jogo, Peca } from '../regras/jogo.ts';
+import { corDoEvento, type CorDoDesenho, type Desenhavel } from './barra-desenho.ts';
 import { el } from './dom.ts';
 
 const PROMOCOES: [Peca, string, string][] = [
@@ -13,18 +15,32 @@ const PROMOCOES: [Peca, string, string][] = [
   ['n', 'Cavalo', 'knight'],
 ];
 
+/** A seta da pista tem uma cor que não existe nos desenhos, para nunca se confundirem. */
+const PINCEIS = { pista: { key: 'pista', color: '#7b3fe4', opacity: 1, lineWidth: 15 } };
+
 const corDoTabuleiro = (cor: Cor) => (cor === 'brancas' ? 'white' : 'black');
 
-/** Liga o chessground às nossas regras. Só desenha e avisa quando o utilizador move. */
-export class Tabuleiro {
+export interface AvisosDoTabuleiro {
+  aoMover(de: string, para: string): void;
+  /** Recebe quantas setas e casas marcadas há agora. */
+  aoDesenhar(quantos: number): void;
+}
+
+/** Liga o chessground às nossas regras. Só mostra e avisa quando o utilizador move ou desenha. */
+export class Tabuleiro implements Desenhavel {
   #cg: ReturnType<typeof Chessground>;
   #cor: Cor;
   #elemento: HTMLElement;
+  #aoDesenhar: (quantos: number) => void;
   #cancelarPromocao: (() => void) | null = null;
+  #modoDesenhar = false;
+  #fen = '';
+  corDoDesenho: CorDoDesenho = 'green';
 
-  constructor(elemento: HTMLElement, cor: Cor, aoMover: (de: string, para: string) => void) {
+  constructor(elemento: HTMLElement, cor: Cor, { aoMover, aoDesenhar }: AvisosDoTabuleiro) {
     this.#cor = cor;
     this.#elemento = elemento;
+    this.#aoDesenhar = aoDesenhar;
     this.#cg = Chessground(elemento, {
       orientation: corDoTabuleiro(cor),
       coordinates: true,
@@ -32,8 +48,47 @@ export class Tabuleiro {
       highlight: { lastMove: true, check: true },
       movable: { free: false, showDests: true, events: { after: aoMover } },
       premovable: { enabled: false },
-      drawable: { enabled: false, visible: true },
+      drawable: {
+        enabled: true,
+        visible: true,
+        brushes: PINCEIS as unknown as DrawBrushes, // Junta-se às cores que já lá estão.
+        onChange: (desenhos) => aoDesenhar(desenhos.length),
+      },
     });
+    // Antes do chessground, para um dedo poder desenhar em vez de mexer as peças.
+    for (const tipo of ['touchstart', 'mousedown'] as const) {
+      elemento.addEventListener(tipo, (e) => this.#talvezDesenhar(e), { capture: true, passive: false });
+    }
+    elemento.addEventListener('touchcancel', () => largarDesenho(this.#cg.state));
+  }
+
+  get modoDesenhar(): boolean {
+    return this.#modoDesenhar;
+  }
+
+  /** Ligado: tocar e arrastar desenha, e as peças não mexem. */
+  set modoDesenhar(ligado: boolean) {
+    this.#modoDesenhar = ligado;
+    this.#cg.cancelMove();
+    this.#elemento.classList.toggle('a-desenhar', ligado);
+  }
+
+  limparDesenhos(): void {
+    this.#cg.setShapes([]);
+    this.#aoDesenhar(0);
+  }
+
+  #talvezDesenhar(e: MouchEvent): void {
+    const botaoDireito = e.button === 2;
+    if (!this.#modoDesenhar && !botaoDireito) return;
+    if ((e.target as Element).closest('.promocao')) return;
+    e.stopPropagation();
+    const { state } = this.#cg;
+    if (state.drawable.current) return largarDesenho(state); // Segundo dedo ou segundo botão.
+    comecarDesenho(state, e);
+    const novo = this.#cg.state.drawable.current;
+    // Com o botão direito e o modo desligado, a cor de base é o verde, como no Lichess.
+    if (novo) novo.brush = corDoEvento(e, this.#modoDesenhar ? this.corDoDesenho : 'green');
   }
 
   /** Muda o lado do utilizador (por exemplo, no "Surpreende-me"). */
@@ -45,8 +100,13 @@ export class Tabuleiro {
   mostrar(jogo: Jogo, podeMover: boolean): void {
     this.#cancelarPromocao?.();
     const ultimo = jogo.historico.at(-1);
+    // Os desenhos são desta posição: saem quando ela muda.
+    const { shapes } = this.#cg.state.drawable;
+    const desenhos = jogo.fen === this.#fen ? shapes : [];
+    this.#fen = jogo.fen;
     this.#cg.set({
       fen: jogo.fen,
+      drawable: { shapes: desenhos },
       turnColor: corDoTabuleiro(jogo.vez),
       check: jogo.emXeque,
       lastMove: ultimo ? [ultimo.de, ultimo.para] : undefined,
@@ -54,6 +114,7 @@ export class Tabuleiro {
         ? { color: corDoTabuleiro(this.#cor), dests: jogo.destinos as Map<Key, Key[]> }
         : { color: undefined, dests: new Map() },
     });
+    this.#aoDesenhar(desenhos.length);
   }
 
   /** Mostra as quatro peças por cima do tabuleiro. Devolve null se o utilizador desistir. */
@@ -84,9 +145,19 @@ export class Tabuleiro {
     });
   }
 
-  mostrarSeta(uci: string | null): void {
+  /** A seta da pista vive à parte dos desenhos do utilizador: "Limpar" não lhe mexe. */
+  mostrarPista(uci: string | null): void {
     this.#cg.setAutoShapes(
-      uci ? [{ orig: uci.slice(0, 2) as Key, dest: uci.slice(2, 4) as Key, brush: 'green' }] : [],
+      uci
+        ? [
+            {
+              orig: uci.slice(0, 2) as Key,
+              dest: uci.slice(2, 4) as Key,
+              brush: 'pista',
+              label: { text: '?' },
+            },
+          ]
+        : [],
     );
   }
 

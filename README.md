@@ -7,6 +7,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - Escolhes a abertura e a variante, ou carregas em **Surpreende-me**. O bot responde com linhas do repertório.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
+- **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - No fim da linha podes **continuar a partida** contra o bot, em 5 níveis. Ele erra como um jogador fraco: deixa peças por defender e não vê ameaças.
 - As linhas onde erras mais aparecem mais vezes.
 - Funciona sem internet depois da primeira visita.
@@ -25,6 +26,12 @@ Este endereço só funciona depois de publicares a app (ver [Publicar](#publicar
 - iPhone (Safari): *Partilhar* → *Adicionar ao ecrã principal*.
 
 Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial. A partir daí não precisas de rede.
+
+**Desenhar no tabuleiro**
+
+- PC: arrasta com o botão direito para fazer uma seta, ou clica com ele para marcar uma casa. Sai verde; com Shift vermelho, com Alt azul, com Shift+Alt amarelo.
+- Telemóvel: *Desenhar* liga e desliga. Enquanto está ligado, as peças não mexem.
+- Repetir o mesmo desenho apaga-o. *Limpar* apaga todos, e jogar também.
 
 **Progresso**
 

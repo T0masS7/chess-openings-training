@@ -1,0 +1,41 @@
+{
+ "app": "treino-de-aberturas",
+ "versao": 1,
+ "nivel": 2,
+ "linhas": {
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 c6c5 c1e3 c5d4 f3d4 g8e7": {
+   "vezes": 2,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 2,
+   "dificuldade": 0.18
+  },
+  "Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4e5 c8f5 f1d3 f5d3 d1d3 e7e6 b1c3 d8b6 g1e2 g8e7 e1g1 b6a6": {
+   "vezes": 1,
+   "erros": 2,
+   "ajudas": 0,
+   "seguidas": 0,
+   "dificuldade": 0.7
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 f8d6 f4g3 d6g3 h2g3": {
+   "vezes": 3,
+   "erros": 0,
+   "ajudas": 0,
+   "seguidas": 3,
+   "dificuldade": 0.108
+  },
+  "Sistema London/d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 b1d2 c7c5 c2c3 b8c6 g1f3 f8d6 f4g3 e8g8 f1d3 d8e7 f3e5": {
+   "vezes": 1,
+   "erros": 0,
+   "ajudas": 1,
+   "seguidas": 0,
+   "dificuldade": 0.5
+  }
+ },
+ "importadas": [
+  {
+   "nome": "A minha",
+   "pgn": "[Orientation \"white\"]\n\n1. e4 e5 2. Nf3 *"
+  }
+ ]
+}
