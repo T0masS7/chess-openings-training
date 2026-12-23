@@ -6,8 +6,10 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 - **Treino de hoje**: cerca de 10 minutos com linhas para rever, uma ou duas novas e alguns dos teus erros. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
-- **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta todas as aberturas. O bot responde com linhas do repertório.
-- Cada abertura tem um separador com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
+- **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta as aberturas ligadas. O bot responde com linhas do repertório.
+- **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
+- Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
+- Se jogares a jogada certa de **outra abertura tua**, a app diz-te de qual é e não conta como erro.
 - As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
 - **Procurar** encontra linhas pelo nome (novo ou antigo), pelo código ECO ou por uma jogada: `Fantasy`, `B12`, `Cf3`, `Nf3` ou `1.e4 c6 2.Cf3`.
 - **Página da variante**: toca numa variante para veres as linhas dela e se cada uma é nova, está a rever ou já a sabes. *Ver* mostra a linha jogada a jogada, sem contar para o progresso. *Treinar* treina só essa.
@@ -71,7 +73,7 @@ Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial.
 
 **Progresso**
 
-Fica guardado só no aparelho onde treinas, com os teus erros e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
+Fica guardado só no aparelho onde treinas, com os teus erros, as aberturas ligadas e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
 
 **Importar um PGN teu**
 

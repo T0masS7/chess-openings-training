@@ -10,6 +10,7 @@ import type { Repertorio } from '../repertorio/repertorio.ts';
 import { julgarJogada } from '../treino/juiz.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { ErrosDaPartida } from '../treino/erros-da-partida.ts';
+import { aberturaDaJogada, partilhaAPosicao } from '../treino/outra-abertura.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { Treino, type Pista } from '../treino/treino.ts';
@@ -131,7 +132,10 @@ export function ecraTreino({
   botaoSom.setAttribute('aria-label', 'Som');
   const botaoTentar = botao('Tentar outra vez', () => void jogadaDoBot(), 'principal');
 
-  const titulo = el('h1', {});
+  /** O nome da abertura, enquanto a posição também for de outra abertura tua. */
+  const qual = el('small', {});
+  const nomeDaPosicao = el('span', {});
+  const titulo = el('h1', {}, qual, nomeDaPosicao);
 
   const elemento = el(
     'main',
@@ -228,7 +232,9 @@ export function ecraTreino({
       cor: linha.cor,
       n: aRever ?? jogo.historico.length,
       acabou: partida?.estado === 'acabou',
-      doRepertorio: (chave, uci) => repertorio.julgar(chave, uci) === 'na-linha',
+      doRepertorio: (chave, uci) =>
+        repertorio.julgar(chave, uci) === 'na-linha' ||
+        aberturaDaJogada(repertorios, linha, chave, uci) !== undefined,
     });
     if (partida) errosDaPartida.guardar(jogo, minhas);
   }
@@ -250,10 +256,10 @@ export function ecraTreino({
 
   /** Só o nome do que já está no tabuleiro: o da variante escolhida denunciava as jogadas a seguir. */
   function mostrarNome(): void {
-    const { abertura, oficial } = treino.linha;
-    titulo.textContent = oficial
-      ? (nomeDuranteOTreino(treino.jogo.posicoes)?.nome ?? 'Posição inicial')
-      : abertura;
+    const { jogo, linha } = treino;
+    const { abertura, oficial } = linha;
+    qual.textContent = oficial && !partida && partilhaAPosicao(repertorios, linha, jogo.chave) ? abertura : '';
+    nomeDaPosicao.textContent = oficial ? (nomeDuranteOTreino(jogo.posicoes)?.nome ?? 'Posição inicial') : abertura;
   }
 
   function irPara(posicao: number): void {
@@ -324,6 +330,13 @@ export function ecraTreino({
   /** Avisa logo e, quando o motor acabar as contas, diz se a jogada era boa. */
   async function explicarDesvio(sinal: AbortSignal): Promise<void> {
     const { fenAntes, lance } = treino.desvio!;
+    const { linha } = treino;
+    const outra = aberturaDaJogada(repertorios, linha, chaveDaPosicao(fenAntes), lance.uci);
+    if (outra) {
+      // Não é um erro: é a jogada certa de outra abertura tua.
+      const nota = `Agora estás a treinar: ${linha.abertura}. Não conta como erro.`;
+      return dizer(`${notacaoPortuguesa(lance.san)} é de outra abertura: ${outra}.`, 'fora', el('small', {}, nota));
+    }
     dizer('Saíste da linha.', 'desvio', el('small', {}, 'A ver se a jogada é boa…'));
     try {
       // As contas continuam mesmo que repitas logo, para o erro ficar registado.
@@ -399,7 +412,8 @@ export function ecraTreino({
   function comecar(): void {
     limparPista();
     tabuleiro.virar(treino.linha.cor);
-    avancar(treino.linha.cor === 'brancas' ? 'Jogas de brancas. Começas tu.' : 'Jogas de pretas.');
+    const { abertura, cor } = treino.linha;
+    avancar(`Jogas de ${cor}: ${abertura}.${cor === 'brancas' ? ' Começas tu.' : ''}`);
   }
 
   // ---------- Partida depois da linha ----------

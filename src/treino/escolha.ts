@@ -1,6 +1,6 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
-import type { Abertura, Variante } from '../repertorio/catalogo.ts';
+import { nomeDaTua, type Abertura, type Variante } from '../repertorio/catalogo.ts';
 import { VARIANTES_ANTIGAS } from '../repertorio/nomes-antigos.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { emTreino } from './entrada.ts';
@@ -28,17 +28,31 @@ export function encontrarVariante({ abertura, variante }: Origem, aberturas: rea
   return comNome(variante) ?? comNome(VARIANTES_ANTIGAS[abertura ?? '']?.[variante ?? '']);
 }
 
-/** Encontra as linhas de uma origem. Devolve null se já não existirem (abertura apagada). */
+/**
+ * Encontra as linhas de uma origem. Devolve null se já não existirem (abertura apagada).
+ * "Tudo misturado" só junta as aberturas ativas; as outras treinam-se à mão.
+ */
 export function escolher(
   origem: Origem,
   aberturas: readonly Abertura[],
   progresso: Pick<Progresso, 'estado'>,
+  ativas: readonly Abertura[] = aberturas,
 ): Escolha | null {
   if (origem.abertura === undefined) {
-    if (aberturas.length === 0) return null;
-    const linhas = () => aberturas.flatMap((a) => emTreino(a.linhas, progresso));
+    if (ativas.length === 0) return null;
+    const linhas = () => ativas.flatMap((a) => emTreino(a.linhas, progresso));
     return { titulo: 'Tudo misturado', linhas, origem: {} };
   }
+  // O que ficou guardado pode ser de uma abertura tua que mudou de nome (ver distinguirDasDaApp).
+  const tua = { ...origem, abertura: nomeDaTua(origem.abertura) };
+  return daAbertura(origem, aberturas, progresso) ?? daAbertura(tua, aberturas, progresso);
+}
+
+function daAbertura(
+  origem: Origem,
+  aberturas: readonly Abertura[],
+  progresso: Pick<Progresso, 'estado'>,
+): Escolha | null {
   const abertura = aberturas.find((a) => a.nome === origem.abertura);
   if (!abertura) return null;
   const { nome } = abertura;

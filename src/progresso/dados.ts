@@ -8,6 +8,7 @@ export const VERSAO = 1;
 const APP = 'treino-de-aberturas';
 const MAX_LINHAS = 5000;
 const MAX_IMPORTADAS = 50;
+const MAX_ESCOLHAS = 200;
 
 export interface RegistoDaLinha {
   /** Quantas vezes chegaste ao fim. */
@@ -39,13 +40,21 @@ export interface Dados {
   linhas: Map<string, RegistoDaLinha>;
   /** Os erros das partidas contra o bot. */
   erros: ErroGuardado[];
+  /** As aberturas que ligaste (true) ou desligaste (false) à mão. */
+  escolhas: Map<string, boolean>;
 }
 
-export const dadosVazios = (): Dados => ({ nivel: 1, importadas: [], linhas: new Map(), erros: [] });
+export const dadosVazios = (): Dados => ({
+  nivel: 1,
+  importadas: [],
+  linhas: new Map(),
+  erros: [],
+  escolhas: new Map(),
+});
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas, erros } = dados;
-  // O Elo e os erros só entram se existirem: um ficheiro da versão 3 volta a sair igual.
+  const { nivel, elo, importadas, linhas, erros, escolhas } = dados;
+  // O que veio depois da versão 3 só entra se existir: um ficheiro antigo volta a sair igual.
   return JSON.stringify(
     {
       app: APP,
@@ -55,6 +64,7 @@ export function escreverDados(dados: Dados): string {
       linhas: Object.fromEntries(linhas),
       importadas,
       ...(erros.length > 0 && { errosDasPartidas: erros }),
+      ...(escolhas.size > 0 && { aberturasLigadas: Object.fromEntries(escolhas) }),
     },
     null,
     1,
@@ -82,6 +92,7 @@ export function lerDados(texto: string): Dados {
     importadas: lerImportadas(bruto['importadas'] ?? []),
     linhas: new Map(entradas.map(([id, registo]) => [id, lerRegisto(id, registo)])),
     erros: lerErros(bruto['errosDasPartidas'] ?? []),
+    escolhas: lerEscolhas(bruto['aberturasLigadas'] ?? {}),
   };
 }
 
@@ -100,6 +111,13 @@ function lerErros(bruto: unknown): ErroGuardado[] {
     if (!Number.isInteger(seguidos) || !Number.isFinite(volta)) return [];
     return [{ fen, jogada, seguidos: seguidos as number, volta: volta as number }];
   });
+}
+
+/** Também é um extra: o que não se perceber volta a estar como de origem. */
+function lerEscolhas(bruto: unknown): Map<string, boolean> {
+  if (!eObjeto(bruto)) return new Map();
+  const certas = Object.entries(bruto).filter((e): e is [string, boolean] => typeof e[1] === 'boolean');
+  return new Map(certas.slice(0, MAX_ESCOLHAS));
 }
 
 function lerImportadas(bruto: unknown): Importada[] {

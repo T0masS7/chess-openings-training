@@ -3,26 +3,27 @@ import { resumir } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import { pesquisar } from '../repertorio/pesquisa.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import { escolher, escolherRevisao, origemDaLinha, type Origem } from '../treino/escolha.ts';
-import { agruparVariantes } from '../treino/grupos.ts';
-import { barraDeProgresso, jogadasDaLinha, plural, resumoDaVariante } from './cartoes.ts';
+import { escolher, origemDaLinha, type Origem } from '../treino/escolha.ts';
+import { barraDeProgresso, jogadasDaLinha, plural } from './cartoes.ts';
 import { el } from './dom.ts';
 import { icone, type NomeDoIcone } from './icones.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Pagina } from './navegacao.ts';
-import { perguntar } from './pergunta.ts';
 
 const CODIGO_FONTE = 'https://github.com/T0masS7/chess-openings-training';
 const MAX_RESULTADOS = 30;
 
 /** O que estava aberto no início, para ficar igual quando voltas. */
 export interface VistaDoInicio {
-  abertura?: string;
+  /** A lista das aberturas desligadas está aberta. */
+  outras: boolean;
   pesquisa: string;
 }
 
 export interface PedidoDoInicio {
   aberturas: readonly Abertura[];
+  /** As que entram no treino de hoje e em "tudo misturado". */
+  ativas: readonly Abertura[];
   progresso: Progresso;
   /** O último treino, para continuar. */
   ultimo: Origem | null;
@@ -32,19 +33,17 @@ export interface PedidoDoInicio {
   vista: VistaDoInicio;
   aviso?: string | undefined;
   aoAbrir(pagina: Pagina): void;
-  /** Alguma coisa mudou: mostrar o início outra vez, com este aviso. */
-  aoMudar(aviso: string): void;
 }
 
 export function ecraInicial({
   aberturas,
+  ativas,
   progresso,
   ultimo,
   hoje,
   vista,
   aviso,
   aoAbrir,
-  aoMudar,
 }: PedidoDoInicio): HTMLElement {
   const definicoes = el(
     'button',
@@ -52,14 +51,6 @@ export function ecraInicial({
     icone('definicoes'),
   );
   definicoes.setAttribute('aria-label', 'Definições');
-
-  /** Botão que começa um treino. */
-  const treinar = (texto: string, origem: Origem, className = '', rever = false) =>
-    el(
-      'button',
-      { type: 'button', className, onclick: () => aoAbrir({ tipo: 'treino', origem, rever }) },
-      texto,
-    );
 
   const grande = (desenho: NomeDoIcone, titulo: string, nota: string, pagina: Pagina, className = '') =>
     el(
@@ -83,7 +74,7 @@ export function ecraInicial({
   function comecar(): HTMLElement {
     // Se a abertura tiver sido apagada entretanto, treina-se tudo.
     const anterior = ultimo && escolher(ultimo, aberturas, progresso);
-    const { titulo, origem } = anterior ?? escolher({}, aberturas, progresso)!;
+    const { titulo, origem } = anterior ?? escolher({}, aberturas, progresso, ativas)!;
     return el(
       'div',
       { className: 'comecar' },
@@ -91,7 +82,12 @@ export function ecraInicial({
       grande('jogar', anterior ? 'Continuar treino' : 'Treinar à vontade', titulo, { tipo: 'treino', origem }),
       osMeusErros(),
       // Só aparece quando faz alguma coisa diferente do botão grande.
-      origem.abertura !== undefined && treinar('ou treinar tudo misturado', {}, 'ligacao'),
+      origem.abertura !== undefined &&
+        el(
+          'button',
+          { type: 'button', className: 'ligacao', onclick: () => aoAbrir({ tipo: 'treino', origem: {} }) },
+          'ou treinar tudo misturado',
+        ),
     );
   }
 
@@ -145,79 +141,51 @@ export function ecraInicial({
 
   // ---------- Aberturas ----------
 
-  vista.abertura = (aberturas.find((a) => a.nome === (vista.abertura ?? ultimo?.abertura)) ?? aberturas[0]!).nome;
-  const separadores = aberturas.map(({ nome, linhas }) =>
-    el(
+  const abertura = ({ nome, linhas }: Abertura) => {
+    const { total, sabidas } = resumir(linhas, progresso);
+    return el(
       'button',
       {
         type: 'button',
-        onclick: () => {
-          vista.abertura = nome;
-          mostrarCorpo();
-        },
+        className: 'item abertura',
+        onclick: () => aoAbrir({ tipo: 'abertura', origem: { abertura: nome } }),
       },
       el('span', { className: `peao ${linhas[0]!.cor}` }),
-      nome,
-    ),
-  );
-  const escolhaDeAbertura = el('div', { className: 'separadores' }, ...separadores);
-  escolhaDeAbertura.setAttribute('role', 'group');
-  escolhaDeAbertura.setAttribute('aria-label', 'Abertura');
+      el(
+        'span',
+        { className: 'texto' },
+        el('strong', {}, nome),
+        el(
+          'span',
+          { className: 'progresso' },
+          barraDeProgresso(sabidas, total),
+          el('small', {}, `${sabidas} de ${total}`),
+        ),
+      ),
+    );
+  };
 
-  function paginaDaAbertura(abertura: Abertura): HTMLElement {
-    const { nome, linhas, variantes, importada } = abertura;
-    const { total, sabidas } = resumir(linhas, progresso);
-    const revisao = escolherRevisao(abertura, progresso);
-    const grupos = agruparVariantes(variantes);
-
+  /** As ligadas à vista; as outras guardadas por baixo, para o início continuar arrumado. */
+  function asAberturas(): HTMLElement {
+    const outras = aberturas.filter((a) => !ativas.includes(a));
+    const guardadas = el(
+      'details',
+      { className: 'outras', open: vista.outras, ontoggle: () => (vista.outras = guardadas.open) },
+      el('summary', {}, `Outras aberturas (${outras.length})`),
+      el('div', { className: 'itens de-aberturas' }, ...outras.map(abertura)),
+    );
     return el(
       'section',
       {},
       el(
         'div',
-        { className: 'cartao baixo' },
-        el('p', { className: 'lado' }, `Jogas com as ${linhas[0]!.cor}. Sabes ${sabidas} de ${total}.`),
-        barraDeProgresso(sabidas, total),
-        el(
-          'div',
-          { className: 'botoes' },
-          treinar('Treinar tudo', { abertura: nome }),
-          revisao && treinar(`Rever ${revisao.linhas().length}`, { abertura: nome }, '', true),
-        ),
+        { className: 'titulo-com-botao' },
+        el('h2', { className: 'grupo' }, 'As minhas aberturas'),
+        el('button', { type: 'button', onclick: () => aoAbrir({ tipo: 'aberturas' }) }, 'Escolher'),
       ),
-      ...grupos.flatMap(({ titulo, nota, variantes: doGrupo }) => [
-        // Uma abertura importada não tem grupos: é só uma lista.
-        grupos.length > 1 && el('h2', { className: 'grupo' }, titulo, nota && el('small', {}, nota)),
-        el(
-          'div',
-          { className: 'itens' },
-          ...doGrupo.map((v) =>
-            el(
-              'button',
-              {
-                type: 'button',
-                className: 'item',
-                onclick: () => aoAbrir({ tipo: 'variante', origem: { abertura: nome, variante: v.nome } }),
-              },
-              ...resumoDaVariante(v, progresso, v.nome),
-            ),
-          ),
-        ),
-      ]),
-      importada !== undefined &&
-        el(
-          'button',
-          { type: 'button', className: 'discreto', onclick: () => void apagar(importada) },
-          'Apagar esta abertura',
-        ),
+      el('div', { className: 'itens de-aberturas' }, ...ativas.map(abertura)),
+      outras.length > 0 && guardadas,
     );
-  }
-
-  async function apagar(nome: string): Promise<void> {
-    const sim = await perguntar(`Apagar "${nome}" deste aparelho?`, 'Apagar');
-    if (!sim) return;
-    progresso.apagarImportada(nome);
-    aoMudar(`Apaguei "${nome}".`);
   }
 
   // ---------- Página ----------
@@ -227,12 +195,8 @@ export function ecraInicial({
   /** Enquanto pesquisas, os resultados tomam o lugar das aberturas. */
   function mostrarCorpo(): void {
     const aPesquisar = vista.pesquisa.trim() !== '';
-    escolhaDeAbertura.hidden = aPesquisar;
     contagem.hidden = !aPesquisar;
-    separadores.forEach((s, i) => s.setAttribute('aria-pressed', String(aberturas[i]!.nome === vista.abertura)));
-    corpo.replaceChildren(
-      aPesquisar ? resultados() : paginaDaAbertura(aberturas.find((a) => a.nome === vista.abertura)!),
-    );
+    corpo.replaceChildren(aPesquisar ? resultados() : asAberturas());
   }
   mostrarCorpo();
 
@@ -249,7 +213,6 @@ export function ecraInicial({
     comecar(),
     caixa,
     contagem,
-    escolhaDeAbertura,
     corpo,
     el(
       'footer',

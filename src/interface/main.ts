@@ -3,15 +3,19 @@ import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
 import {
   carregarCatalogo,
+  distinguirDasDaApp,
   organizar,
   repertoriosPorAbertura,
   type Abertura,
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
+import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { encontrarVariante, escolher, escolherRevisao, soEsta, type Origem } from '../treino/escolha.ts';
 import { descreverHoje, diaDeHoje, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
+import { ecraAbertura } from './ecra-abertura.ts';
+import { ecraAberturas } from './ecra-aberturas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
 import { ecraHoje } from './ecra-hoje.ts';
@@ -21,6 +25,7 @@ import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
 import { navegacao, type Ecra, type Pagina } from './navegacao.ts';
+import { perguntar } from './pergunta.ts';
 import { Preferencias } from './preferencias.ts';
 import { Sons } from './sons.ts';
 
@@ -36,7 +41,7 @@ try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
   const sons = new Sons(preferencias);
-  const vista: VistaDoInicio = { pesquisa: '' };
+  const vista: VistaDoInicio = { pesquisa: '', outras: false };
   /** Para mostrar da próxima vez que o início aparecer. */
   let aviso: string | undefined;
   /** O treino de hoje, enquanto a app estiver aberta: se saíres a meio, continuas onde ias. */
@@ -56,7 +61,9 @@ try {
   /** As aberturas da app e as que o utilizador importou. Só volta a ler os PGN se eles mudarem. */
   function todasAsAberturas(): Abertura[] {
     const texto = JSON.stringify(progresso.importadas);
-    if (texto !== importadas.texto) importadas = { texto, aberturas: progresso.importadas.flatMap(ler) };
+    if (texto !== importadas.texto) {
+      importadas = { texto, aberturas: distinguirDasDaApp(progresso.importadas.flatMap(ler), daApp) };
+    }
     return [...daApp, ...importadas.aberturas];
   }
 
@@ -69,6 +76,8 @@ try {
       return [];
     }
   }
+
+  const asAtivas = (aberturas: readonly Abertura[]) => aberturasAtivas(aberturas, progresso.escolhas);
 
   const { comecar, abrir: aoAbrir, voltar: aoVoltar, refrescar } = navegacao(app, criar);
 
@@ -83,6 +92,8 @@ try {
     if (tipo === 'hoje') return treinarHoje(aberturas);
     if (tipo === 'erros') return osMeusErros(aberturas);
     if (tipo === 'definicoes') return definicoes(aberturas);
+    if (tipo === 'aberturas') return escolherAberturas(aberturas);
+    if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas);
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
     if (tipo === 'variante') return ecraVariante({ variante, progresso, aoAbrir, aoVoltar });
@@ -93,26 +104,67 @@ try {
   }
 
   function inicio(aberturas: readonly Abertura[]): HTMLElement {
+    const ativas = asAtivas(aberturas);
     const ecra = ecraInicial({
       aberturas,
+      ativas,
       progresso,
       ultimo: preferencias.ultimo,
-      hoje: oQueHaHoje(aberturas),
+      hoje: oQueHaHoje(ativas),
       vista,
       aviso,
       aoAbrir,
-      aoMudar: (novo) => {
-        aviso = novo;
-        refrescar();
-      },
     });
     aviso = undefined;
     return ecra;
   }
 
+  // ---------- As minhas aberturas ----------
+
+  function escolherAberturas(aberturas: readonly Abertura[]): Ecra {
+    const aoLigar = (nome: string, ligada: boolean) => void ligar(nome, ligada);
+    return ecraAberturas({ aberturas, ativas: asAtivas(aberturas), aoLigar, aoVoltar });
+  }
+
+  function paginaDaAbertura(origem: Origem, aberturas: readonly Abertura[]): Ecra | null {
+    const abertura = aberturas.find((a) => a.nome === origem.abertura);
+    if (!abertura) return null;
+    const ativas = asAtivas(aberturas);
+    const ligada = ativas.includes(abertura);
+    return ecraAbertura({
+      abertura,
+      progresso,
+      ligada,
+      aUltima: ligada && ativas.length === 1,
+      aoLigar: (nova) => void ligar(abertura.nome, nova),
+      aoAbrir,
+      aoVoltar,
+      aoApagar: aoSair,
+    });
+  }
+
+  async function ligar(nome: string, ligada: boolean): Promise<void> {
+    progresso.ligarAbertura(nome, ligada);
+    const aberturas = todasAsAberturas();
+    if (ligada && faltamOutrasRespostas(nome, aberturas, asAtivas(aberturas))) {
+      const sim = await perguntar(
+        'Ligar também as outras respostas a 1.e4?\n\n' +
+          'São 5 linhas curtas, para quando o adversário não joga 1...e5 nem 1...c5.',
+        'Ligar também',
+        'Agora não',
+      );
+      if (sim) progresso.ligarAbertura(OUTRAS_RESPOSTAS, true);
+    }
+    await refrescar();
+  }
+
+  // ---------- Treinar ----------
+
   function treino(origem: Origem, rever: boolean, aberturas: readonly Abertura[]): Ecra | null {
     const abertura = aberturas.find((a) => a.nome === origem.abertura);
-    const escolha = (rever && abertura && escolherRevisao(abertura, progresso)) || escolher(origem, aberturas, progresso);
+    const escolha =
+      (rever && abertura && escolherRevisao(abertura, progresso)) ||
+      escolher(origem, aberturas, progresso, asAtivas(aberturas));
     if (!escolha) return null;
     preferencias.ultimo = escolha.origem;
     sons.acordar();
@@ -141,27 +193,28 @@ try {
     return ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar: aoSair });
   }
 
-  /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda existirem. */
-  function aMeio(aberturas: readonly Abertura[]): SessaoDeHoje | null {
+  /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda estiverem ligadas. */
+  function aMeio(ativas: readonly Abertura[]): SessaoDeHoje | null {
     if (!hoje || hoje.acabou || hoje.dia !== diaDeHoje()) return null;
-    const existe = (nome: string) => aberturas.some((a) => a.nome === nome);
-    return hoje.passos.every((p) => p.tipo === 'erro' || existe(p.linha.abertura)) ? hoje : null;
+    const ligada = (nome: string) => ativas.some((a) => a.nome === nome);
+    return hoje.passos.every((p) => p.tipo === 'erro' || ligada(p.linha.abertura)) ? hoje : null;
   }
 
-  function oQueHaHoje(aberturas: readonly Abertura[]): { titulo: string; nota: string } {
-    const sessao = aMeio(aberturas);
+  function oQueHaHoje(ativas: readonly Abertura[]): { titulo: string; nota: string } {
+    const sessao = aMeio(ativas);
     if (sessao && sessao.feitos > 0) {
       return { titulo: 'Continuar o treino de hoje', nota: `Vais em ${sessao.feitos} de ${sessao.passos.length}.` };
     }
     if (preferencias.hojeFeito === diaDeHoje()) {
       return { titulo: 'Treino de hoje feito', nota: 'Se quiseres, podes fazer outro.' };
     }
-    const passos = treinoDeHoje(aberturas, progresso);
+    const passos = treinoDeHoje(ativas, progresso);
     return { titulo: 'Treino de hoje', nota: `Cerca de ${minutosDeHoje(passos)} minutos: ${descreverHoje(passos)}.` };
   }
 
   function treinarHoje(aberturas: readonly Abertura[]): Ecra {
-    const sessao = (hoje = aMeio(aberturas) ?? new SessaoDeHoje(treinoDeHoje(aberturas, progresso), progresso));
+    const ativas = asAtivas(aberturas);
+    const sessao = (hoje = aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso), progresso));
     const repertorios = repertoriosPorAbertura(aberturas);
     const comum = { repertorios, progresso, sons, aoVoltar };
     sons.acordar();

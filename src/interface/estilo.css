@@ -138,16 +138,34 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 .comecar:not(:has(.ligacao)) { margin-bottom: 0.8rem; }
 .comecar .lado { margin-top: 0.6rem; }
 button.ligacao { justify-self: center; min-height: 44px; background: none; color: var(--suave); font-weight: 500; text-decoration: underline; }
-.separadores { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
-.separadores button {
-  display: flex;
-  flex: 1 1 9rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 0.6rem;
-  overflow-wrap: anywhere;
-}
+
+/* As aberturas, duas a duas para caberem todas no telemóvel. */
+.titulo-com-botao { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 1rem; }
+.titulo-com-botao .grupo { margin: 0; }
+.titulo-com-botao button { min-height: 44px; }
+.de-aberturas { grid-template-columns: 1fr 1fr; }
+.item.abertura { align-items: flex-start; gap: 0.6rem; padding: 0.7rem; }
+.item.abertura .peao { margin-top: 0.1rem; }
+.item.abertura .texto { align-self: stretch; align-content: space-between; gap: 0.4rem; }
+.outras { margin-top: 0.6rem; }
+.outras summary { display: flex; align-items: center; gap: 0.5rem; min-height: 48px; color: var(--suave); font-weight: 600; cursor: pointer; list-style: none; }
+.outras summary::-webkit-details-marker { display: none; }
+.outras summary::before { width: 0.5rem; height: 0.5rem; margin: 0 0.3rem; border: solid; border-width: 0 2px 2px 0; transform: rotate(-45deg); content: ''; }
+.outras[open] summary::before { transform: rotate(45deg); }
+.outras summary:focus-visible { outline: 3px solid var(--principal); }
+.outras .itens { margin-top: 0; }
+
+/* Ligar e desligar: a linha toda é o botão. */
+.interruptor { display: flex; align-items: center; gap: 0.8rem; width: 100%; padding: 0.8rem; border-radius: 14px; background: var(--painel); box-shadow: var(--sombra); text-align: left; }
+.interruptor:disabled { opacity: 1; }
+.interruptor .texto { display: grid; flex: 1; gap: 0.15rem; min-width: 0; overflow-wrap: anywhere; }
+.interruptor small { color: var(--suave); font-size: 0.85rem; font-weight: 400; }
+.cartao .interruptor { margin-top: 0.6rem; padding: 0.6rem 0 0; border-radius: 0; box-shadow: none; }
+.manipulo { flex: none; width: 48px; height: 28px; padding: 3px; border: 2px solid var(--suave); border-radius: 14px; background: var(--realce); transition: background 0.15s; }
+.manipulo::before { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--suave); transition: transform 0.15s; content: ''; }
+[aria-checked='true'] .manipulo { border-color: var(--principal); background: var(--principal); }
+[aria-checked='true'] .manipulo::before { background: var(--sobre-principal); transform: translateX(20px); }
+.interruptor:disabled .manipulo { opacity: 0.5; }
 .grupo { margin: 1.6rem 0 0; font-size: 1.1rem; }
 .grupo small { display: block; color: var(--suave); font-size: 0.85rem; font-weight: 400; }
 .itens { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
@@ -200,6 +218,7 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
 @media (min-width: 860px) {
   .inicio.largo { max-width: 62rem; }
   .largo .itens { grid-template-columns: 1fr 1fr; }
+  .largo .itens.de-aberturas { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
   /* Os botões de começar cabem lado a lado. */
   .largo .comecar { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: 0.6rem; }
   .largo .comecar > .ligacao, .largo .comecar > .lado { grid-column: 1 / -1; }
@@ -246,6 +265,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   text-align: center;
   text-wrap: balance;
 }
+.treino h1 small { display: block; color: var(--principal); font-size: 0.85rem; }
+.treino h1 small:empty { display: none; }
 
 /* A mesa é o tabuleiro com a barra de vantagem ao lado. */
 .mesa { display: flex; flex: none; gap: 3px; margin: 0 calc(-1 * var(--margem)); }

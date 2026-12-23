@@ -125,6 +125,15 @@ export class Progresso {
     return { total: erros.length, aprendidos: erros.filter(aprendido).length };
   }
 
+  /** As aberturas que ligaste ou desligaste à mão (ver treino/ativas.ts). */
+  get escolhas(): ReadonlyMap<string, boolean> {
+    return this.#dados.escolhas;
+  }
+
+  ligarAbertura(nome: string, ligada: boolean): void {
+    this.#mudar(({ escolhas }) => void escolhas.set(nome, ligada));
+  }
+
   get importadas(): readonly Importada[] {
     return this.#dados.importadas;
   }
@@ -134,6 +143,8 @@ export class Progresso {
     const antes = this.#dados.importadas;
     this.#mudar((dados) => {
       dados.importadas = [...dados.importadas.filter((i) => i.nome !== nova.nome), nova];
+      // Se já tinhas desligado uma com este nome, trazê-la outra vez volta a ligá-la.
+      for (const fim of ['', ' (brancas)', ' (pretas)']) dados.escolhas.delete(nova.nome + fim);
     });
     if (this.#gravou) return true;
     // Não coube: volta ao que estava, para o resto do progresso continuar a ser guardado.

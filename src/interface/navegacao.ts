@@ -11,7 +11,7 @@ export interface Ecra {
 
 /** O que abrir. Fica guardado no histórico do navegador, por isso só leva dados simples. */
 export interface Pagina {
-  tipo: 'inicio' | 'variante' | 'linha' | 'treino' | 'hoje' | 'erros' | 'definicoes';
+  tipo: 'inicio' | 'aberturas' | 'abertura' | 'variante' | 'linha' | 'treino' | 'hoje' | 'erros' | 'definicoes';
   origem?: Origem;
   /** Num treino, só as linhas que já treinaste e ainda não sabes. */
   rever?: boolean;
@@ -74,7 +74,12 @@ export function navegacao(app: HTMLElement, criar: (pagina: Pagina) => Ecra) {
       else void mostrar(INICIO);
     },
 
-    /** Volta a desenhar a mesma página, porque os dados mudaram. */
-    refrescar: () => void mostrar({ ...atual(), altura: 0 }),
+    /** Volta a desenhar a mesma página, porque os dados mudaram. Ficas no mesmo sítio. */
+    async refrescar(): Promise<void> {
+      const botoes = () => [...app.querySelectorAll('button')];
+      const onde = botoes().indexOf(document.activeElement as HTMLButtonElement);
+      await mostrar({ ...atual(), altura: window.scrollY });
+      botoes()[onde]?.focus({ preventScroll: true });
+    },
   };
 }
