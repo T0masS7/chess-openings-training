@@ -48,9 +48,17 @@ No PC: [resumo da partida](capturas/v7-pc-resumo.webp) e [Praticar](capturas/v7-
 
 - **Motivos do "Porquê?"**: certos em 91% a 99,8% dos casos, conforme o motivo. Sem certeza, a app mostra só a sequência.
 - **"Cerca de N"**: numa só partida falha até 538 pontos em 2 de cada 3 casos. Em dez, até 212. Por isso o destaque é a média das últimas 10.
-- **Adversário realista**, em 30 partidas por nível:
+- **Adversário realista**, em 30 a 40 partidas por nível, comparado com as pessoas do mesmo nível no Lichess:
 
-@@REAL@@
+| Nível | Precisão dele / das pessoas | Erros graves em 100 jogadas, ele / pessoas | Contra o nível abaixo |
+|---|---|---|---|
+| 400 | 66 / 64 | 7,1 / 9,5 | |
+| 700 | 73 / 74 | 6,3 / 8,0 | 36 em 60 |
+| 1000 | 76 / 76 | 5,7 / 6,7 | 38,5 em 60 |
+| 1500 | 79 / 81 | 5,1 / 5,7 | 18 em 30 |
+| 2000 | 85 / 86 | 4,0 / 3,4 | 23,5 em 30 |
+
+A precisão fica a 2 pontos ou menos da das pessoas, e cada nível ganha ao de baixo. **O que ficou aquém:** no nível 400 ele faz cerca de um quarto menos erros graves do que as pessoas. É mesmo no limite do que eu queria (25%), por isso pode parecer-te um pouco mais certinho do que um adversário a sério.
 
 ## Peso e tempo de análise
 
@@ -69,7 +77,10 @@ Um revisor independente viu o plano e cada parte antes de ser publicada.
 
 - **7.0**: nada grave, 8 pontos médios e 9 pequenos. Corrigidos todos menos um: se apagares partidas, as voltares a trazer e as revires, os erros contam duas vezes no diário. O resumo da semana conta pelas partidas, por isso não é afetado.
 - **7.1**: um ponto grave: duas linhas que já sabias deixavam de aparecer aos 400. Também um botão que apagava a pista e nove textos ou números errados. Tudo corrigido.
-- **7.2**: @@REV@@
+- **7.2**: 3 pontos graves, 6 médios e 8 pequenos. Corrigidos todos menos um pequeno.
+  - Graves: "10 jogadas seguras" acusava-te de perder material quando só tinhas deixado passar uma peça de graça; "Ganha o que estava ganho" voltava a contar erros antigos como novos; e o adversário realista usava o livro de aberturas em partidas começadas a meio.
+  - Médios: em "Posso comer?", muitas capturas que "compensavam" eram más para o motor, e agora cada pergunta é confirmada antes; o resumo da semana dizia coisas falsas (por exemplo, "0 em vez de 0") e prendia o ecrã com 100 partidas; e "Tempo para pensar" escondia os erros feitos à pressa numa média.
+  - Por corrigir: se deixares aberto um separador antigo da 7.1, o aviso da semana pode atrasar-se 7 dias. Não se perde progresso.
 
 **Um erro antigo que encontrei a ensaiar:** se a mensagem crescia e empurrava o tabuleiro, o toque acertava na casa errada. Está corrigido desde a 7.1.
 
@@ -81,7 +92,7 @@ Um revisor independente viu o plano e cada parte antes de ser publicada.
 
 ## Decisões fáceis de reverter
 
-- "Posso comer?" conta só a troca naquela casa. É para treinar a conta, não é sempre a melhor jogada.
+- "Posso comer?" só usa perguntas em que a conta da troca e o Stockfish dizem o mesmo. Assim não treinas capturas que a seguir correm mal.
 - Em "Ganha o que estava ganho" jogas contra o adversário realista do teu nível, sem avisos.
 - O aviso da semana aparece no início só quando não há outro mais importante.
 - Vão para "Os meus erros" até 2 oportunidades perdidas por partida, além dos 3 erros de sempre.

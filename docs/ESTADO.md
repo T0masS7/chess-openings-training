@@ -91,7 +91,17 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ### O adversário realista
 
-@@REAL@@
+| Nível | Precisão dele / das pessoas | Erros graves em 100 jogadas, ele / pessoas | Contra o nível abaixo |
+|---|---|---|---|
+| 400 | 66 / 64 | 7,1 / 9,5 | |
+| 700 | 73 / 74 | 6,3 / 8,0 | 36 em 60 |
+| 1000 | 76 / 76 | 5,7 / 6,7 | 38,5 em 60 |
+| 1500 | 79 / 81 | 5,1 / 5,7 | 18 em 30 |
+| 2000 | 85 / 86 | 4,0 / 3,4 | 23,5 em 30 |
+
+Medido com `npm run realista` (40 partidas nos níveis 400 e 700, 30 nos outros). Metas: precisão a 5 pontos ou menos, erros
+graves a 25% ou menos. O 400 fica mesmo no limite (25,3% abaixo). As pessoas de 700 e de 1000 perdem quase o mesmo por
+jogada, e o 1000 não ganhava ao 700 (63,5 em 120): por isso o 400 e o 700 erram um pouco mais (`COMPENSAR` em `scripts/perfil.ts`).
 
 ## Próximo passo
 
