@@ -172,6 +172,8 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
 | `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
 | `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
+| `npm run movimento` | Joga contra o bot e revê uma partida no navegador, e falha se a barra, a lista, os botões ou a página saltarem |
+| `npm run fluidez -- pasta-antiga` | Mede a fluidez numa partida de 150 jogadas, com o processador 4 vezes mais lento. Com a pasta de outra versão, compara as duas |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |

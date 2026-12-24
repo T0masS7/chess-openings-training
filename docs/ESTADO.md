@@ -124,5 +124,5 @@ jogada, e o 1000 não ganhava ao 700 (63,5 em 120): por isso o 400 e o 700 erram
 
 ## Próximo passo
 
-A versão 7 está completa e publicada. O resumo está em [RELATORIO.md](RELATORIO.md). Falta só o que não dá para testar daqui:
+A versão 7 está completa e publicada. O resumo está em [RELATORIO-V7.md](RELATORIO-V7.md). Falta só o que não dá para testar daqui:
 um iPhone a sério e as partidas de uma conta a sério.
