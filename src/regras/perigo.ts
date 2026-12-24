@@ -84,10 +84,10 @@ function ver(peca: NoTabuleiro, adversario: Jogo, possiveis: readonly LancePossi
   return { ...peca, emPerigo, atacantes, defesas, armadilha };
 }
 
-type NoTabuleiro = Pick<PecaVigiada, 'casa' | 'peca' | 'cor'>;
+export type NoTabuleiro = Pick<PecaVigiada, 'casa' | 'peca' | 'cor'>;
 
 /** As peças escritas num FEN, com a casa de cada uma. */
-function pecasDe(fen: string): NoTabuleiro[] {
+export function pecasDe(fen: string): NoTabuleiro[] {
   return fen
     .split(' ')[0]!
     .split('/')

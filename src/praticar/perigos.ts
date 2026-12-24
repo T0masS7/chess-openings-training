@@ -1,7 +1,8 @@
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
 import { carregarPuzzles, type Puzzle } from '../puzzles/base.ts';
 import { PERTO } from '../puzzles/escolha.ts';
-import { Jogo, type Cor, type Peca } from '../regras/jogo.ts';
+import { Jogo, type Cor } from '../regras/jogo.ts';
+import { ARTIGO, chamarPeca, comMaiuscula } from '../regras/nomes-das-pecas.ts';
 import { VALOR, vigiar, type PecaVigiada } from '../regras/perigo.ts';
 
 /** "O que está em perigo?": encontrar as peças que se podem perder, antes que o tempo acabe. */
@@ -89,25 +90,14 @@ export class RondaDoPerigo {
   }
 }
 
-const NOMES: Record<Peca, [artigo: 'o' | 'a', nome: string]> = {
-  p: ['o', 'peão'],
-  n: ['o', 'cavalo'],
-  b: ['o', 'bispo'],
-  r: ['a', 'torre'],
-  q: ['a', 'dama'],
-  k: ['o', 'rei'],
-};
-
-const chamar = ([artigo, nome]: [string, string], casa: string) => `${artigo} ${nome} de ${casa}`;
-const comMaiuscula = (texto: string) => texto[0]!.toUpperCase() + texto.slice(1);
 
 /** Porque é que a peça está, ou não está, em perigo. Uma frase. */
 export function explicarPerigo({ peca, casa, emPerigo, atacantes: [atacante], defesas }: PecaVigiada): string {
-  const [artigo] = NOMES[peca];
-  const esta = comMaiuscula(chamar(NOMES[peca], casa));
+  const artigo = ARTIGO[peca];
+  const esta = comMaiuscula(chamarPeca({ peca, casa }));
   if (!atacante) return `${esta} está bem: ninguém ${artigo} pode comer.`;
   if (!emPerigo) return `${esta} está defendid${artigo}: quem ${artigo} comer não ganha nada com isso.`;
-  const quem = chamar(NOMES[atacante.peca], atacante.de);
+  const quem = chamarPeca({ peca: atacante.peca, casa: atacante.de });
   if (defesas.length === 0) return `${esta} não tem defesa: ${quem} pode comê-l${artigo}.`;
   if (VALOR[atacante.peca] < VALOR[peca]) return `${esta} vale mais do que ${quem}, que ${artigo} pode comer.`;
   return `${esta} tem defesa, mas não chega: depois das trocas, quem ${artigo} ataca sai a ganhar.`;

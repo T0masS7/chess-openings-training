@@ -21,6 +21,7 @@
     "puzzles": "node scripts/puzzles.ts",
     "finais": "node scripts/finais.ts",
     "ensaiar": "node scripts/ensaiar-niveis.ts",
+    "motivos": "node scripts/provar-motivos.ts",
     "larguras": "node scripts/ensaiar-larguras.ts"
   },
   "dependencies": {
