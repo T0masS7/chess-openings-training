@@ -17,23 +17,27 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 | Versão | `dist` | Comprimida (tar.gz) | Analisar 80 meias-jogadas |
 |---|---|---|---|
 | 6.2.0 | 3 626 854 bytes | 1 956 137 bytes | 4,4 s (9 em 10 até 7,2 s) |
-| 7.0.0 | por medir | por medir | 5,8 s (9 em 10 até 10,9 s) |
+| 7.0.0 | 3 659 381 bytes | 1 969 213 bytes | 5,8 s (9 em 10 até 10,9 s) |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.
 
 ## 7.0
 
-- [x] A. Página que alarga com textos longos. `npm run larguras` abre 16 ecrãs em 6 larguras (precisa do Playwright)
+- [x] A. Página que alarga com textos longos. `npm run larguras` abre 17 ecrãs em 6 larguras (precisa do Playwright)
 - [x] B1. Sequência do motor e motivo (`src/explicar/`). Ver "Prova do motivo"
 - [x] B2. Ícones na casa (`src/interface/sinais.ts`) e setas próprias (`Tabuleiro.sinais`)
-- [x] B3. Painel "Porquê?" (`src/interface/painel-porque.ts`) na revisão, nos erros, contra o bot e nas linhas. `npm run porque` experimenta-o no navegador. Contra o bot falta ensaiar
+- [x] B3. Painel "Porquê?" (`src/interface/painel-porque.ts`) na revisão, nos erros, contra o bot e nas linhas. `npm run porque` experimenta-o no navegador, e `npm run resumo` contra o bot
 - [x] C1. Contas do resumo: precisão, contagens, fases, oportunidades perdidas (`src/partidas/precisao.ts`, `fases.ts`, `resumo.ts`)
 - [x] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`)
-- [ ] C3. Rating calibrado
+- [x] C3. Rating calibrado com 1000 partidas do Lichess (`src/partidas/rating.ts`, contas em `docs/NIVEIS.md`). Falha 538 numa
+  partida e 212 em dez: por isso destaca-se o das últimas 10
 - [x] C4. Ecrã do resumo (`src/interface/resumo-partida.ts` e `fim-da-partida.ts`), na revisão e contra o bot. `npm run resumo`
-  experimenta-o no navegador. Falta pôr lá o rating
-- [ ] Revisor independente, ensaio de migração e publicação
+  experimenta-o no navegador
+- [x] Revisor independente: nada grave, 8 pontos médios e 9 pequenos. Corrigidos todos menos um: apagar partidas, voltar a
+  trazê-las e revê-las conta as falhas duas vezes no diário. Por isso, o resumo da semana (7.2) conta pelas partidas
+- [x] Ensaio de migração da 6.2 para a 7.0 (PC, telemóvel, sem internet, separador antigo aberto)
+- [x] Publicação
 
 ### Prova do motivo (meta: 90%)
 
@@ -55,8 +59,11 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## 7.1
 
-- [ ] D. Linhas novas da London e da Caro-Kann
-- [ ] E. Armadilhas
+Está quase toda feita no branch `claude/v7-1-armadilhas` (ver lá este ficheiro).
+
+- [x] D. Linhas novas da London e da Caro-Kann
+- [x] E. Armadilhas
+- [ ] Revisor independente, ensaio de migração e publicação
 
 ## 7.2
 
@@ -68,5 +75,5 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## Próximo passo
 
-7.0, etapa C3: `npm run calibrar` mede as 1000 partidas de `npm run amostra` (fica fora do repositório). Com as medidas,
-escrever `src/partidas/rating.ts` e mostrar o rating em `src/interface/fim-da-partida.ts` (hoje vai lá uma lista vazia).
+7.1: juntar a `main` ao branch `claude/v7-1-armadilhas`, passar o revisor independente, ensaiar a migração da 6.2 e da
+7.0 e publicar.
