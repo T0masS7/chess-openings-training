@@ -134,6 +134,11 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
   assert.equal(await versaoDe(pagina), versaoNova);
   await verTudo();
   await analisar('semrede');
+  // O adversário realista também joga sem internet: de pretas, ele abre com uma jogada do livro.
+  await irPara(pagina, { tipo: 'jogar', id: 'realista' });
+  await pagina.waitForTimeout(400);
+  await pagina.locator('button:visible', { hasText: 'De pretas' }).click();
+  await pagina.locator('.mensagem:visible', { hasText: 'É a tua vez' }).first().waitFor();
   await iguais('sem internet');
   assert.deepEqual(falhas, []);
   await contexto.close();
