@@ -19,13 +19,13 @@ export interface PecaVigiada {
 }
 
 /** As capturas nesta casa, a começar pela peça que vale menos. Na promoção só conta a dama. */
-const capturasEm = (possiveis: readonly LancePossivel[], casa: string): LancePossivel[] =>
+export const capturasEm = (possiveis: readonly LancePossivel[], casa: string): LancePossivel[] =>
   possiveis
     .filter((l) => l.para === casa && l.captura && (l.promocao ?? 'q') === 'q')
     .sort((a, b) => VALOR[a.peca] - VALOR[b.peca]);
 
-/** Quanto se ganha ao comer nesta casa, com os dois lados a comer enquanto lhes convém. */
-function ganhoEm(jogo: Jogo, casa: string, capturas = capturasEm(jogo.possiveis, casa)): number {
+/** Quanto se ganha ao comer nesta casa, com os dois lados a comer enquanto lhes convém. Deixa o jogo como estava. */
+export function ganhoEm(jogo: Jogo, casa: string, capturas = capturasEm(jogo.possiveis, casa)): number {
   const [captura] = capturas;
   if (!captura) return 0;
   jogo.jogarUci(captura.uci);

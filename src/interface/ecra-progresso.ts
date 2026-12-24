@@ -22,7 +22,8 @@ export interface PedidoDoProgresso extends PedidoDeCopias {
   aberturas: readonly AberturaNoNivel[];
   /** As que entram no treino de hoje: só essas têm agenda. */
   ativas: readonly AberturaNoNivel[];
-  semana: Semana;
+  /** As contas da semana demoram um pouco: a página não espera por elas. */
+  semana: Promise<Semana>;
   aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
@@ -33,12 +34,19 @@ export function ecraProgresso({ aberturas, ativas, semana, aoAbrir, aoVoltar, ..
   const cartao = (titulo: string, ...dentro: (Node | string | false)[]) =>
     el('section', { className: 'cartao' }, el('h2', {}, titulo), ...dentro);
 
+  const contas = el('div', { className: 'semana' }, el('p', { className: 'lado' }, 'A fazer as contas…'));
+  const aTuaSemana = cartao('A tua semana', contas);
+  semana.then(
+    (frases) => contas.replaceChildren(...frasesDaSemana(frases, aoAbrir)),
+    () => aTuaSemana.remove(), // É um extra: sem ele, o resto da página continua a servir.
+  );
+
   return {
     elemento: el(
       'main',
       { className: 'inicio progresso-geral' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Progresso')),
-      cartao('A tua semana', ...frasesDaSemana(semana, aoAbrir)),
+      aTuaSemana,
       cartao('As tuas linhas', ...asLinhas(aberturas, ativas, progresso)),
       cartao('Próximos 14 dias', ...oQueVem(ativas, progresso)),
       cartao('Últimas 5 semanas', ...quadroDosDias(ultimosDias(progresso.diario, DIAS_DO_QUADRO))),
