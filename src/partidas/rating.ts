@@ -48,11 +48,11 @@ export function medir(jogadas: readonly JogadaMedida[]): Medidas | null {
 }
 
 /** Achados por `npm run ajustar-rating`. */
-export const PESOS = { base: 4939, comeco: -997, porDecidir: -1026 };
+export const PESOS = { base: 4610, comeco: -914, porDecidir: -920 };
 /** Em 2 de cada 3 partidas, a falha foi menor do que isto. Medido em partidas que não entraram nas contas. */
-export const FALHA_NUMA_PARTIDA = 500;
+export const FALHA_NUMA_PARTIDA = 550;
 /** O mesmo, na média de 10 partidas. */
-export const FALHA_NA_MEDIA = 200;
+export const FALHA_NA_MEDIA = 250;
 /** Se uma só partida falhar por mais do que isto, o que se destaca é a média. */
 const FALHA_ACEITAVEL = 300;
 export const DESTACA_A_MEDIA = FALHA_NUMA_PARTIDA > FALHA_ACEITAVEL;
@@ -79,34 +79,49 @@ export function paraChessCom(lichess: number): number {
   return c1 + ((lichess - l1) * (c2 - c1)) / (l2 - l1);
 }
 
+const noChessCom = (medidas: Medidas): number => Math.max(100, paraChessCom(noLichess(medidas)));
+
 /**
- * Cerca de que nível foi a tua partida, na escala do Chess.com. Null se não der para saber: é curta, tiveste
+ * As medidas da tua partida. Null se não der para saber: é curta, tiveste
  * ajuda, ou o começo veio feito da linha que estavas a treinar.
  */
-export function ratingDaPartida({ analise, cor, desde, comAjuda }: Pick<PartidaGuardada, 'analise' | 'cor' | 'desde' | 'comAjuda'>): number | null {
+function medirPartida({ analise, cor, desde, comAjuda }: Medivel): Medidas | null {
   if (!analise || comAjuda || desde) return null;
   const { pontos } = analise;
   const tuas = pontos.slice(1).flatMap((depois, i): JogadaMedida[] => {
     if ((i % 2 === 0) !== (cor === 'brancas')) return [];
     return [{ i, antes: doLado(pontos[i]!, cor), depois: doLado(depois, cor) }];
   });
-  if (tuas.length < JOGADAS_PARA_RATING) return null;
-  const medidas = medir(tuas);
-  return medidas && Math.max(100, paraChessCom(noLichess(medidas)));
+  return tuas.length < JOGADAS_PARA_RATING ? null : medir(tuas);
 }
+
+/** Cerca de que nível foi a tua partida, na escala do Chess.com. Null se não der para saber. */
+export function ratingDaPartida(partida: Medivel): number | null {
+  const medidas = medirPartida(partida);
+  return medidas && noChessCom(medidas);
+}
+
+type Medivel = Pick<PartidaGuardada, 'analise' | 'cor' | 'desde' | 'comAjuda'>;
 
 export interface MediaDoRating {
   valor: number;
   partidas: number;
 }
 
-/** A média das tuas últimas partidas que dão para isto, da mais nova para a mais antiga. */
+/**
+ * O nível de várias partidas juntas. Primeiro faz-se a média do que se mediu e só depois se procura o nível: uma
+ * partida muito má não desce abaixo do mínimo da escala, e a média dos níveis ficava sempre alta demais.
+ */
+export const nivelDeVarias = (todas: readonly Medidas[]): number =>
+  noChessCom({ comeco: media(todas.map((m) => m.comeco)), porDecidir: media(todas.map((m) => m.porDecidir)) });
+
+/** O das tuas últimas partidas que dão para isto, da mais nova para a mais antiga. */
 export function mediaDoRating(partidas: readonly PartidaGuardada[]): MediaDoRating | null {
-  const ratings = partidas
-    .map(ratingDaPartida)
-    .filter((r) => r !== null)
+  const medidas = partidas
+    .map(medirPartida)
+    .filter((m) => m !== null)
     .slice(0, PARTIDAS_NA_MEDIA);
-  return ratings.length === 0 ? null : { valor: media(ratings), partidas: ratings.length };
+  return medidas.length === 0 ? null : { valor: nivelDeVarias(medidas), partidas: medidas.length };
 }
 
 /** Às centenas: mais do que isso era fingir que se sabe. */

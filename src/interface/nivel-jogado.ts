@@ -1,5 +1,5 @@
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
-import { cercaDe, DESTACA_A_MEDIA, FALHA_NUMA_PARTIDA, mediaDoRating, PARTIDAS_NA_MEDIA, ratingDaPartida } from '../partidas/rating.ts';
+import { cercaDe, DESTACA_A_MEDIA, FALHA_NA_MEDIA, FALHA_NUMA_PARTIDA, mediaDoRating, PARTIDAS_NA_MEDIA, ratingDaPartida } from '../partidas/rating.ts';
 import { el } from './dom.ts';
 
 /**
@@ -15,8 +15,9 @@ export function aQueNivel(partida: PartidaGuardada, todas: readonly PartidaGuard
   if (!DESTACA_A_MEDIA || !media || media.partidas < 2) {
     return quadro('Jogaste como alguém de', desta, 'É uma só partida.', aviso);
   }
+  const naMedia = media.partidas < PARTIDAS_NA_MEDIA ? aviso : `É uma estimativa, na escala do Chess.com. A média pode falhar por ${FALHA_NA_MEDIA}, e uma só partida por ${FALHA_NUMA_PARTIDA}.`;
   const quantas = media.partidas < PARTIDAS_NA_MEDIA ? `Média das ${media.partidas} partidas que já analisaste` : `Média das últimas ${PARTIDAS_NA_MEDIA} partidas`;
-  return quadro('Tens jogado como alguém de', media.valor, `${quantas}. Esta: cerca de ${cercaDe(desta)}.`, aviso);
+  return quadro('Tens jogado como alguém de', media.valor, `${quantas}. Esta: cerca de ${cercaDe(desta)}.`, naMedia);
 }
 
 const porqueNao = ({ desde, comAjuda }: PartidaGuardada): string =>

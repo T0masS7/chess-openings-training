@@ -9,9 +9,7 @@ import { chromium, devices, escolherNivel, irPara, jogar, servir, sinaisNoTabule
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
 const [capturas] = process.argv.slice(2);
 /** Jogadas que quase sempre se podem fazer, com asneiras pelo meio. */
-const PLANO = ['e2e4', 'd2d4', 'g1f3', 'b1c3', 'f1e2', 'c1f4', 'h2h4', 'a2a4', 'h4h5', 'a4a5', 'g2g3', 'b2b3', 'e1f1', 'h1h4', 'a1a4',
-  // Se o bot tiver estragado as outras, estas chegam para acabar.
-  'c2c3', 'f2f3', 'b2b4', 'g2g4', 'd2d3', 'c3b1', 'f3g1', 'b1c3', 'g1f3', 'a1b1', 'h1g1', 'e2d3', 'e1d2', 'e1e2', 'f1g1', 'f1g2'];
+const PLANO = ['e2e4', 'd2d4', 'g1f3', 'b1c3', 'f1e2', 'c1f4', 'h2h4', 'a2a4', 'h4h5', 'a4a5', 'g2g3', 'b2b3', 'e1f1', 'h1h4', 'a1a4'];
 const JOGADAS = 8;
 
 async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: string): Promise<void> {
@@ -31,12 +29,31 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
   await botao('De brancas').click();
   await tua();
   let feitas = 0;
-  for (const uci of PLANO) {
-    if (feitas === JOGADAS) break;
-    const antes = await pagina.locator('.jogadas button').count();
-    await jogar(pagina, uci);
-    await pagina.waitForTimeout(250);
-    if ((await pagina.locator('.jogadas button').count()) === antes) continue;
+  const plano = [...PLANO];
+  const quantas = () => pagina.locator('.jogadas button').count() as Promise<number>;
+  /** Uma jogada do plano ou, se o bot as tiver estragado todas, a primeira que o tabuleiro deixar. */
+  async function jogarUma(): Promise<boolean> {
+    const antes = await quantas();
+    while (plano.length > 0) {
+      await jogar(pagina, plano.shift()!);
+      await pagina.waitForTimeout(250);
+      if ((await quantas()) > antes) return true;
+    }
+    const caixa = await pagina.locator('.tabuleiro cg-board').boundingBox();
+    for (let casa = 63; casa >= 0; casa--) {
+      await pagina.mouse.click(caixa.x + (((casa % 8) + 0.5) * caixa.width) / 8, caixa.y + ((Math.floor(casa / 8) + 0.5) * caixa.height) / 8);
+      const alvo: { x: number; y: number } | null = await pagina.evaluate(() => {
+        const r = document.querySelector('.tabuleiro square.move-dest')?.getBoundingClientRect();
+        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+      });
+      if (!alvo) continue;
+      await pagina.mouse.click(alvo.x, alvo.y);
+      await pagina.waitForTimeout(250);
+      if ((await quantas()) > antes) return true;
+    }
+    return false;
+  }
+  while (feitas < JOGADAS && (await jogarUma())) {
     feitas++;
     // O treinador pode avisar: joga-se assim mesmo.
     await Promise.race([tua(), botao('Jogar assim').waitFor()]);
