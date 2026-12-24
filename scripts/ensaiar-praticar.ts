@@ -127,9 +127,13 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
     localStorage.setItem(chave!, JSON.stringify({ ...progresso, linhas: { [linha!]: { vezes: 1, erros: 0, ajudas: 0, seguidas: 1, dificuldade: 0.5 } } }));
   }, ['treino-de-aberturas', 'Caro-Kann/e2e4 c7c6 f2f4 d7d5 e4e5 c8f5']);
   await pagina.reload();
-  await abrir('seguras');
-  await espera('Joga 10 vezes sem perder material.');
-  await botao(/^Pista$/).waitFor();
+  // Ele joga primeiro, ao calhas. Depois de e6, dar a dama já não perde nada, e depois de g4, a jogada e6 perde o bispo.
+  do {
+    await abrir('inicio');
+    await abrir('seguras');
+    await espera('Joga 10 vezes sem perder material.');
+    await botao(/^Pista$/).waitFor();
+  } while (/Ele jogou (e6|g4)\b/.test(await pagina.locator('.mensagem').innerText()));
   await jogar(pagina, 'd8d6');
   await espera('Dd6 perde material.');
   await ver('Fizeste 0 jogadas seguras.');
