@@ -25,6 +25,7 @@ export function escreverEspelho(dados: Dados): string {
     nivelDasLinhas: dados.nivelDasLinhas,
     manterTreinadas: dados.manterTreinadas,
     recordes: Object.fromEntries(dados.recordes),
+    oportunidades: dados.erros.filter((e) => e.oportunidade).map(({ fen }) => fen),
   });
 }
 
@@ -48,7 +49,15 @@ export function juntarEspelho(dados: Dados, texto: string | null, comNiveis = fa
     dados.linhas.set(id, { ...lerMarcacao(degrau, volta), ...(comNiveis ? {} : lerAte(ate)), ...registo });
   }
   if (!dados.nivelDasLinhas) Object.assign(dados, lerNivelDasLinhas(bruto));
-  if (dados.diario.size === 0) dados.diario = lerDiario(bruto['dias']);
+  const dias = lerDiario(bruto['dias']);
+  if (dados.diario.size === 0) dados.diario = dias;
+  // A 6.2 conhece os dias, mas não as falhas de cada um.
+  for (const [dia, { falhas }] of dias) {
+    const deCa = dados.diario.get(dia);
+    if (falhas && deCa && !deCa.falhas) dados.diario.set(dia, { ...deCa, falhas });
+  }
+  const oportunidades = new Set(Array.isArray(bruto['oportunidades']) ? bruto['oportunidades'] : []);
+  dados.erros = dados.erros.map((e) => (oportunidades.has(e.fen) ? { ...e, oportunidade: true } : e));
   if (dados.puzzles.temas.size === 0) dados.puzzles = { ...dados.puzzles, temas: lerTemas(bruto['temas']) };
   dados.recordes = juntarRecordes(dados.recordes, lerRecordes(bruto['recordes']));
 }

@@ -20,6 +20,16 @@ export interface PartidaGuardada {
   /** Quantos erros teus tem, e quantos já reviste. */
   erros?: number;
   vistos?: number;
+  /** Quantas oportunidades perdidas foram para "Os meus erros". Falta nas partidas analisadas antes da 7.0. */
+  oportunidades?: number;
+  /** O tempo que faltava a quem jogou, depois de cada jogada, em décimos de segundo. Só se o PGN o disser. */
+  relogio?: number[];
+  /** O ritmo, como vem no PGN: "600" são 10 minutos, "180+2" são 3 minutos e mais 2 segundos por jogada. */
+  ritmo?: string;
+  /** Contra o bot: quantas jogadas já vinham feitas da linha que estavas a treinar. */
+  desde?: number;
+  /** Contra o bot: tiveste pistas, treinador ou voltaste atrás. Não serve para dar um rating. */
+  comAjuda?: true;
 }
 
 /** O que o Stockfish achou de cada posição, a começar na inicial. */
@@ -31,6 +41,9 @@ export interface Analise {
   /** O que o motor via a seguir em algumas posições (UCI), a começar na melhor jogada. Só onde fez falta. */
   sequencias?: Record<number, string>;
 }
+
+/** Segundos por jogador e, se houver, os que se ganham a cada jogada. As partidas de dias ficam de fora. */
+export const RITMO = /^\d{1,5}(\+\d{1,3})?$/;
 
 export const lancesDe = ({ lances }: Pick<PartidaGuardada, 'lances'>): string[] => lances.split(' ');
 

@@ -1,11 +1,13 @@
 import type { Armazem } from '../progresso/progresso.ts';
 import { eObjeto } from '../progresso/dados.ts';
-import { RESULTADOS, type PartidaGuardada } from './partida-guardada.ts';
+import { RESULTADOS, RITMO, type PartidaGuardada } from './partida-guardada.ts';
 
 /** As tuas últimas partidas, só neste aparelho. Ficam à parte do progresso e não vão no ficheiro exportado. */
 const CHAVE = 'treino-de-aberturas.partidas';
 const VERSAO = 1;
 export const MAX_PARTIDAS = 100;
+/** As partidas contra o bot têm lista própria, para não entrarem em "O que te jogam". */
+const CONTRA_O_BOT = { chave: `${CHAVE}-bot`, maximo: 20 };
 
 interface Dados {
   /** O teu nome no Chess.com. */
@@ -16,11 +18,19 @@ interface Dados {
 
 export class MinhasPartidas {
   #armazem: Armazem;
+  #chave: string;
+  #maximo: number;
   #dados: Dados;
 
-  constructor(armazem: Armazem) {
+  constructor(armazem: Armazem, { chave, maximo } = { chave: CHAVE, maximo: MAX_PARTIDAS }) {
     this.#armazem = armazem;
-    this.#dados = ler(armazem);
+    this.#chave = chave;
+    this.#maximo = maximo;
+    this.#dados = this.#ler();
+  }
+
+  static contraOBot(armazem: Armazem): MinhasPartidas {
+    return new MinhasPartidas(armazem, CONTRA_O_BOT);
   }
 
   get nome(): string {
@@ -39,13 +49,18 @@ export class MinhasPartidas {
     this.#mudar(() => ({ nome }));
   }
 
-  /** Junta as que ainda não tens. Devolve quantas entraram, ou null se não houver espaço. */
+  /**
+   * Junta as que ainda não tens. Devolve quantas entraram, ou null se não houver espaço. As que já tens só
+   * ganham o relógio, se lhes faltar: a análise não se perde.
+   */
   juntar(novas: readonly PartidaGuardada[]): number | null {
     let quantas = 0;
     const coube = this.#mudar(({ partidas: antes }) => {
       const conhecidas = new Set(antes.map((p) => p.id));
       const entram = [...new Map(novas.map((p) => [p.id, p])).values()].filter((p) => !conhecidas.has(p.id));
-      const partidas = [...entram, ...antes].sort((a, b) => b.quando - a.quando).slice(0, MAX_PARTIDAS);
+      const relogios = new Map(novas.map((p) => [p.id, comRelogio(p)]));
+      const jaCa = antes.map((p) => (p.relogio ? p : { ...p, ...relogios.get(p.id) }));
+      const partidas = [...entram, ...jaCa].sort((a, b) => b.quando - a.quando).slice(0, this.#maximo);
       quantas = entram.filter((p) => partidas.includes(p)).length;
       return { partidas };
     });
@@ -53,7 +68,7 @@ export class MinhasPartidas {
   }
 
   /** A análise e até onde já reviste. */
-  atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos'>): void {
+  atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos' | 'oportunidades'>): void {
     this.#mudar(({ partidas }) => ({ partidas: partidas.map((p) => (p.id === id ? { ...p, ...novo } : p)) }));
   }
 
@@ -64,32 +79,37 @@ export class MinhasPartidas {
 
   /** Relê primeiro, para não apagar o que outra janela aberta tenha gravado. */
   #mudar(mudanca: (dados: Dados) => Partial<Dados>): boolean {
-    const atuais = ler(this.#armazem);
+    const atuais = this.#ler();
     const novos = { ...atuais, ...mudanca(atuais) };
     try {
-      this.#armazem.gravar(CHAVE, JSON.stringify({ versao: VERSAO, ...novos }));
+      this.#armazem.gravar(this.#chave, JSON.stringify({ versao: VERSAO, ...novos }));
       this.#dados = novos;
       return true;
     } catch {
       return false; // Sem espaço: fica como estava.
     }
   }
-}
 
-/** Uma partida estragada sai sem levar as outras. */
-function ler(armazem: Armazem): Dados {
-  try {
-    const bruto: unknown = JSON.parse(armazem.ler(CHAVE) ?? '{}');
-    if (!eObjeto(bruto)) return { nome: '', partidas: [] };
-    const { nome, partidas } = bruto;
-    return {
-      nome: typeof nome === 'string' ? nome.slice(0, 50) : '',
-      partidas: Array.isArray(partidas) ? partidas.filter(eUmaPartida).slice(0, MAX_PARTIDAS) : [],
-    };
-  } catch {
-    return { nome: '', partidas: [] };
+  /** Uma partida estragada sai sem levar as outras. */
+  #ler(): Dados {
+    try {
+      const bruto: unknown = JSON.parse(this.#armazem.ler(this.#chave) ?? '{}');
+      if (!eObjeto(bruto)) return { nome: '', partidas: [] };
+      const { nome, partidas } = bruto;
+      return {
+        nome: typeof nome === 'string' ? nome.slice(0, 50) : '',
+        partidas: Array.isArray(partidas) ? partidas.filter(eUmaPartida).slice(0, this.#maximo) : [],
+      };
+    } catch {
+      return { nome: '', partidas: [] };
+    }
   }
 }
+
+const comRelogio = ({ relogio, ritmo }: PartidaGuardada): Pick<PartidaGuardada, 'relogio' | 'ritmo'> => ({
+  ...(relogio && { relogio }),
+  ...(ritmo && { ritmo }),
+});
 
 const LANCES = /^([a-h][1-8]){2}[nbrq]?( ([a-h][1-8]){2}[nbrq]?)*$/;
 
@@ -98,7 +118,10 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
   const { id, quando, cor, resultado, lances, analise } = p;
   if (analise !== undefined && !eUmaAnalise(analise, lances)) delete p['analise'];
   else if (eObjeto(analise) && !saoSequencias(analise['sequencias'])) delete analise['sequencias'];
-  for (const conta of ['erros', 'vistos']) if (p[conta] !== undefined && !Number.isInteger(p[conta])) delete p[conta];
+  for (const conta of ['erros', 'vistos', 'oportunidades', 'desde']) if (p[conta] !== undefined && !eUmaConta(p[conta])) delete p[conta];
+  if (p['relogio'] !== undefined && !eUmRelogio(p['relogio'], lances)) delete p['relogio'];
+  if (p['ritmo'] !== undefined && !(typeof p['ritmo'] === 'string' && RITMO.test(p['ritmo']))) delete p['ritmo'];
+  if (p['comAjuda'] !== undefined && p['comAjuda'] !== true) delete p['comAjuda'];
   return (
     typeof id === 'string' &&
     Number.isFinite(quando) &&
@@ -108,6 +131,12 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
     LANCES.test(lances)
   );
 }
+
+const eUmaConta = (n: unknown): boolean => Number.isInteger(n) && (n as number) >= 0;
+
+/** Um tempo por cada jogada. */
+const eUmRelogio = (tempos: unknown, lances: unknown): boolean =>
+  Array.isArray(tempos) && typeof lances === 'string' && tempos.length === lances.split(' ').length && tempos.every(eUmaConta);
 
 const saoSequencias = (s: unknown): boolean =>
   s === undefined || (eObjeto(s) && Object.values(s).every((v) => typeof v === 'string' && LANCES.test(v)));

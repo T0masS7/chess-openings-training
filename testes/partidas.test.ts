@@ -55,6 +55,16 @@ describe('ler partidas de um PGN', () => {
     expect(lerPartidas(texto, { nome: EU })).toMatchObject({ partidas: [{ resultado: 'empatei' }], porAcabar: 1, ignoradas: 3 });
   });
 
+  it('lê o relógio, se houver de todas as jogadas e o ritmo não for de dias', () => {
+    const comRelogio = '1. e4 { [%clk 0:09:58.7] } e5 { [%clk 0:09:55] } 2. Nf3 { [%clk 0:09:50] } Nc6 { [%clk 0:09:40.1] } 3. Bc4 { [%clk 0:09:30] } Bc5 { [%clk 0:09:20] }';
+    const [lida] = ler(pgn(comRelogio, '1-0', { TimeControl: '600' }));
+    expect(lida).toMatchObject({ ritmo: '600', relogio: [5987, 5950, 5900, 5801, 5700, 5600] });
+    const semUm = comRelogio.replace(' { [%clk 0:09:20] }', '');
+    for (const [jogadas, ritmo] of [[comRelogio, '1/86400'], [semUm, '600'], [comRelogio, '-']] as const) {
+      expect(ler(pgn(jogadas, '1-0', { TimeControl: ritmo }))[0]).not.toHaveProperty('relogio');
+    }
+  });
+
   it('uma partida de outras pessoas não estraga as tuas, e um texto qualquer não tem partidas', () => {
     const deOutros = pgn(ARMADILHA, '0-1', { White: 'Alguem' });
     expect(lerPartidas(deOutros + pgn(ARMADILHA, '0-1'), { nome: EU })).toMatchObject({ partidas: [{ cor: 'brancas' }], deOutros: 1, ignoradas: 0 });
@@ -126,6 +136,38 @@ describe('as minhas partidas', () => {
     );
   });
 
+  it('importar outra vez junta o relógio às que já tens, sem perder a análise', () => {
+    const { armazem } = aparelho();
+    const minhas = new MinhasPartidas(armazem);
+    minhas.juntar([armadilha]);
+    const analise = { pontos: Array.from({ length: 15 }, () => 0), melhores: Array.from({ length: 15 }, () => '-').join(' ') };
+    minhas.atualizar(armadilha.id, { analise, erros: 1, vistos: 1 });
+    const relogio = Array.from({ length: 14 }, (_, i) => 6000 - i);
+    expect(minhas.juntar([{ ...armadilha, relogio, ritmo: '600' }])).toBe(0);
+    expect(new MinhasPartidas(armazem).todas).toEqual([{ ...armadilha, analise, erros: 1, vistos: 1, relogio, ritmo: '600' }]);
+    // Um PGN sem relógio não apaga o que lá está.
+    minhas.juntar([armadilha]);
+    expect(minhas.todas[0]).toMatchObject({ relogio, ritmo: '600' });
+  });
+
+  it('um campo novo estragado sai sozinho', () => {
+    const { armazem, textos } = aparelho();
+    const minhas = new MinhasPartidas(armazem);
+    minhas.juntar([armadilha]);
+    const estragada = { ...armadilha, relogio: [1, 2], ritmo: 'depressa', oportunidades: -1, desde: 'x', comAjuda: 'sim' };
+    textos.set('treino-de-aberturas.partidas', JSON.stringify({ versao: 1, nome: '', partidas: [estragada] }));
+    expect(new MinhasPartidas(armazem).todas).toEqual([armadilha]);
+  });
+
+  it('as partidas contra o bot ficam noutra lista, só as últimas 20', () => {
+    const { armazem } = aparelho();
+    const bot = MinhasPartidas.contraOBot(armazem);
+    bot.juntar(Array.from({ length: 25 }, (_, i) => ({ ...armadilha, id: `b${i}`, quando: i, comAjuda: true as const, desde: 4 })));
+    expect(MinhasPartidas.contraOBot(armazem).todas.map((p) => p.quando)).toEqual(Array.from({ length: 20 }, (_, i) => 24 - i));
+    expect(bot.todas[0]).toMatchObject({ comAjuda: true, desde: 4 });
+    expect(new MinhasPartidas(armazem).todas).toEqual([]);
+  });
+
   it('o nome e as partidas não vão no progresso exportado, e podem apagar-se', () => {
     const { textos, armazem } = aparelho();
     const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
@@ -154,6 +196,22 @@ describe('as minhas partidas', () => {
     expect(new MinhasPartidas(armazem).todas).toEqual([]);
   });
 
+  it('as sequências do motor ficam guardadas; estragadas, só saem elas', () => {
+    const { textos, armazem } = aparelho();
+    const minhas = new MinhasPartidas(armazem);
+    minhas.juntar([armadilha]);
+    const analise = { pontos: Array.from({ length: 15 }, () => 0), melhores: Array.from({ length: 15 }, () => '-').join(' ') };
+    minhas.atualizar(armadilha.id, { analise: { ...analise, sequencias: { 6: 'f3d4 e5d4' } }, erros: 1, vistos: 0 });
+    expect(new MinhasPartidas(armazem).achar(armadilha.id)?.analise).toEqual({ ...analise, sequencias: { 6: 'f3d4 e5d4' } });
+
+    const [chave, texto] = [...textos][0]!;
+    for (const estragada of ['"isto não"', '{"6":"f3d4 e5"}', '{"6":7}', '7']) {
+      textos.set(chave, texto.replace('{"6":"f3d4 e5d4"}', estragada));
+      expect(new MinhasPartidas(armazem).achar(armadilha.id)).toMatchObject({ analise, erros: 1 });
+      expect(new MinhasPartidas(armazem).achar(armadilha.id)?.analise?.sequencias).toBeUndefined();
+    }
+  });
+
   it('sem espaço, avisa e fica como estava', () => {
     const minhas = new MinhasPartidas({
       ler: () => null,
@@ -169,12 +227,15 @@ describe('as minhas partidas', () => {
 /** Um motor a fingir: quanto vale cada posição da armadilha, do lado das brancas. */
 const VALE = [30, 30, 30, 30, 30, 30, 200, -150, -150, -700, -700, -900, -900, -99_999];
 const MELHORES = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'f3d4', 'd8g5', 'c4f7', 'd4f3', 'd2d3', 'g2e4', 'd1e2', 'd4f3'];
+/** O que o motor via a seguir em duas delas: depois de 4.Cxe5 e depois de 5.Cxf7. */
+const VARIANTES: Record<number, string[]> = { 7: ['d8g5', 'e5f7', 'g5g2', 'h1f1', 'g2e4', 'c4e2', 'd4f3'], 9: ['g5g2', 'h1f1', 'g2e4', 'c4e2', 'd4f3'] };
 const motorFalso = () =>
   ({
     analisar: ({ lances }: { lances: string[] }, sinal?: AbortSignal) => {
       sinal?.throwIfAborted();
       const n = lances.length;
-      return Promise.resolve([{ uci: MELHORES[n]!, pontos: doLado(VALE[n]!, n % 2 === 0 ? 'brancas' : 'pretas') }]);
+      const pontos = doLado(VALE[n]!, n % 2 === 0 ? 'brancas' : 'pretas');
+      return Promise.resolve([{ uci: MELHORES[n]!, pontos, variante: VARIANTES[n] ?? [MELHORES[n]!] }]);
     },
   }) as unknown as Motor;
 const semTeoria = () => false;
@@ -208,6 +269,34 @@ describe('rever uma partida', () => {
     expect(analise.melhores.split(' ')).toHaveLength(15);
     expect(passos).toEqual([...passos].sort((a, b) => a - b));
     expect(passos.at(-1)).toBeCloseTo(1);
+  });
+
+  it('vê com calma os teus erros, os dele e a tua resposta, e guarda o que vinha a seguir', async () => {
+    const vistas: number[] = [];
+    const motor = () =>
+      ({
+        analisar: (pedido: { lances: string[]; profundidade: number }) => {
+          if (pedido.profundidade > 12) vistas.push(pedido.lances.length);
+          return motorFalso().analisar(pedido as never);
+        },
+      }) as unknown as Motor;
+    const jogo = jogoDe(armadilha);
+    const pedido = { motor, jogo, cor: 'brancas' as const, doRepertorio: semTeoria, avaliacoes: new Avaliacoes() };
+    const { sequencias } = await analisarPartida(pedido);
+    // Ele errou na 6.ª (3...Cd4) e tu na 7.ª e na 9.ª.
+    expect(vistas).toEqual([5, 6, 7, 8, 9]);
+    expect(sequencias).toMatchObject({ 6: 'f3d4', 7: VARIANTES[7]!.join(' '), 9: VARIANTES[9]!.join(' ') });
+    // Uma partida já analisada na 6.2 não as tem, e abre na mesma.
+    const { pontos, melhores } = await analisarPartida({ ...pedido, avaliacoes: new Avaliacoes() });
+    expect(reporAnalise(jogo, { pontos, melhores }).ler(jogo.chaves[7]!)).toMatchObject({ pontos: -150 });
+  });
+
+  it('os tipos de erro ficam no dia em que jogaste, e não contam como treino', async () => {
+    const { abrir, analise, progresso } = await analisada();
+    abrir().guardar(analise);
+    const { falhas, ...treino } = progresso.diario.get('2026-12-20')!;
+    expect(falhas).toEqual({ partidas: 1, mate: 2 });
+    expect(treino).toEqual({ linhas: 0, puzzles: 0, erros: 0 });
   });
 
   it('uma jogada do repertório nunca é um erro', async () => {
@@ -270,6 +359,30 @@ describe('rever uma partida', () => {
     revisao.tentar('a2', 'a3');
     avaliacoes.guardar(revisao.jogo.chave, { pontos: -200 });
     expect(revisao.serve).toBe(false);
+  });
+
+  it('até duas oportunidades perdidas vão também para os meus erros; nas partidas antigas, só se quiseres', () => {
+    // 1.e4 e5?? 2.Cf3?? Cc6?? 3.Bc4?? Cd4?? 4.Cxe5??: ele dá-te tudo e tu devolves, três vezes.
+    const jogo = jogoDe(armadilha);
+    const pontos = [30, 30, 260, 30, 240, 30, 250, 30, 30, 30, 30, 30, 30, 30, 30];
+    const analise = { pontos, melhores: pontos.map(() => '-').join(' ') };
+    const { armazem } = aparelho();
+    const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
+    minhas.juntar([armadilha]);
+    const comum = { avaliacoes: reporAnalise(jogo, analise), doRepertorio: semTeoria, minhas, progresso };
+    const antiga = new Revisao({ ...comum, partida: { ...armadilha, analise } });
+    expect([antiga.erros.length, antiga.piores, antiga.oportunidadesPorGuardar]).toEqual([3, 3, 0]);
+
+    // Com perdas mais pequenas não há erros graves: só contam as oportunidades.
+    const leves = pontos.map((p) => (p > 100 ? 160 : p));
+    const outra = { ...comum, avaliacoes: reporAnalise(jogo, { ...analise, pontos: leves }) };
+    const revisao = new Revisao({ ...outra, partida: { ...armadilha, analise } });
+    expect([revisao.erros.length, revisao.oportunidadesPorGuardar]).toEqual([3, 2]);
+    revisao.guardarOportunidades();
+    expect(revisao.oportunidadesPorGuardar).toBe(0);
+    expect(progresso.errosPorRever()).toMatchObject([{ oportunidade: true }, { oportunidade: true }]);
+    expect(new Progresso(armazem).errosPorRever()).toMatchObject([{ oportunidade: true }, { oportunidade: true }]);
+    expect(new MinhasPartidas(armazem).achar(armadilha.id)).toMatchObject({ oportunidades: 2 });
   });
 
   it('só os três erros graves que mais custaram vão para os meus erros', () => {

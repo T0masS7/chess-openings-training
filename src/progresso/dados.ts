@@ -46,7 +46,7 @@ export interface Dados {
   elo?: number;
   importadas: Importada[];
   linhas: Map<string, RegistoDaLinha>;
-  /** Os erros das partidas contra o bot. */
+  /** Os erros das tuas partidas. */
   erros: ErroGuardado[];
   /** As aberturas que ligaste (true) ou desligaste (false) à mão. */
   escolhas: Map<string, boolean>;
@@ -101,15 +101,16 @@ export function escreverDados(dados: Dados): string {
 }
 
 /** Há alguma coisa que só a versão 6 conhece? */
-export const temNovidades = ({ linhas, puzzles, diario, nivelDasLinhas, recordes }: Dados): boolean =>
+export const temNovidades = ({ linhas, puzzles, diario, nivelDasLinhas, recordes, erros }: Dados): boolean =>
   nivelDasLinhas !== undefined ||
   recordes.size > 0 ||
   diario.size > 0 ||
+  erros.some((e) => e.oportunidade) ||
   puzzles.temas.size > 0 ||
   [...linhas.values()].some((r) => r.volta !== undefined);
 
 /** A primeira versão que conhece tudo o que hoje se guarda. Muda quando houver um campo novo. */
-const ESTA_VERSAO = 6.2;
+const ESTA_VERSAO = 7;
 const gravadoPela = (texto: string): number => Number(/"gravadoPela": ?([\d.]+)/.exec(texto)?.[1] ?? 0);
 
 /** Quem gravou este texto conhecia as datas das linhas? */
@@ -157,11 +158,12 @@ function lerErros(bruto: unknown): ErroGuardado[] {
   if (!Array.isArray(bruto)) return [];
   return bruto.slice(0, MAX_ERROS).flatMap((e: unknown) => {
     if (!eObjeto(e)) return [];
-    const { fen, jogada, seguidos, volta } = e;
+    const { fen, jogada, seguidos, volta, oportunidade } = e;
     if (typeof fen !== 'string' || !FEN.test(fen)) return [];
     if (typeof jogada !== 'string' || !UCI.test(jogada)) return [];
     if (!Number.isInteger(seguidos) || !Number.isFinite(volta)) return [];
-    return [{ fen, jogada, seguidos: seguidos as number, volta: volta as number }];
+    const resto = { seguidos: seguidos as number, volta: volta as number };
+    return [{ fen, jogada, ...resto, ...(oportunidade === true && { oportunidade }) }];
   });
 }
 

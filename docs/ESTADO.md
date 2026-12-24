@@ -24,8 +24,9 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 - [x] B1. Sequência do motor e motivo (`src/explicar/`). Ver "Prova do motivo"
 - [x] B2. Ícones na casa (`src/interface/sinais.ts`) e setas próprias (`Tabuleiro.sinais`)
 - [x] B3. Painel "Porquê?" (`src/interface/painel-porque.ts`) na revisão, nos erros, contra o bot e nas linhas. `npm run porque` experimenta-o no navegador. Contra o bot falta ensaiar
-- [ ] C1. Contas do resumo: precisão, contagens, fases, oportunidades perdidas
-- [ ] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`)
+- [x] C1. Contas do resumo: precisão, contagens, fases, oportunidades perdidas (`src/partidas/precisao.ts`, `fases.ts`, `resumo.ts`)
+- [ ] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`). Feito e testado; falta medir o
+  tempo de análise contra a 6.2
 - [ ] C3. Rating calibrado
 - [ ] C4. Ecrã do resumo
 - [ ] Revisor independente, ensaio de migração e publicação
@@ -63,4 +64,5 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## Próximo passo
 
-7.0, etapa C1: `src/partidas/precisao.ts`, `fases.ts` e `resumo.ts`, com testes.
+7.0, etapa C2: medir o tempo de análise antes e depois (`scripts/amostra.ts` traz partidas do Lichess para fora do
+repositório). Depois a C3, `scripts/calibrar.ts` e `src/partidas/rating.ts`.

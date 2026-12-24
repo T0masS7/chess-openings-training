@@ -1,7 +1,7 @@
-import { parsePgn, type Game, type PgnNodeData } from 'chessops/pgn';
+import { parseComment, parsePgn, type Game, type PgnNodeData } from 'chessops/pgn';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import { MAX_PGN } from '../repertorio/pgn.ts';
-import { resumoCurto, type PartidaGuardada, type Resultado } from './partida-guardada.ts';
+import { resumoCurto, RITMO, type PartidaGuardada, type Resultado } from './partida-guardada.ts';
 
 /** Menos do que isto não é uma partida: alguém desistiu logo ou perdeu a ligação. */
 const MINIMO_DE_JOGADAS = 6;
@@ -33,7 +33,8 @@ export function lerPartidas(pgn: string, quem: QuemEs): PartidasLidas {
   if (pgn.length > MAX_PGN) throw new Error('O PGN é grande demais (o máximo é 1 MB).');
   const lidas: PartidasLidas = { partidas: [], porAcabar: 0, ignoradas: 0, deOutros: 0 };
   for (const partida of parsePgn(pgn)) {
-    const lances = [...partida.moves.mainline()].map(({ san }) => san);
+    const jogadas = [...partida.moves.mainline()];
+    const lances = jogadas.map(({ san }) => san);
     if (lances.length === 0) continue;
     const resultado = partida.headers.get('Result') ?? '*';
     if (!(resultado in GANHOU)) {
@@ -43,6 +44,7 @@ export function lerPartidas(pgn: string, quem: QuemEs): PartidasLidas {
     const serve = eNormal(partida) && lances.length >= MINIMO_DE_JOGADAS;
     const minha = deQueLado(partida, quem);
     const lida = serve && minha ? lerUma(partida, lances, minha) : null;
+    if (lida) Object.assign(lida, lerRelogio(partida, jogadas));
     if (lida) lidas.partidas.push(lida);
     else if (serve && !minha) lidas.deOutros++;
     else lidas.ignoradas++;
@@ -87,6 +89,17 @@ function lerUma({ headers }: Pgn, sans: readonly string[], minha: Cor): PartidaG
     ...(eloDele && { eloDele }),
     lances,
   };
+}
+
+/** O Chess.com e o Lichess escrevem o tempo que falta depois de cada jogada. Ou há de todas, ou não serve. */
+function lerRelogio({ headers }: Pgn, jogadas: readonly PgnNodeData[]): Pick<PartidaGuardada, 'relogio' | 'ritmo'> {
+  const ritmo = headers.get('TimeControl') ?? '';
+  if (!RITMO.test(ritmo)) return {};
+  const relogio = jogadas.flatMap(({ comments = [] }) => {
+    const falta = comments.map((c) => parseComment(c).clock).find((segundos) => segundos !== undefined);
+    return falta === undefined ? [] : [Math.round(falta * 10)];
+  });
+  return relogio.length === jogadas.length ? { relogio, ritmo } : {};
 }
 
 const resultadoDe = (vencedor: Cor | null, minha: Cor): Resultado =>

@@ -3,8 +3,9 @@ import { Jogo, type Lance } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { eBoa, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
-import { errosDe, jogoDe, osPiores } from './analisar.ts';
+import { errosDe, jogoDe } from './analisar.ts';
 import type { MinhasPartidas } from './minhas-partidas.ts';
+import { paraRever, tiposDosErros, type ParaRever } from './para-guardar.ts';
 import { lancesDe, type Analise, type PartidaGuardada } from './partida-guardada.ts';
 
 type DoRepertorio = (chave: string, uci: string) => boolean;
@@ -14,13 +15,13 @@ export interface PedidoDeRevisao {
   avaliacoes: Avaliacoes;
   doRepertorio: DoRepertorio;
   minhas: Pick<MinhasPartidas, 'atualizar'>;
-  progresso: Pick<Progresso, 'guardarErros' | 'responderAoErro'>;
+  progresso: Pick<Progresso, 'guardarErros' | 'responderAoErro' | 'anotarFalhas'>;
 }
 
 /** Passa pelos teus erros de uma partida já analisada, um a um, até achares uma jogada melhor. */
 export class Revisao {
   readonly erros: readonly JogadaAvaliada[];
-  /** Quantos destes vão para "Os meus erros". */
+  /** Quantos vão para "Os meus erros". */
   readonly piores: number;
   /** Em que erro vais. */
   atual: number;
@@ -30,14 +31,18 @@ export class Revisao {
   aPrimeira = 0;
   comAjuda = false;
   #pedido: PedidoDeRevisao;
+  #paraRever: ParaRever;
   /** Só a primeira passagem conta para "Os meus erros". */
   #repetida = false;
 
   constructor(pedido: PedidoDeRevisao) {
     const { partida, avaliacoes, doRepertorio } = pedido;
     this.#pedido = pedido;
-    this.erros = errosDe(jogoDe(partida), partida.cor, avaliacoes, doRepertorio);
-    this.piores = osPiores(this.erros).length;
+    const { cor, desde } = partida;
+    const jogo = jogoDe(partida);
+    this.erros = errosDe(jogo, cor, avaliacoes, doRepertorio);
+    this.#paraRever = paraRever({ jogo, cor, avaliacoes, doRepertorio, desde }, this.erros);
+    this.piores = this.#paraRever.piores.length + this.#paraRever.oportunidades.length;
     const { vistos = 0, erros = this.erros.length } = partida;
     // Se a app ganhou linhas novas, os erros podem já não ser os mesmos: recomeça-se, a não ser que já estivesse revista.
     if (vistos >= erros) this.atual = this.erros.length;
@@ -45,15 +50,26 @@ export class Revisao {
     this.#abrir();
   }
 
-  /** Guarda a análise acabada de fazer. Os erros graves que mais custaram vão para "Os meus erros". */
+  /** Guarda a análise acabada de fazer. O que mais custou vai para "Os meus erros". */
   guardar(analise: Analise): void {
     const { partida, minhas, progresso } = this.#pedido;
-    const jogo = jogoDe(partida);
-    minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0 });
-    progresso.guardarErros(
-      osPiores(this.erros).map(({ n, lance }) => ({ fen: jogo.vista(n - 1).fen, jogada: lance.uci })),
-      partida.quando,
-    );
+    const { piores, oportunidades } = this.#paraRever;
+    minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0, oportunidades: oportunidades.length });
+    progresso.guardarErros([...piores, ...oportunidades], partida.quando);
+    progresso.anotarFalhas(tiposDosErros(jogoDe(partida), this.erros, analise), partida.quando || Date.now());
+  }
+
+  /** Uma partida analisada antes da 7.0: as oportunidades dela só vão para "Os meus erros" se quiseres. */
+  get oportunidadesPorGuardar(): number {
+    return this.#pedido.partida.oportunidades === undefined ? this.#paraRever.oportunidades.length : 0;
+  }
+
+  guardarOportunidades(): void {
+    const { partida, minhas, progresso } = this.#pedido;
+    const { oportunidades } = this.#paraRever;
+    progresso.guardarErros(oportunidades, partida.quando);
+    partida.oportunidades = oportunidades.length;
+    minhas.atualizar(partida.id, { oportunidades: oportunidades.length });
   }
 
   get acabou(): boolean {

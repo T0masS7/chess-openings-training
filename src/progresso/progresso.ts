@@ -22,8 +22,8 @@ import {
   type Importada,
   type RegistoDaLinha,
 } from './dados.ts';
-import { anotar, type Diario } from './diario.ts';
-import { aprendido, daquiA, errosPorRever, juntarErro, juntarSemPerder, responderAoErro, type ErroGuardado } from './erros.ts';
+import { anotar, anotarFalhas, type Diario } from './diario.ts';
+import { aprendido, daquiA, errosPorRever, juntarErro, juntarSemPerder, responderAoErro, type ErroGuardado, type ErroNovo } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
 import type { Recorde } from './recordes.ts';
 import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado, type PuzzleFeito } from './puzzles.ts';
@@ -50,9 +50,9 @@ export type EstadoDaLinha = 'nova' | 'a-treinar' | 'sabida';
 const CHAVE = 'treino-de-aberturas';
 const CHAVE_ESTRAGADO = `${CHAVE}.estragado`;
 /** O que as versões antigas não conhecem, à parte (ver espelho.ts). */
-const CHAVE_DO_ESPELHO = `${CHAVE}.espelho-3`;
-/** Os espelhos das versões 6.1 e 6.0. Ficam noutras chaves, para elas não gravarem por cima do novo. */
-const ESPELHOS_ANTIGOS = [`${CHAVE}.espelho-2`, `${CHAVE}.espelho`];
+const CHAVE_DO_ESPELHO = `${CHAVE}.espelho-4`;
+/** Os espelhos das versões 6.2, 6.1 e 6.0. Ficam noutras chaves, para elas não gravarem por cima do novo. */
+const ESPELHOS_ANTIGOS = [`${CHAVE}.espelho-3`, `${CHAVE}.espelho-2`, `${CHAVE}.espelho`];
 /** O progresso tal como a versão 5 o deixou, antes de ganhar datas. */
 const CHAVE_DA_COPIA = `${CHAVE}.antes-da-6`;
 /** Até à versão 5: passagens limpas seguidas para dar uma linha como sabida. */
@@ -242,14 +242,19 @@ export class Progresso {
   }
 
   /** Guarda um erro de uma partida contra o bot, para o voltares a ver. */
-  guardarErro(erro: Pick<ErroGuardado, 'fen' | 'jogada'>, agora = Date.now()): void {
+  guardarErro(erro: ErroNovo, agora = Date.now()): void {
     this.#mudar((dados) => {
       dados.erros = juntarErro(dados.erros, erro, agora);
     });
   }
 
-  /** Os erros de uma partida que importaste, jogada no dia `jogados`. Não tiram o lugar aos que tens por aprender. */
-  guardarErros(erros: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[], jogados: number, agora = Date.now()): void {
+  /** Os tipos de erro de uma partida acabada de analisar, para o resumo da semana. */
+  anotarFalhas(tipos: readonly string[], jogada: number): void {
+    this.#mudar(({ diario }) => anotarFalhas(diario, tipos, jogada));
+  }
+
+  /** Os erros de uma partida tua, jogada no dia `jogados`. Não tiram o lugar aos que tens por aprender. */
+  guardarErros(erros: readonly ErroNovo[], jogados: number, agora = Date.now()): void {
     this.#mudar((dados) => {
       dados.erros = juntarSemPerder(dados.erros, erros, jogados, agora);
     });

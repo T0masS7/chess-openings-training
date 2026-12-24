@@ -10,7 +10,12 @@ export interface ErroGuardado {
   seguidos: number;
   /** A partir de quando volta a aparecer, em milissegundos desde 1970. */
   volta: number;
+  /** Ele tinha acabado de errar, e tu não aproveitaste. */
+  oportunidade?: true;
 }
+
+/** O que se sabe de um erro acabado de encontrar. */
+export type ErroNovo = Pick<ErroGuardado, 'fen' | 'jogada' | 'oportunidade'>;
 
 /** Quantas vezes seguidas tens de acertar para o erro ficar aprendido. */
 const SEGUIDAS_PARA_APRENDER = 2;
@@ -34,7 +39,7 @@ const mesmaPosicao = (a: string, b: string): boolean => chaveDaPosicao(a) === ch
 /** Junta um erro acabado de fazer. Se já lá estava essa posição, volta ao princípio. */
 export function juntarErro(
   erros: readonly ErroGuardado[],
-  novo: Pick<ErroGuardado, 'fen' | 'jogada'>,
+  novo: ErroNovo,
   agora: number,
 ): ErroGuardado[] {
   const outros = erros.filter((e) => !mesmaPosicao(e.fen, novo.fen));
@@ -53,7 +58,7 @@ const jaPassou = ({ seguidos, volta }: ErroGuardado, jogados: number): boolean =
  */
 export function juntarSemPerder(
   erros: readonly ErroGuardado[],
-  novos: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[],
+  novos: readonly ErroNovo[],
   jogados: number,
   agora: number,
 ): ErroGuardado[] {

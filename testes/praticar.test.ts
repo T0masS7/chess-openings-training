@@ -147,7 +147,7 @@ describe('recordes', () => {
     const { textos, armazem } = aparelho();
     new Progresso(armazem).baterRecorde('coordenadas-pretas', 21);
     const { recordes, gravadoPela, ...antigo } = JSON.parse(textos.get('treino-de-aberturas')!) as Record<string, unknown>;
-    expect([recordes, gravadoPela]).toEqual([{ 'coordenadas-pretas': 21 }, 6.2]);
+    expect([recordes, gravadoPela]).toEqual([{ 'coordenadas-pretas': 21 }, 7]);
     // A 6.1 também grava o espelho dela, que não tem recordes.
     textos.set('treino-de-aberturas', JSON.stringify({ ...antigo, gravadoPela: 6.1 }));
     textos.set('treino-de-aberturas.espelho-2', '{"marca":"espelho-6","linhas":{}}');
