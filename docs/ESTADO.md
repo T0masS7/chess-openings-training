@@ -1,5 +1,19 @@
 # Estado da versão 7
 
+## 7.3 (em curso, branch `claude/dazzling-mendel-onr63u`)
+
+Só aspeto e fluidez. Plano aprovado, com as notas dele, em [PLANO-V7.3.md](PLANO-V7.3.md).
+
+- [x] 0. Medir a 7.2 (`npm run fluidez`; com a pasta de uma versão antiga, mede as duas)
+- [ ] 1. Imagem dos 3 conjuntos de ícones, e a captura do telemóvel com as setas em cima. **Falta ele escolher o conjunto**
+- [ ] 2. Barra de vantagem
+- [ ] 3. Lista das jogadas (e `Jogo`, num commit à parte)
+- [ ] 4. Textos com suavidade e "reduzir movimento"
+- [ ] 5. Ensaios, revisor independente e publicação
+
+Medida da 7.2, com 150 jogadas e o processador 4 vezes mais lento: juntar uma jogada custa cerca de 150 ms de trabalho e
+cria 285 botões. Reler o histórico em `Jogo` é uma boa parte: 6,5 ms sem abrandar, a meio da partida.
+
 Este ficheiro serve para continuar o trabalho a meio. Atualiza-se no fim de cada etapa. O plano completo e aprovado está
 em [PLANO-V7.md](PLANO-V7.md). As 13 armadilhas, tal como chegaram, estão em `docs/recebido/armadilhas.pgn`.
 

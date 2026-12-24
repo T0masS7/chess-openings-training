@@ -38,7 +38,8 @@
     "amostra-aberturas": "node scripts/amostra-aberturas.ts",
     "calibrar": "node scripts/calibrar.ts",
     "ajustar-rating": "node scripts/ajustar-rating.ts",
-    "tempo": "node scripts/tempo-analise.ts"
+    "tempo": "node scripts/tempo-analise.ts",
+    "fluidez": "node scripts/ensaiar-fluidez.ts"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",
