@@ -28,6 +28,7 @@
     "larguras": "node scripts/ensaiar-larguras.ts",
     "resumo": "node scripts/ensaiar-resumo.ts",
     "amostra": "node scripts/amostra.ts",
+    "amostra-aberturas": "node scripts/amostra-aberturas.ts",
     "calibrar": "node scripts/calibrar.ts",
     "ajustar-rating": "node scripts/ajustar-rating.ts",
     "tempo": "node scripts/tempo-analise.ts"
