@@ -43,13 +43,22 @@ export function juntarErro(
   return [...outros, { ...novo, seguidos: 0, volta: agora }];
 }
 
-/** Junta os erros de uma partida tua. Se já não couberem, ficam de fora: nunca tiram o lugar a um por aprender. */
+/** Já acertaste nesta posição depois desse dia? Então a partida é antiga, e o que aprendeste conta. */
+const jaPassou = ({ seguidos, volta }: ErroGuardado, jogados: number): boolean =>
+  seguidos > 0 && jogados < daquiA(1 - DIAS_SE_ACERTAS, volta);
+
+/**
+ * Junta os erros de uma partida tua, jogada no dia `jogados`. Se já não couberem, ficam de fora: nunca
+ * tiram o lugar a um por aprender. Rever outra vez uma partida antiga não faz esquecer o que já sabes.
+ */
 export function juntarSemPerder(
   erros: readonly ErroGuardado[],
   novos: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[],
+  jogados: number,
   agora: number,
 ): ErroGuardado[] {
   return novos.reduce<ErroGuardado[]>((todos, novo) => {
+    if (todos.some((e) => mesmaPosicao(e.fen, novo.fen) && jaPassou(e, jogados))) return todos;
     const cabe = todos.length < MAX_ERROS || todos.some((e) => aprendido(e) || mesmaPosicao(e.fen, novo.fen));
     return cabe ? juntarErro(todos, novo, agora) : todos;
   }, [...erros]);

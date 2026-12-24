@@ -8,7 +8,7 @@ import { COMECA_EM, EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el, revelar } from './dom.ts';
+import { barraDeBotoes, el, revelar } from './dom.ts';
 import type { Ecra } from './navegacao.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import { somDoLance, type Sons } from './sons.ts';
@@ -70,7 +70,7 @@ export function ecraPuzzles(pedido: PedidoDosPuzzles): Ecra {
     el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
     el('div', { className: 'painel' }, el('div', { className: 'faixa' }, nivel, escolherTema), pista),
-    el('div', { className: 'barra' }, el('div', { className: 'botoes' }, botaoTentar, botaoPista, botaoSeguinte)),
+    el('div', { className: 'barra' }, barraDeBotoes(botaoTentar, botaoPista, botaoSeguinte)),
   );
 
   function dizer(texto: string, tom = '', nota = ''): void {
@@ -229,7 +229,7 @@ export function ecraPuzzles(pedido: PedidoDosPuzzles): Ecra {
   }
 
   function continuarASequencia(esta: Sequencia): void {
-    esta.seguidos++;
+    esta.passar(resolucao.puzzle.rating);
     mostrarNivel();
     dizer('Certo!', 'certo', 'O próximo é um pouco mais difícil.');
     mostrarBotoes();

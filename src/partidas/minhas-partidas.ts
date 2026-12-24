@@ -2,10 +2,7 @@ import type { Armazem } from '../progresso/progresso.ts';
 import { eObjeto } from '../progresso/dados.ts';
 import { RESULTADOS, type PartidaGuardada } from './partida-guardada.ts';
 
-/**
- * As tuas últimas partidas, só neste aparelho. Ficam à parte do progresso: não vão no ficheiro
- * exportado e, se faltar espaço, são elas que saem.
- */
+/** As tuas últimas partidas, só neste aparelho. Ficam à parte do progresso e não vão no ficheiro exportado. */
 const CHAVE = 'treino-de-aberturas.partidas';
 const VERSAO = 1;
 export const MAX_PARTIDAS = 100;

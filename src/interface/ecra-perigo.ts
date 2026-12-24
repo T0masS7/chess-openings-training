@@ -33,6 +33,7 @@ export interface PedidoDoPerigo {
 
 /** "O que está em perigo?": um minuto a tocar nas peças que se podem perder. */
 export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo): Ecra {
+  const saltar: [string, () => void][] = passo ? [['Saltar', passo.seguinte]] : [];
   let tabuleiro: Tabuleiro;
   let ronda = new RondaDoPerigo();
   let marcas = new Map<string, Marca>();
@@ -90,7 +91,7 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
       if (saiu) return false;
       procurar();
       mesa.dizer('Não consegui abrir as posições.', 'desvio', 'Da primeira vez, é preciso internet.');
-      if (passo) mesa.mostrarBotoes(['Saltar', passo.seguinte]);
+      if (passo) mesa.mostrarBotoes(...saltar);
       else mesa.mostrarBotoes(['Tentar outra vez', () => void apresentar()]);
       return false;
     }
@@ -119,7 +120,7 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
       `Tens ${SEGUNDOS_DO_PERIGO} segundos. Cada engano custa ${SEGUNDOS_POR_ENGANO}. Peões e reis não contam.`,
     );
     explicar('Exemplo: a laranja está o que se pode perder.', ronda.faltam);
-    mesa.mostrarBotoes(['Começar', () => void comecar()]);
+    mesa.mostrarBotoes(['Começar', () => void comecar()], ...saltar);
   }
 
   async function comecar(): Promise<void> {
@@ -139,7 +140,8 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
 
   function perguntar(): void {
     const n = ronda.faltam.length;
-    mesa.dizer(n === 1 ? 'Falta 1 peça em perigo.' : `Há ${n} peças em perigo.`, 'normal', 'Tuas ou dele: toca nelas.');
+    const verbo = ronda.achadas.length > 0 ? 'Falta' : 'Há';
+    mesa.dizer(n === 1 ? `${verbo} 1 peça em perigo.` : `${verbo === 'Há' ? verbo : 'Faltam'} ${n} peças em perigo.`, 'normal', 'Tuas ou dele: toca nelas.');
   }
 
   function aoTocar(casa: string): void {

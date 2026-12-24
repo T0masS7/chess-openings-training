@@ -15,6 +15,7 @@ import {
   dadosVazios,
   escreverDados,
   estaCompleto,
+  gravadoComOsNiveis,
   gravadoPelaVersao6,
   lerDados,
   type Dados,
@@ -247,10 +248,10 @@ export class Progresso {
     });
   }
 
-  /** Os erros de uma partida que importaste. Os que já lá estão por aprender não saem para lhes dar lugar. */
-  guardarErros(erros: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[], agora = Date.now()): void {
+  /** Os erros de uma partida que importaste, jogada no dia `jogados`. Não tiram o lugar aos que tens por aprender. */
+  guardarErros(erros: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[], jogados: number, agora = Date.now()): void {
     this.#mudar((dados) => {
-      dados.erros = juntarSemPerder(dados.erros, erros, agora);
+      dados.erros = juntarSemPerder(dados.erros, erros, jogados, agora);
     });
   }
 
@@ -379,7 +380,7 @@ export class Progresso {
       const dados = lerDados(texto);
       if (!estaCompleto(texto)) {
         const espelhos = [CHAVE_DO_ESPELHO, ...ESPELHOS_ANTIGOS].map((chave) => this.#armazem.ler(chave));
-        juntarEspelho(dados, espelhos.find((espelho) => espelho !== null) ?? null);
+        juntarEspelho(dados, espelhos.find((espelho) => espelho !== null) ?? null, gravadoComOsNiveis(texto));
       }
       return dados;
     } catch {

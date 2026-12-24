@@ -5,7 +5,7 @@ import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el, revelar } from './dom.ts';
+import { barraDeBotoes, el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
@@ -132,7 +132,7 @@ export function mesaDeJogo({
         ...depoisDasJogadas,
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas. Botão direito: desenhar.'),
       ),
-      el('div', { className: 'barra' }, desenho.elemento, el('div', { className: 'botoes' }, ...botoes)),
+      el('div', { className: 'barra' }, desenho.elemento, barraDeBotoes(...botoes)),
     );
   }
 

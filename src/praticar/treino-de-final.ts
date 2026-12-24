@@ -65,6 +65,17 @@ export class TreinoDeFinal {
     }
   }
 
+  /** Ele pode jogar para a mesma posição aparecer pela 3.ª vez? */
+  get podeRepetir(): boolean {
+    const { jogo } = this;
+    return jogo.possiveis.some(({ uci }) => {
+      jogo.jogarUci(uci);
+      const repete = jogo.fim?.motivo === 'repeticao';
+      jogo.desfazer();
+      return repete;
+    });
+  }
+
   /** Desfaz a jogada com que deixaste fugir o final, e a resposta do motor se já a houver. */
   voltarAtras(): void {
     this.comAjuda = true;

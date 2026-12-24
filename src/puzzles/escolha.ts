@@ -20,6 +20,8 @@ export interface OndeVais {
   vistos: ReadonlySet<string>;
   /** Quão longe do nível pode estar, enquanto houver outros mais perto. */
   perto?: number;
+  /** Nenhum mais fácil do que isto, enquanto houver. */
+  minimo?: number;
   /** O tema onde mais falhas: sai mais vezes. */
   fraco?: Tema | undefined;
 }
@@ -33,14 +35,14 @@ export class EscolhaDePuzzles {
 
   /** O próximo, a abrir só as faixas perto do teu nível. Se nessas já não houver nada, vai alargando. */
   async proximo(onde: OndeVais, pedido: Tema | null = null, aleatorio: Aleatorio = Math.random): Promise<Puzzle | undefined> {
-    const { fraco } = onde;
+    const { fraco, minimo = 0 } = onde;
     // Dois seguidos do mesmo tema já davam a resposta.
     const vezDoFraco = fraco && fraco !== this.#ultimos[0] && aleatorio() < PARTE_DO_PONTO_FRACO;
     const tema = pedido ?? (vezDoFraco ? fraco : null);
     const doTema = (puzzles: Puzzle[]) => (tema ? puzzles.filter((p) => p.tema === tema) : puzzles);
     for (let raio = PERTO; raio < MAIS_LONGE; raio *= 2) {
       const porVer = doTema(await carregarPuzzles(onde.nivel - raio, onde.nivel + raio)).filter(
-        (p) => !onde.vistos.has(p.id) && longe(p, onde) <= raio,
+        (p) => !onde.vistos.has(p.id) && longe(p, onde) <= raio && p.rating >= minimo,
       );
       if (porVer.length > 0) return this.escolher(porVer, onde, aleatorio);
     }

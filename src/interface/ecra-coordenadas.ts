@@ -48,6 +48,7 @@ export function ecraCoordenadas({ progresso, sons, aoVoltar }: PedidoDasCoordena
     cor = novaCor;
     ronda = new RondaDeCoordenadas();
     tabuleiro.virar(cor);
+    tabuleiro.marcar(new Map());
     tempo.repor();
     mostrarPontos();
     pedir();

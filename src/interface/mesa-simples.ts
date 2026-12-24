@@ -1,5 +1,5 @@
 import { botaoVoltar } from './botao-voltar.ts';
-import { el } from './dom.ts';
+import { barraDeBotoes, el } from './dom.ts';
 import { botao, type Tom } from './mesa.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 
@@ -21,7 +21,7 @@ export function mesaSimples({ titulo, className = '', passo, topo = [], painel =
   const mensagem = el('p', { className: 'mensagem' });
   mensagem.setAttribute('role', 'status');
   const nome = el('h1', {}, titulo);
-  const botoes = el('div', { className: 'botoes' });
+  const botoes = barraDeBotoes();
 
   return {
     caixa,

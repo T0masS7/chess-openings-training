@@ -38,7 +38,10 @@ export class Revisao {
     this.#pedido = pedido;
     this.erros = errosDe(jogoDe(partida), partida.cor, avaliacoes, doRepertorio);
     this.piores = osPiores(this.erros).length;
-    this.atual = Math.min(partida.vistos ?? 0, this.erros.length);
+    const { vistos = 0, erros = this.erros.length } = partida;
+    // Se a app ganhou linhas novas, os erros podem já não ser os mesmos: recomeça-se, a não ser que já estivesse revista.
+    if (vistos >= erros) this.atual = this.erros.length;
+    else this.atual = erros === this.erros.length ? vistos : 0;
     this.#abrir();
   }
 
@@ -49,6 +52,7 @@ export class Revisao {
     minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0 });
     progresso.guardarErros(
       osPiores(this.erros).map(({ n, lance }) => ({ fen: jogo.vista(n - 1).fen, jogada: lance.uci })),
+      partida.quando,
     );
   }
 

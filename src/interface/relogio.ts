@@ -10,6 +10,7 @@ export function relogio(segundos: number, aoAcabar: () => void) {
   /** Quando começou a contar, ou null se está parado. */
   let desde: number | null = null;
   let batida: ReturnType<typeof setInterval> | undefined;
+  let parouPorSair = false;
   const barra = el('progress', { max: total, value: total });
   barra.setAttribute('aria-hidden', 'true');
   const numero = el('strong', {});
@@ -26,6 +27,7 @@ export function relogio(segundos: number, aoAcabar: () => void) {
   function parar(): void {
     sobra = falta();
     desde = null;
+    parouPorSair = false;
     clearInterval(batida);
     mostrar();
   }
@@ -37,16 +39,20 @@ export function relogio(segundos: number, aoAcabar: () => void) {
   }
 
   function andar(): void {
-    if (desde !== null || sobra <= 0 || document.hidden) return;
+    if (desde !== null || sobra <= 0) return;
+    if (document.hidden) {
+      // Começa quando voltares.
+      parouPorSair = true;
+      return;
+    }
     desde = performance.now();
     batida = setInterval(contar, 100);
   }
 
-  let parouPorSair = false;
   function aoEsconder(): void {
     if (document.hidden && desde !== null) {
-      parouPorSair = true;
       parar();
+      parouPorSair = true;
     } else if (!document.hidden && parouPorSair) {
       parouPorSair = false;
       andar();

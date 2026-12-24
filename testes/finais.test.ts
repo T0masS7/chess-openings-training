@@ -60,6 +60,18 @@ describe('treinar um final', () => {
     expect([treino.estado, treino.tuas]).toEqual(['vez-do-utilizador', 1]);
   });
 
+  it('sabe quando a posição ia repetir-se 3 vezes', () => {
+    const treino = new TreinoDeFinal(oFinal('dama'), '8/4k3/8/8/8/8/8/K6Q w - - 0 1');
+    const voltas = [['h1h2', 'e7d7'], ['h2h1', 'd7e7'], ['h1h2', 'e7d7'], ['h2h1', '']] as const;
+    const pode = voltas.map(([minha, dele]) => {
+      treino.jogar(minha.slice(0, 2), minha.slice(2));
+      const repete = treino.podeRepetir;
+      if (dele) treino.jogarMotor(dele);
+      return repete;
+    });
+    expect(pode).toEqual([false, false, false, true]);
+  });
+
   it('fazer dama só conta se ela não for logo comida', () => {
     const fen = '8/4P3/3K4/8/8/8/1k6/8 w - - 0 1';
     const treino = new TreinoDeFinal(oFinal('rei-e-peao'), fen);

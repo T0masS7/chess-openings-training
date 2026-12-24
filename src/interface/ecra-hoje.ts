@@ -22,11 +22,11 @@ const NOMES: Record<PassoDeHoje['tipo'], string> = {
   puzzle: 'puzzle',
 };
 
-/** "linha nova · apareceu em 3 partidas tuas". */
+/** "linha nova · 3 partidas tuas começaram assim". */
 function nomeDe(passo: PassoDeHoje): string {
   const vezes = passo.tipo === 'nova' ? (passo.vezes ?? 0) : 0;
   if (vezes === 0) return NOMES[passo.tipo];
-  return `${NOMES[passo.tipo]} · apareceu em ${vezes === 1 ? '1 partida tua' : `${vezes} partidas tuas`}`;
+  return `${NOMES[passo.tipo]} · ${vezes === 1 ? '1 partida tua começou' : `${vezes} partidas tuas começaram`} assim`;
 }
 
 /** Mostra os passos um a seguir ao outro, com os mesmos ecrãs do treino e dos erros. */

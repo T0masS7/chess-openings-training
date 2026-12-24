@@ -17,6 +17,24 @@ export function revelar(elemento: HTMLElement): void {
   elemento.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
+/** O segundo toque de um toque duplo pode cair num botão que acabou de ocupar o lugar do primeiro. */
+export const TOQUE_DUPLO_MS = 350;
+
+/** Os botões por baixo do tabuleiro. Mudam conforme o jogo, e por isso um toque duplo só conta uma vez. */
+export function barraDeBotoes(...botoes: HTMLElement[]): HTMLElement {
+  let ultimo: { botao: Element | null; quando: number } | null = null;
+  const barra = el('div', { className: 'botoes' }, ...botoes);
+  const filtrar = (toque: MouseEvent) => {
+    const agora = { botao: (toque.target as Element).closest('button'), quando: toque.timeStamp };
+    // Um clique feito com o teclado (detail 0) não cai no botão errado.
+    const deMais = toque.detail > 0 && ultimo && agora.botao !== ultimo.botao && agora.quando - ultimo.quando < TOQUE_DUPLO_MS;
+    if (deMais) toque.stopPropagation();
+    else ultimo = agora;
+  };
+  barra.addEventListener('click', filtrar, { capture: true });
+  return barra;
+}
+
 /** Só aceita ligações web, porque os PGN podem vir de fora. */
 export const ligacaoSegura = (url: string | undefined): string | null =>
   url && /^https?:\/\//i.test(url) ? url : null;

@@ -26,13 +26,14 @@ export function importarPartidas(minhas: MinhasPartidas): Promise<string | null>
 
   function importar(): string {
     const cor = (lado.value || undefined) as Cor | undefined;
-    const { partidas, porAcabar, ignoradas } = ler(texto.ler(), nome.value, cor);
+    const { partidas, porAcabar, ignoradas, deOutros } = ler(texto.ler(), nome.value, cor);
     const fora = [
       porAcabar > 0 && `${quantasPartidas(porAcabar)} por acabar`,
+      deOutros > 0 && `${quantasPartidas(deOutros)} sem o teu nome`,
       ignoradas > 0 && `${quantasPartidas(ignoradas)} que a app não consegue rever`,
     ].filter(Boolean);
-    const deFora = fora.length > 0 ? ` Ficou de fora: ${fora.join(' e ')}.` : '';
-    if (partidas.length === 0) throw new Error(`Não encontrei partidas acabadas neste PGN.${deFora}`);
+    const deFora = fora.length > 0 ? ` Ficou de fora: ${fora.join(', ')}.` : '';
+    if (partidas.length === 0) throw new Error(`Não encontrei partidas acabadas neste texto.${deFora}`);
     return guardarPartidas(minhas, partidas) + deFora;
   }
 

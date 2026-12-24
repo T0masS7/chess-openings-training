@@ -246,6 +246,17 @@ describe('o nível e o progresso guardado', () => {
     expect([depois.nivelDasLinhas, depois.manterTreinadas, depois.sabeAte(l.id)]).toEqual([700, true, 7]);
   });
 
+  it('se a 6.1 aprendeu mais jogadas de uma linha noutro separador, a 6.2 não as esquece', () => {
+    const { textos, p, abrir } = aparelho();
+    const id = 'T/e2e4 e7e5 g1f3 b8c6';
+    p.aprender(id, Date.now(), 2);
+    // A 6.1 não conhece os recordes, mas sabe até onde vai cada linha. Sem `ate`, sabes a linha toda.
+    const dados = JSON.parse(textos.get(CHAVE)!);
+    delete dados.linhas[id].ate;
+    textos.set(CHAVE, JSON.stringify({ ...dados, gravadoPela: 6.1 }));
+    expect(abrir().sabeAte(id)).toBe(4);
+  });
+
   it('exportar e importar traz o nível e até onde sabes cada linha; estragados, ficam por escolher', () => {
     const { p } = aparelho();
     p.escolherNivel(1000, false);

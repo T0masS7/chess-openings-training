@@ -155,6 +155,7 @@ export function ecraFinal({ final, progresso, sons, aoVoltar }: PedidoDoFinal): 
     if (fim?.motivo === 'afogado') return 'O rei ficou afogado: não está em xeque, mas não tem jogadas. É empate.';
     if (fim?.motivo === 'cinquenta-lances') return 'Passaram 50 jogadas: é empate.';
     if (fim?.motivo === 'repeticao') return 'A posição repetiu-se 3 vezes: é empate.';
+    if (treino.podeRepetir) return 'A posição ia repetir-se 3 vezes, e isso é empate.';
     return objetivo === 'mate' ? 'Vais perder uma peça ou ele escapa.' : 'Vê outra vez como se faz, aqui em baixo.';
   }
 

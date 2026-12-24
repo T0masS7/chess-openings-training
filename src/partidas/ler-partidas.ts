@@ -19,6 +19,8 @@ export interface PartidasLidas {
   porAcabar: number;
   /** Outras variantes, partidas curtas demais ou estragadas. */
   ignoradas: number;
+  /** Entre outras pessoas: não têm o teu nome. */
+  deOutros: number;
 }
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -29,19 +31,23 @@ export class FaltaSaberQuemEs extends Error {}
 /** Lê partidas já acabadas de um PGN do Chess.com, do Lichess ou de outro sítio. */
 export function lerPartidas(pgn: string, quem: QuemEs): PartidasLidas {
   if (pgn.length > MAX_PGN) throw new Error('O PGN é grande demais (o máximo é 1 MB).');
-  const lidas: PartidasLidas = { partidas: [], porAcabar: 0, ignoradas: 0 };
+  const lidas: PartidasLidas = { partidas: [], porAcabar: 0, ignoradas: 0, deOutros: 0 };
   for (const partida of parsePgn(pgn)) {
     const lances = [...partida.moves.mainline()].map(({ san }) => san);
-    if (lances.length === 0 && partida.headers.size === 0) continue;
+    if (lances.length === 0) continue;
     const resultado = partida.headers.get('Result') ?? '*';
     if (!(resultado in GANHOU)) {
       lidas.porAcabar++;
       continue;
     }
-    const lida = eNormal(partida) && lances.length >= MINIMO_DE_JOGADAS ? lerUma(partida, lances, quem) : null;
+    const serve = eNormal(partida) && lances.length >= MINIMO_DE_JOGADAS;
+    const minha = deQueLado(partida, quem);
+    const lida = serve && minha ? lerUma(partida, lances, minha) : null;
     if (lida) lidas.partidas.push(lida);
+    else if (serve && !minha) lidas.deOutros++;
     else lidas.ignoradas++;
   }
+  if (lidas.partidas.length === 0 && lidas.deOutros > 0) throw new FaltaSaberQuemEs('Este PGN não diz de que lado jogaste.');
   return lidas;
 }
 
@@ -53,12 +59,13 @@ type Pgn = Game<PgnNodeData>;
 const eNormal = ({ headers }: Pgn): boolean =>
   !headers.has('FEN') && ['standard', 'chess', ''].includes((headers.get('Variant') ?? '').toLowerCase());
 
-function lerUma({ headers }: Pgn, sans: readonly string[], { nome, cor }: QuemEs): PartidaGuardada | null {
+function deQueLado({ headers }: Pgn, { nome, cor }: QuemEs): Cor | undefined {
   const eu = nome?.trim().toLowerCase();
   const deQuem = (etiqueta: string) => headers.get(etiqueta)?.trim().toLowerCase();
-  const minha = eu && deQuem('White') === eu ? 'brancas' : eu && deQuem('Black') === eu ? 'pretas' : cor;
-  if (!minha) throw new FaltaSaberQuemEs('Este PGN não diz de que lado jogaste.');
+  return eu && deQuem('White') === eu ? 'brancas' : eu && deQuem('Black') === eu ? 'pretas' : cor;
+}
 
+function lerUma({ headers }: Pgn, sans: readonly string[], minha: Cor): PartidaGuardada | null {
   const jogo = new Jogo();
   const ucis: string[] = [];
   for (const san of sans) {

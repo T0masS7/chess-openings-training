@@ -45,7 +45,11 @@ export function posicaoDoPuzzle({ fen, lances, cor }: Puzzle): PosicaoComPerigo 
   jogo.jogarUci(lances[0]!);
   const pecas = vigiar(jogo.fen) ?? [];
   const quantas = pecas.filter((p) => p.emPerigo).length;
-  return pecas.length >= MIN_PECAS && quantas >= 1 && quantas <= MAX_EM_PERIGO ? { fen: jogo.fen, cor, pecas } : null;
+  if (pecas.length < MIN_PECAS || quantas < 1 || quantas > MAX_EM_PERIGO) return null;
+  // Há exceções que só confundiam: comer e levar mate, ou uma peça "bem defendida" que a solução do puzzle come.
+  const comida = pecas.find((p) => p.casa === lances[1]!.slice(2, 4));
+  if (pecas.some((p) => p.armadilha) || (comida && !comida.emPerigo)) return null;
+  return { fen: jogo.fen, cor, pecas };
 }
 
 export interface Toque {

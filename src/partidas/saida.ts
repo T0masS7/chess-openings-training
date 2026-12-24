@@ -1,3 +1,4 @@
+import { NIVEIS, type Nivel } from '../niveis/niveis.ts';
 import type { Cor, Jogo, Lance } from '../regras/jogo.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import { posicoes, type JogadaDaLinha, type Linha } from '../repertorio/tipos.ts';
@@ -46,4 +47,23 @@ export function saidaDoRepertorio(
     };
   }
   return melhor;
+}
+
+/** Onde é que a app ensina a resposta dele: primeiro na mesma abertura, depois nas outras, pelo nível mais baixo. */
+export function ondeHaResposta(
+  todas: ReadonlyMap<string, Repertorio>,
+  cor: Cor,
+  chave: string,
+  uci: string,
+  mesma: string,
+): { abertura: string; nivel: Nivel } | null {
+  const lugares = [...todas].flatMap(([abertura, { linhas }]) => {
+    const niveis = linhas
+      .filter((l) => l.cor === cor && l.jogadas.some((j) => j.chave === chave && j.uci === uci))
+      .map((l) => l.nivel ?? NIVEIS[0]);
+    return niveis.length > 0 ? [{ abertura, nivel: Math.min(...niveis) as Nivel }] : [];
+  });
+  return (
+    lugares.find((l) => l.abertura === mesma) ?? lugares.sort((a, b) => a.nivel - b.nivel)[0] ?? null
+  );
 }

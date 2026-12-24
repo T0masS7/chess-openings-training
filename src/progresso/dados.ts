@@ -114,6 +114,8 @@ const gravadoPela = (texto: string): number => Number(/"gravadoPela": ?([\d.]+)/
 
 /** Quem gravou este texto conhecia as datas das linhas? */
 export const gravadoPelaVersao6 = (texto: string): boolean => gravadoPela(texto) >= 6;
+/** Quem gravou este texto sabia até que jogada aprendeste cada linha? Começou na 6.1, com os níveis. */
+export const gravadoComOsNiveis = (texto: string): boolean => gravadoPela(texto) >= 6.1;
 /** Quem gravou este texto conhecia tudo, ou deitou fora alguma coisa? */
 export const estaCompleto = (texto: string): boolean => gravadoPela(texto) >= ESTA_VERSAO;
 

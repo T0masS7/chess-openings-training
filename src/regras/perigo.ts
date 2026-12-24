@@ -14,22 +14,36 @@ export interface PecaVigiada {
   atacantes: Pick<LancePossivel, 'peca' | 'de'>[];
   /** Quem come de volta a seguir, a começar pelo que vale menos. */
   defesas: Pick<LancePossivel, 'peca' | 'de'>[];
+  /** Parece de graça, mas quem a comer, seja como for, leva mate a seguir. */
+  armadilha: boolean;
 }
 
 /** As capturas nesta casa, a começar pela peça que vale menos. Na promoção só conta a dama. */
-const capturasEm = (jogo: Jogo, casa: string): LancePossivel[] =>
-  jogo.possiveis
+const capturasEm = (possiveis: readonly LancePossivel[], casa: string): LancePossivel[] =>
+  possiveis
     .filter((l) => l.para === casa && l.captura && (l.promocao ?? 'q') === 'q')
     .sort((a, b) => VALOR[a.peca] - VALOR[b.peca]);
 
 /** Quanto se ganha ao comer nesta casa, com os dois lados a comer enquanto lhes convém. */
-function ganhoEm(jogo: Jogo, casa: string): number {
-  const [captura] = capturasEm(jogo, casa);
+function ganhoEm(jogo: Jogo, casa: string, capturas = capturasEm(jogo.possiveis, casa)): number {
+  const [captura] = capturas;
   if (!captura) return 0;
   jogo.jogarUci(captura.uci);
   const resposta = Math.max(0, ganhoEm(jogo, casa));
   jogo.desfazer();
-  return VALOR[captura.captura!] - resposta;
+  // Um peão que chega ao fim a comer passa a dama.
+  const promocao = captura.promocao ? VALOR.q - VALOR.p : 0;
+  return VALOR[captura.captura!] + promocao - resposta;
+}
+
+/** Quanto ganha, em peões, quem está a jogar se comer nesta casa. */
+export const ganhoAoComer = (fen: string, casa: string): number => ganhoEm(new Jogo(fen), casa);
+
+function levaMateSeComer(jogo: Jogo, { uci }: LancePossivel): boolean {
+  jogo.jogarUci(uci);
+  const mate = jogo.possiveis.some(({ san }) => san.endsWith('#'));
+  jogo.desfazer();
+  return mate;
 }
 
 /** A mesma posição, mas a jogar o outro lado. */
@@ -44,23 +58,36 @@ export function vigiar(fen: string): PecaVigiada[] | null {
   if (jogo.emXeque) return null;
   const contrario = new Jogo(trocarAVez(fen));
   if (contrario.emXeque) return null;
+  // Uma vez só para cada lado: é a conta mais pesada.
+  const [doJogo, doContrario] = [jogo.possiveis, contrario.possiveis];
   return pecasDe(fen)
     .filter(({ peca }) => peca !== 'p' && peca !== 'k')
-    .map(({ casa, peca, cor }) => {
-      const adversario = jogo.vez === cor ? contrario : jogo;
-      const atacantes = capturasEm(adversario, casa);
-      let defesas: LancePossivel[] = [];
-      if (atacantes[0]) {
-        adversario.jogarUci(atacantes[0].uci);
-        defesas = capturasEm(adversario, casa);
-        adversario.desfazer();
-      }
-      return { casa, peca, cor, emPerigo: ganhoEm(adversario, casa) > 0, atacantes, defesas };
-    });
+    .map((p) => (jogo.vez === p.cor ? ver(p, contrario, doContrario) : ver(p, jogo, doJogo)));
 }
 
+/** O mesmo, só para a peça desta casa, com o adversário dela a jogar. Aqui pode haver um xeque. */
+export function vigiarCasa(fen: string, casa: string): PecaVigiada | undefined {
+  const peca = pecasDe(fen).find((p) => p.casa === casa);
+  const jogo = new Jogo(fen);
+  return peca && ver(peca, jogo, jogo.possiveis);
+}
+
+function ver(peca: NoTabuleiro, adversario: Jogo, possiveis: readonly LancePossivel[]): PecaVigiada {
+  const { casa } = peca;
+  const atacantes = capturasEm(possiveis, casa);
+  if (!atacantes[0]) return { ...peca, emPerigo: false, atacantes, defesas: [], armadilha: false };
+  adversario.jogarUci(atacantes[0].uci);
+  const defesas = capturasEm(adversario.possiveis, casa);
+  adversario.desfazer();
+  const emPerigo = ganhoEm(adversario, casa, atacantes) > 0;
+  const armadilha = emPerigo && atacantes.every((a) => levaMateSeComer(adversario, a));
+  return { ...peca, emPerigo, atacantes, defesas, armadilha };
+}
+
+type NoTabuleiro = Pick<PecaVigiada, 'casa' | 'peca' | 'cor'>;
+
 /** As peças escritas num FEN, com a casa de cada uma. */
-function pecasDe(fen: string): { casa: string; peca: Peca; cor: Cor }[] {
+function pecasDe(fen: string): NoTabuleiro[] {
   return fen
     .split(' ')[0]!
     .split('/')

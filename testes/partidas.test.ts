@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Motor } from '../src/motor/motor.ts';
 import { analisarPartida, errosDe, jogoDe, osPiores, reporAnalise } from '../src/partidas/analisar.ts';
-import { buscarPartidas } from '../src/partidas/chess-com.ts';
+import { buscarPartidas, lerJogos } from '../src/partidas/chess-com.ts';
 import { FaltaSaberQuemEs, lerPartidas } from '../src/partidas/ler-partidas.ts';
 import { MAX_PARTIDAS, MinhasPartidas } from '../src/partidas/minhas-partidas.ts';
 import { encontros, oQueTeJogam } from '../src/partidas/o-que-te-jogam.ts';
 import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
 import { Revisao } from '../src/partidas/revisao.ts';
-import { saidaDoRepertorio } from '../src/partidas/saida.ts';
-import { juntarSemPerder, MAX_ERROS, type ErroGuardado } from '../src/progresso/erros.ts';
+import { ondeHaResposta, saidaDoRepertorio } from '../src/partidas/saida.ts';
+import { juntarSemPerder, MAX_ERROS, responderAoErro, type ErroGuardado } from '../src/progresso/erros.ts';
 import { Progresso, type Armazem } from '../src/progresso/progresso.ts';
 import { organizar, repertoriosPorAbertura } from '../src/repertorio/catalogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
@@ -55,6 +55,12 @@ describe('ler partidas de um PGN', () => {
     expect(lerPartidas(texto, { nome: EU })).toMatchObject({ partidas: [{ resultado: 'empatei' }], porAcabar: 1, ignoradas: 3 });
   });
 
+  it('uma partida de outras pessoas não estraga as tuas, e um texto qualquer não tem partidas', () => {
+    const deOutros = pgn(ARMADILHA, '0-1', { White: 'Alguem' });
+    expect(lerPartidas(deOutros + pgn(ARMADILHA, '0-1'), { nome: EU })).toMatchObject({ partidas: [{ cor: 'brancas' }], deOutros: 1, ignoradas: 0 });
+    expect(lerPartidas('isto não é um PGN', { nome: EU })).toMatchObject({ partidas: [], porAcabar: 0, ignoradas: 0 });
+  });
+
   it('se o nome não estiver no PGN, pede o lado', () => {
     expect(() => lerPartidas(pgn(ARMADILHA, '0-1'), { nome: 'ninguem' })).toThrow(FaltaSaberQuemEs);
     expect(lerPartidas(pgn(ARMADILHA, '0-1'), { nome: 'ninguem', cor: 'pretas' }).partidas).toMatchObject([{ cor: 'pretas' }]);
@@ -88,6 +94,14 @@ describe('buscar ao Chess.com', () => {
     expect(pedidos.every((u) => u.startsWith('https://api.chess.com/pub/player/jogadorinventado/'))).toBe(true);
   });
 
+  it('num mês com muitas partidas, só lê as mais novas que a app guarda', () => {
+    const jogos = Array.from({ length: MAX_PARTIDAS + 30 }, (_, i) =>
+      jogo({ end_time: i, pgn: pgn(ARMADILHA, '0-1', { WhiteElo: String(400 + i) }) }),
+    );
+    const elos = lerJogos(jogos, EU).map((p) => p.meuElo!);
+    expect([elos.length, Math.max(...elos), Math.min(...elos)]).toEqual([MAX_PARTIDAS, 400 + MAX_PARTIDAS + 29, 430]);
+  });
+
   it('explica o que correu mal numa frase simples', async () => {
     const responde = (status: number) => () => Promise.resolve(new Response('<html>', { status }));
     await expect(buscarPartidas('nome/estranho')).rejects.toThrow('não parece um nome');
@@ -117,7 +131,7 @@ describe('as minhas partidas', () => {
     const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
     minhas.chamar(EU);
     minhas.juntar([armadilha]);
-    progresso.guardarErros([{ fen: 'k7/8/8/8/8/8/8/K7 w - - 0 1', jogada: 'a1b1' }]);
+    progresso.guardarErros([{ fen: 'k7/8/8/8/8/8/8/K7 w - - 0 1', jogada: 'a1b1' }], 0);
     expect(progresso.exportar()).not.toMatch(/inventado|e2e4/i);
     minhas.esquecer();
     expect([...textos.values()].join()).not.toMatch(/inventado|e2e4/i);
@@ -237,6 +251,14 @@ describe('rever uma partida', () => {
     expect(progresso.errosGuardados.aprendidos).toBe(0);
   });
 
+  it('se os erros mudaram desde a última vez, recomeça; se já estava revista, continua revista', async () => {
+    const { jogo, analise, minhas, progresso } = await analisada();
+    const avaliacoes = reporAnalise(jogo, analise);
+    const em = (vistos: number, erros: number) =>
+      new Revisao({ partida: { ...armadilha, vistos, erros }, avaliacoes, doRepertorio: semTeoria, minhas, progresso }).atual;
+    expect([em(1, 2), em(1, 3), em(3, 3)]).toEqual([1, 0, 2]);
+  });
+
   it('com a posição avaliada, aceita qualquer jogada boa', async () => {
     const { analise, jogo, minhas, progresso } = await analisada();
     const avaliacoes = reporAnalise(jogo, analise);
@@ -261,17 +283,26 @@ describe('juntar erros sem perder os que já lá estão', () => {
   const erro = (i: number, seguidos = 0): ErroGuardado => ({ fen: `fen${i} w - -`, jogada: 'e2e4', seguidos, volta: 0 });
   const cheio = (seguidos: number) => Array.from({ length: MAX_ERROS }, (_, i) => erro(i, i === 5 ? seguidos : 0));
 
+  it('rever outra vez uma partida antiga não faz esquecer o que já aprendeste; errar de novo, sim', () => {
+    const agora = Date.now();
+    const sabido = responderAoErro(responderAoErro(erro(1), true, agora), true, agora);
+    const ontem = agora - 86_400_000;
+    expect(juntarSemPerder([sabido], [erro(1)], ontem, agora)).toEqual([sabido]);
+    const amanha = agora + 86_400_000;
+    expect(juntarSemPerder([sabido], [erro(1)], amanha, amanha)).toMatchObject([{ seguidos: 0 }]);
+  });
+
   it('com a lista cheia, só entram no lugar dos que já aprendeste', () => {
-    expect(juntarSemPerder(cheio(0), [erro(999)], 1)).toEqual(cheio(0));
-    const depois = juntarSemPerder(cheio(2), [erro(998), erro(999)], 1).map((e) => e.fen);
+    expect(juntarSemPerder(cheio(0), [erro(999)], 1, 1)).toEqual(cheio(0));
+    const depois = juntarSemPerder(cheio(2), [erro(998), erro(999)], 1, 1).map((e) => e.fen);
     expect(depois).toHaveLength(MAX_ERROS);
     expect([depois.includes('fen5 w - -'), depois.includes('fen998 w - -'), depois.includes('fen999 w - -')]).toEqual([false, true, false]);
   });
 });
 
-const aberturas = ['caro-kann.pgn', 'london.pgn', 'slav.pgn'].flatMap((f) =>
-  organizar(lerAbertura(readFileSync(new URL(`../aberturas/${f}`, import.meta.url), 'utf8'), f)),
-);
+const abrir = (f: string) =>
+  organizar(lerAbertura(readFileSync(new URL(`../aberturas/${f}`, import.meta.url), 'utf8'), f));
+const aberturas = ['caro-kann.pgn', 'london.pgn', 'slav.pgn'].flatMap(abrir);
 const repertorios = repertoriosPorAbertura(aberturas);
 const [caro, london] = aberturas.map((a) => a.linhas);
 const deLances = (cor: PartidaGuardada['cor'], ...sans: string[]): PartidaGuardada => {
@@ -294,6 +325,17 @@ describe('onde saíste do repertório', () => {
     const toda = linha.jogadas.map((j) => j.san);
     expect(sair(deLances('pretas', ...toda))).toMatchObject({ n: toda.length, quem: null });
     expect(sair(deLances('pretas', 'd4', 'c6', 'e4', 'd5', 'e5', 'Bf5'))).toMatchObject({ quem: null });
+  });
+
+  it('diz onde se treina a resposta dele: na mesma abertura ou noutro grupo', () => {
+    const [italiana, outras] = ['italian.pgn', 'e4-2cf3.pgn'].map(abrir);
+    const todas = repertoriosPorAbertura([...italiana!, ...outras!]);
+    const [mesma, grupo] = [italiana![0]!.nome, outras![0]!.nome];
+    const { chave } = jogoDe({ lances: 'e2e4 e7e5 g1f3' });
+    expect(ondeHaResposta(todas, 'brancas', chave, 'b8c6', mesma)).toEqual({ abertura: mesma, nivel: 400 });
+    expect(ondeHaResposta(todas, 'brancas', chave, 'd7d6', mesma)).toEqual({ abertura: grupo, nivel: 400 });
+    expect(ondeHaResposta(todas, 'brancas', chave, 'a7a6', mesma)).toBeNull();
+    expect(ondeHaResposta(todas, 'pretas', chave, 'b8c6', mesma)).toBeNull();
   });
 
   it('se nenhuma abertura apareceu, não inventa', () => {

@@ -2,7 +2,8 @@ import { analisarPartida, jogoDe, reporAnalise } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { Revisao } from '../partidas/revisao.ts';
-import { saidaDoRepertorio, type Saida } from '../partidas/saida.ts';
+import { ondeHaResposta, saidaDoRepertorio, type Saida } from '../partidas/saida.ts';
+import { NIVEL_DE_ORIGEM } from '../niveis/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -103,7 +104,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   const barra = el('progress', { max: 1, value: 0 });
   barra.setAttribute('aria-label', 'Análise da partida');
-  const analise = el('div', { className: 'passo', hidden: true }, el('small', {}, 'A procurar os teus erros. Demora até 1 minuto.'), barra);
+  const analise = el('div', { className: 'passo', hidden: true }, el('small', {}, 'A procurar os teus erros. Demora até 1 minuto: não saias desta página.'), barra);
 
   const elemento = mesa.montar({ topo: [analise], botoes });
 
@@ -146,11 +147,22 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     if (quem === 'adversario') {
       return {
         texto: `Seguiste a tua linha até ele jogar ${jogada}.`,
-        nota: `Em "${abertura}", ${doRepertorio(inteira.chaves[n]!, lance!.uci) ? 'essa resposta chega num nível acima do teu' : 'a app não tem linhas para essa resposta'}. Daqui para a frente foi contigo.`,
+        nota: `Em "${abertura}", ${sobreAResposta(saiu)}.`,
         tom: 'certo',
       };
     }
+    // Sem jogada a seguir, mas com a linha por acabar: foi a partida que acabou primeiro.
+    if (esperadas.length > 0) return { texto: 'Seguiste a tua linha até a partida acabar.', nota: `Em "${abertura}".`, tom: 'certo' };
     return { texto: 'Seguiste a tua linha até ao fim!', nota: `Em "${abertura}". Daqui para a frente foi contigo.`, tom: 'certo' };
+  }
+
+  /** O que fazer para treinar a resposta dele. */
+  function sobreAResposta({ abertura, n, lance }: Saida): string {
+    const onde = ondeHaResposta(todas, cor, inteira.chaves[n]!, lance!.uci, abertura);
+    if (!onde) return 'a app não tem linhas para essa resposta. Daqui para a frente foi contigo';
+    if (ligadas.has(onde.abertura)) return `essa resposta só se treina a partir do nível ${onde.nivel}`;
+    const aPartirDe = onde.nivel > (progresso.nivelDasLinhas ?? NIVEL_DE_ORIGEM) ? ` a partir do nível ${onde.nivel}` : '';
+    return `essa resposta treina-se noutro grupo${aPartirDe}: "${onde.abertura}". Podes ligá-lo em Aberturas`;
   }
 
   /** O motor vê a partida toda enquanto lês onde saíste. */
@@ -215,6 +227,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       'normal',
       `Erro ${atual + 1} de ${erros.length}. Vale qualquer jogada boa.`,
     );
+    // Uma pista que estava a ser calculada fica sem efeito quando jogas.
+    botaoPista.disabled = false;
     mostrarBotoes(botaoPista, mesa.botaoDesenhar);
   }
 
@@ -233,10 +247,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     } catch {
       if (sinal.aborted) return;
       motorDoBot.reiniciar();
-      revisao!.repetir();
-      mostrar();
-      mesa.dizer('Não consegui avaliar a jogada. Tenta outra vez.', 'desvio');
-      return mostrarBotoes(botaoPista, mesa.botaoDesenhar);
+      repetir();
+      return mesa.dizer('Não consegui avaliar a jogada. Tenta outra vez.', 'desvio');
     }
     aProcurar = false;
     mostrar();

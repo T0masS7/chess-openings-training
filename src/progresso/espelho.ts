@@ -28,8 +28,11 @@ export function escreverEspelho(dados: Dados): string {
   });
 }
 
-/** Põe de volta o que uma versão antiga deitou fora. Um espelho estragado não faz nada. */
-export function juntarEspelho(dados: Dados, texto: string | null): void {
+/**
+ * Põe de volta o que uma versão antiga deitou fora. Um espelho estragado não faz nada. `comNiveis`: quem
+ * gravou os dados já sabia até que jogada vai cada linha, e por isso o que lá está é que conta.
+ */
+export function juntarEspelho(dados: Dados, texto: string | null, comNiveis = false): void {
   let bruto: Record<string, unknown>;
   try {
     bruto = JSON.parse(texto || '{}') as Record<string, unknown>;
@@ -42,7 +45,7 @@ export function juntarEspelho(dados: Dados, texto: string | null): void {
     if (!registo || !Array.isArray(marcacao)) continue;
     const [degrau, volta, ate] = marcacao as unknown[];
     // O que lá estiver é mais recente do que a cópia.
-    dados.linhas.set(id, { ...lerMarcacao(degrau, volta), ...lerAte(ate), ...registo });
+    dados.linhas.set(id, { ...lerMarcacao(degrau, volta), ...(comNiveis ? {} : lerAte(ate)), ...registo });
   }
   if (!dados.nivelDasLinhas) Object.assign(dados, lerNivelDasLinhas(bruto));
   if (dados.diario.size === 0) dados.diario = lerDiario(bruto['dias']);

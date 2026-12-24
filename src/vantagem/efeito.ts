@@ -29,7 +29,8 @@ export function efeitoDe(antes: number, depois: number): Efeito {
   return efeito;
 }
 
-const levaMate = (pontos: number): boolean => pontos < 0 && jogadasParaMate(pontos) !== null;
+/** O adversário tem um xeque-mate forçado? Com os pontos do teu lado. */
+export const levaMate = (pontos: number): boolean => pontos < 0 && jogadasParaMate(pontos) !== null;
 
 export const eBoa = (efeito: Efeito): boolean => efeito === 'otima' || efeito === 'boa';
 

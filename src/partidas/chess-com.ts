@@ -1,4 +1,5 @@
 import { lerPartidas } from './ler-partidas.ts';
+import { MAX_PARTIDAS } from './minhas-partidas.ts';
 import type { PartidaGuardada } from './partida-guardada.ts';
 
 /**
@@ -59,13 +60,18 @@ export async function buscarPartidas(
   return partidas.sort((a, b) => b.quando - a.quando);
 }
 
-/** Um jogo estragado fica de fora, sem levar os outros. */
+type JogoDaApi = { pgn: string; rules: unknown; end_time: number };
+
+const serve = (jogo: Partial<JogoDaApi> | null): jogo is JogoDaApi =>
+  typeof jogo?.pgn === 'string' && jogo.rules === 'chess' && Number.isFinite(jogo.end_time);
+
+/** Só as mais novas que a app guarda: ler as outras fazia-te esperar para nada. Uma estragada fica de fora. */
 export function lerJogos(jogos: unknown, nome: string): PartidaGuardada[] {
   if (!Array.isArray(jogos)) return [];
-  return jogos.flatMap((jogo: { pgn?: unknown; rules?: unknown; end_time?: unknown } | null) => {
-    if (typeof jogo?.pgn !== 'string' || jogo.rules !== 'chess' || !Number.isFinite(jogo.end_time)) return [];
+  const novos = jogos.filter(serve).sort((a, b) => b.end_time - a.end_time).slice(0, MAX_PARTIDAS);
+  return novos.flatMap(({ pgn }) => {
     try {
-      return lerPartidas(jogo.pgn, { nome }).partidas;
+      return lerPartidas(pgn, { nome }).partidas;
     } catch {
       return [];
     }

@@ -97,7 +97,7 @@ export function ecraPartidas({ minhas, ligadas, aviso, aoMudar, aoAbrir, aoVolta
   }
 
   const campoDoNome = el('label', {}, 'O teu nome no Chess.com', nome);
-  const nota = el('p', { className: 'nota' }, 'O nome fica só neste aparelho. Não é preciso palavra-passe.');
+  const nota = el('p', { className: 'nota' }, 'O nome só serve para pedir as partidas ao Chess.com, e fica guardado só neste aparelho. Não é preciso palavra-passe.');
   const botaoColar = el(
     'button',
     { type: 'button', className: 'discreto', onclick: () => void colar() },

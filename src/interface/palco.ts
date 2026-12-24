@@ -1,8 +1,5 @@
-import { el } from './dom.ts';
+import { el, TOQUE_DUPLO_MS } from './dom.ts';
 import type { Ecra } from './navegacao.ts';
-
-/** O segundo toque de um toque duplo ia cair num botão do ecrã que acabou de entrar. */
-const TOQUE_DUPLO_MS = 350;
 
 /** Um lugar onde os ecrãs se seguem uns aos outros, sem mexer no histórico do navegador. */
 export function palco() {
@@ -24,6 +21,7 @@ export function palco() {
       ecra = criar();
       elemento.replaceChildren(ecra.elemento);
       window.scrollTo(0, 0);
+      // O segundo toque de um toque duplo ia cair num botão do ecrã que acabou de entrar.
       elemento.style.pointerEvents = 'none';
       setTimeout(() => (elemento.style.pointerEvents = ''), TOQUE_DUPLO_MS);
       ecra.iniciar?.();

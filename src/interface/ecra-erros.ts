@@ -11,7 +11,7 @@ import type { Pista } from '../treino/treino.ts';
 import { eBoa } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el, revelar } from './dom.ts';
+import { barraDeBotoes, el, revelar } from './dom.ts';
 import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
@@ -65,7 +65,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
     el('div', { className: 'painel' }, el('div', { className: 'faixa' }, efeito), pista),
-    el('div', { className: 'barra' }, el('div', { className: 'botoes' }, botaoTentar, botaoPista, botaoSeguinte)),
+    el('div', { className: 'barra' }, barraDeBotoes(botaoTentar, botaoPista, botaoSeguinte)),
   );
 
   function novaTarefa(): AbortSignal {

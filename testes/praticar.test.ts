@@ -45,6 +45,21 @@ describe('o que está em perigo', () => {
     expect(emPerigo('4k3/1B2r3/8/8/8/8/8/4RK2 b - - 0 1')).not.toContain('b7');
   });
 
+  it('um peão que chega ao fim a comer vale uma dama', () => {
+    expect(emPerigo('2r3k1/pp3ppp/8/8/8/N6P/PP1p2P1/2rR1RK1 b - - 0 1')).not.toContain('c1');
+  });
+
+  it('as posições não têm armadilhas: comer e levar mate, ou uma peça "bem defendida" que a solução come', async () => {
+    expect(uma('4r1k1/2pb1ppp/pp1p4/3P2q1/P1PN4/2P1Q3/5PPP/4R1K1 w - - 0 1', 'g5')).toMatchObject({ emPerigo: true, armadilha: true });
+    for (const puzzle of (await carregarPuzzles(400, 599)).slice(0, 80)) {
+      const posicao = posicaoDoPuzzle(puzzle);
+      if (!posicao) continue;
+      expect(posicao.pecas.some((p) => p.armadilha), puzzle.id).toBe(false);
+      const comida = posicao.pecas.find((p) => p.casa === puzzle.lances[1]!.slice(2, 4));
+      expect(comida?.emPerigo ?? true, puzzle.id).toBe(true);
+    }
+  });
+
   it('em xeque não se vê', () => {
     expect(vigiar('4k3/8/8/8/8/8/8/4RK2 b - - 0 1')).toBeNull();
   });
@@ -108,8 +123,9 @@ describe('sequência', () => {
       expect(Math.abs(puzzle.rating - sequencia.onde.nivel)).toBeLessThanOrEqual(50);
       ratings.push(puzzle.rating);
       progresso.responderAoPuzzle({ ...puzzle, semNivel: true }, true);
-      sequencia.seguidos++;
+      sequencia.passar(puzzle.rating);
     }
+    expect(ratings).toEqual(ratings.toSorted((a, b) => a - b));
     expect(ratings.at(-1)!).toBeGreaterThan(ratings[0]! + 500);
     expect(progresso.puzzles.nivel).toBe(nivel);
     expect(progresso.puzzles.feitos).toBe(30);
