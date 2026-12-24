@@ -1,6 +1,7 @@
 import type { Motor } from '../motor/motor.ts';
 import type { Avaliacao } from '../motor/uci.ts';
-import type { Jogo, LancePossivel, Peca } from '../regras/jogo.ts';
+import type { Jogo, LancePossivel } from '../regras/jogo.ts';
+import { VALOR } from '../regras/perigo.ts';
 import type { Aleatorio } from './bot-repertorio.ts';
 import type { Descuido, Nivel } from './niveis.ts';
 
@@ -14,7 +15,6 @@ import type { Descuido, Nivel } from './niveis.ts';
  * está atacada ou que havia uma ameaça.
  */
 
-const VALOR: Record<Peca, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 const CENTRO = new Set(['d4', 'e4', 'd5', 'e5']);
 const ALEM_DISTO_E_IGUAL = 1500;
 

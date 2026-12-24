@@ -23,6 +23,9 @@ export interface Pagina {
     | 'praticar'
     | 'erros'
     | 'puzzles'
+    | 'perigo'
+    | 'sequencia'
+    | 'coordenadas'
     | 'progresso'
     | 'nivel'
     | 'definicoes';

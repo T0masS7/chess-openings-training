@@ -9,11 +9,17 @@ const MAIS_LONGE = 4000;
 const MAIS_PERTO = 12;
 /** Um tema só volta a sair depois destes: abaixo de 500, sem isto, eram quase todos mates. */
 const TEMAS_SEM_REPETIR = 3;
+/** Quantos dos puzzles misturados são do teu ponto fraco. */
+const PARTE_DO_PONTO_FRACO = 1 / 3;
 
 export interface OndeVais {
   nivel: number;
   /** Os que já fizeste, pelo código. */
   vistos: ReadonlySet<string>;
+  /** Quão longe do nível pode estar, enquanto houver outros mais perto. */
+  perto?: number;
+  /** O tema onde mais falhas: sai mais vezes. */
+  fraco?: Tema | undefined;
 }
 
 /** Escolhe puzzles novos perto do teu nível, a variar o tema. */
@@ -23,7 +29,11 @@ export class EscolhaDePuzzles {
   #ultimos: Tema[] = [];
 
   /** O próximo, a abrir só as faixas perto do teu nível. Se nessas já não houver nada, vai alargando. */
-  async proximo(onde: OndeVais, tema: Tema | null = null, aleatorio?: Aleatorio): Promise<Puzzle | undefined> {
+  async proximo(onde: OndeVais, pedido: Tema | null = null, aleatorio: Aleatorio = Math.random): Promise<Puzzle | undefined> {
+    const { fraco } = onde;
+    // Dois seguidos do mesmo tema já davam a resposta.
+    const vezDoFraco = fraco && fraco !== this.#ultimos[0] && aleatorio() < PARTE_DO_PONTO_FRACO;
+    const tema = pedido ?? (vezDoFraco ? fraco : null);
     const doTema = (puzzles: Puzzle[]) => (tema ? puzzles.filter((p) => p.tema === tema) : puzzles);
     for (let raio = PERTO; raio < MAIS_LONGE; raio *= 2) {
       const porVer = doTema(await carregarPuzzles(onde.nivel - raio, onde.nivel + raio)).filter(
@@ -41,7 +51,7 @@ export class EscolhaDePuzzles {
     const lista = porVer.length > 0 ? porVer : todos;
     const doTema = (temas: readonly Tema[]) =>
       baralhar(temas, aleatorio)
-        .map((tema) => lista.filter((p) => p.tema === tema && longe(p, onde) <= PERTO))
+        .map((tema) => lista.filter((p) => p.tema === tema && longe(p, onde) <= (onde.perto ?? PERTO)))
         .find((deste) => deste.length > 0);
 
     const candidatos = doTema(TEMAS.filter((t) => !this.#ultimos.includes(t))) ?? doTema(TEMAS) ?? lista;

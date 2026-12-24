@@ -1,7 +1,9 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import { TEMAS, type Puzzle, type Tema } from '../puzzles/base.ts';
 import { PERTO, procurarPuzzle, type EscolhaDePuzzles } from '../puzzles/escolha.ts';
+import { pontoFraco } from '../puzzles/ponto-fraco.ts';
 import { Resolucao } from '../puzzles/resolucao.ts';
+import { Sequencia } from '../puzzles/sequencia.ts';
 import { COMECA_EM, EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
@@ -14,6 +16,8 @@ import { Tabuleiro } from './tabuleiro.ts';
 
 /** Para veres a posição antes de o adversário jogar. */
 const ESPERA_DO_ADVERSARIO_MS = 500;
+/** Numa sequência, o puzzle seguinte entra sozinho. */
+const ESPERA_DO_SEGUINTE_MS = 800;
 
 export interface PedidoDosPuzzles {
   progresso: Progresso;
@@ -22,11 +26,15 @@ export interface PedidoDosPuzzles {
   /** Só quando faz parte do treino de hoje: aí é um puzzle só, e pode ter de ser um dos que falhaste. */
   passo?: Passo | undefined;
   rever?: boolean;
+  /** Puzzles cada vez mais difíceis, sem pistas, até falhares um. */
+  emSequencia?: boolean;
   aoVoltar(): void;
 }
 
 /** Puzzles do Lichess perto do teu nível. Os que falhares voltam noutro dia. */
-export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoVoltar }: PedidoDosPuzzles): Ecra {
+export function ecraPuzzles(pedido: PedidoDosPuzzles): Ecra {
+  const { progresso, sons, escolha, passo, rever = true, emSequencia = false, aoVoltar } = pedido;
+  let sequencia = emSequencia ? new Sequencia() : null;
   let resolucao: Resolucao;
   let tabuleiro: Tabuleiro | null = null;
   /** É um dos que falhaste noutro dia: não mexe no nível. */
@@ -34,7 +42,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   let comIdeia = false;
   let saiu = false;
   /** No treino de hoje os temas vêm sempre misturados. */
-  const tema = (): Tema | null => (passo ? null : escolha.tema);
+  const tema = (): Tema | null => (passo || emSequencia ? null : escolha.tema);
   /** Muda a cada puzzle, para uma espera antiga não mexer no seguinte. */
   let vez = 0;
 
@@ -44,7 +52,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   const pista = el('div', { className: 'pista', hidden: true });
   const nivel = el('p', { className: 'efeito' });
 
-  const escolherTema = passo ? null : seletorDeTema(progresso.puzzles.nivel, escolha.tema, (novo) => {
+  const escolherTema = passo || emSequencia ? null : seletorDeTema(progresso.puzzles.nivel, escolha.tema, (novo) => {
     escolha.tema = novo;
     void abrir();
   });
@@ -53,12 +61,12 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
     el('button', { type: 'button', className, onclick }, texto);
   const botaoTentar = botao('Tentar outra vez', repetir, 'principal');
   const botaoPista = botao('Pista', mostrarPista);
-  const botaoSeguinte = botao(passo?.ultimo ? 'Acabar' : 'Seguinte', seguinte, 'principal');
+  const botaoSeguinte = botao(emSequencia ? 'Outra vez' : passo?.ultimo ? 'Acabar' : 'Seguinte', seguinte, 'principal');
 
   const elemento = el(
     'main',
     { className: 'treino' },
-    el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Puzzle'), el('span', { className: 'redondo' })),
+    el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, emSequencia ? 'Sequência' : 'Puzzle'), el('span', { className: 'redondo' })),
     el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
     el('div', { className: 'painel' }, el('div', { className: 'faixa' }, nivel, escolherTema), pista),
@@ -92,10 +100,11 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   /** Primeiro os que falhaste e já podem voltar. Com um tema escolhido, só vêm os novos desse tema. */
   async function proximo(): Promise<Puzzle | undefined> {
     const { puzzles } = progresso;
+    if (sequencia) return escolha.proximo({ ...sequencia.onde, vistos: puzzles.vistos });
     const falhados = rever && !tema() ? progresso.puzzlesPorRever().map(({ id }) => id) : [];
     const falhado = await procurarPuzzle(falhados, puzzles.nivel);
     aRever = falhado !== undefined;
-    return falhado ?? escolha.proximo(puzzles, tema());
+    return falhado ?? escolha.proximo({ ...puzzles, fraco: pontoFraco(puzzles.temas)?.tema }, tema());
   }
 
   async function abrir(): Promise<void> {
@@ -133,7 +142,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
     if (resolucao.noInicio) {
       dizer('Encontra a melhor jogada.', '', `Jogas de ${resolucao.puzzle.cor}. ${jogou ?? ''}`);
     } else dizer('Certo! E agora?', 'certo', `${jogou ?? ''} Encontra a jogada seguinte.`);
-    mostrarBotoes(botaoPista);
+    mostrarBotoes(...(sequencia ? [] : [botaoPista]));
   }
 
   // ---------- Jogar ----------
@@ -177,8 +186,26 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   function falhaste(lance: Lance, eraAPrimeira: boolean): void {
     if (eraAPrimeira) registar(false);
     sons.tocar('erro');
+    if (sequencia) return acabouASequencia(sequencia, lance);
     dizer(`Ainda não é ${notacaoPortuguesa(lance.san)}.`, 'desvio', 'Tenta outra vez, ou pede uma pista.');
     mostrarBotoes(botaoTentar);
+  }
+
+  /** Mostra a jogada que faltou e quantos fizeste seguidos. */
+  function acabouASequencia({ seguidos }: Sequencia, lance: Lance): void {
+    const recorde = progresso.baterRecorde('sequencia', seguidos);
+    mostrarNivel();
+    resolucao.repetir();
+    const { certa } = resolucao;
+    tabuleiro?.mostrar(resolucao.jogo.vista());
+    if (certa) tabuleiro?.mostrarPista(certa.uci);
+    dizer(
+      seguidos === 1 ? 'Fizeste 1 puzzle seguido.' : `Fizeste ${seguidos} puzzles seguidos.`,
+      'fim',
+      recorde ? 'É o teu novo recorde.' : `Desta vez não era ${notacaoPortuguesa(lance.san)}.`,
+    );
+    explicarOTema(certa);
+    mostrarBotoes(botaoSeguinte);
   }
 
   function repetir(): void {
@@ -189,12 +216,28 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   }
 
   function resolveste(lance: Lance): void {
-    const { aPrimeira, puzzle } = resolucao;
+    const { aPrimeira } = resolucao;
     if (aPrimeira) registar(true);
     sons.tocar('fim');
+    if (sequencia) return continuarASequencia(sequencia);
     dizer(`Resolvido com ${notacaoPortuguesa(lance.san)}!`, 'certo', quandoVolta(aPrimeira));
+    explicarOTema();
+    mostrarBotoes(botaoSeguinte);
+  }
+
+  function continuarASequencia(esta: Sequencia): void {
+    esta.seguidos++;
+    mostrarNivel();
+    dizer('Certo!', 'certo', 'O próximo é um pouco mais difícil.');
+    mostrarBotoes();
+    setTimeout(() => !saiu && void abrir(), ESPERA_DO_SEGUINTE_MS);
+  }
+
+  function explicarOTema(certa?: Lance): void {
+    const { puzzle } = resolucao;
     const { nome, texto } = EXPLICACOES[puzzle.tema];
     pista.replaceChildren(
+      ...(certa ? [el('p', {}, 'Era ', el('strong', {}, notacaoPortuguesa(certa.san)), '.')] : []),
       el('p', {}, el('strong', {}, `Tema: ${nome}`)),
       el('p', {}, texto),
       el(
@@ -209,7 +252,6 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
       ),
     );
     revelar(pista);
-    mostrarBotoes(botaoSeguinte);
   }
 
   function quandoVolta(aPrimeira: boolean): string {
@@ -220,8 +262,9 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   }
 
   function seguinte(): void {
-    if (passo) passo.seguinte();
-    else void abrir();
+    if (passo) return passo.seguinte();
+    if (sequencia) sequencia = new Sequencia();
+    void abrir();
   }
 
   // ---------- Nível e pistas ----------
@@ -229,11 +272,16 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   /** Só a primeira tentativa conta. */
   function registar(acertou: boolean): void {
     const antes = progresso.puzzles.nivel;
-    progresso.responderAoPuzzle({ ...resolucao.puzzle, comTema: tema() !== null }, acertou);
+    progresso.responderAoPuzzle({ ...resolucao.puzzle, comTema: tema() !== null, semNivel: emSequencia }, acertou);
     mostrarNivel(antes);
   }
 
   function mostrarNivel(antes?: number): void {
+    if (sequencia) {
+      const recorde = progresso.recorde('sequencia');
+      nivel.replaceChildren(`Seguidos: ${sequencia.seguidos}`, el('small', {}, recorde > 0 ? `recorde: ${recorde}` : ''));
+      return;
+    }
     const agora = progresso.puzzles.nivel;
     const diferenca = agora - (antes ?? agora);
     nivel.replaceChildren(

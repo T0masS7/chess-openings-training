@@ -20,6 +20,15 @@ const PINCEIS = { pista: { key: 'pista', color: '#7b3fe4', opacity: 1, lineWidth
 
 const corDoTabuleiro = (cor: Cor) => (cor === 'brancas' ? 'white' : 'black');
 
+/** Como pintar uma casa: achada (bem), errada, ou a que faltava. */
+export type Marca = 'achada' | 'errada' | 'falta';
+
+export interface TabuleiroParaTocar {
+  /** Sem letras nem números à volta. */
+  semCoordenadas?: boolean;
+  aoTocar(casa: string): void;
+}
+
 export interface AvisosDoTabuleiro {
   aoMover(de: string, para: string): void;
   /** Recebe quantas setas e casas marcadas há agora. */
@@ -38,13 +47,13 @@ export class Tabuleiro implements Desenhavel {
   corDoDesenho: CorDoDesenho = 'green';
 
   /** Sem `avisos`, o tabuleiro é só para ver: não mexe, não desenha e deixa deslizar a página. */
-  constructor(elemento: HTMLElement, cor: Cor, avisos?: AvisosDoTabuleiro) {
+  constructor(elemento: HTMLElement, cor: Cor, avisos?: AvisosDoTabuleiro, tocar?: TabuleiroParaTocar) {
     this.#cor = cor;
     this.#elemento = elemento;
     this.#aoDesenhar = avisos?.aoDesenhar;
     this.#cg = Chessground(elemento, {
       orientation: corDoTabuleiro(cor),
-      coordinates: true,
+      coordinates: !tocar?.semCoordenadas,
       viewOnly: !avisos,
       animation: { duration: 200 },
       highlight: { lastMove: true, check: true },
@@ -57,6 +66,7 @@ export class Tabuleiro implements Desenhavel {
         onChange: (desenhos) => avisos?.aoDesenhar(desenhos.length),
       },
     });
+    if (tocar) elemento.addEventListener('pointerdown', (e) => this.#tocou(e, tocar));
     if (!avisos) return;
     // Antes do chessground, para um dedo poder desenhar em vez de mexer as peças.
     for (const tipo of ['touchstart', 'mousedown'] as const) {
@@ -92,6 +102,16 @@ export class Tabuleiro implements Desenhavel {
     const novo = this.#cg.state.drawable.current;
     // Com o botão direito e o modo desligado, a cor de base é o verde, como no Lichess.
     if (novo) novo.brush = corDoEvento(e, this.#modoDesenhar ? this.corDoDesenho : 'green');
+  }
+
+  #tocou(e: PointerEvent, { aoTocar }: TabuleiroParaTocar): void {
+    const casa = e.isPrimary && e.button === 0 && this.#cg.getKeyAtDomPos([e.clientX, e.clientY]);
+    if (casa) aoTocar(casa);
+  }
+
+  /** Pinta estas casas, e só estas. */
+  marcar(casas: ReadonlyMap<string, Marca>): void {
+    this.#cg.set({ highlight: { custom: new Map(casas) as Map<Key, string> } });
   }
 
   /** Muda o lado do utilizador (por exemplo, com tudo misturado). */

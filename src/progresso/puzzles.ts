@@ -45,12 +45,14 @@ export interface PuzzleFeito {
   tema?: string;
   /** Escolheste o tema, por isso já sabias o que procurar. */
   comTema?: boolean;
+  /** Numa sequência, a dificuldade não é a tua: o nível fica como estava. */
+  semNivel?: boolean;
 }
 
 /** O que muda depois de tentares um puzzle. Só a primeira tentativa conta. */
 export function responderAoPuzzle(
   antes: DadosDosPuzzles,
-  { id, rating, tema, comTema }: PuzzleFeito,
+  { id, rating, tema, comTema, semNivel }: PuzzleFeito,
   acertou: boolean,
   agora: number,
 ): DadosDosPuzzles {
@@ -61,7 +63,7 @@ export function responderAoPuzzle(
   if (tema) temas.set(tema, ((temas.get(tema) ?? '') + (acertou ? '1' : '0')).slice(-ULTIMOS_DO_TEMA));
   return {
     // Numa revisão já conheces a solução: não diz nada sobre o teu nível.
-    nivel: falhado ? antes.nivel : novoNivel(antes.nivel, rating, acertou, antes.feitos, comTema),
+    nivel: falhado || semNivel ? antes.nivel : novoNivel(antes.nivel, rating, acertou, antes.feitos, comTema),
     feitos: antes.feitos + 1,
     certos: antes.certos + (acertou ? 1 : 0),
     vistos: new Set(antes.vistos).add(id),

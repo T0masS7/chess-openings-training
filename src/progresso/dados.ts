@@ -5,6 +5,7 @@ import { lerMarcacao, type Marcacao } from './calendario.ts';
 import { escreverDiario, lerDiario, type Diario } from './diario.ts';
 import { MAX_ERROS, type ErroGuardado } from './erros.ts';
 import { escreverPuzzles, lerPuzzles, semPuzzles, type DadosDosPuzzles } from './puzzles.ts';
+import { lerRecordes, type Recordes } from './recordes.ts';
 
 /** Formato do que fica guardado e do ficheiro exportado. */
 
@@ -56,6 +57,8 @@ export interface Dados {
   nivelDasLinhas?: Nivel;
   /** Manter ativas as linhas que já treinaste, mesmo que sejam de um nível acima do teu. */
   manterTreinadas: boolean;
+  /** Os teus melhores resultados nos jogos rápidos. */
+  recordes: Recordes;
 }
 
 export const dadosVazios = (): Dados => ({
@@ -67,10 +70,12 @@ export const dadosVazios = (): Dados => ({
   puzzles: semPuzzles(),
   diario: new Map(),
   manterTreinadas: false,
+  recordes: new Map(),
 });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles, diario, nivelDasLinhas, manterTreinadas } = dados;
+  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles, diario } = dados;
+  const { nivelDasLinhas, manterTreinadas, recordes } = dados;
   // O que veio depois da versão 3 só entra se existir: um ficheiro antigo volta a sair igual.
   return JSON.stringify(
     {
@@ -86,6 +91,7 @@ export function escreverDados(dados: Dados): string {
       ...(diario.size > 0 && { dias: escreverDiario(diario) }),
       ...(nivelDasLinhas && { nivelDasLinhas }),
       ...(manterTreinadas && { manterTreinadas }),
+      ...(recordes.size > 0 && { recordes: Object.fromEntries(recordes) }),
       // Uma versão antiga deita fora o que não conhece: sem esta marca, sabe-se que ela gravou por cima.
       ...(temNovidades(dados) && { gravadoPela: ESTA_VERSAO }),
     },
@@ -95,12 +101,15 @@ export function escreverDados(dados: Dados): string {
 }
 
 /** Há alguma coisa que só a versão 6 conhece? */
-export const temNovidades = ({ linhas, puzzles, diario, nivelDasLinhas }: Dados): boolean =>
+export const temNovidades = ({ linhas, puzzles, diario, nivelDasLinhas, recordes }: Dados): boolean =>
   nivelDasLinhas !== undefined ||
-  diario.size > 0 || puzzles.temas.size > 0 || [...linhas.values()].some((r) => r.volta !== undefined);
+  recordes.size > 0 ||
+  diario.size > 0 ||
+  puzzles.temas.size > 0 ||
+  [...linhas.values()].some((r) => r.volta !== undefined);
 
 /** A primeira versão que conhece tudo o que hoje se guarda. Muda quando houver um campo novo. */
-const ESTA_VERSAO = 6.1;
+const ESTA_VERSAO = 6.2;
 const gravadoPela = (texto: string): number => Number(/"gravadoPela": ?([\d.]+)/.exec(texto)?.[1] ?? 0);
 
 /** Quem gravou este texto conhecia as datas das linhas? */
@@ -133,6 +142,7 @@ export function lerDados(texto: string): Dados {
     puzzles: lerPuzzles(bruto['puzzles']),
     diario: lerDiario(bruto['dias']),
     ...lerNivelDasLinhas(bruto),
+    recordes: lerRecordes(bruto['recordes']),
   };
 }
 
@@ -204,5 +214,5 @@ function numero(valor: unknown, campo: string, maximo = 1e6): number {
   return valor;
 }
 
-const eObjeto = (v: unknown): v is Record<string, unknown> =>
+export const eObjeto = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);

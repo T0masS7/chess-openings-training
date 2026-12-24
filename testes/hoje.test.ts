@@ -52,7 +52,8 @@ describe('treino de hoje', () => {
     const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', quatro]], 6));
     const tipos = passos.map((p) => p.tipo);
     // As novas ficam a meio das que já viste, e a tática vem no fim.
-    expect(tipos.filter((t, i) => t !== tipos[i - 1])).toEqual(['rever', 'nova', 'rever', 'erro', 'puzzle']);
+    expect(tipos.filter((t, i) => t !== tipos[i - 1])).toEqual(['rever', 'nova', 'rever', 'perigo', 'erro', 'puzzle']);
+    expect(quantos(passos, 'perigo')).toBe(1);
     expect(new Set(linhasDe(passos, 'rever'))).toEqual(new Set(quatro));
     expect([quantos(passos, 'nova'), quantos(passos, 'puzzle')]).toEqual([1, expect.any(Number)]);
   });
@@ -111,7 +112,7 @@ describe('treino de hoje', () => {
 
   it('com tudo sabido e em dia, o treino é só tática', () => {
     const passos = treinoDeHoje(aberturas, comEstados([['sabida', [...caro, ...london, ...slav], -3]], 2));
-    expect(new Set(passos.map((p) => p.tipo))).toEqual(new Set(['erro', 'puzzle']));
+    expect(new Set(passos.map((p) => p.tipo))).toEqual(new Set(['perigo', 'erro', 'puzzle']));
   });
 
   it('os erros que só voltam noutro dia ficam de fora', () => {

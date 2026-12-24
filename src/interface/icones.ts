@@ -16,6 +16,12 @@ const CAMINHOS = {
   // Um alvo.
   praticar:
     'M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  // Um triângulo de aviso.
+  perigo: 'M12 3 22.5 21h-21zM12 7 5 19h14zM11 10.5h2v4.5h-2zM11 16.2h2v1.8h-2z',
+  // Uma escada a subir.
+  sequencia: 'M3 20.5v-5h5v-5h5v-5h8v3h-5v5h-5v5H6v2z',
+  // Uma casa marcada numa grelha.
+  coordenadas: 'M3.5 3.5h17v17h-17zM5.5 5.5v3.7h3.7V5.5zM10.7 5.5v3.7h7.8V5.5zM5.5 10.7v7.8h3.7v-7.8z',
   // Três barras a crescer.
   progresso: 'M4 13h4v7.5H4zM10 8.5h4v12h-4zM16 3.5h4v17h-4z',
   // Duas setas que se cruzam.

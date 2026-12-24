@@ -1,4 +1,5 @@
 import type { Progresso } from '../progresso/progresso.ts';
+import type { JogoRapido } from '../progresso/recordes.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { avisoBom } from './cartoes.ts';
@@ -32,6 +33,14 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
       ? 'Aparecem aqui quando errares numa partida contra o bot.'
       : `${porRever > 0 ? `${porRever} para rever.` : 'Nada para rever hoje.'} Aprendeste ${aprendidos} de ${total}.`;
   const continuar = ultimo?.origem.abertura !== undefined ? ultimo : null;
+  const comRecorde = (nota: string, ...jogos: JogoRapido[]) => {
+    const recorde = Math.max(...jogos.map((jogo) => progresso.recorde(jogo)));
+    return recorde > 0 ? `${nota} Recorde: ${recorde}.` : nota;
+  };
+  const grupo = (titulo: string, ...opcoes: (HTMLElement | null)[]) => [
+    el('h2', { className: 'grupo' }, titulo),
+    el('div', { className: 'itens' }, ...opcoes),
+  ];
 
   return {
     elemento: el(
@@ -39,10 +48,27 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
       { className: 'inicio' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Praticar')),
       aviso && avisoBom(aviso),
-      el(
-        'div',
-        { className: 'itens' },
+      ...grupo(
+        'As tuas partidas',
         opcao('erro', 'Os meus erros', notaDosErros, { tipo: 'erros' }, porRever === 0),
+      ),
+      ...grupo(
+        'Um minuto',
+        opcao('perigo', 'O que está em perigo?', comRecorde('Encontra as peças que se podem perder.', 'perigo'), {
+          tipo: 'perigo',
+        }),
+        opcao('sequencia', 'Sequência', comRecorde('Puzzles cada vez mais difíceis, até falhares.', 'sequencia'), {
+          tipo: 'sequencia',
+        }),
+        opcao(
+          'coordenadas',
+          'Coordenadas',
+          comRecorde('Encontra a casa pedida.', 'coordenadas-brancas', 'coordenadas-pretas'),
+          { tipo: 'coordenadas' },
+        ),
+      ),
+      ...grupo(
+        'Aberturas',
         continuar && opcao('jogar', 'Continuar treino', continuar.titulo, { tipo: 'treino', origem: continuar.origem }),
         opcao('misturar', 'Tudo misturado', 'Linhas das tuas aberturas, sem parar.', { tipo: 'treino', origem: {} }),
       ),

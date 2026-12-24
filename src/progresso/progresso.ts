@@ -24,6 +24,7 @@ import {
 import { anotar, type Diario } from './diario.ts';
 import { aprendido, daquiA, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
+import type { JogoRapido } from './recordes.ts';
 import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado, type PuzzleFeito } from './puzzles.ts';
 
 /** Onde se guarda o texto: o localStorage na app, memória nos testes. */
@@ -48,9 +49,9 @@ export type EstadoDaLinha = 'nova' | 'a-treinar' | 'sabida';
 const CHAVE = 'treino-de-aberturas';
 const CHAVE_ESTRAGADO = `${CHAVE}.estragado`;
 /** O que as versões antigas não conhecem, à parte (ver espelho.ts). */
-const CHAVE_DO_ESPELHO = `${CHAVE}.espelho-2`;
-/** O espelho da versão 6.0. Fica noutra chave, para ela não gravar por cima do novo. */
-const CHAVE_DO_ESPELHO_ANTIGO = `${CHAVE}.espelho`;
+const CHAVE_DO_ESPELHO = `${CHAVE}.espelho-3`;
+/** Os espelhos das versões 6.1 e 6.0. Ficam noutras chaves, para elas não gravarem por cima do novo. */
+const ESPELHOS_ANTIGOS = [`${CHAVE}.espelho-2`, `${CHAVE}.espelho`];
 /** O progresso tal como a versão 5 o deixou, antes de ganhar datas. */
 const CHAVE_DA_COPIA = `${CHAVE}.antes-da-6`;
 /** Até à versão 5: passagens limpas seguidas para dar uma linha como sabida. */
@@ -294,6 +295,18 @@ export class Progresso {
     return puzzlesPorRever(this.#dados.puzzles, agora);
   }
 
+  /** O teu melhor resultado num jogo rápido. 0 se ainda não jogaste. */
+  recorde(jogo: JogoRapido): number {
+    return this.#dados.recordes.get(jogo) ?? 0;
+  }
+
+  /** Devolve verdadeiro se for o melhor até agora. */
+  baterRecorde(jogo: JogoRapido, pontos: number): boolean {
+    if (pontos <= this.recorde(jogo)) return false;
+    this.#mudar(({ recordes }) => void recordes.set(jogo, pontos));
+    return true;
+  }
+
   /** As aberturas que ligaste ou desligaste à mão (ver treino/ativas.ts). */
   get escolhas(): ReadonlyMap<string, boolean> {
     return this.#dados.escolhas;
@@ -358,7 +371,8 @@ export class Progresso {
       if (texto === null) return seNaoHouver;
       const dados = lerDados(texto);
       if (!estaCompleto(texto)) {
-        juntarEspelho(dados, this.#armazem.ler(CHAVE_DO_ESPELHO) ?? this.#armazem.ler(CHAVE_DO_ESPELHO_ANTIGO));
+        const espelhos = [CHAVE_DO_ESPELHO, ...ESPELHOS_ANTIGOS].map((chave) => this.#armazem.ler(chave));
+        juntarEspelho(dados, espelhos.find((espelho) => espelho !== null) ?? null);
       }
       return dados;
     } catch {
@@ -389,7 +403,8 @@ export class Progresso {
   #gravarEspelho(texto: string): void {
     if (texto === this.#espelho) return;
     try {
-      if (this.#espelho === null) this.#armazem.gravar(CHAVE_DO_ESPELHO_ANTIGO, '');
+      const antigos = this.#espelho === null ? ESPELHOS_ANTIGOS.filter((chave) => this.#armazem.ler(chave)) : [];
+      for (const chave of antigos) this.#armazem.gravar(chave, '');
       this.#armazem.gravar(CHAVE_DO_ESPELHO, texto);
       this.#espelho = texto;
     } catch {

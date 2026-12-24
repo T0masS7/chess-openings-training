@@ -416,6 +416,18 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .tabuleiro.orientation-black .ranks coord:nth-child(2n + 1),
 .tabuleiro.orientation-black .files coord:nth-child(2n + 1) { color: var(--casa-escura); }
 
+/* Jogos em que se toca nas casas */
+.tabuleiro square.achada { background: rgb(60 160 75 / 0.62); }
+.tabuleiro square.errada { background: rgb(214 60 50 / 0.62); }
+.tabuleiro square.falta { background: rgb(240 150 40 / 0.75); }
+.de-tocar .tabuleiro { cursor: pointer; }
+.de-tocar .mensagem .casa { font-size: 2.4rem; line-height: 1.1; }
+.relogio { display: flex; align-items: center; gap: 0.7rem; font-variant-numeric: tabular-nums; }
+.relogio progress { flex: 1; margin: 0; }
+.relogio strong { min-width: 2.6rem; text-align: right; }
+.relogio.a-acabar progress::-webkit-progress-value { background: var(--desvio); }
+.relogio.a-acabar strong { color: var(--desvio); }
+
 /* Desenhar no tabuleiro */
 .tabuleiro.a-desenhar::after {
   position: absolute;

@@ -5,6 +5,8 @@ import type { Progresso } from '../progresso/progresso.ts';
 import { estadoDaLinha } from '../progresso/resumo.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { COMO_SE_SABE, plural } from './cartoes.ts';
+import { pontoFraco } from '../puzzles/ponto-fraco.ts';
+import { EXPLICACOES } from '../puzzles/temas.ts';
 import { el } from './dom.ts';
 import { barrasDosDias, lerDia, quadroDosDias } from './graficos-progresso.ts';
 import type { Ecra } from './navegacao.ts';
@@ -113,5 +115,21 @@ function osPuzzles({ puzzles, diario }: Progresso): HTMLElement[] {
       desde && el('small', {}, `${diferenca < 0 ? '−' : '+'}${Math.abs(diferenca)} desde ${desde}`),
     ),
     el('p', { className: 'lado' }, `Fizeste ${feitos} e acertaste ${certos} à primeira.`),
+    ...oPontoFraco(puzzles.temas),
+  ];
+}
+
+function oPontoFraco(temas: ReadonlyMap<string, string>): HTMLElement[] {
+  const fraco = pontoFraco(temas);
+  if (!fraco) return [];
+  const { nome, texto } = EXPLICACOES[fraco.tema];
+  return [
+    el(
+      'p',
+      {},
+      el('strong', {}, `O teu ponto fraco: ${nome.toLowerCase()}. `),
+      `Acertaste ${fraco.certos} dos últimos ${fraco.feitos}. Por isso, aparecem mais vezes.`,
+    ),
+    el('p', { className: 'nota' }, texto),
   ];
 }

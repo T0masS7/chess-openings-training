@@ -8,7 +8,7 @@ import type { Passo } from './passo.ts';
 
 export interface PedidoDeHoje {
   sessao: SessaoDeHoje;
-  /** O ecrã de um passo: uma linha, a posição de um erro ou um puzzle. */
+  /** O ecrã de um passo: uma linha, as peças em perigo, a posição de um erro ou um puzzle. */
   criarPasso(passo: PassoDeHoje, faixa: Passo): Ecra;
   aoAcabar(): void;
   aoVoltar(): void;
@@ -17,6 +17,7 @@ export interface PedidoDeHoje {
 const NOMES: Record<PassoDeHoje['tipo'], string> = {
   rever: 'linha a rever',
   nova: 'linha nova',
+  perigo: 'peças em perigo',
   erro: 'um erro teu',
   puzzle: 'puzzle',
 };

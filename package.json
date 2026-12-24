@@ -19,6 +19,7 @@
     "validar": "node scripts/validar-linhas.ts",
     "avaliar": "node scripts/avaliar.ts",
     "puzzles": "node scripts/puzzles.ts",
+    "finais": "node scripts/finais.ts",
     "ensaiar": "node scripts/ensaiar-niveis.ts"
   },
   "dependencies": {

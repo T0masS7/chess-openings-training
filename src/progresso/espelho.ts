@@ -2,6 +2,7 @@ import { lerMarcacao } from './calendario.ts';
 import { lerAte, lerNivelDasLinhas, temNovidades, type Dados } from './dados.ts';
 import { escreverDiario, lerDiario } from './diario.ts';
 import { lerTemas } from './puzzles.ts';
+import { juntarRecordes, lerRecordes } from './recordes.ts';
 
 /**
  * Uma cópia do que as versões antigas não conhecem, guardada à parte. Se ainda tiveres uma delas
@@ -23,6 +24,7 @@ export function escreverEspelho(dados: Dados): string {
     temas: Object.fromEntries(dados.puzzles.temas),
     nivelDasLinhas: dados.nivelDasLinhas,
     manterTreinadas: dados.manterTreinadas,
+    recordes: Object.fromEntries(dados.recordes),
   });
 }
 
@@ -45,4 +47,5 @@ export function juntarEspelho(dados: Dados, texto: string | null): void {
   if (!dados.nivelDasLinhas) Object.assign(dados, lerNivelDasLinhas(bruto));
   if (dados.diario.size === 0) dados.diario = lerDiario(bruto['dias']);
   if (dados.puzzles.temas.size === 0) dados.puzzles = { ...dados.puzzles, temas: lerTemas(bruto['temas']) };
+  dados.recordes = juntarRecordes(dados.recordes, lerRecordes(bruto['recordes']));
 }

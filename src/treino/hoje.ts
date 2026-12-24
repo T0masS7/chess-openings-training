@@ -14,6 +14,8 @@ export type PassoDeHoje =
   | { tipo: 'rever'; linha: Linha }
   /** Uma linha nova, ou as jogadas que uma linha ganhou no teu nível. As primeiras `desde` já as conheces. */
   | { tipo: 'nova'; linha: Linha; desde: number }
+  /** Um minuto a encontrar as peças que se podem perder. */
+  | { tipo: 'perigo' }
   | { tipo: 'erro'; erro: ErroGuardado }
   /** O puzzle só se escolhe na altura, para ser do teu nível nesse momento. */
   | { tipo: 'puzzle'; rever: boolean };
@@ -39,6 +41,8 @@ const POUCAS_ATRASADAS = 3;
 const DIAS_PARA_POR_EM_DIA = 6;
 /** Uma linha nova joga-se três vezes: a ver, com ajuda e sozinho. Nas duas primeiras salta-se o que já conheces. */
 const VOLTAS_SO_COM_O_NOVO = 2;
+/** Um minuto de relógio, mais o tempo de ler as explicações. */
+const MINUTOS_DO_PERIGO = 1.25;
 const MINUTOS_DE_UM_ERRO = 0.75;
 const MINUTOS_DE_UM_PUZZLE = 0.5;
 /** Um erro teu por cada 3 minutos, para haver tempo para o resto. */
@@ -54,7 +58,7 @@ const minutosDaNova = ({ linha, desde }: Nova): number =>
 const minutosDoPasso = (passo: PassoDeHoje): number => {
   if (passo.tipo === 'rever') return minutosDaLinha(passo.linha);
   if (passo.tipo === 'nova') return minutosDaNova(passo);
-  return passo.tipo === 'erro' ? MINUTOS_DE_UM_ERRO : MINUTOS_DE_UM_PUZZLE;
+  return { perigo: MINUTOS_DO_PERIGO, erro: MINUTOS_DE_UM_ERRO, puzzle: MINUTOS_DE_UM_PUZZLE }[passo.tipo];
 };
 
 /** Quantas linhas cabem num dia, para repartir as que já sabes pelas próximas semanas. */
@@ -82,7 +86,7 @@ export function treinoDeHoje(
     ...rever.map((linha) => ({ tipo: 'rever' as const, linha })),
     ...novas,
   ];
-  const sobra = minutos - linhas.reduce((soma, p) => soma + minutosDoPasso(p), 0);
+  const sobra = minutos - MINUTOS_DO_PERIGO - linhas.reduce((soma, p) => soma + minutosDoPasso(p), 0);
 
   // Metade do que sobra para os teus erros, e o resto para puzzles.
   const cabem = Math.max(1, Math.min(minutos / MINUTOS_POR_ERRO, sobra / 2 / MINUTOS_DE_UM_ERRO));
@@ -96,6 +100,7 @@ export function treinoDeHoje(
   const ordem = [...linhas.slice(0, meio), ...linhas.slice(rever.length), ...linhas.slice(meio, rever.length)];
   return [
     ...ordem,
+    { tipo: 'perigo' },
     ...erros.map((erro) => ({ tipo: 'erro' as const, erro })),
     ...baralharPuzzles(puzzles, falhados, aleatorio),
   ];
@@ -180,13 +185,14 @@ function principaisPrimeiro(a: Linha, b: Linha): number {
 export const minutosDeHoje = (passos: readonly PassoDeHoje[]): number =>
   Math.round(passos.reduce((soma, passo) => soma + minutosDoPasso(passo), 0));
 
-/** "4 para rever, 1 linha nova, 3 erros teus e 4 puzzles". */
+/** "4 para rever, 1 linha nova, peças em perigo, 3 erros teus e 4 puzzles". */
 export function descreverHoje(passos: readonly PassoDeHoje[]): string {
   const quantos = (tipo: PassoDeHoje['tipo']) => passos.filter((p) => p.tipo === tipo).length;
   const [rever, novas, erros, puzzles] = [quantos('rever'), quantos('nova'), quantos('erro'), quantos('puzzle')];
   const partes = [
     rever > 0 && `${rever} para rever`,
     novas > 0 && `${novas} ${novas === 1 ? 'linha nova' : 'linhas novas'}`,
+    quantos('perigo') > 0 && 'peças em perigo',
     erros > 0 && `${erros} ${erros === 1 ? 'erro teu' : 'erros teus'}`,
     puzzles > 0 && `${puzzles} ${puzzles === 1 ? 'puzzle' : 'puzzles'}`,
   ].filter((p) => p !== false);

@@ -1,0 +1,96 @@
+import { parsePgn, type Game, type PgnNodeData } from 'chessops/pgn';
+import { Jogo, type Cor } from '../regras/jogo.ts';
+import { MAX_PGN } from '../repertorio/pgn.ts';
+import { resumoCurto, type PartidaGuardada, type Resultado } from './partida-guardada.ts';
+
+/** Menos do que isto não é uma partida: alguém desistiu logo ou perdeu a ligação. */
+const MINIMO_DE_JOGADAS = 6;
+
+export interface QuemEs {
+  /** O teu nome no site, para se saber de que lado jogaste. */
+  nome?: string | undefined;
+  /** Se o nome não estiver no PGN, o lado que disseste. */
+  cor?: Cor | undefined;
+}
+
+export interface PartidasLidas {
+  partidas: PartidaGuardada[];
+  /** Ainda não acabaram: não se analisa uma partida a decorrer. */
+  porAcabar: number;
+  /** Outras variantes, partidas curtas demais ou estragadas. */
+  ignoradas: number;
+}
+
+/** O PGN não diz de que lado jogaste. */
+export class FaltaSaberQuemEs extends Error {}
+
+/** Lê partidas já acabadas de um PGN do Chess.com, do Lichess ou de outro sítio. */
+export function lerPartidas(pgn: string, quem: QuemEs): PartidasLidas {
+  if (pgn.length > MAX_PGN) throw new Error('O PGN é grande demais (o máximo é 1 MB).');
+  const lidas: PartidasLidas = { partidas: [], porAcabar: 0, ignoradas: 0 };
+  for (const partida of parsePgn(pgn)) {
+    const lances = [...partida.moves.mainline()].map(({ san }) => san);
+    if (lances.length === 0 && partida.headers.size === 0) continue;
+    const resultado = partida.headers.get('Result') ?? '*';
+    if (!(resultado in GANHOU)) {
+      lidas.porAcabar++;
+      continue;
+    }
+    const lida = eNormal(partida) && lances.length >= MINIMO_DE_JOGADAS ? lerUma(partida, lances, quem) : null;
+    if (lida) lidas.partidas.push(lida);
+    else lidas.ignoradas++;
+  }
+  return lidas;
+}
+
+const GANHOU: Record<string, Cor | null> = { '1-0': 'brancas', '0-1': 'pretas', '1/2-1/2': null };
+
+type Pgn = Game<PgnNodeData>;
+
+/** Xadrez normal, a começar na posição inicial. */
+const eNormal = ({ headers }: Pgn): boolean =>
+  !headers.has('FEN') && ['standard', 'chess', ''].includes((headers.get('Variant') ?? '').toLowerCase());
+
+function lerUma({ headers }: Pgn, sans: readonly string[], { nome, cor }: QuemEs): PartidaGuardada | null {
+  const eu = nome?.trim().toLowerCase();
+  const deQuem = (etiqueta: string) => headers.get(etiqueta)?.trim().toLowerCase();
+  const minha = eu && deQuem('White') === eu ? 'brancas' : eu && deQuem('Black') === eu ? 'pretas' : cor;
+  if (!minha) throw new FaltaSaberQuemEs('Este PGN não diz de que lado jogaste.');
+
+  const jogo = new Jogo();
+  const ucis: string[] = [];
+  for (const san of sans) {
+    const lance = jogo.jogarSan(san);
+    if (!lance) return null;
+    ucis.push(lance.uci);
+  }
+  const lances = ucis.join(' ');
+  const quando = lerData(headers);
+  const [elo, outro] = minha === 'brancas' ? ['WhiteElo', 'BlackElo'] : ['BlackElo', 'WhiteElo'];
+  const [meuElo, eloDele] = [lerElo(headers.get(elo!)), lerElo(headers.get(outro!))];
+  return {
+    id: resumoCurto(`${minha} ${quando} ${lances}`),
+    quando,
+    cor: minha,
+    resultado: resultadoDe(GANHOU[headers.get('Result')!]!, minha),
+    ...(meuElo && { meuElo }),
+    ...(eloDele && { eloDele }),
+    lances,
+  };
+}
+
+const resultadoDe = (vencedor: Cor | null, minha: Cor): Resultado =>
+  vencedor === null ? 'empatei' : vencedor === minha ? 'ganhei' : 'perdi';
+
+function lerElo(texto: string | undefined): number | undefined {
+  const elo = Number(texto);
+  return Number.isInteger(elo) && elo > 0 && elo < 4000 ? elo : undefined;
+}
+
+/** O Chess.com diz quando acabou; os outros, pelo menos o dia. As horas são sempre UTC. */
+function lerData(headers: ReadonlyMap<string, string>): number {
+  const dia = (headers.get('EndDate') ?? headers.get('UTCDate') ?? headers.get('Date') ?? '').replaceAll('.', '-');
+  const hora = /^\d\d:\d\d:\d\d/.exec(headers.get('EndTime') ?? headers.get('UTCTime') ?? '')?.[0] ?? '12:00:00';
+  const quando = Date.parse(`${dia}T${hora}Z`);
+  return quando > 0 ? quando : 0;
+}

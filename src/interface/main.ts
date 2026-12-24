@@ -34,6 +34,7 @@ import { el } from './dom.ts';
 import { ecraAbertura } from './ecra-abertura.ts';
 import { ecraAberturas, type VistaDasAberturas } from './ecra-aberturas.ts';
 import { ecraAprender } from './ecra-aprender.ts';
+import { ecraCoordenadas } from './ecra-coordenadas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
 import { ecraEscolher } from './ecra-escolher.ts';
@@ -41,6 +42,7 @@ import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraNivel } from './ecra-nivel.ts';
+import { ecraPerigo } from './ecra-perigo.ts';
 import { ecraPraticar } from './ecra-praticar.ts';
 import { ecraProgresso } from './ecra-progresso.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
@@ -144,6 +146,9 @@ try {
     if (tipo === 'hoje') return treinarHoje(aberturas, todas);
     if (tipo === 'erros') return osMeusErros(todas);
     if (tipo === 'puzzles') return puzzles();
+    if (tipo === 'sequencia') return puzzles(true);
+    if (tipo === 'perigo') return jogoRapido(ecraPerigo);
+    if (tipo === 'coordenadas') return jogoRapido(ecraCoordenadas);
     if (tipo === 'praticar') return praticar(todas);
     if (tipo === 'progresso') return oMeuProgresso(aberturas);
     if (tipo === 'definicoes') return definicoes();
@@ -369,9 +374,14 @@ try {
     return ecraErros({ erros, repertorios, progresso, sons, aoVoltar, aoAcabar: aoSair });
   }
 
-  function puzzles(): Ecra {
+  function puzzles(emSequencia = false): Ecra {
     sons.acordar();
-    return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, aoVoltar });
+    return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, emSequencia, aoVoltar });
+  }
+
+  function jogoRapido(criar: typeof ecraCoordenadas): Ecra {
+    sons.acordar();
+    return criar({ progresso, sons, aoVoltar });
   }
 
   /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda estiverem ligadas. */
@@ -417,6 +427,7 @@ try {
         if (passo.tipo === 'puzzle') {
           return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, passo: faixa, rever: passo.rever, aoVoltar });
         }
+        if (passo.tipo === 'perigo') return ecraPerigo({ progresso, sons, passo: faixa, aoVoltar });
         if (passo.tipo === 'erro') {
           return ecraErros({ ...comum, erros: [passo.erro], passo: faixa, aoAcabar: aoSair });
         }
