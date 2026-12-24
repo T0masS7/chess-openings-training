@@ -118,6 +118,10 @@ export function mesaDeJogo({
           demonstracao = nova;
           mostrar();
         },
+        aoFechar() {
+          demonstracao = null;
+          mostrar();
+        },
       })
     : null;
   const desenho = barraDeDesenho(() => tabuleiro);

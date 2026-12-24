@@ -109,7 +109,7 @@ export function ecraTreino({
       const efeito = minhas.find((m) => m.n === n)?.efeito;
       return lance && efeito && n === jogo.historico.length ? { casa: lance.para, classe: efeito } : null;
     },
-    porque: { motor: motorDoBot.obter },
+    porque: { motor: motorDoBot },
   });
 
   /** O último erro, se ainda não o viste explicado. */
@@ -217,15 +217,17 @@ export function ecraTreino({
       const contas = julgarJogada(motorDoBot.obter(), fenAntes, lance.uci);
       passagem.juntar(contas);
       const juizo = await contas;
+      const gravidade = GRAVIDADE[juizo.efeito];
+      // Mesmo que já tenhas repetido, o erro conta: no fim da linha tens de o poder ver.
+      const erro = { fenAntes, lance, efeito: juizo.efeito };
+      if (gravidade) errosDaLinha.push(erro);
       if (sinal.aborted) return;
       mesa.avaliacoes.guardar(chaveAntes, { pontos: doLado(juizo.antes, lance.cor) });
       mesa.avaliacoes.guardar(jogo.chave, { pontos: doLado(juizo.depois, lance.cor) });
       mesa.mostrarVantagem();
-      const gravidade = GRAVIDADE[juizo.efeito];
       if (gravidade) {
         sons.tocar('erro');
-        porExplicar = { fenAntes, lance, efeito: juizo.efeito };
-        errosDaLinha.push(porExplicar);
+        porExplicar = erro;
         botaoMostrar.hidden = false;
         botaoMostrar.disabled = false;
         const resposta = juizo.resposta && `O adversário pode responder ${notacaoPortuguesa(juizo.resposta)}.`;
@@ -249,7 +251,9 @@ export function ecraTreino({
    * jogadas que ainda te faltam.
    */
   function explicarErro({ fenAntes, lance, efeito }: ErroNaLinha, melhor?: string[]): void {
-    void mesa.porque!.abrir({ fen: fenAntes, jogada: lance.uci, classe: efeito, castigo: [], melhor }, mesa.novaTarefa());
+    const n = jogo.chaves.indexOf(chaveDaPosicao(fenAntes));
+    const trocada = jogo.historico[n - 1]?.captura ?? null;
+    void mesa.porque!.abrir({ fen: fenAntes, jogada: lance.uci, classe: efeito, castigo: [], melhor, trocada }, mesa.novaTarefa());
   }
 
   function explicarAntesDoBot(erro: ErroNaLinha): void {

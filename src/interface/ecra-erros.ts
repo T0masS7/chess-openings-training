@@ -60,7 +60,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
   const botaoMostrar = botao('Mostrar', mostrarSolucao);
   const botaoSeguinte = botao('Seguinte', seguinte, 'principal');
   const porque = painelPorque({
-    motor: motorDoBot.obter,
+    motor: motorDoBot,
     demonstrar({ vista, sinais }) {
       if (saiu) return;
       tabuleiro.mostrar(vista);

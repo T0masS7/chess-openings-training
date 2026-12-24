@@ -3,13 +3,13 @@
  * Uso: npm run build && npm run larguras
  */
 import { fileURLToPath } from 'node:url';
-import { CHAVE_DAS_PARTIDAS, chromium, escolherNivel, irPara, PARTIDA_DE_ENSAIO, servir } from './ensaio.ts';
+import { CHAVE_DAS_PARTIDAS, chromium, escolherNivel, irPara, PARTIDA_DE_ENSAIO, PARTIDA_REVISTA, servir } from './ensaio.ts';
 
 const LARGURAS = [360, 768, 860, 1040, 1280, 1600];
 const PAGINAS: Record<string, unknown>[] = [
   { tipo: 'inicio' }, { tipo: 'aberturas' }, { tipo: 'abertura', origem: { abertura: 'Caro-Kann' } },
   { tipo: 'praticar' }, { tipo: 'puzzles' }, { tipo: 'perigo' }, { tipo: 'sequencia' }, { tipo: 'coordenadas' },
-  { tipo: 'finais' }, { tipo: 'jogar' }, { tipo: 'partidas' }, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id },
+  { tipo: 'finais' }, { tipo: 'partida', id: PARTIDA_REVISTA.id }, { tipo: 'jogar' }, { tipo: 'partidas' }, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id },
   { tipo: 'treino', origem: { abertura: 'Caro-Kann' } }, { tipo: 'progresso' }, { tipo: 'nivel' }, { tipo: 'definicoes' },
 ];
 const PASTA = process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url));
@@ -25,13 +25,19 @@ async function ensaiar(largura: number): Promise<string[]> {
   pagina.on('pageerror', (e: Error) => problemas.push(`${largura}: ${e.message}`));
   await pagina.addInitScript(
     ([chave, partidas]: string[]) => localStorage.setItem(chave!, partidas!),
-    [CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO] })],
+    [CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO, PARTIDA_REVISTA] })],
   );
   await pagina.goto(site.url);
   await escolherNivel(pagina);
   for (const p of PAGINAS) {
     const nome = `${String(p['tipo'])} a ${largura} px`;
     await irPara(pagina, p);
+    if (p['id'] === PARTIDA_REVISTA.id) {
+      // O resumo, com o painel "Porquê?" aberto na jogada que mais custou.
+      await pagina.locator('.custou .jogada').click();
+      await pagina.locator('button:visible', { hasText: 'Porquê?' }).click();
+      await pagina.locator('.porque:visible').waitFor();
+    }
     const excesso: number = await pagina.evaluate(() => {
       // O pior caso de cada texto que muda durante o jogo.
       for (const e of document.querySelectorAll('.efeito')) {

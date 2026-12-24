@@ -86,6 +86,8 @@ export function ecraPartida({
   const avisos = { dados: 0, ouvidos: 0 };
   /** A jogada está no tabuleiro, mas ainda a podes mudar: não conta para nada. */
   let porDecidir = false;
+  /** O treinador já acabou as contas e avisou-te desta jogada. */
+  let avisado = false;
   /** As tuas jogadas já avaliadas, e a posição que está à vista. */
   let feitas: readonly JogadaAvaliada[] = [];
   let aVer = 0;
@@ -121,7 +123,7 @@ export function ecraPartida({
     aoVoltar,
     aoVer: (n) => {
       aVer = n;
-      botaoPorque.hidden = !porDecidir && !(acabou() && erroEm(n));
+      botaoPorque.hidden = !avisado && !(acabou() && erroEm(n));
       fim.marcar(n);
     },
     sinal: (n, minhas) => (fim.jogada(n) ? fim.sinal(n) : mesa.sinalDaMinha(n, minhas)),
@@ -133,7 +135,7 @@ export function ecraPartida({
       const nota = acabou() ? (lance.cor === partida.cor ? 'Jogaste tu.' : 'Jogou o bot.') : 'É só para ver. Volta à última jogada para continuares.';
       return { texto: jogada ? `${NOMES_DAS_CLASSES[jogada.classe][0]}: ${qual}.` : `A ver ${qual}.`, nota };
     },
-    porque: { motor: motorDoBot.obter },
+    porque: { motor: motorDoBot },
   });
   const avaliador = new Avaliador(motorDaVantagem.obter, mesa.avaliacoes);
 
@@ -170,7 +172,7 @@ export function ecraPartida({
 
   function avancar(textoDaVez: string): void {
     pistaDada = null;
-    porDecidir = false;
+    porDecidir = avisado = false;
     mesa.limparPista();
     atualizar();
     avaliar();
@@ -200,6 +202,7 @@ export function ecraPartida({
   /** A jogada já está no tabuleiro, mas só vale depois de se ver se não é uma asneira. */
   async function verAntesDeJogar(lance: Lance, sinal: AbortSignal): Promise<void> {
     porDecidir = true;
+    avisado = false;
     mesa.limparPista();
     atualizar();
     mesa.dizer(`${notacaoPortuguesa(lance.san)}…`, 'normal', 'O treinador está a ver a tua jogada.');
@@ -209,6 +212,7 @@ export function ecraPartida({
     if (sinal.aborted) return;
     if (!avisoPara(jogo, lance, antes, depois, partida.cor)) return avancar('É a tua vez.');
     avisos.dados++;
+    avisado = true;
     mesa.mostrarVantagem();
     sons.tocar('erro');
     mesa.dizer(
@@ -244,6 +248,8 @@ export function ecraPartida({
         classe: feitas.find((m) => m.n === n)?.efeito,
         melhor: melhor ? [melhor] : [],
         castigo: castigo ? [castigo] : [],
+        trocada: jogo.historico[n - 2]?.captura ?? null,
+        fecha: acabou(),
       },
       mesa.novaTarefa(),
     );
@@ -252,7 +258,7 @@ export function ecraPartida({
   function mudarDeJogada(): void {
     avisos.ouvidos++;
     comAjuda = true;
-    porDecidir = false;
+    porDecidir = avisado = false;
     jogo.desfazer();
     pistaDada = null;
     mesa.limparPista();
@@ -324,7 +330,7 @@ export function ecraPartida({
       guardada.analise = analise;
       const revisao = new Revisao({ partida: guardada, avaliacoes: contas, doRepertorio, minhas: contraOBot, progresso });
       revisao.guardar(analise);
-      guardada.oportunidades = contraOBot.achar(guardada.id)?.oportunidades ?? 0;
+      elemento.classList.add('com-resumo');
       fim.mostrar({
         ...{ partida: guardada, jogo, avaliacoes: contas, doRepertorio, revisao, todas: contraOBot.todas },
         aoIr: (n) => {

@@ -16,7 +16,7 @@ import { perguntar } from './pergunta.ts';
 
 export interface PedidoDasPartidas {
   minhas: MinhasPartidas;
-  contraOBot: readonly PartidaGuardada[];
+  contraOBot: MinhasPartidas;
   /** As aberturas ligadas, para se ver o que te jogam e ainda não treinas. */
   ligadas: readonly Abertura[];
   aviso?: string | undefined;
@@ -89,12 +89,18 @@ export function ecraPartidas({ minhas, contraOBot, ligadas, aviso, aoMudar, aoAb
 
   async function esquecer(): Promise<void> {
     const sim = await perguntar(
-      'Apagar deste aparelho o teu nome e as partidas?\n\nOs erros que já estão em "Os meus erros" ficam.',
+      'Apagar deste aparelho o teu nome e estas partidas? As que jogaste contra o bot ficam.\n\nOs erros que já estão em "Os meus erros" ficam.',
       'Apagar',
     );
     if (!sim) return;
     minhas.esquecer();
     aoMudar('Apaguei o teu nome e as partidas deste aparelho.');
+  }
+
+  async function esquecerOBot(): Promise<void> {
+    if (!(await perguntar('Apagar as partidas contra o bot?\n\nOs erros que já estão em "Os meus erros" ficam.', 'Apagar'))) return;
+    contraOBot.esquecer();
+    aoMudar('Apaguei as partidas contra o bot.');
   }
 
   const campoDoNome = el('label', {}, 'O teu nome no Chess.com', nome);
@@ -151,10 +157,11 @@ export function ecraPartidas({ minhas, contraOBot, ligadas, aviso, aoMudar, aoAb
             ),
           ]
         : []),
-      ...(contraOBot.length > 0
+      ...(contraOBot.todas.length > 0
         ? [
             el('h2', { className: 'grupo' }, 'Contra o bot', el('small', {}, 'Ficam as últimas 20. Não contam para "O que te jogam".')),
-            listaDasPartidas(contraOBot, aoAbrir, 'contra o bot de'),
+            listaDasPartidas(contraOBot.todas, aoAbrir, 'contra o bot de'),
+            el('button', { type: 'button', className: 'discreto', onclick: () => void esquecerOBot() }, 'Apagar as partidas contra o bot'),
           ]
         : []),
     ),

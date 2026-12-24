@@ -21,8 +21,6 @@ export interface PedidoDeRevisao {
 /** Passa pelos teus erros de uma partida já analisada, um a um, até achares uma jogada melhor. */
 export class Revisao {
   readonly erros: readonly JogadaAvaliada[];
-  /** Quantos vão para "Os meus erros". */
-  readonly piores: number;
   /** Em que erro vais. */
   atual: number;
   /** A partida até ao erro, com a tua tentativa se já a fizeste. */
@@ -32,6 +30,8 @@ export class Revisao {
   comAjuda = false;
   #pedido: PedidoDeRevisao;
   #paraRever: ParaRever;
+  /** As oportunidades perdidas já estão em "Os meus erros"? */
+  #guardadas: boolean;
   /** Só a primeira passagem conta para "Os meus erros". */
   #repetida = false;
 
@@ -41,8 +41,8 @@ export class Revisao {
     const { cor, desde } = partida;
     const jogo = jogoDe(partida);
     this.erros = errosDe(jogo, cor, avaliacoes, doRepertorio);
+    this.#guardadas = partida.oportunidades !== undefined;
     this.#paraRever = paraRever({ jogo, cor, avaliacoes, doRepertorio, desde }, this.erros);
-    this.piores = this.#paraRever.piores.length + this.#paraRever.oportunidades.length;
     const { vistos = 0, erros = this.erros.length } = partida;
     // Se a app ganhou linhas novas, os erros podem já não ser os mesmos: recomeça-se, a não ser que já estivesse revista.
     if (vistos >= erros) this.atual = this.erros.length;
@@ -54,21 +54,28 @@ export class Revisao {
   guardar(analise: Analise): void {
     const { partida, minhas, progresso } = this.#pedido;
     const { piores, oportunidades } = this.#paraRever;
+    this.#guardadas = true;
     minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0, oportunidades: oportunidades.length });
     progresso.guardarErros([...piores, ...oportunidades], partida.quando);
     progresso.anotarFalhas(tiposDosErros(jogoDe(partida), this.erros, analise), partida.quando || Date.now());
   }
 
+  /** Quantos estão guardados em "Os meus erros". */
+  get piores(): number {
+    const { piores, oportunidades } = this.#paraRever;
+    return piores.length + oportunidades.length - this.oportunidadesPorGuardar;
+  }
+
   /** Uma partida analisada antes da 7.0: as oportunidades dela só vão para "Os meus erros" se quiseres. */
   get oportunidadesPorGuardar(): number {
-    return this.#pedido.partida.oportunidades === undefined ? this.#paraRever.oportunidades.length : 0;
+    return this.#guardadas ? 0 : this.#paraRever.oportunidades.length;
   }
 
   guardarOportunidades(): void {
     const { partida, minhas, progresso } = this.#pedido;
     const { oportunidades } = this.#paraRever;
     progresso.guardarErros(oportunidades, partida.quando);
-    partida.oportunidades = oportunidades.length;
+    this.#guardadas = true;
     minhas.atualizar(partida.id, { oportunidades: oportunidades.length });
   }
 

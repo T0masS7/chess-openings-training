@@ -90,7 +90,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       botaoPorque.hidden = onde !== 'fim' || !erroEm(n);
       fim.marcar(n);
     },
-    porque: { motor: motorDoBot.obter, aoCalcular: guardarSequencias },
+    porque: { motor: motorDoBot, aoCalcular: guardarSequencias },
   });
   const avaliador = new Avaliador(motorDoBot.obter, avaliacoes);
 
@@ -229,6 +229,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   function abrirErro(): void {
     onde = 'erros';
+    elemento.classList.remove('com-resumo');
     fim.esconder();
     mesa.limparPista();
     perguntar();
@@ -326,6 +327,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
         classe: efeito,
         castigo: sequenciaEm(n),
         melhor: sequenciaEm(n - 1),
+        trocada: inteira.historico[n - 2]?.captura ?? null,
+        fecha: onde === 'fim',
         nota: `A tua vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.`,
       },
       sinal,
@@ -397,6 +400,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   function abrirFim(): void {
     onde = 'fim';
     aProcurar = false;
+    elemento.classList.add('com-resumo');
     fim.mostrar({
       ...{ partida, jogo: inteira, avaliacoes, doRepertorio, revisao: revisao!, todas: minhas.todas },
       aoIr: (n) => {
@@ -410,10 +414,12 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     if (erros.length === 0) mesa.dizer('Não encontrei erros a sério. Boa partida!', 'fim');
     else {
       const quantos = erros.length === 1 ? '1 erro' : `${erros.length} erros`;
+      const perdidas = erros.filter(({ n }) => fim.jogada(n)?.classe === 'oportunidade').length;
+      const destes = perdidas === 0 ? '' : perdidas === 1 ? '1 foi uma oportunidade perdida. ' : `${perdidas} foram oportunidades perdidas. `;
       const certos = aPrimeira > 0 ? ` Desta vez achaste ${aPrimeira} à primeira.` : '';
       const quais = erros.length === 1 ? 'Volta' : piores === 1 ? 'O pior volta' : 'Os piores voltam';
       const voltam = piores > 0 ? `${quais} noutro dia, em "Os meus erros".` : '';
-      mesa.dizer(`Partida revista: ${quantos}.`, 'fim', `${voltam}${certos}`.trim());
+      mesa.dizer(`Partida revista: ${quantos}.`, 'fim', `${destes}${voltam}${certos}`.trim());
     }
     mostrarBotoes(botaoVoltarAsPartidas, ...(erros.length > 0 ? [botaoRever] : []), ...(erroEm(aVer) ? [botaoPorque] : []));
   }

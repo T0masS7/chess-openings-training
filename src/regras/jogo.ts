@@ -11,6 +11,8 @@ export interface Lance {
   de: Square;
   para: Square;
   cor: Cor;
+  /** A peça que comeu. */
+  captura?: Peca;
 }
 
 export type Peca = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
@@ -18,7 +20,6 @@ export type Peca = 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
 /** Um lance possível, com o que se vê ao olhar para o tabuleiro. */
 export interface LancePossivel extends Lance {
   peca: Peca;
-  captura?: Peca;
   promocao?: Peca;
   roque: boolean;
 }
@@ -44,6 +45,7 @@ const paraLance = (m: Move): Lance => ({
   de: m.from,
   para: m.to,
   cor: m.color === 'w' ? 'brancas' : 'pretas',
+  ...(m.captured && { captura: m.captured }),
 });
 
 /**
@@ -118,7 +120,6 @@ export class Jogo {
     return this.#chess.moves({ verbose: true }).map((m) => ({
       ...paraLance(m),
       peca: m.piece,
-      captura: m.captured,
       promocao: m.promotion,
       roque: m.isKingsideCastle() || m.isQueensideCastle(),
     }));
