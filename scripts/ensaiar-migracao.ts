@@ -24,8 +24,6 @@ aparelho[PARTIDAS] = JSON.stringify(guardadas);
 interface Guardado {
   linhas: Record<string, { vezes: number }>;
   errosDasPartidas?: unknown[];
-  /** A versão que gravou por último. */
-  gravadoPela?: number;
   dias?: unknown;
 }
 const lerTudo = (pagina: any): Promise<{ progresso: Guardado; partidas: { id: string; analise?: unknown }[] }> =>
@@ -116,9 +114,11 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
 
   // 4. O separador antigo, esquecido aberto, grava por cima. O que é novo tem de voltar.
   const semAntiga = await lerTudo(pagina);
+  // Compara-se o texto todo: a 7.0 e a 7.1 guardam no mesmo formato, e `gravadoPela` é igual nas duas.
+  const oGuardado = (): Promise<string> => velha.evaluate((chave: string) => localStorage[chave], PROGRESSO);
+  const antesDaAntiga = await oGuardado();
   await mudarAForca(velha);
-  const gravou = await velha.evaluate((chave: string) => JSON.parse(localStorage[chave]).gravadoPela, PROGRESSO);
-  assert.notEqual(gravou, semAntiga.progresso.gravadoPela, 'o separador antigo gravou por cima');
+  assert.notEqual(await oGuardado(), antesDaAntiga, 'o separador antigo gravou por cima');
   await pagina.reload();
   await iguais('depois do separador antigo');
   await mudarAForca(pagina);
