@@ -1,8 +1,8 @@
 import type { Progresso } from '../progresso/progresso.ts';
-import { carregarPuzzles, type Puzzle } from '../puzzles/base.ts';
-import type { EscolhaDePuzzles } from '../puzzles/escolha.ts';
+import { TEMAS, type Puzzle, type Tema } from '../puzzles/base.ts';
+import { PERTO, procurarPuzzle, type EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import { Resolucao } from '../puzzles/resolucao.ts';
-import { EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
+import { COMECA_EM, EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { botaoVoltar } from './botao-voltar.ts';
@@ -33,6 +33,8 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   let aRever = false;
   let comIdeia = false;
   let saiu = false;
+  /** No treino de hoje os temas vêm sempre misturados. */
+  const tema = (): Tema | null => (passo ? null : escolha.tema);
   /** Muda a cada puzzle, para uma espera antiga não mexer no seguinte. */
   let vez = 0;
 
@@ -41,6 +43,11 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   mensagem.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
   const nivel = el('p', { className: 'efeito' });
+
+  const escolherTema = passo ? null : seletorDeTema(progresso.puzzles.nivel, escolha.tema, (novo) => {
+    escolha.tema = novo;
+    void abrir();
+  });
 
   const botao = (texto: string, onclick: () => void, className = '') =>
     el('button', { type: 'button', className, onclick }, texto);
@@ -54,7 +61,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
     el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Puzzle'), el('span', { className: 'redondo' })),
     el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
-    el('div', { className: 'painel' }, el('div', { className: 'faixa' }, nivel), pista),
+    el('div', { className: 'painel' }, el('div', { className: 'faixa' }, nivel, escolherTema), pista),
     el('div', { className: 'barra' }, el('div', { className: 'botoes' }, botaoTentar, botaoPista, botaoSeguinte)),
   );
 
@@ -82,22 +89,19 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
 
   // ---------- Escolher ----------
 
-  function proximo(todos: readonly Puzzle[]): Puzzle | undefined {
-    // Um que já não exista na app fica guardado, mas não se mostra.
-    const falhado = rever
-      ? progresso
-          .puzzlesPorRever()
-          .map(({ id }) => todos.find((p) => p.id === id))
-          .find((p) => p !== undefined)
-      : undefined;
+  /** Primeiro os que falhaste e já podem voltar. Com um tema escolhido, só vêm os novos desse tema. */
+  async function proximo(): Promise<Puzzle | undefined> {
+    const { puzzles } = progresso;
+    const falhados = rever && !tema() ? progresso.puzzlesPorRever().map(({ id }) => id) : [];
+    const falhado = await procurarPuzzle(falhados, puzzles.nivel);
     aRever = falhado !== undefined;
-    return falhado ?? escolha.escolher(todos, progresso.puzzles);
+    return falhado ?? escolha.proximo(puzzles, tema());
   }
 
   async function abrir(): Promise<void> {
     const esta = ++vez;
     try {
-      const puzzle = proximo(await carregarPuzzles());
+      const puzzle = await proximo();
       if (saiu || esta !== vez || !puzzle) return;
       comecar(puzzle);
     } catch {
@@ -225,7 +229,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   /** Só a primeira tentativa conta. */
   function registar(acertou: boolean): void {
     const antes = progresso.puzzles.nivel;
-    progresso.responderAoPuzzle(resolucao.puzzle, acertou);
+    progresso.responderAoPuzzle({ ...resolucao.puzzle, comTema: tema() !== null }, acertou);
     mostrarNivel(antes);
   }
 
@@ -233,8 +237,8 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
     const agora = progresso.puzzles.nivel;
     const diferenca = agora - (antes ?? agora);
     nivel.replaceChildren(
-      `O teu nível: ${agora}`,
-      el('small', {}, aRever ? 'revisão, não muda o nível' : diferenca ? `${diferenca > 0 ? '+' : '−'}${Math.abs(diferenca)}` : ''),
+      `Nível ${agora}`,
+      el('small', {}, aRever ? 'revisão' : diferenca ? `${diferenca > 0 ? '+' : '−'}${Math.abs(diferenca)}` : ''),
     );
   }
 
@@ -269,4 +273,17 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
       tabuleiro?.destruir();
     },
   };
+}
+
+/** Misturados, ou só de um tema. Os que começam acima do teu nível também se podem escolher, com aviso. */
+function seletorDeTema(nivel: number, escolhido: Tema | null, aoMudar: (tema: Tema | null) => void): HTMLElement {
+  const opcao = (tema: Tema) => {
+    const acima = COMECA_EM[tema] > nivel + PERTO;
+    return el('option', { value: tema }, EXPLICACOES[tema].nome + (acima ? ` (${COMECA_EM[tema]}+)` : ''));
+  };
+  const seletor = el('select', {}, el('option', { value: '' }, 'Temas misturados'), ...TEMAS.map(opcao));
+  seletor.value = escolhido ?? '';
+  seletor.setAttribute('aria-label', 'Tema dos puzzles');
+  seletor.onchange = () => aoMudar(TEMAS.find((t) => t === seletor.value) ?? null);
+  return seletor;
 }

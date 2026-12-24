@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { lerDados } from '../src/progresso/dados.ts';
 import { Progresso, type Armazem } from '../src/progresso/progresso.ts';
 import { lerPuzzles, puzzlesPorRever, responderAoPuzzle, semPuzzles } from '../src/progresso/puzzles.ts';
-import { carregarPuzzles, TEMAS, type Puzzle, type Tema } from '../src/puzzles/base.ts';
-import { EscolhaDePuzzles } from '../src/puzzles/escolha.ts';
+import { carregarPuzzles, COMECO_DAS_FAIXAS, TEMAS, type Puzzle, type Tema } from '../src/puzzles/base.ts';
+import { EscolhaDePuzzles, procurarPuzzle } from '../src/puzzles/escolha.ts';
 import { NIVEL_INICIAL, novoNivel } from '../src/puzzles/nivel.ts';
 import { Resolucao } from '../src/puzzles/resolucao.ts';
-import { EXPLICACOES, ideiaDoPuzzle } from '../src/puzzles/temas.ts';
+import { COMECA_EM, EXPLICACOES, ideiaDoPuzzle } from '../src/puzzles/temas.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 
 const todos = await carregarPuzzles();
@@ -26,32 +26,64 @@ function emMemoria(inicial: string | null = null): Armazem & { texto(): string }
 }
 
 describe('a base de puzzles', () => {
-  it('tem cerca de 2000, de 400 a 1000 de rating, sem repetir nenhum', () => {
-    expect(todos.length).toBeGreaterThan(1900);
-    expect(todos.length).toBeLessThan(2100);
+  it('tem 6000, de 400 a 2200 de rating, sem repetir nenhum', () => {
+    expect(todos).toHaveLength(6000);
     expect(new Set(todos.map((p) => p.id)).size).toBe(todos.length);
-    expect(todos.every((p) => p.rating >= 400 && p.rating <= 1000 && /^\w{5}$/.test(p.id))).toBe(true);
+    expect(todos.every((p) => p.rating >= 400 && p.rating <= 2200 && /^\w{5}$/.test(p.id))).toBe(true);
   });
 
-  it('tem os cinco temas, e muitos perto do nível em que se começa', () => {
-    const quantos = (tema: Tema) => todos.filter((p) => p.tema === tema).length;
-    for (const tema of TEMAS) expect(quantos(tema), tema).toBeGreaterThan(250);
-    expect(todos.filter((p) => Math.abs(p.rating - NIVEL_INICIAL) <= 100).length).toBeGreaterThan(500);
+  it('ainda tem todos os da versão 5, porque podes ter falhado algum', () => {
+    const antigos: string[] = JSON.parse(readFileSync(new URL('dados/puzzles-v5.json', import.meta.url), 'utf8'));
+    const agora = new Set(todos.map((p) => p.id));
+    expect(antigos).toHaveLength(2040);
+    expect(antigos.filter((id) => !agora.has(id))).toEqual([]);
   });
 
-  it('todas as soluções são legais e acabam numa jogada tua', () => {
-    for (const { id, fen, lances, cor, tema } of todos) {
+  it('cada tema existe a partir de onde a app diz, e há muitos perto do nível em que se começa', () => {
+    for (const tema of TEMAS) {
+      const ratings = todos.filter((p) => p.tema === tema).map((p) => p.rating);
+      expect(ratings.length, tema).toBeGreaterThan(150);
+      expect(Math.floor(Math.min(...ratings) / 100) * 100, tema).toBe(COMECA_EM[tema]);
+    }
+    expect(todos.filter((p) => Math.abs(p.rating - NIVEL_INICIAL) <= 100).length).toBeGreaterThan(900);
+  });
+
+  it('entre 400 e 600 há muitas peças soltas e as cravadas que se encontraram', () => {
+    const quantos = (tema: Tema) => todos.filter((p) => p.tema === tema && p.rating < 600).length;
+    expect(quantos('peca-solta')).toBeGreaterThanOrEqual(450);
+    expect(quantos('cravada')).toBeGreaterThanOrEqual(100);
+  });
+
+  it.each(COMECO_DAS_FAIXAS)('na faixa dos %i, todas as soluções são legais e acabam numa jogada tua', async (de) => {
+    const faixa = await carregarPuzzles(de, de);
+    const fim = COMECO_DAS_FAIXAS.find((outra) => outra > de) ?? Infinity;
+    expect(faixa.every((p) => p.rating >= de && p.rating < fim)).toBe(true);
+    for (const { id, fen, lances, cor, tema } of faixa) {
       const jogo = new Jogo(fen);
       expect(jogo.vez, id).not.toBe(cor);
       for (const uci of lances) expect(jogo.jogarUci(uci)?.uci, id).toBe(uci);
       expect(jogo.historico.at(-1)!.cor, id).toBe(cor);
       if (tema.startsWith('mate')) expect([jogo.fim?.motivo, lances.length], id).toEqual(['mate', 2 * Number(tema.at(-1))]);
     }
+  }, 60_000);
+
+  it('abre só as faixas pedidas, e a da ponta quando se sai dos limites', async () => {
+    const limites = async (de: number, ate: number) => {
+      const ratings = (await carregarPuzzles(de, ate)).map((p) => p.rating);
+      return [Math.min(...ratings), Math.max(...ratings)].map((r) => Math.floor(r / 100) * 100);
+    };
+    expect(await limites(300, 599)).toEqual([400, 500]);
+    expect(await limites(300, 600)).toEqual([400, 700]);
+    expect(await limites(150, 350)).toEqual([400, 500]);
+    expect(await limites(2250, 2550)).toEqual([1900, 2200]);
   });
 
-  it('não deixa a app pesada', () => {
-    const ficheiro = readFileSync(new URL('../src/puzzles/puzzles.json', import.meta.url));
-    expect(gzipSync(ficheiro).length).toBeLessThan(120 * 1024);
+  it('não deixa a app pesada: cada faixa tem menos de 60 KB comprimida', () => {
+    const pesos = COMECO_DAS_FAIXAS.map(
+      (de) => gzipSync(readFileSync(new URL(`../src/puzzles/faixas/${de}.json`, import.meta.url))).length,
+    );
+    expect(Math.max(...pesos)).toBeLessThan(60 * 1024);
+    expect(pesos.reduce((a, b) => a + b)).toBeLessThan(250 * 1024);
   });
 });
 
@@ -98,8 +130,8 @@ describe('resolver um puzzle', () => {
   });
 
   it('a ideia da pista é curta e nunca diz a jogada', () => {
-    // Um em cada dez chega, e o teste fica rápido.
-    for (const puzzle of todos.filter((_, i) => i % 10 === 0)) {
+    // Um em cada 30 chega, e o teste fica rápido.
+    for (const puzzle of todos.filter((_, i) => i % 30 === 0)) {
       const r = new Resolucao(puzzle);
       while (!r.resolvido) {
         r.jogarAdversario();
@@ -126,19 +158,25 @@ describe('o nível', () => {
   it('depois dos primeiros 20 muda mais devagar, e nunca sai dos limites', () => {
     expect(novoNivel(450, 450, true, 20)).toBe(458);
     expect(novoNivel(301, 400, false, 0)).toBe(300);
-    expect(novoNivel(1199, 1000, true, 0)).toBe(1200);
+    expect(novoNivel(2399, 2200, true, 0)).toBe(2400);
   });
 
-  it.each([[500], [700], [900]])('chega perto da força de quem joga: %i', (forca) => {
+  it('com o tema escolhido, muda metade', () => {
+    expect(novoNivel(450, 450, true, 0, true)).toBe(460);
+    const puzzle = { id: 'abcde', rating: 450, comTema: true };
+    expect(responderAoPuzzle(semPuzzles(), puzzle, false, AGORA).nivel).toBe(440);
+  });
+
+  it.each([[500], [700], [900], [1400], [1900]])('chega perto da força de quem joga: %i', (forca) => {
     const sorte = dado(forca);
     const escolha = new EscolhaDePuzzles();
     let dados = semPuzzles();
     const niveis: number[] = [];
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 700; i++) {
       const puzzle = escolha.escolher(todos, dados, sorte)!;
       const acertou = sorte() < 1 / (1 + 10 ** ((puzzle.rating - forca) / 400));
       dados = responderAoPuzzle(dados, puzzle, acertou, AGORA);
-      if (i >= 150) niveis.push(dados.nivel);
+      if (i >= 500) niveis.push(dados.nivel);
     }
     const media = niveis.reduce((a, b) => a + b) / niveis.length;
     expect(Math.abs(media - forca)).toBeLessThan(60);
@@ -164,9 +202,32 @@ describe('escolher um puzzle', () => {
   it('com o nível fora da base, dá os mais perto; com todos vistos, volta ao princípio', () => {
     const vistos = new Set(todos.map((p) => p.id));
     const escolha = new EscolhaDePuzzles();
-    expect(escolha.escolher(todos, { nivel: 1200, vistos: new Set() }, dado())!.rating).toBeGreaterThan(950);
+    expect(escolha.escolher(todos, { nivel: 2400, vistos: new Set() }, dado())!.rating).toBeGreaterThan(2050);
     expect(escolha.escolher(todos, { nivel: 450, vistos }, dado())).toBeDefined();
     expect(escolha.escolher([], { nivel: 450, vistos }, dado())).toBeUndefined();
+  });
+
+  it('com um tema escolhido, só vêm desse, os mais perto do teu nível', async () => {
+    const escolha = new EscolhaDePuzzles();
+    for (const tema of TEMAS) {
+      const puzzle = (await escolha.proximo({ nivel: 450, vistos: new Set() }, tema, dado()))!;
+      expect(puzzle.tema).toBe(tema);
+      expect(puzzle.rating, tema).toBeLessThan(COMECA_EM[tema] + 200);
+    }
+  });
+
+  it('se perto do teu nível já fizeste todos, procura nas outras faixas', async () => {
+    const vistos = new Set(todos.filter((p) => p.rating < 800).map((p) => p.id));
+    const puzzle = (await new EscolhaDePuzzles().proximo({ nivel: 450, vistos }, null, dado()))!;
+    expect(puzzle.rating).toBeGreaterThanOrEqual(800);
+    expect(puzzle.rating).toBeLessThan(850);
+  });
+
+  it('um falhado aparece mesmo que esteja longe do teu nível', async () => {
+    const longe = todos.findLast((p) => p.rating > 2000)!;
+    expect((await procurarPuzzle(['?????', longe.id], 450))?.id).toBe(longe.id);
+    expect(await procurarPuzzle(['?????'], 450)).toBeUndefined();
+    expect(await procurarPuzzle([], 450)).toBeUndefined();
   });
 });
 

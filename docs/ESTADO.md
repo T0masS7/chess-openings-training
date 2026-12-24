@@ -35,11 +35,10 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 
 - [x] E. Níveis (`src/niveis/`, `docs/NIVEIS.md`): escolha do nível, linhas cortadas que crescem, pausa e "Mantê-las ativas", sugestão de subir. As 152 linhas estão classificadas (`npm run niveis`)
 - [x] F. 131 linhas novas (13 aberturas ou grupos) e 12 alongadas com `[Origem]`; ao todo 283. Fontes, níveis, avaliações e nomes feitos; `docs/LINHAS-V6.md` escrito. Ligar uma abertura de 1.e4 sugere os grupos que faltam
-- [ ] G. Cerca de 6000 puzzles, por faixas, com temas novos
+- [x] G. 6000 puzzles em 7 faixas (`src/puzzles/faixas/`), 6 temas novos, tema à escolha ou misturados, nível até 2400. Os 2040 antigos ficaram
 - [ ] Revisor, ensaio, publicação
 
 ## Próximo passo
 
-6.1, etapa G: `scripts/puzzles.ts` a escolher cerca de 6000 puzzles por faixas (400-599: 1400, 600-799: 1100, 800-999: 1000,
-1000-1299: 900, 1300-1599: 700, 1600-1899: 500, 1900-2200: 400), um ficheiro por faixa, carregado só quando é preciso mas
-guardado no aparelho. Temas novos no fim da lista `TEMAS`. Os 2040 atuais ficam. Depois: revisor, ensaio e publicação da 6.1.
+6.1, fim: ver os ecrãs com 20 aberturas, passar a versão a 6.1.0, revisor independente, corrigir, ensaio (da 5 e da 6.0 para a
+6.1, sem internet, telemóvel e PC, claro e escuro), peso na tabela, publicação com push normal na `main`. Depois a 6.2.

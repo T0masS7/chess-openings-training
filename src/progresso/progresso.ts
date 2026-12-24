@@ -24,7 +24,7 @@ import {
 import { anotar, type Diario } from './diario.ts';
 import { aprendido, daquiA, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
-import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado } from './puzzles.ts';
+import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado, type PuzzleFeito } from './puzzles.ts';
 
 /** Onde se guarda o texto: o localStorage na app, memória nos testes. */
 export interface Armazem {
@@ -282,7 +282,7 @@ export class Progresso {
   }
 
   /** Só a primeira tentativa de cada puzzle conta. */
-  responderAoPuzzle(puzzle: { id: string; rating: number; tema?: string }, acertou: boolean, agora = Date.now()): void {
+  responderAoPuzzle(puzzle: PuzzleFeito, acertou: boolean, agora = Date.now()): void {
     this.#mudar((dados) => {
       dados.puzzles = responderAoPuzzle(dados.puzzles, puzzle, acertou, agora);
       anotar(dados.diario, 'puzzles', agora, dados.puzzles.nivel);

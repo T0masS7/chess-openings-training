@@ -9,7 +9,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
 - **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas e o teu nível nos puzzles.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
-- **Puzzles**: mais de 2000, escolhidos da base do Lichess, com peças soltas, mates em 1 e 2, garfos e cravadas. Começas no nível 450 e ele sobe e desce com os teus resultados. O tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
+- **Puzzles**: 6000, de 400 a 2200 de dificuldade, escolhidos da base do Lichess. Os fáceis têm peças soltas, mates em 1 e 2, garfos e cravadas; mais acima entram ataques à descoberta, finais, desvios, peças presas, atrações e mates em 3. Começas no nível 450 e ele sobe e desce com os teus resultados, até 2400. Podes escolher um tema (aí o nível só mexe metade) ou deixar misturar: misturados, o tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
 - **Praticar** junta o que podes treinar à vontade: *Os meus erros*, *Continuar treino* (volta à última abertura, variante ou linha) e *Tudo misturado* (as aberturas ligadas). O bot responde com linhas do repertório.
 - **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
 - **Níveis**: 400, 700, 1000, 1500 e 2000. Escolhes o teu e mudas quando quiseres. Aos 400, cada linha para na tua 4.ª jogada; quando sobes, a app ensina só as jogadas novas. Os critérios estão em [docs/NIVEIS.md](docs/NIVEIS.md).
@@ -143,7 +143,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run medir -- amostra.txt` | Conta, numa amostra de partidas do Lichess, que respostas aparecem em cada nível |
 | `npm run niveis` | Dá um nível a cada linha (`[Nivel]`), com os critérios de [docs/NIVEIS.md](docs/NIVEIS.md) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
-| `npm run puzzles` | Volta a escolher os puzzles da base do Lichess (`puzzles.json`). Precisa de internet e lê uns 300 MB |
+| `npm run puzzles` | Junta puzzles da base do Lichess até haver os do plano (`src/puzzles/faixas/`). Precisa de internet e lê uns 300 MB |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |
@@ -222,6 +222,6 @@ GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chesso
 
 Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0, sem restrições).
 
-Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 2040 de 400 a 1000 de rating, com pelo menos 200 tentativas e bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. Abaixo de 500 a base quase só tem mates: há poucas peças soltas e cravadas tão fáceis.
+Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 6000 de 400 a 2200 de rating, bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. A fasquia sobe com a dificuldade: pelo menos 100 tentativas abaixo de 600, 200 até 800, 500 até 1000 e 1000 daí para cima. Abaixo de 600 a base quase só tem mates, por isso aí aceitei peças soltas e cravadas com 50 tentativas ou mais. Muitas das peças soltas fáceis não vêm marcadas na base: encontrei-as no tabuleiro (a jogada toma uma peça que ninguém pode retomar). Mesmo assim, só há 17 cravadas abaixo de 500.
 
 Os sons são feitos de raiz por `scripts/gerar-sons.py` (Python com numpy), deste projeto, sem gravações de ninguém. Mais em `public/sons/LEIA-ME.md`.

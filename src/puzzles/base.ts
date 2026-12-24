@@ -1,6 +1,10 @@
 import type { Cor } from '../regras/jogo.ts';
 
-export const TEMAS = ['peca-solta', 'mate-em-1', 'mate-em-2', 'garfo', 'cravada'] as const;
+/** Os ficheiros dos puzzles guardam o número do tema nesta lista: temas novos só entram no fim. */
+export const TEMAS = [
+  ...(['peca-solta', 'mate-em-1', 'mate-em-2', 'garfo', 'cravada'] as const),
+  ...(['descoberta', 'desvio', 'atracao', 'peca-presa', 'mate-em-3', 'final'] as const),
+] as const;
 export type Tema = (typeof TEMAS)[number];
 
 /** Um puzzle da base do Lichess. */
@@ -35,14 +39,39 @@ export function abrirPuzzle([id, posicao, lances, rating, tema]: PuzzleGuardado)
   };
 }
 
-let pedido: Promise<Puzzle[]> | null = null;
+// ---------- Faixas ----------
 
-/** Os puzzles estão num ficheiro à parte: só se abre quando fazes o primeiro. */
-export function carregarPuzzles(): Promise<Puzzle[]> {
-  pedido ??= import('./puzzles.json', { with: { type: 'json' } }).then(({ default: todos }) =>
-    (todos as unknown as PuzzleGuardado[]).map(abrirPuzzle),
-  );
+/** Os puzzles estão em ficheiros por dificuldade. Ficam todos no aparelho, mas só se abre o que é preciso. */
+const FICHEIROS: { de: number; abrir: () => Promise<{ default: unknown }> }[] = [
+  { de: 400, abrir: () => import('./faixas/400.json', { with: { type: 'json' } }) },
+  { de: 600, abrir: () => import('./faixas/600.json', { with: { type: 'json' } }) },
+  { de: 800, abrir: () => import('./faixas/800.json', { with: { type: 'json' } }) },
+  { de: 1000, abrir: () => import('./faixas/1000.json', { with: { type: 'json' } }) },
+  { de: 1300, abrir: () => import('./faixas/1300.json', { with: { type: 'json' } }) },
+  { de: 1600, abrir: () => import('./faixas/1600.json', { with: { type: 'json' } }) },
+  { de: 1900, abrir: () => import('./faixas/1900.json', { with: { type: 'json' } }) },
+];
+/** O rating mais baixo de cada faixa. */
+export const COMECO_DAS_FAIXAS = FICHEIROS.map(({ de }) => de);
+
+const abertas = new Map<number, Promise<Puzzle[]>>();
+
+function abrirFaixa({ de, abrir }: (typeof FICHEIROS)[number]): Promise<Puzzle[]> {
+  const jaAberta = abertas.get(de);
+  if (jaAberta) return jaAberta;
+  const pedido = abrir().then(({ default: todos }) => (todos as PuzzleGuardado[]).map(abrirPuzzle));
+  abertas.set(de, pedido);
   // Se falhar (sem rede na primeira visita, por exemplo), da próxima vez tenta de novo.
-  pedido.catch(() => (pedido = null));
+  pedido.catch(() => abertas.delete(de));
   return pedido;
+}
+
+/** Os puzzles das faixas com ratings entre `de` e `ate`. Fora dos limites, a faixa da ponta. */
+export async function carregarPuzzles(de = 0, ate = Infinity): Promise<Puzzle[]> {
+  const ultima = FICHEIROS.at(-1)!;
+  const precisas = FICHEIROS.filter((f, i) => {
+    const fim = FICHEIROS[i + 1]?.de ?? Infinity;
+    return (f.de <= ate || i === 0) && (fim > de || f === ultima);
+  });
+  return (await Promise.all(precisas.map(abrirFaixa))).flat();
 }
