@@ -156,6 +156,7 @@ export function ecraPartida({
       antes && depois && antes.melhor !== lance.uci && efeitoDe(pontos(antes), pontos(depois)) === 'erro-grave';
     if (!grave) return avancar('É a tua vez.');
     avisos.dados++;
+    mesa.mostrarVantagem();
     sons.tocar('erro');
     mesa.dizer(
       `Espera! Olha bem para ${notacaoPortuguesa(lance.san)}.`,
@@ -180,7 +181,7 @@ export function ecraPartida({
     if (jogadasParaMate(pontos) !== null) porque = 'O adversário passa a ter xeque-mate.';
     // A frase tem de falar da mesma peça que a seta.
     else if (perdida) porque = explicarPerigo({ ...perdida, atacantes: [resposta] });
-    mesa.mostrarPista(porque, resposta);
+    mesa.mostrarPista(porque, resposta, 'Ele pode jogar');
   }
 
   function mudarDeJogada(): void {

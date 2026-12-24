@@ -195,11 +195,11 @@ export function mesaDeJogo({
     tabuleiro.mostrarPista(aRever === null ? seta : null);
   }
 
-  function mostrarPista(ideia: string, jogada?: { san: string; uci: string }): void {
+  function mostrarPista(ideia: string, jogada?: { san: string; uci: string }, rotulo = 'Jogada'): void {
     if (aRever !== null) irPara(agora().jogo.historico.length);
     pista.replaceChildren(
       el('p', {}, ideia),
-      ...(jogada ? [el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(jogada.san)))] : []),
+      ...(jogada ? [el('p', {}, `${rotulo}: `, el('strong', {}, notacaoPortuguesa(jogada.san)))] : []),
     );
     revelar(pista);
     if (jogada) apontar(jogada.uci);
