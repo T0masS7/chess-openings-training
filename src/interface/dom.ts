@@ -11,6 +11,12 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return elemento;
 }
 
+/** Mostra um elemento e sobe a página se for preciso: no telemóvel, a pista ficava atrás dos botões. */
+export function revelar(elemento: HTMLElement): void {
+  elemento.hidden = false;
+  elemento.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
 /** Só aceita ligações web, porque os PGN podem vir de fora. */
 export const ligacaoSegura = (url: string | undefined): string | null =>
   url && /^https?:\/\//i.test(url) ? url : null;

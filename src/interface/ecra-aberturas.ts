@@ -1,5 +1,5 @@
 import type { Nivel } from '../niveis/niveis.ts';
-import type { AberturaNoNivel } from '../niveis/vista.ts';
+import { porNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
 import { pesquisar } from '../repertorio/pesquisa.ts';
@@ -124,7 +124,7 @@ export function ecraAberturas({
 
   /** As ligadas à vista; as outras guardadas por baixo, para a página continuar arrumada. */
   function asAberturas(): HTMLElement {
-    const outras = aberturas.filter((a) => !ativas.includes(a));
+    const outras = porNivel(aberturas).filter((a) => !ativas.includes(a));
     const guardadas = el(
       'details',
       { className: 'outras', open: vista.outras, ontoggle: () => (vista.outras = guardadas.open) },

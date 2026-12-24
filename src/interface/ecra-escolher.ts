@@ -1,6 +1,6 @@
 import type { Cor } from '../regras/jogo.ts';
 import type { Nivel } from '../niveis/niveis.ts';
-import type { AberturaNoNivel } from '../niveis/vista.ts';
+import { porNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import { OUTRAS_DEPOIS_DE_CF3, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { plural } from './cartoes.ts';
@@ -46,7 +46,7 @@ export function ecraEscolher({ aberturas, ativas, nivel: teu, aoLigar, aoVoltar 
   const ligadas = new Set(ativas.map((a) => a.nome));
 
   const grupo = (titulo: string, cor: Cor) => {
-    const deste = aberturas.filter((a) => a.linhas[0]!.cor === cor);
+    const deste = porNivel(aberturas).filter((a) => a.linhas[0]!.cor === cor);
     if (deste.length === 0) return [];
     return [
       el('h2', { className: 'grupo' }, titulo),
@@ -77,6 +77,7 @@ export function ecraEscolher({ aberturas, ativas, nivel: teu, aoLigar, aoVoltar 
         { className: 'lado' },
         'As ligadas entram no treino de hoje e em "tudo misturado". Desligar não apaga o teu progresso.',
       ),
+      el('p', { className: 'lado' }, 'Três chegam: uma de brancas, uma contra 1.e4 e outra contra 1.d4.'),
       ...grupo('De brancas', 'brancas'),
       ...grupo('De pretas', 'pretas'),
       ligadas.size === 1 && el('p', { className: 'nota' }, 'Tem de ficar pelo menos uma ligada.'),

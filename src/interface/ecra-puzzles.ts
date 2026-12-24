@@ -6,7 +6,7 @@ import { COMECA_EM, EXPLICACOES, ideiaDoPuzzle } from '../puzzles/temas.ts';
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el } from './dom.ts';
+import { el, revelar } from './dom.ts';
 import type { Ecra } from './navegacao.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import { somDoLance, type Sons } from './sons.ts';
@@ -208,7 +208,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
         ),
       ),
     );
-    pista.hidden = false;
+    revelar(pista);
     mostrarBotoes(botaoSeguinte);
   }
 
@@ -257,7 +257,7 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
       botaoPista.disabled = true;
     }
     comIdeia = true;
-    pista.hidden = false;
+    revelar(pista);
     botaoPista.textContent = 'Mostrar a jogada';
   }
 

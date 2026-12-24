@@ -29,6 +29,10 @@ const nivelDe = (linha: Linha): Nivel => linha.nivel ?? NIVEIS[0];
 export const nivelDeEntrada = ({ linhas }: Pick<Abertura, 'linhas'>): Nivel =>
   NIVEIS.find((n) => linhas.some((l) => nivelDe(l) <= n)) ?? NIVEIS[0];
 
+/** Para escolher: as que só começam mais acima ficam para o fim. */
+export const porNivel = (aberturas: readonly AberturaNoNivel[]): AberturaNoNivel[] =>
+  aberturas.toSorted((a, b) => a.nivel - b.nivel);
+
 /** As aberturas como se treinam neste nível. */
 export const noNivel = (
   aberturas: readonly Abertura[],

@@ -11,7 +11,7 @@ import type { Pista } from '../treino/treino.ts';
 import { eBoa } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el } from './dom.ts';
+import { el, revelar } from './dom.ts';
 import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
@@ -236,7 +236,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
           `A vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.`,
         ),
       );
-      pista.hidden = false;
+      revelar(pista);
     } catch {
       // É só um extra: sem motor, fica por explicar.
     }
@@ -267,7 +267,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
       pista.append(el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(jogada.san))));
       tabuleiro.mostrarPista(jogada.uci);
     }
-    pista.hidden = false;
+    revelar(pista);
     botaoPista.textContent = 'Mostrar a jogada';
     botaoPista.disabled = mostrarJogada;
   }

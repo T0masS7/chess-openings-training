@@ -458,7 +458,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .mensagem small { color: var(--suave); font-weight: 400; }
 
 .painel { display: grid; gap: 0.6rem; align-content: start; }
-.pista { padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); }
+.pista { scroll-margin-bottom: 6rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); }
 .pista p { margin: 0; }
 .pista p + p { margin-top: 0.4rem; }
 .detalhes { display: grid; gap: 0.6rem; }

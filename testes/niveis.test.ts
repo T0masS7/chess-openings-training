@@ -4,7 +4,7 @@ import { BotRepertorio } from '../src/bot/bot-repertorio.ts';
 import { corteEm, cortar } from '../src/niveis/corte.ts';
 import { JOGADAS_TUAS, NIVEIS, nivelSeguinte, type Nivel } from '../src/niveis/niveis.ts';
 import { podesSubir } from '../src/niveis/subir.ts';
-import { ficaEmPausa, jaConheces, nivelDeEntrada, noNivel } from '../src/niveis/vista.ts';
+import { ficaEmPausa, jaConheces, nivelDeEntrada, noNivel, porNivel } from '../src/niveis/vista.ts';
 import { Progresso } from '../src/progresso/progresso.ts';
 import { estadoDaLinha, porAprender } from '../src/progresso/resumo.ts';
 import { organizar, repertoriosPorAbertura } from '../src/repertorio/catalogo.ts';
@@ -47,6 +47,13 @@ describe('as linhas em cada nível', () => {
         expect(igual?.id, l.id).toBeUndefined();
       }
     }
+  });
+
+  it('para escolher, as que só começam mais acima ficam para o fim', () => {
+    const vistas = porNivel(noNivel(aberturas, aparelho().p, { nivel: 700 }));
+    const niveis = vistas.map((a) => a.nivel);
+    expect(niveis).toEqual(niveis.toSorted((a, b) => a - b));
+    expect(vistas.slice(-2).map((a) => a.nome).sort()).toEqual(['Catalan Opening', 'Grünfeld Defense']);
   });
 
   it('subir de nível nunca tira linhas, e aos 2000 estão todas inteiras', () => {

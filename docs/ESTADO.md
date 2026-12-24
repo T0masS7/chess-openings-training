@@ -20,6 +20,7 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 |---|---|---|
 | 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
 | 6.0.0 | 2 929 657 bytes | 1 722 662 bytes |
+| 6.1.0 | 3 573 300 bytes | 1 935 261 bytes |
 
 ## 6.0
 
@@ -40,5 +41,5 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 
 ## Próximo passo
 
-6.1, fim: ver os ecrãs com 20 aberturas, passar a versão a 6.1.0, revisor independente, corrigir, ensaio (da 5 e da 6.0 para a
-6.1, sem internet, telemóvel e PC, claro e escuro), peso na tabela, publicação com push normal na `main`. Depois a 6.2.
+6.1, fim: correções do revisor independente, ensaio (da 5 e da 6.0 para a 6.1, sem internet, telemóvel e PC, claro e escuro),
+publicação com push normal na `main`. Depois a 6.2.

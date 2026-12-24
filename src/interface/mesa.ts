@@ -5,7 +5,7 @@ import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { el } from './dom.ts';
+import { el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
@@ -198,11 +198,12 @@ export function mesaDeJogo({
 
   function mostrarPista(ideia: string, jogada?: { san: string; uci: string }): void {
     if (aRever !== null) irPara(agora().jogo.historico.length);
-    pista.hidden = false;
-    pista.replaceChildren(el('p', {}, ideia));
-    if (!jogada) return;
-    pista.append(el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(jogada.san))));
-    apontar(jogada.uci);
+    pista.replaceChildren(
+      el('p', {}, ideia),
+      ...(jogada ? [el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(jogada.san)))] : []),
+    );
+    revelar(pista);
+    if (jogada) apontar(jogada.uci);
   }
 
   // ---------- Som ----------
