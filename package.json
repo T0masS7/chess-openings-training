@@ -1,7 +1,7 @@
 {
   "name": "chess-openings-training",
   "private": true,
-  "version": "6.2.0",
+  "version": "7.0.0",
   "description": "Treinador pessoal de aberturas de xadrez",
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -24,6 +24,7 @@
     "motivos": "node scripts/provar-motivos.ts",
     "confirmar-motivos": "node scripts/confirmar-motivos.ts",
     "porque": "node scripts/ensaiar-porque.ts",
+    "migracao": "node scripts/ensaiar-migracao.ts",
     "larguras": "node scripts/ensaiar-larguras.ts",
     "resumo": "node scripts/ensaiar-resumo.ts",
     "amostra": "node scripts/amostra.ts",

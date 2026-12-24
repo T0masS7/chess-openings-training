@@ -1,0 +1,150 @@
+/**
+ * Abre uma versão antiga, usa-a, publica a nova por cima no mesmo endereço e confirma que nada se perde: o progresso,
+ * as partidas, um separador antigo esquecido aberto e a app sem internet. No PC e no telemóvel, ao mesmo tempo.
+ *   npm run migracao -- pasta-da-antiga dados-do-aparelho.json [pasta-da-nova]
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chromium, devices, irPara, servir } from './ensaio.ts';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
+const [antiga, ficheiro, nova = 'dist'] = process.argv.slice(2);
+if (!antiga || !ficheiro) throw new Error('Faltam a pasta da versão antiga e os dados do aparelho.');
+const aparelho: Record<string, string> = JSON.parse(readFileSync(ficheiro, 'utf8'));
+const { version: versaoNova } = JSON.parse(readFileSync('package.json', 'utf8'));
+const PROGRESSO = 'treino-de-aberturas';
+const PARTIDAS = 'treino-de-aberturas.partidas';
+
+/** Mais uma partida por analisar, para experimentar o motor sem internet. */
+const guardadas = JSON.parse(aparelho[PARTIDAS]!);
+const { analise: _, ...porAnalisar } = guardadas.partidas[0];
+guardadas.partidas.push({ ...porAnalisar, id: 'semrede', quando: porAnalisar.quando - 1000 });
+aparelho[PARTIDAS] = JSON.stringify(guardadas);
+
+interface Guardado {
+  linhas: Record<string, { vezes: number }>;
+  errosDasPartidas?: unknown[];
+  /** A versão que gravou por último. */
+  gravadoPela?: number;
+  dias?: unknown;
+}
+const lerTudo = (pagina: any): Promise<{ progresso: Guardado; partidas: { id: string; analise?: unknown }[] }> =>
+  pagina.evaluate(
+    ([a, b]: string[]) => ({ progresso: JSON.parse(localStorage[a!]), partidas: JSON.parse(localStorage[b!]).partidas }),
+    [PROGRESSO, PARTIDAS],
+  );
+
+/** Uma mudança qualquer, para a app gravar o progresso. */
+async function mudarAForca(pagina: any): Promise<void> {
+  await irPara(pagina, { tipo: 'jogar' });
+  await pagina.getByLabel('Força do bot').first().evaluate((e: any) => {
+    e.value = e.value === e.min ? e.max : e.min;
+    for (const que of ['input', 'change']) e.dispatchEvent(new Event(que, { bubbles: true }));
+  });
+}
+
+async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<void> {
+  // Cada aparelho tem o seu site: a publicação de um não mexe no outro.
+  const site = await servir(antiga!);
+  const contexto = await navegador.newContext(opcoes);
+  contexto.setDefaultTimeout(45_000);
+  const falhas: string[] = [];
+  const abrir = async () => {
+    const pagina = await contexto.newPage();
+    pagina.on('pageerror', (e: Error) => falhas.push(e.message));
+    await pagina.goto(site.url);
+    return pagina;
+  };
+  const versaoDe = async (pagina: any): Promise<string> => {
+    await irPara(pagina, { tipo: 'definicoes' });
+    return (await pagina.locator('main').innerText()).match(/\d+\.\d+\.\d+/)?.[0] ?? '';
+  };
+
+  // 1. A versão antiga, com os dados que ela mesma gravou.
+  const velha = await abrir();
+  await velha.evaluate((dados: Record<string, string>) => Object.assign(localStorage, dados), aparelho);
+  await velha.reload();
+  await velha.evaluate(() => navigator.serviceWorker.ready);
+  const versaoVelha = await versaoDe(velha);
+  assert.notEqual(versaoVelha, versaoNova);
+  const antes = await lerTudo(velha);
+
+  // 2. Publica-se a nova. Quem abrir a app fica com ela à segunda vez.
+  site.publicar(nova);
+  const pagina = await abrir();
+  for (let vez = 0; vez < 10 && (await versaoDe(pagina)) !== versaoNova; vez++) {
+    await pagina.waitForTimeout(800);
+    await pagina.reload();
+  }
+  assert.equal(await versaoDe(pagina), versaoNova, 'a versão nova entrou');
+  const iguais = async (quando: string) => {
+    const agora = await lerTudo(pagina);
+    for (const [id, linha] of Object.entries(antes.progresso.linhas)) {
+      assert.ok((agora.progresso.linhas[id]?.vezes ?? -1) >= linha.vezes, `${quando}: perdeu-se a linha ${id}`);
+    }
+    assert.ok((agora.progresso.errosDasPartidas?.length ?? 0) >= (antes.progresso.errosDasPartidas?.length ?? 0), `${quando}: perderam-se erros`);
+    for (const p of antes.partidas) {
+      const cá = agora.partidas.find((outra) => outra.id === p.id);
+      assert.ok(cá && Boolean(cá.analise) >= Boolean(p.analise), `${quando}: perdeu-se a partida ${p.id}`);
+    }
+  };
+  await iguais('na versão nova');
+
+  // 3. Todos os ecrãs abrem com os dados antigos.
+  const verTudo = async () => {
+    for (const tipo of ['inicio', 'aberturas', 'praticar', 'erros', 'puzzles', 'perigo', 'finais', 'jogar', 'partidas', 'progresso', 'nivel', 'definicoes']) {
+      await irPara(pagina, { tipo });
+      assert.ok((await pagina.locator('main, body > *').first().innerText()).trim().length > 0, `${tipo} abriu vazio`);
+    }
+    for (const { id } of antes.partidas) {
+      await irPara(pagina, { tipo: 'partida', id });
+      await pagina.locator('.mensagem:visible').first().waitFor();
+    }
+  };
+  await verTudo();
+
+  const analisar = async (id: string) => {
+    await irPara(pagina, { tipo: 'partidas' });
+    await irPara(pagina, { tipo: 'partida', id });
+    await pagina.waitForFunction(
+      ([chave, qual]: string[]) => JSON.parse(localStorage[chave!]).partidas.find((p: { id: string }) => p.id === qual)?.analise,
+      [PARTIDAS, id],
+      { timeout: 90_000 },
+    );
+  };
+  await analisar(porAnalisar.id);
+
+  // 4. O separador antigo, esquecido aberto, grava por cima. O que é novo tem de voltar.
+  const semAntiga = await lerTudo(pagina);
+  await mudarAForca(velha);
+  const gravou = await velha.evaluate((chave: string) => JSON.parse(localStorage[chave]).gravadoPela, PROGRESSO);
+  assert.notEqual(gravou, semAntiga.progresso.gravadoPela, 'o separador antigo gravou por cima');
+  await pagina.reload();
+  await iguais('depois do separador antigo');
+  await mudarAForca(pagina);
+  const depois = await lerTudo(pagina);
+  assert.deepEqual(depois.progresso.dias, semAntiga.progresso.dias, 'os tipos de erro de cada dia voltaram');
+  assert.deepEqual(Object.keys(depois.progresso.linhas).sort(), Object.keys(semAntiga.progresso.linhas).sort());
+
+  // 5. Sem internet: a app abre, e o motor também (está na revisão de uma partida por analisar).
+  await velha.close();
+  await contexto.setOffline(true);
+  site.fechar();
+  await pagina.reload();
+  assert.equal(await versaoDe(pagina), versaoNova);
+  await verTudo();
+  await analisar('semrede');
+  await iguais('sem internet');
+  assert.deepEqual(falhas, []);
+  await contexto.close();
+  console.log(`${nome}: da ${versaoVelha} para a ${versaoNova} sem perder nada, também sem internet.`);
+}
+
+const navegador = await chromium.launch();
+const resultados = await Promise.allSettled([
+  ensaiar('pc', { viewport: { width: 1280, height: 800 } }),
+  ensaiar('telemovel', { ...devices['iPhone 13'], defaultBrowserType: undefined }),
+]);
+await navegador.close();
+for (const r of resultados) if (r.status === 'rejected') console.error(r.reason);
+process.exit(resultados.some((r) => r.status === 'rejected') ? 1 : 0);
