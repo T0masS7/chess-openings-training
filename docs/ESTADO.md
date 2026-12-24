@@ -1,17 +1,20 @@
 # Estado da versão 7
 
-## 7.3 (em curso, branch `claude/dazzling-mendel-onr63u`)
+## 7.3 (completa, branch `claude/dazzling-mendel-onr63u`)
 
 Só aspeto e fluidez. Plano aprovado, com as notas dele, em [PLANO-V7.3.md](PLANO-V7.3.md).
 
 - [x] 0. Medir a 7.2 (`npm run fluidez`; com a pasta de uma versão antiga, mede as duas)
-- [x] 1. Imagem dos 3 conjuntos de ícones, e a captura do telemóvel com as setas em cima. **Falta ele escolher o conjunto**
+- [x] 1. Imagem dos 3 conjuntos de ícones, e a captura do telemóvel com as setas em cima. Escolheu o 2 (Peças), com certo, polegar e X
 - [x] 2. Barra de vantagem (`barra-vantagem.ts`, `mesa.aCalcular`)
 - [x] 3. Lista das jogadas (`lista-jogadas.ts`), e `Jogo` num commit à parte
 - [x] 4. Textos com suavidade e "reduzir movimento" (`movimento.ts`)
 - [x] 5. Ensaios: `npm run movimento` (novo) falha se alguma coisa saltar; `npm run fluidez` mede
-- [ ] 6. Revisor independente
-- [ ] 7. Pôr em `sinais.ts` o conjunto escolhido, tirar os outros (`scripts/bancada/conjuntos.ts`, `icones.*`) e publicar
+- [x] 6. Revisor independente: nada grave, 7 pontos. Corrigidos 5; os outros 2 estão explicados no [relatório](RELATORIO.md)
+- [x] 7. Ícones em `sinais.ts`, os outros conjuntos fora do código, tudo testado outra vez
+- [x] 8. Publicação com push normal na `main`
+
+Próximo passo: ele experimentar no telemóvel. Falta confirmar no Safari do iPhone.
 
 Medida da 7.2, com 150 jogadas e o processador 4 vezes mais lento: juntar uma jogada custa cerca de 150 ms de trabalho e
 cria 285 botões. Reler o histórico em `Jogo` é uma boa parte: 6,5 ms sem abrandar, a meio da partida.
@@ -36,7 +39,7 @@ Houve uma tarefa agendada, de hora a hora, para retomar o trabalho se ele parass
 | 7.0.0 | 3 659 381 bytes | 1 969 213 bytes | 5,8 s (9 em 10 até 10,9 s) |
 | 7.1.0 | 3 697 609 bytes | 1 977 531 bytes | igual: a análise não mudou |
 | 7.2.0 | 4 109 959 bytes | 2 140 275 bytes | igual: a análise não mudou |
-| 7.3.0 | cerca de 4 115 000 bytes | cerca de 2 142 000 bytes | igual: a análise não mudou |
+| 7.3.0 | 4 115 891 bytes | 2 144 200 bytes | igual: a análise não mudou |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.

@@ -280,6 +280,7 @@ export function mesaDeJogo({
     demonstracao = null;
     aRever = posicao === agora().jogo.historico.length ? null : posicao;
     depressa = passouDepressa();
+    caixa.classList.toggle('depressa', depressa);
     mostrar();
   }
 
@@ -289,6 +290,7 @@ export function mesaDeJogo({
     demonstracao = null;
     aRever = null;
     depressa = false;
+    caixa.classList.remove('depressa');
     mostrar();
   }
 

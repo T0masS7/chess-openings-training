@@ -1,104 +1,55 @@
-# Relatório da versão 7
+# Relatório da versão 7.3
 
-Três partes, publicadas uma a uma: **7.0** (perceber as minhas partidas), **7.1** (repertório e armadilhas) e **7.2** (treino mais real). O da versão 6 está em [RELATORIO-V6.md](RELATORIO-V6.md).
+Só aspeto e fluidez. As linhas, os níveis, o progresso e o motor não mudaram. O relatório da 7.0 à 7.2 está em [RELATORIO-V7.md](RELATORIO-V7.md).
 
 ## O que mudou para ti
 
-| Antes (6.2) | Agora (7.2) |
+| Antes (7.2) | Agora (7.3) |
 |---|---|
-| Dizia onde erraste | Diz também porquê, mostra o castigo a vermelho e a melhor a verde, e joga a sequência no tabuleiro |
-| No fim da partida, só um gráfico | Um resumo: precisão dos dois, quantas jogadas de cada tipo, as três fases, o que mais te custou e "cerca de N" |
-| Só os teus erros | Também as oportunidades perdidas: ele errou e tu não aproveitaste |
-| 282 linhas | 310, com 13 armadilhas (12 novas), e 8 linhas que tapam buracos aos 400 |
-| Um bot com a força que escolhes | Também um adversário que abre e erra como as pessoas do teu nível |
-| Praticar: erros, perigos e finais | Mais cinco: 10 jogadas seguras, Castiga o erro, Ganha o que estava ganho, Posso comer? e a tua semana em três frases |
+| Ícones pequenos, com formas pouco conhecidas | A notação do xadrez (?!, ? e ??), coroa, polegar, certo, folha e X, num azulejo igual para todos |
+| A barra apagava-se e mexia-se duas vezes por jogada | Fica no valor anterior e mexe-se uma vez. O número acompanha-a |
+| A lista era feita de novo a cada jogada | Só entra a jogada nova. No PC é uma tabela |
+| O "Porquê?" empurrava as setas ◀ ▶ | As setas estão logo abaixo do tabuleiro, e nada as empurra |
+| "Reduzir movimento" só valia para a barra | Vale para tudo |
+
+Na revisão e no fim da partida, a lista mostra o ícone das jogadas que interessam. Um erro por resolver não leva ícone.
 
 ## Capturas
 
-| Porquê? | Resumo da partida | Armadilhas |
-|---|---|---|
-| <img src="capturas/v7-porque.webp" width="240" alt="Seta vermelha no castigo, seta verde na melhor e o motivo por baixo"> | <img src="capturas/v7-resumo.webp" width="240" alt="O que mais te custou, a precisão dos dois e as jogadas de cada tipo"> | <img src="capturas/v7-armadilhas.webp" width="240" alt="O grupo Armadilhas de uma abertura"> |
+![Os 8 ícones no tabuleiro e na lista, em claro, em escuro e em cinzento](capturas/v73-icones.webp)
 
-| Castiga o erro | Posso comer? | A tua semana |
-|---|---|---|
-| <img src="capturas/v7-castigar.webp" width="240" alt="Ele acabou de errar e tens de o aproveitar"> | <img src="capturas/v7-comer.webp" width="240" alt="A resposta certa e a conta da troca"> | <img src="capturas/v7-semana.webp" width="240" alt="Três frases: o que melhorou, onde falhas mais e o que treinar"> |
+[Telemóvel, antes e depois](capturas/v73-telemovel.webp) e [PC em modo escuro](capturas/v73-pc.webp). As partidas são inventadas.
 
-No PC: [resumo da partida](capturas/v7-pc-resumo.webp) e [Praticar](capturas/v7-pc-praticar.webp). As partidas das capturas são inventadas.
+## Fluidez
 
-## Linhas novas
+Partida de 150 jogadas, com o processador 4 vezes mais lento (`npm run fluidez`):
 
-28 novas e 2 mais compridas. As jogadas, as fontes e **o que vês de cada uma no nível 400** estão em [LINHAS-V7.md](LINHAS-V7.md). As outras 280 ficaram iguais.
+| | PC, antes | PC, agora | Telemóvel, antes | Telemóvel, agora |
+|---|---|---|---|---|
+| Trabalho para juntar uma jogada | 200 ms | 150 ms | 200 ms | 109 ms |
+| Pior paragem ao juntar | 220 ms | 69 ms | 214 ms | 51 ms |
+| Botões criados por jogada | 285 | 1 | 285 | 1 |
+| Trabalho por jogada, com as setas depressa | 28,0 ms | 28,1 ms | 22,6 ms | 23,4 ms |
+| Imagens atrasadas, com as setas depressa | 1,6% | 1,2% | 6,3% | 0,4% |
 
-| Abertura | Buracos (400, sem corte) | Armadilhas | Se ele não cair |
-|---|---|---|---|
-| Sistema London | 6 | 1 | 2 |
-| Caro-Kann | 2 | 4 | 0 |
-| Danish Gambit | 0 | 3 | 1 |
-| 1.e4: outras respostas | 0 | 1 | 3 |
-| French Defense | 0 | 2 | 1 |
-| King's Gambit | 0 | 1 | 0 |
-| Smith-Morra Gambit | 0 | 1 | 1 |
-| **Total** | **8** | **13** | **8** |
+- Os valores variam de uma vez para a outra, às vezes 20%. Servem para comparar as duas versões medidas na mesma altura.
+- Ao juntar jogadas, as imagens atrasadas ficaram na mesma: 6% a 8%. São é mais curtas.
+- Peso da app: 4 115 891 bytes (mais 6 KB do que a 7.2). Comprimida, 2 144 200.
 
-- Uma das 13 armadilhas (Exchange 6.O-O) é uma linha antiga que cresceu. O progresso dela fica.
-- **Aos 400**, só uma armadilha entra no treino de hoje: a do sacrifício em f7 (caem 92 em 100). As outras vês e treinas quando quiseres.
-- Em três delas quase ninguém cai no teu nível. Ficaram pelo que ensinam, e a app diz os números.
+## O que o revisor independente encontrou
 
-## Números medidos
+Nada grave.
 
-- **Motivos do "Porquê?"**: certos em 91% a 99,8% dos casos, conforme o motivo. Sem certeza, a app mostra só a sequência.
-- **"Cerca de N"**: numa só partida falha até 538 pontos em 2 de cada 3 casos. Em dez, até 212. Por isso o destaque é a média das últimas 10.
-- **Adversário realista**, em 30 a 40 partidas por nível, comparado com as pessoas do mesmo nível no Lichess:
+| Ponto | O que fiz |
+|---|---|
+| Num portátil baixo, abrir o "Porquê?" fazia deslizar a página e mexia os botões | Corrigido. O ensaio passou a testar 1366×657 |
+| No treino de linhas, a barra não mostrava o valor provisório | Corrigido |
+| Num telemóvel baixo, o tabuleiro saltava com mensagens de três linhas | Corrigido |
+| As setas depressa pesavam mais do que na 7.2 | Corrigido: ver a tabela de cima |
+| Este relatório ainda era o da versão 7 | Corrigido |
+| Num telemóvel com o ecrã baixo (664 px), a lista fica escondida atrás dos botões | Ficou assim: em troca, vêem-se as setas, o valor e o "Porquê?". Com 797 px ou mais, vê-se tudo |
+| Com "mate em 2 → mate em 1", a frase passa para duas linhas e empurra a lista | Ficou assim: só acontece com mates, e as setas não se mexem |
 
-| Nível | Precisão dele / das pessoas | Erros graves em 100 jogadas, ele / pessoas | Contra o nível abaixo |
-|---|---|---|---|
-| 400 | 66 / 64 | 7,1 / 9,5 | |
-| 700 | 73 / 74 | 6,3 / 8,0 | 36 em 60 |
-| 1000 | 76 / 76 | 5,7 / 6,7 | 38,5 em 60 |
-| 1500 | 79 / 81 | 5,1 / 5,7 | 18 em 30 |
-| 2000 | 85 / 86 | 4,0 / 3,4 | 23,5 em 30 |
+## Por confirmar
 
-A precisão fica a 2 pontos ou menos da das pessoas, e cada nível ganha ao de baixo. **O que ficou aquém:** no nível 400 ele faz cerca de um quarto menos erros graves do que as pessoas. É mesmo no limite do que eu queria (25%), por isso pode parecer-te um pouco mais certinho do que um adversário a sério.
-
-## Peso e tempo de análise
-
-| Versão | App | Comprimida | Analisar uma partida de 40 jogadas |
-|---|---|---|---|
-| 6.2.0 | 3,63 MB | 1,96 MB | 4,4 s |
-| 7.0.0 | 3,66 MB | 1,97 MB | 5,8 s |
-| 7.1.0 | 3,70 MB | 1,98 MB | 5,8 s |
-| 7.2.0 | 4,11 MB | 2,14 MB | 5,8 s |
-
-O tempo foi medido neste computador; um telemóvel demora mais. Subiu na 7.0 porque a app também vê com calma os erros dele.
-
-## O que os revisores encontraram
-
-Um revisor independente viu o plano e cada parte antes de ser publicada.
-
-- **7.0**: nada grave, 8 pontos médios e 9 pequenos. Corrigidos todos menos um: se apagares partidas, as voltares a trazer e as revires, os erros contam duas vezes no diário. O resumo da semana conta pelas partidas, por isso não é afetado.
-- **7.1**: um ponto grave: duas linhas que já sabias deixavam de aparecer aos 400. Também um botão que apagava a pista e nove textos ou números errados. Tudo corrigido.
-- **7.2**: 3 pontos graves, 6 médios e 8 pequenos. Corrigidos todos menos um pequeno.
-  - Graves: "10 jogadas seguras" acusava-te de perder material quando só tinhas deixado passar uma peça de graça; "Ganha o que estava ganho" voltava a contar erros antigos como novos; e o adversário realista usava o livro de aberturas em partidas começadas a meio.
-  - Médios: em "Posso comer?", muitas capturas que "compensavam" eram más para o motor, e agora cada pergunta é confirmada antes; o resumo da semana dizia coisas falsas (por exemplo, "0 em vez de 0") e prendia o ecrã com 100 partidas; e "Tempo para pensar" escondia os erros feitos à pressa numa média.
-  - Por corrigir: se deixares aberto um separador antigo da 7.1, o aviso da semana pode atrasar-se 7 dias. Não se perde progresso.
-
-**Um erro antigo que encontrei a ensaiar:** se a mensagem crescia e empurrava o tabuleiro, o toque acertava na casa errada. Está corrigido desde a 7.1.
-
-## O que falta saber
-
-- **iPhone:** só tinha o Chromium. Experimenta tu no Safari.
-- **As tuas partidas a sério:** testei com partidas inventadas e do Lichess, não com a tua conta.
-- **O adversário realista** foi medido em partidas do Lichess, e o nível é uma estimativa na escala do Chess.com.
-
-## Decisões fáceis de reverter
-
-- "Posso comer?" só usa perguntas em que a conta da troca e o Stockfish dizem o mesmo. Assim não treinas capturas que a seguir correm mal.
-- Em "Ganha o que estava ganho" jogas contra o adversário realista do teu nível, sem avisos.
-- O aviso da semana aparece no início só quando não há outro mais importante.
-- Vão para "Os meus erros" até 2 oportunidades perdidas por partida, além dos 3 erros de sempre.
-
-## Origem e licenças
-
-- Frequências, erros por nível, nomes e puzzles: base do Lichess (CC0). Só entraram as contas, sem partidas nem nomes.
-- A fórmula da precisão é a que o Lichess publica. O código é meu, e a app continua em GPL-3.0.
-- As fontes das linhas estão em cada uma. As que não têm fonte dizem "Só Stockfish".
+Tudo isto foi medido no Chromium de um computador. Falta experimentar num iPhone a sério, no Safari, e com um leitor de ecrã real.

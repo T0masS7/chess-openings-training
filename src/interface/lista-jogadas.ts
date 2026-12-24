@@ -154,8 +154,12 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
       const { clientWidth: largura, clientHeight: altura } = lista;
       const [caixa, botao] = [lista.getBoundingClientRect(), marcado.getBoundingClientRect()];
       const [x, y] = [botao.left - caixa.left - lista.clientLeft, botao.top - caixa.top - lista.clientTop];
-      const aVista = x >= 0 && y >= 0 && x + botao.width <= largura && y + botao.height <= altura;
-      if (!devagar && aVista) return;
+      // Com folga para mais uma jogada: assim a próxima também não chega a sair.
+      const folgado = (onde: number, tamanho: number, total: number) => {
+        const folga = Math.min(tamanho, Math.max(0, total - tamanho) / 2);
+        return onde >= folga && onde + tamanho + folga <= total;
+      };
+      if (!devagar && folgado(x, botao.width, largura) && folgado(y, botao.height, altura)) return;
       // O que falta andar para ela ficar a meio.
       const [left, top] = [x - (largura - botao.width) / 2, y - (altura - botao.height) / 2];
       const perto = Math.abs(left) <= largura && Math.abs(top) <= altura;

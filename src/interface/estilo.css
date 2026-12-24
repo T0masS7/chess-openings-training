@@ -379,7 +379,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .faixa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; min-height: 1.5rem; }
 .valor, .efeito { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; }
 .valor { transition: opacity 0.3s; }
-.efeito { font-variant-numeric: tabular-nums; }
+.efeito { align-items: center; font-variant-numeric: tabular-nums; }
 .efeito small { color: var(--suave); }
 /* Ao lado do nível: a largura toda empurrava-o para trás dos botões. */
 .faixa:has(select) { flex-wrap: nowrap; align-items: center; }
@@ -708,9 +708,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 
 /* ---------- Os sinais das jogadas e o painel "Porquê?" ---------- */
 .sinal { flex: none; width: 1.35rem; height: 1.35rem; vertical-align: -0.3rem; }
-/* Cresce e assenta, uma vez, quando aparece na casa. */
+/* Cresce e assenta, uma vez, quando aparece na casa. A andar depressa com as setas, aparece logo. */
 .sinal-na-casa { transform-box: fill-box; transform-origin: center; }
-.com-sinal-novo .sinal-na-casa { animation: assentar 0.2s ease-out; }
+.com-sinal-novo:not(.depressa) .sinal-na-casa { animation: assentar 0.2s ease-out; }
 @keyframes assentar { from { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.12); } }
 .porque { display: grid; gap: 0.6rem; }
 .porque .frases { display: grid; gap: 0.4rem; }
