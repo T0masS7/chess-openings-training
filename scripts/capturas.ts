@@ -19,15 +19,18 @@ import { ligacaoNode } from './ligacao-node.ts';
 const QUANTAS = { facil: 80, boa: 120, ma: 200 };
 type Grupo = keyof typeof QUANTAS;
 const CONTAS = { profundidade: 14, tempoMs: 3000 };
+/** Dizer que compensa pede mais certeza: um mate melhor pode só aparecer mais fundo. */
+const COM_CALMA = { profundidade: 18, tempoMs: 15_000 };
 /** Quantas ficam de cada posição: repetir a mesma posição não ensina mais. */
 const POR_POSICAO = 1;
 
 const grupoDe = ({ compensa, defendem }: Captura): Grupo => (compensa ? (defendem === 0 ? 'facil' : 'boa') : 'ma');
 
-async function confirmada(motor: Motor, { fen, cor, uci, compensa, ganho }: Captura, antes: number): Promise<boolean> {
-  const [depois] = await motor.analisar({ fen, lances: [uci], ...CONTAS });
-  if (!depois) return false;
-  const boa = eBoa(efeitoDe(antes, -depois.pontos));
+async function confirmada(motor: Motor, { fen, cor, uci, compensa, ganho }: Captura, contas: typeof CONTAS): Promise<boolean> {
+  const [antes] = await motor.analisar({ fen, ...contas });
+  const [depois] = await motor.analisar({ fen, lances: [uci], ...contas });
+  if (!antes || !depois) return false;
+  const boa = eBoa(efeitoDe(antes.pontos, -depois.pontos));
   // E, jogando os dois bem, o material tem de acabar como a app diz.
   const fica = materialDepois(fen, [uci, ...cortar(fenDepois(fen, uci), depois.variante)], cor) - materialAMais(fen, cor);
   return compensa ? boa && fica >= ganho : !boa && fica < 0;
@@ -61,11 +64,10 @@ await Promise.all(
           .filter((c) => falta(grupoDe(c)))
           .sort((a, b) => 'boa facil ma'.indexOf(grupoDe(a)) - 'boa facil ma'.indexOf(grupoDe(b)));
         if (capturas.length === 0) continue;
-        const [antes] = await motor.analisar({ fen: capturas[0]!.fen, ...CONTAS });
         let quantas = 0;
         for (const captura of capturas) {
           if (quantas >= POR_POSICAO) break;
-          const serve = antes !== undefined && (await confirmada(motor, captura, antes.pontos));
+          const serve = (await confirmada(motor, captura, CONTAS)) && (!captura.compensa || (await confirmada(motor, captura, COM_CALMA)));
           vistas[captura.compensa ? (serve ? 'sim' : 'simFora') : serve ? 'nao' : 'naoFora']++;
           if (!serve || !falta(grupoDe(captura))) continue;
           daFaixa[grupoDe(captura)].push(`${puzzle.id}${captura.uci}`);

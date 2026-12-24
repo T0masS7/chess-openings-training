@@ -3,7 +3,8 @@ export type Recorde = 'perigo' | 'coordenadas-brancas' | 'coordenadas-pretas' | 
 export type Recordes = Map<string, number>;
 
 const NOME = /^[a-z0-9-]{1,40}$/;
-const MAX_RECORDES = 100;
+/** Cada posição ganha tem o seu. Se não couberem todos, ficam primeiro os dos jogos e dos finais. */
+const MAX_RECORDES = 500;
 
 /** É um extra: o que estiver estragado fica de fora. */
 export function lerRecordes(bruto: unknown): Recordes {
@@ -11,7 +12,8 @@ export function lerRecordes(bruto: unknown): Recordes {
   const certos = Object.entries(bruto).filter(
     (r): r is [string, number] => NOME.test(r[0]) && Number.isInteger(r[1]) && r[1] > 0 && r[1] < 1e5,
   );
-  return new Map(certos.slice(0, MAX_RECORDES));
+  const deUmaPosicao = ([nome]: [string, number]) => nome.startsWith('ganho-');
+  return new Map([...certos.filter((r) => !deUmaPosicao(r)), ...certos.filter(deUmaPosicao)].slice(0, MAX_RECORDES));
 }
 
 /** De cada um, fica o melhor dos dois. */

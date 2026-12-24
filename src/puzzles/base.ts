@@ -66,12 +66,14 @@ function abrirFaixa({ de, abrir }: (typeof FICHEIROS)[number]): Promise<Puzzle[]
   return pedido;
 }
 
-/** Os puzzles das faixas com ratings entre `de` e `ate`. Fora dos limites, a faixa da ponta. */
+/** As faixas com ratings entre `de` e `ate`. Fora dos limites, a faixa da ponta. */
+const entre = (de: number, ate: number) =>
+  FICHEIROS.filter((f, i) => (f.de <= ate || i === 0) && ((FICHEIROS[i + 1]?.de ?? Infinity) > de || i === FICHEIROS.length - 1));
+
+/** O começo de cada uma dessas faixas. */
+export const faixasEntre = (de: number, ate: number): number[] => entre(de, ate).map((f) => f.de);
+
+/** Os puzzles dessas faixas. */
 export async function carregarPuzzles(de = 0, ate = Infinity): Promise<Puzzle[]> {
-  const ultima = FICHEIROS.at(-1)!;
-  const precisas = FICHEIROS.filter((f, i) => {
-    const fim = FICHEIROS[i + 1]?.de ?? Infinity;
-    return (f.de <= ate || i === 0) && (fim > de || f === ultima);
-  });
-  return (await Promise.all(precisas.map(abrirFaixa))).flat();
+  return (await Promise.all(entre(de, ate).map(abrirFaixa))).flat();
 }

@@ -1,4 +1,5 @@
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
+import { motivoDe } from '../explicar/motivo.ts';
 import { lancesDe, type PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { E_UM_ERRO } from '../partidas/resumo.ts';
 import type { Puzzle } from '../puzzles/base.ts';
@@ -9,8 +10,8 @@ import { doLado, probabilidade } from '../vantagem/vantagem.ts';
 export const POR_SERIE = 5;
 /** Quantas podem vir das tuas partidas. As outras são puzzles, para haver sempre alguma nova. */
 const DAS_TUAS = 3;
-/** Já estavas a ganhar por muito, ou continuas perdido: aí, aproveitar o erro não muda nada. */
-const [JA_GANHO, AINDA_PERDIDO] = [85, 50];
+/** Já estavas a ganhar por muito, ou nem com o erro dele ficas melhor: aí, aproveitá-lo não muda nada. */
+const [JA_GANHO, FICAS_MELHOR] = [85, 60];
 
 export interface ErroDele {
   /** A posição antes da jogada dele, e a jogada (UCI). */
@@ -37,7 +38,7 @@ export function errosDele({ lances, cor, analise }: Pick<PartidaGuardada, 'lance
     const [antes, depois] = [pontos[i], pontos[i + 1]];
     if (vez === cor || antes === undefined || depois === undefined || jogo.fim) continue;
     const [tinhas, tens] = [antes, depois].map((p) => probabilidade(doLado(p, cor))) as [number, number];
-    if (tens - tinhas < E_UM_ERRO || tinhas > JA_GANHO || tens < AINDA_PERDIDO) continue;
+    if (tens - tinhas < E_UM_ERRO || tinhas > JA_GANHO || tens < FICAS_MELHOR) continue;
     const melhor = melhores[i + 1];
     const castigo = sequencias?.[i + 1]?.split(' ') ?? (melhor && melhor !== '-' ? [melhor] : []);
     erros.push({ antes: { fen, jogada: uci }, fen: jogo.fen, cor, castigo, minha: true });
@@ -52,6 +53,12 @@ export function erroDoPuzzle({ fen, lances: [jogada, ...castigo], cor }: Pick<Pu
   return { antes: { fen, jogada: jogada! }, fen: jogo.fen, cor, castigo, minha: false };
 }
 
+/** O castigo vê-se no tabuleiro: um mate, um garfo, uma peça sem defesa… Sem isso, qualquer jogada parecia servir. */
+export function veSeOCastigo({ antes, fen, castigo }: ErroDele): boolean {
+  const comida = new Jogo(antes.fen).jogarUci(antes.jogada)?.captura;
+  return motivoDe(fen, castigo, { tua: true, trocada: comida }) !== null;
+}
+
 /** Uma série: primeiro as das tuas partidas, à sorte, e depois os puzzles. As que já saíram ficam para o fim. */
 export function umaSerie(
   minhas: readonly ErroDele[],
@@ -62,7 +69,11 @@ export function umaSerie(
   const baralhar = <T>(lista: readonly T[]): T[] =>
     lista.map((v) => [aleatorio(), v] as const).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
   const novas = (lista: ErroDele[]) => [...lista.filter((e) => !jaSairam.has(e.fen)), ...lista.filter((e) => jaSairam.has(e.fen))];
-  const tuas = novas(baralhar(minhas)).slice(0, DAS_TUAS);
+  const tuas: ErroDele[] = [];
+  for (const erro of novas(baralhar(minhas))) {
+    if (tuas.length === DAS_TUAS) break;
+    if (veSeOCastigo(erro)) tuas.push(erro);
+  }
   const outras = novas(baralhar(puzzles).slice(0, 4 * POR_SERIE).map(erroDoPuzzle));
   return [...tuas, ...outras].slice(0, POR_SERIE);
 }

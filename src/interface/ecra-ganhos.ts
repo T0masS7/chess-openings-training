@@ -17,7 +17,7 @@ export function ecraGanhos({ posicoes, progresso, aoAbrir, aoVoltar }: PedidoDos
   const opcao = ({ id, quando, resultado, n, material }: PosicaoGanha) => {
     const vezes = progresso.recorde(recordeDe(id));
     const dia = quando > 0 ? new Date(quando).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) : 'Sem data';
-    const tinhas = material > 0 ? `Tinhas ${material === 1 ? '1 ponto' : `${material} pontos`} a mais em peças.` : 'Tinhas um ataque decisivo.';
+    const tinhas = material > 0 ? `Tinhas ${material === 1 ? '1 ponto' : `${material} pontos`} a mais em peças.` : 'Tinhas uma jogada muito forte.';
     const feito = vezes > 0 ? `Já a ganhaste ${vezes === 1 ? '1 vez' : `${vezes} vezes`}.` : 'Ainda não a ganhaste.';
     return el(
       'button',

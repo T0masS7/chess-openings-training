@@ -1,5 +1,5 @@
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
-import { carregarPuzzles, type Puzzle } from '../puzzles/base.ts';
+import { carregarPuzzles, COMECO_DAS_FAIXAS, faixasEntre, type Puzzle } from '../puzzles/base.ts';
 import { PERTO } from '../puzzles/escolha.ts';
 import { Jogo, type Cor, type LancePossivel } from '../regras/jogo.ts';
 import { chamarPeca } from '../regras/nomes-das-pecas.ts';
@@ -7,11 +7,9 @@ import { capturasEm, ganhoEm, pecasDe, VALOR } from '../regras/perigo.ts';
 
 /** "Posso comer?": dez capturas, para veres antes de jogar se a troca compensa. */
 export const POSICOES_POR_RONDA = 10;
-/** Comer uma peça sem defesa é fácil de ver: só uma parte das que compensam é assim. */
+/** Se ninguém pode comer de volta, é fácil de ver: só uma parte das que compensam é assim. */
 const PARTE_FACIL = 0.4;
-const SEM_REPETIR = 200;
-/** Ao fim de tantos puzzles sem achar o que se queria, serve qualquer captura. */
-const TENTATIVAS = 40;
+const SEM_REPETIR = 400;
 
 export interface Captura {
   fen: string;
@@ -81,26 +79,37 @@ export function capturasDe({ fen, lances }: Pick<Puzzle, 'fen' | 'lances'>): Cap
   });
 }
 
-/** Vai buscar capturas a puzzles perto do teu nível, metade boas e metade más. */
+/** Para cada faixa de puzzles, o código do puzzle (5 letras) e a captura. Ver `scripts/capturas.ts`. */
+type Escolhidas = Record<string, Record<'facil' | 'boa' | 'ma', string>>;
+
+/**
+ * Vai buscar capturas a posições de puzzles, metade boas e metade más. Estão todas confirmadas no Stockfish: contar só
+ * as trocas não chega, porque às vezes comer deixa um mate ou uma peça para trás.
+ */
 export class CapturasAoCalhas {
   #vistas: string[] = [];
 
   async proxima(nivel: number, aleatorio: Aleatorio = Math.random): Promise<Captura> {
-    const puzzles = await carregarPuzzles(nivel - PERTO, nivel + PERTO);
-    const boa = aleatorio() < 0.5;
-    const facil = aleatorio() < PARTE_FACIL;
-    for (let i = 0; ; i++) {
-      const puzzle = puzzles[Math.floor(aleatorio() * puzzles.length)]!;
-      if (this.#vistas.includes(puzzle.id)) continue;
-      const servem = capturasDe(puzzle).filter((c) => c.compensa === boa && (!boa || i > TENTATIVAS || facil === (c.defendem === 0)));
-      if (servem.length > 0) {
-        this.#vistas = [...this.#vistas, puzzle.id].slice(-Math.min(SEM_REPETIR, puzzles.length / 4));
-        return servem[Math.floor(aleatorio() * servem.length)]!;
-      }
-      // Dá a vez ao resto da app: num telemóvel, procurar tudo de seguida prendia o ecrã.
-      await new Promise((seguir) => setTimeout(seguir));
-    }
+    const escolhidas: Escolhidas = (await import('./capturas.json', { with: { type: 'json' } })).default;
+    const grupo = aleatorio() < 0.5 ? 'ma' : aleatorio() < PARTE_FACIL ? 'facil' : 'boa';
+    // As boas que obrigam a contar são poucas: servem as de todas as faixas.
+    const faixas = grupo === 'boa' ? COMECO_DAS_FAIXAS : faixasEntre(nivel - PERTO, nivel + PERTO);
+    const todas = faixas.flatMap((faixa) => escolhidas[faixa]![grupo].split(' ').map((codigo) => ({ faixa, codigo })));
+    const novas = todas.filter(({ codigo }) => !this.#vistas.includes(codigo));
+    const { faixa, codigo } = novas.length > 0 ? novas[Math.floor(aleatorio() * novas.length)]! : todas[Math.floor(aleatorio() * todas.length)]!;
+    this.#vistas = [...this.#vistas, codigo].slice(-SEM_REPETIR);
+    return abrirCaptura(codigo, await carregarPuzzles(faixa, faixa));
   }
+}
+
+const LETRAS_DO_CODIGO = 5;
+
+/** A pergunta que está em `capturas.json` com este código. */
+export function abrirCaptura(codigo: string, puzzles: readonly Puzzle[]): Captura {
+  const puzzle = puzzles.find(({ id }) => id === codigo.slice(0, LETRAS_DO_CODIGO));
+  const captura = puzzle && capturasDe(puzzle).find(({ uci }) => uci === codigo.slice(LETRAS_DO_CODIGO));
+  if (!captura) throw new Error(`Falta a posição ${codigo}: corre npm run capturas.`);
+  return captura;
 }
 
 const pontos = (n: number): string => (Math.abs(n) === 1 ? '1 ponto' : `${Math.abs(n)} pontos`);
@@ -114,18 +123,22 @@ export function pecasDaCaptura({ fen, uci }: Captura): { tua: string; dele: stri
 /** Porque é que compensa, ou não. */
 export function explicarCaptura({ fen, ganho, troca, atacam, defendem }: Captura): string {
   const fim = ganho > 0 ? `ganhas ${pontos(ganho)}` : `perdes ${pontos(ganho)}`;
-  if (defendem === 0) return `Ninguém a defende: ${fim}.`;
+  if (defendem === 0) return `Ninguém pode comer de volta: ${fim}.`;
   const vezes = (n: number) => (n === 1 ? '1 vez' : `${n} vezes`);
   const quantas = `Tu atacas essa casa ${vezes(atacam)} e ele defende-a ${vezes(defendem)}.`;
-  // Ele tem quem coma de volta, mas não lhe convém.
-  const daDeTras = atacam < 2 ? ' Atrás está outra peça tua, que também entra na troca.' : '';
-  if (troca.length === 1) return `${quantas}${daDeTras} Se ele comer de volta, tu comes outra vez: ${fim}.`;
   const jogo = new Jogo(fen);
+  if (troca.length === 1) {
+    // Ele tem quem coma de volta, mas não lhe convém.
+    const { para } = jogo.jogarUci(troca[0]!)!;
+    jogo.jogarUci(capturasEm(jogo.possiveis, para)[0]!.uci);
+    const { peca, de } = capturasEm(jogo.possiveis, para)[0]!;
+    return `${quantas} Se ele comer de volta, tu comes outra vez, com ${chamarPeca({ peca, casa: de })}: ${fim}.`;
+  }
   for (const uci of troca) jogo.jogarUci(uci);
   const comidas = jogo.historico.map(({ captura }) => VALOR[captura!]);
   const soma = (resto: number) => comidas.reduce((total, v, i) => total + (i % 2 === resto ? v : 0), 0);
   const [minhas, dele] = [troca.filter((_, i) => i % 2 === 0).length, troca.filter((_, i) => i % 2 === 1).length];
-  const atras = minhas > atacam || dele > defendem ? ' Na troca entram também as peças que estavam atrás.' : '';
+  const atras = minhas > atacam || dele > defendem ? ' A meio da troca entram mais peças, que ao princípio não chegavam lá.' : '';
   return `${quantas}${atras} Na troca toda, comes ${pontos(soma(0))} e ele come ${soma(1)}: ${fim}.`;
 }
 
