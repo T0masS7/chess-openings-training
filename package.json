@@ -39,6 +39,7 @@
     "calibrar": "node scripts/calibrar.ts",
     "ajustar-rating": "node scripts/ajustar-rating.ts",
     "tempo": "node scripts/tempo-analise.ts",
+    "movimento": "node scripts/ensaiar-movimento.ts",
     "fluidez": "node scripts/ensaiar-fluidez.ts"
   },
   "dependencies": {

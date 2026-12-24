@@ -411,7 +411,6 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 @keyframes a-pensar { to { opacity: 0.65; } }
 /* Enquanto procuras, o que valeu a tua jogada anterior só confundia. */
 .a-procurar .efeito { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .vantagem .tua { transition: none; } }
 /* A ver uma linha, o texto fica por baixo do tabuleiro: assim nada salta de jogada para jogada. */
 .ver .tabuleiro { touch-action: pan-y; }
 .ver .estado { margin-right: 0.5rem; }
@@ -494,6 +493,9 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .pista { scroll-margin-bottom: 6rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); }
 .pista p { margin: 0; }
 .pista p + p { margin-top: 0.4rem; }
+/* O que se abre ao lado do tabuleiro aparece com suavidade. */
+.painel > .pista { animation: aparecer 0.15s ease-out; }
+@keyframes aparecer { from { opacity: 0; } }
 .pista:not([hidden]) + .pista { margin-top: 0.6rem; }
 .detalhes { display: grid; gap: 0.6rem; }
 .agora, .troca { border-left: 4px solid var(--principal); line-height: 1.5; }
@@ -566,6 +568,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   .mesa { grid-area: tabuleiro; gap: 6px; align-self: start; margin: 0; }
   .vantagem { width: 20px; }
   .mensagens { grid-area: mensagens; }
+  /* Três linhas: com um texto mais comprido, as setas não saem do sítio. */
+  .mensagem { min-height: 5.6rem; }
   .painel { grid-area: painel; }
   .barra { grid-area: barra; margin: 0; padding: 0; }
   .barra .botoes { flex-wrap: wrap; }
@@ -684,6 +688,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 
 /* ---------- Os sinais das jogadas e o painel "Porquê?" ---------- */
 .sinal { flex: none; width: 1.35rem; height: 1.35rem; vertical-align: -0.3rem; }
+/* Cresce e assenta, uma vez, quando aparece na casa. */
+.sinal-na-casa { transform-box: fill-box; transform-origin: center; }
+.com-sinal-novo .sinal-na-casa { animation: assentar 0.2s ease-out; }
+@keyframes assentar { from { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.12); } }
 .porque { display: grid; gap: 0.6rem; }
 .porque .frases { display: grid; gap: 0.4rem; }
 .porque .frases p { margin: 0; }
@@ -740,3 +748,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .fases-da-partida strong { font-size: 0.9rem; }
 .fases-da-partida small { color: var(--suave); }
 .fases-da-partida .por-jogar { background: none; border: 1px dashed var(--realce); }
+
+/* O sistema pede menos movimento: tudo muda de uma vez. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .a-pensar { opacity: 0.65; }
+}

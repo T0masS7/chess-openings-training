@@ -172,7 +172,10 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
       marcar(botoes[posicao - 1]);
       riscar(ultimaErrada ? botoes.at(-1) : undefined);
       deslizar();
+      const comFoco = setas.findIndex((s) => s === document.activeElement);
       setas.forEach((s, i) => (s.disabled = destino(passos[i]!.passo, posicao, total) === posicao));
+      // Um botão desligado perde o foco: com o teclado, passa-se para a seta contrária.
+      if (setas[comFoco]?.disabled) setas[comFoco < 2 ? 2 : 1]!.focus({ preventScroll: true });
       navegacao.classList.toggle('no-passado', posicao < total);
     },
   };

@@ -46,8 +46,20 @@ export function sinal(classe: Classe): SVGSVGElement {
   return elemento;
 }
 
-/** O mesmo sinal no canto de cima, à direita, de uma casa de 100 por 100. */
-export const sinalNaCasa = (classe: Classe): string => `<g transform="translate(55 3) scale(1.75)">${desenhar(DESENHOS[classe], 1.6)}</g>`;
+/** O tamanho do sinal, em percentagem do lado da casa, e o que sai para fora dela. */
+const LADO = 44;
+const DE_FORA = 10;
+
+/**
+ * O mesmo sinal no canto de cima, à direita, de uma casa de 100 por 100. Sai um pouco da casa, para tapar menos a
+ * peça. Na coluna da ponta e na fila de cima não pode sair, e por isso encolhe.
+ */
+export function sinalNaCasa(classe: Classe, naPonta = false, emCima = false): string {
+  const lado = LADO * (naPonta && emCima ? 0.78 : naPonta || emCima ? 0.88 : 1);
+  const [x, y] = [100 - lado + (naPonta ? 0 : DE_FORA), emCima ? 0 : -DE_FORA];
+  const desenho = desenhar(DESENHOS[classe], 1.6);
+  return `<g transform="translate(${x} ${y}) scale(${lado / 26}) translate(1 1)"><g class="sinal-na-casa">${desenho}</g></g>`;
+}
 
 /** O que se vê na ponta das setas da app: um visto na melhor, um ponto de exclamação no castigo. */
 export const pontaDaSeta = (qual: 'melhor' | 'castigo', cor: string): string =>

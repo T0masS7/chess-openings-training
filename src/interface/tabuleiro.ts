@@ -8,6 +8,7 @@ import type { Cor, Jogo, Peca, Vista } from '../regras/jogo.ts';
 import { corDoEvento, type CorDoDesenho, type Desenhavel } from './barra-desenho.ts';
 import type { Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
+import { poucoMovimento } from './movimento.ts';
 import { pontaDaSeta, sinalNaCasa } from './sinais.ts';
 
 const PROMOCOES: [Peca, string, string][] = [
@@ -36,6 +37,9 @@ export interface Sinais {
   icone?: { casa: string; classe: Classe } | null | undefined;
 }
 
+/** Mais do que a animação do sinal, no estilo.css. */
+const SINAL_NOVO_MS = 300;
+
 const corDoTabuleiro = (cor: Cor) => (cor === 'brancas' ? 'white' : 'black');
 
 /** Como pintar uma casa: achada (bem), errada, ou a que faltava. */
@@ -62,6 +66,9 @@ export class Tabuleiro implements Desenhavel {
   #cancelarPromocao: (() => void) | null = null;
   #modoDesenhar = false;
   #fen = '';
+  /** O último sinal, e a posição e a casa onde está: só salta quando aparece, e não se mudar de tipo. */
+  #comSinal: { onde: string; classe?: Classe } = { onde: '' };
+  #sinalNovo: ReturnType<typeof setTimeout> | undefined;
   corDoDesenho: CorDoDesenho = 'green';
 
   /** Sem `avisos`, o tabuleiro é só para ver: não mexe, não desenha e deixa deslizar a página. */
@@ -73,7 +80,7 @@ export class Tabuleiro implements Desenhavel {
       orientation: corDoTabuleiro(cor),
       coordinates: !tocar?.semCoordenadas,
       viewOnly: !avisos,
-      animation: { duration: 200 },
+      animation: { enabled: !poucoMovimento(), duration: 200 },
       highlight: { lastMove: true, check: true },
       movable: { free: false, showDests: true, events: { after: avisos?.aoMover } },
       premovable: { enabled: false },
@@ -150,6 +157,7 @@ export class Tabuleiro implements Desenhavel {
     this.#fen = fen;
     this.#cg.set({
       fen,
+      animation: { enabled: !poucoMovimento() },
       drawable: { shapes: desenhos },
       turnColor: corDoTabuleiro(vez),
       check: emXeque,
@@ -207,8 +215,21 @@ export class Tabuleiro implements Desenhavel {
       ...(melhor ? [comPonta(melhor, 'melhor')] : []),
       ...(castigo ? [comPonta(castigo, 'castigo')] : []),
       ...(pista ? [{ ...seta(pista, 'pista'), label: { text: '?' } }] : []),
-      ...(icone ? [{ orig: icone.casa as Key, customSvg: { html: sinalNaCasa(icone.classe) } }] : []),
+      ...(icone ? [{ orig: icone.casa as Key, customSvg: { html: this.#desenharSinal(icone) } }] : []),
     ]);
+  }
+
+  #desenharSinal({ casa, classe }: NonNullable<Sinais['icone']>): string {
+    const onde = `${this.#fen} ${casa}`;
+    // É o tabuleiro que diz que o sinal é novo, e não o desenho: ao mudar de tamanho, os desenhos são refeitos.
+    if (onde !== this.#comSinal.onde || classe !== this.#comSinal.classe) {
+      clearTimeout(this.#sinalNovo);
+      this.#elemento.classList.toggle('com-sinal-novo', onde !== this.#comSinal.onde);
+      this.#sinalNovo = setTimeout(() => this.#elemento.classList.remove('com-sinal-novo'), SINAL_NOVO_MS);
+      this.#comSinal = { onde, classe };
+    }
+    const [ponta, cima] = this.#cor === 'brancas' ? ['h', '8'] : ['a', '1'];
+    return sinalNaCasa(classe, casa[0] === ponta, casa[1] === cima);
   }
 
   mostrarPista(uci: string | null): void {

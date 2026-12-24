@@ -9,7 +9,7 @@ import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas, type SinaisDaLista } from './lista-jogadas.ts';
-import { comoDeslizar } from './movimento.ts';
+import { aparecer, comoDeslizar } from './movimento.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
@@ -184,6 +184,7 @@ export function mesaDeJogo({
   function dizer(texto: string, tom: Tom = 'normal', extra: Node | string = ''): void {
     mensagem.className = `mensagem ${tom}`;
     mensagem.replaceChildren(el('span', {}, texto), typeof extra === 'string' && extra ? el('small', {}, extra) : extra);
+    aparecer(mensagem);
   }
 
   /** Põe no tabuleiro o jogo, ou a jogada anterior que estiveres a rever. */
