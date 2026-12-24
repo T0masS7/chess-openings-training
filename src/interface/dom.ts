@@ -1,3 +1,5 @@
+import { comoDeslizar } from './movimento.ts';
+
 type Filho = Node | string | null | undefined | false;
 
 /** Cria um elemento HTML. O texto entra sempre como texto, nunca como HTML. */
@@ -14,7 +16,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 /** Mostra um elemento e sobe a página se for preciso: no telemóvel, a pista ficava atrás dos botões. */
 export function revelar(elemento: HTMLElement): void {
   elemento.hidden = false;
-  elemento.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  elemento.scrollIntoView({ block: 'nearest', behavior: comoDeslizar() });
 }
 
 /** O segundo toque de um toque duplo pode cair num botão que acabou de ocupar o lugar do primeiro. */

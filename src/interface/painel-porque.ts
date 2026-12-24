@@ -72,6 +72,8 @@ const EMPATOU: Partial<Record<FimDeJogo['motivo'], string>> = {
 export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, aoFechar }: PedidoDoPorque): PainelPorque {
   const frases = el('div', { className: 'frases' });
   const botoes = el('div', { className: 'escolhas' });
+  /** Por baixo dos botões: num telemóvel, por cima, tapava-os. */
+  const aviso = el('p', { className: 'nota' });
   const onde = el('p', { className: 'nota' });
   onde.setAttribute('role', 'status');
   const setas = (['anterior', 'seguinte'] as const).map((passo) => {
@@ -85,7 +87,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
   const comandos = el('div', { className: 'escolhas comandos', hidden: true }, ...setas, voltar);
   const titulo = el('p', { hidden: true });
   const botaoFechar = el('button', { type: 'button', className: 'discreto', onclick: () => (fechar(), aoFechar?.()) }, 'Fechar');
-  const elemento = el('div', { className: 'pista porque', hidden: true }, frases, botoes, titulo, onde, comandos, botaoFechar);
+  const elemento = el('div', { className: 'pista porque', hidden: true }, frases, botoes, aviso, titulo, onde, comandos, botaoFechar);
 
   let caso: Caso | null = null;
   let sequencias: Sequencias = { castigo: [], melhor: [] };
@@ -121,9 +123,10 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
   }
 
   function escrever(aberto: Caso): void {
-    const { fen, jogada, trocada, nota, dele } = aberto;
+    const { fen, jogada, trocada, nota = '', dele } = aberto;
     const minha = new Jogo(fen).possiveis.find((l) => l.uci === jogada)!;
     const { castigo, melhor } = sequencias;
+    aviso.textContent = afinalEraBoa(aberto) ? '' : nota;
     if (afinalEraBoa(aberto)) {
       frases.replaceChildren(el('p', {}, `Vendo com mais calma, ${notacaoPortuguesa(minha.san)} era uma boa jogada.`));
       return botoes.replaceChildren();
@@ -141,7 +144,6 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     if (melhor.length > 0) {
       frases.append(el('p', { className: 'melhor' }, `Melhor era ${nome('melhor')}.${daMelhor ? ` ${daMelhor.frase}` : ''}`));
     }
-    if (nota) frases.append(el('p', { className: 'nota' }, nota));
     botoes.replaceChildren(
       ...(['castigo', 'melhor'] as const)
         .filter((qual) => sequencias[qual].length > 1)
@@ -163,7 +165,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     demonstrar({ vista, sinais: n % 2 === 0 ? { [qual]: historico[n]?.uci } : {} });
     // Durante a sequência, o texto sai: num telemóvel, as setas ficavam escondidas por baixo.
     titulo.replaceChildren(el('strong', {}, nomeDa(qual, caso!)));
-    frases.hidden = botoes.hidden = true;
+    frases.hidden = botoes.hidden = aviso.hidden = true;
     titulo.hidden = false;
     const jogada = vista.ultimo ? notacaoPortuguesa(vista.ultimo.san) : '';
     onde.textContent = n === 0 ? 'Antes da primeira jogada.' : `Jogada ${n} de ${historico.length}: ${jogada}`;
@@ -183,7 +185,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     aMostrar = null;
     comandos.hidden = true;
     onde.textContent = '';
-    frases.hidden = botoes.hidden = false;
+    frases.hidden = botoes.hidden = aviso.hidden = false;
     titulo.hidden = true;
   }
 

@@ -38,7 +38,7 @@ export function painelDaVantagem(
   const barra = barraDeVantagem('brancas', comBarra);
   const efeito = el('p', { className: 'efeito' });
   efeito.setAttribute('role', 'status');
-  const faixa = el('div', { className: 'faixa' }, barra.valor, efeito);
+  const faixa = el('div', { className: 'faixa da-vantagem' }, barra.valor, efeito);
   const caixaDoGrafico = el('div', { hidden: true });
   let grafico: GraficoDaVantagem | null = null;
   /** O que está escrito, para só mexer na página quando muda. */

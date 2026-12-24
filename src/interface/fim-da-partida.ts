@@ -5,7 +5,9 @@ import type { Revisao } from '../partidas/revisao.ts';
 import { dizerOTempo, tempoNosErros } from '../partidas/tempo.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import type { Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
+import type { SinaisDaLista } from './lista-jogadas.ts';
 import { aQueNivel } from './nivel-jogado.ts';
 import { painelDoResumo } from './resumo-partida.ts';
 import type { Sinais } from './tabuleiro.ts';
@@ -22,10 +24,17 @@ export interface PedidoDoFim {
   aoIr(n: number): void;
 }
 
+/** As jogadas que levam um ícone na lista. As boas não: com todas marcadas, não se via nenhuma. */
+const DE_INTERESSE: ReadonlySet<Classe> = new Set(['imprecisa', 'erro', 'erro-grave', 'oportunidade']);
+
+export const iconesDaLista = (jogadas: readonly JogadaDoResumo[]): SinaisDaLista =>
+  new Map(jogadas.filter(({ classe }) => DE_INTERESSE.has(classe)).map(({ n, classe }) => [n, classe]));
+
 /** O sítio do resumo, igual na revisão e nas partidas contra o bot. Está vazio até haver contas. */
 export function fimDaPartida() {
   const elemento = el('div', { hidden: true });
   let jogadas: readonly JogadaDoResumo[] = [];
+  let icones: SinaisDaLista = new Map();
   let marcar: ((n: number) => void) | null = null;
 
   return {
@@ -35,6 +44,7 @@ export function fimDaPartida() {
       const { cor, desde, analise } = partida;
       const resumo = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio, desde });
       jogadas = resumo.jogadas;
+      icones = iconesDaLista(jogadas);
       const quantas = revisao.oportunidadesPorGuardar;
       const tempo = tempoNosErros(partida, revisao.erros.map(({ n }) => n));
       const painel = painelDoResumo({
@@ -58,6 +68,8 @@ export function fimDaPartida() {
 
     esconder: (): void => void (elemento.hidden = true),
     marcar: (n: number): void => marcar?.(n),
+    /** Os ícones da lista das jogadas, dos dois lados. Vazio até haver contas. */
+    icones: (): SinaisDaLista => icones,
     jogada: (n: number): JogadaDoResumo | undefined => jogadas.find((j) => j.n === n),
 
     /** O sinal a pôr no tabuleiro: aqui também se veem os das jogadas dele. */

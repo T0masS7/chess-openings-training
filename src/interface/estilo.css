@@ -372,7 +372,9 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .vantagem.de-pretas .tua { background: #403d39; }
 /* O risco do meio: jogo igual. */
 .vantagem::after { position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: var(--desvio); content: ''; }
-/* O valor da posição de um lado, o efeito da tua última jogada do outro. */
+/* O valor da posição e, por baixo, o efeito da tua última jogada. As duas linhas têm sempre o lugar guardado. */
+.faixa.da-vantagem { display: grid; align-content: start; gap: 0; }
+.da-vantagem > p { min-height: 1.5rem; }
 .faixa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; min-height: 1.5rem; }
 .valor, .efeito { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; }
 .valor { transition: opacity 0.3s; }
@@ -496,7 +498,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .confianca.certo::before { background: var(--certo); }
 .confianca.fora::before { background: var(--principal); }
 
-/* Tira de jogadas: desliza para o lado no telemóvel. */
+/* As jogadas: no telemóvel, uma tira que desliza para o lado. No PC, uma tabela (mais abaixo). */
 .jogadas {
   position: relative;
   display: flex;
@@ -516,9 +518,10 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .jogadas button { min-width: 44px; min-height: 44px; padding: 0 0.45rem; background: none; }
 .jogadas button[aria-current] { box-shadow: inset 0 -3px var(--principal); border-radius: 0; background: var(--realce); }
 .jogadas .errada { color: var(--desvio); text-decoration: line-through; }
+.jogadas .sinal { width: 1.15rem; height: 1.15rem; margin-left: 0.25rem; }
 
 .navegacao { display: flex; gap: 0.5rem; }
-.navegacao button { display: grid; flex: 1 1 0; place-items: center; min-height: 48px; padding: 0; background: var(--painel); box-shadow: var(--sombra); }
+.navegacao button { display: grid; flex: 1 1 0; place-items: center; min-height: 44px; padding: 0; background: var(--painel); box-shadow: var(--sombra); }
 /* Quando estás a ver uma jogada anterior, mostra o caminho de volta. A ver uma linha, o de seguir. */
 .treino:not(.ver) .no-passado button:last-child, .ver .no-passado button:nth-child(3) { background: var(--principal); color: var(--sobre-principal); }
 
@@ -563,8 +566,15 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   .barra { grid-area: barra; margin: 0; padding: 0; }
   .barra .botoes { flex-wrap: wrap; }
   .barra .botoes button { flex-basis: 7rem; }
-  .jogadas { flex-wrap: wrap; align-content: start; max-height: 11rem; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; }
-  .jogadas button { min-height: 36px; }
+  .painel { display: flex; flex-direction: column; }
+  /* A tabela ocupa o que sobra ao lado do tabuleiro, e encolhe para dar lugar ao que aparece. */
+  .jogadas { display: block; flex: 1 0 9rem; height: 9rem; margin: 0; padding: 0; overflow: hidden auto; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); scrollbar-width: thin; }
+  .com-resumo .jogadas { flex-basis: 15rem; }
+  .jogadas li { display: grid; grid-template-columns: 2.8rem 1fr 1fr; }
+  .jogadas li:nth-child(even) { background: color-mix(in srgb, var(--realce) 45%, transparent); }
+  .jogadas li::before { margin-right: 0.5rem; text-align: right; }
+  .jogadas button { min-height: 36px; border-radius: 6px; text-align: left; }
+  .jogadas button[aria-current] { border-radius: 6px; }
 }
 @media (min-width: 860px) and (hover: hover) { .so-pc { display: block; } }
 
@@ -678,6 +688,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .porque .nota:empty { display: none; }
 .escolhas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .comandos button { min-width: 3.5rem; }
+/* No telemóvel, o "Porquê?" tem de caber entre as setas e os botões de baixo. */
+@media (max-width: 859px) {
+  .porque { gap: 0.45rem; padding: 0.6rem 0.8rem; line-height: 1.35; }
+  .porque .frases { gap: 0.3rem; }
+  .porque .escolhas button { min-height: 44px; padding: 0.4rem 0.8rem; }
+  .porque .discreto { margin-top: 0; }
+}
 
 /* O resumo já conta as jogadas de cada tipo: a legenda do gráfico repetia-as. */
 .com-resumo .grafico .legenda {

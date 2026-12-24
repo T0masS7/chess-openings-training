@@ -8,7 +8,8 @@ import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
-import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
+import { ligarTeclado, listaDeJogadas, type SinaisDaLista } from './lista-jogadas.ts';
+import { comoDeslizar } from './movimento.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
@@ -50,6 +51,8 @@ export interface PedidoDaMesa {
   explicar?(n: number): { texto: string; nota: string };
   /** O sinal a pôr numa casa, com `n` jogadas feitas. Sem isto, é o que valeu a tua jogada, se já se souber. */
   sinal?(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'];
+  /** Que jogadas levam um ícone pequeno na lista, pelo seu número. */
+  icones?(): SinaisDaLista;
   /** Sempre que muda a posição que está à vista. */
   aoVer?(n: number): void;
   /** Para o painel "Porquê?" pedir contas e guardá-las. */
@@ -63,7 +66,7 @@ export interface ALaCarte {
   topo?: (HTMLElement | null)[];
   /** A mensagem fica por baixo do tabuleiro: com textos compridos, assim nada salta. */
   mensagemEmBaixo?: boolean;
-  /** Logo a seguir à explicação das jogadas, por cima do gráfico. */
+  /** Logo a seguir à lista das jogadas, por cima do gráfico. */
   resumo?: HTMLElement;
   antesDasJogadas?: HTMLElement[];
   depoisDasJogadas?: HTMLElement[];
@@ -86,6 +89,7 @@ export function mesaDeJogo({
   aoAvaliar,
   explicar,
   sinal,
+  icones,
   aoVer,
   porque: doPorque,
 }: PedidoDaMesa) {
@@ -105,7 +109,7 @@ export function mesaDeJogo({
   const caixa = el('div', { className: 'tabuleiro' });
   const mensagem = el('p', { className: 'mensagem' });
   mensagem.setAttribute('role', 'status');
-  const mensagemDoPassado = el('p', { className: 'mensagem', hidden: true });
+  const mensagemDoPassado = el('p', { className: 'mensagem do-passado', hidden: true });
   mensagemDoPassado.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
   const jogadas = listaDeJogadas(irPara);
@@ -153,15 +157,16 @@ export function mesaDeJogo({
       el(
         'div',
         { className: 'painel' },
+        // Logo abaixo do tabuleiro: nada do que aparece a seguir as empurra.
+        jogadas.navegacao,
         ...(mensagemEmBaixo ? mensagens : []),
         vantagem.faixa,
         ...(porque ? [porque.elemento] : []),
+        pista,
+        ...antesDasJogadas,
+        jogadas.lista,
         ...(resumo ? [resumo] : []),
         vantagem.grafico,
-        ...antesDasJogadas,
-        pista,
-        jogadas.lista,
-        jogadas.navegacao,
         ...depoisDasJogadas,
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas. Botão direito: desenhar.'),
       ),
@@ -181,7 +186,7 @@ export function mesaDeJogo({
     const { jogo, podeMover, ultimaErrada = false } = agora();
     const { historico } = jogo;
     const vista = jogo.vista(aRever ?? undefined);
-    jogadas.mostrar(historico, aRever ?? historico.length, ultimaErrada);
+    jogadas.mostrar(historico, aRever ?? historico.length, ultimaErrada, icones?.());
     // A barra e o efeito são da posição do jogo: ao lado de outra posição, só confundiam.
     vantagem.faixa.hidden = demonstracao !== null;
     if (demonstracao) tabuleiro.mostrar(demonstracao.vista);
@@ -226,7 +231,7 @@ export function mesaDeJogo({
 
   /** No telemóvel, o que está por baixo pode ter empurrado o tabuleiro para fora do ecrã. */
   function mostrarOTabuleiro(block: ScrollLogicalPosition = 'nearest'): void {
-    caixa.scrollIntoView({ block, behavior: 'smooth' });
+    caixa.scrollIntoView({ block, behavior: comoDeslizar() });
   }
 
   function irPara(posicao: number): void {

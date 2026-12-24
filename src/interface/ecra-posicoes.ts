@@ -11,6 +11,7 @@ import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { ligarTeclado } from './lista-jogadas.ts';
 import { esperar } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
+import { comoDeslizar } from './movimento.ts';
 import type { Ecra } from './navegacao.ts';
 import { painelPorque } from './painel-porque.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
@@ -105,7 +106,7 @@ export function ecraPosicoes<D extends Desafio>({
       if (saiu) return;
       tabuleiro.mostrar(vista);
       tabuleiro.sinais(sinais);
-      caixa.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      caixa.scrollIntoView({ block: 'start', behavior: comoDeslizar() });
     },
   });
 

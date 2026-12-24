@@ -1,6 +1,7 @@
 import { analisarPartida, jogoDe, reporAnalise } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
+import { jogadasDoResumo, type JogadaDoResumo } from '../partidas/resumo.ts';
 import { Revisao } from '../partidas/revisao.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
@@ -16,10 +17,12 @@ import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
 import { el } from './dom.ts';
 import { explicarSaida } from './explicar-saida.ts';
-import { fimDaPartida } from './fim-da-partida.ts';
+import { fimDaPartida, iconesDaLista } from './fim-da-partida.ts';
+import type { SinaisDaLista } from './lista-jogadas.ts';
 import { diaDaPartida, nomeDaPartida, RESULTADO } from './ecra-partidas.ts';
 import { botao, mesaDeJogo } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
+import { comoDeslizar } from './movimento.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 import type { Caso, Sequencias } from './painel-porque.ts';
 import type { Preferencias } from './preferencias.ts';
@@ -62,6 +65,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   /** A posição que está à vista. */
   let aVer = 0;
   const fim = fimDaPartida();
+  let todasAsJogadas: readonly JogadaDoResumo[] | null = null;
 
   const mesa = mesaDeJogo({
     teoria,
@@ -82,6 +86,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     aoVoltar,
     explicar: (n) => explicarJogada(n),
     sinal: (n, minhas) => sinalDaJogada(n, minhas),
+    icones: () => (onde === 'fim' ? fim.icones() : onde === 'erros' ? dosResolvidos() : new Map()),
     aoVer: (n) => {
       aVer = n;
       botaoPorque.hidden = onde !== 'fim' || !erroEm(n);
@@ -327,6 +332,14 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     return { casa: lance.para, classe: classeDe(efeito, lance.uci, melhor, doRepertorio(chave, lance.uci)) };
   }
 
+  /** Os ícones na lista dos erros que já resolveste. O que tens à frente, e os que faltam, ainda não se marcam. */
+  function dosResolvidos(): SinaisDaLista {
+    const { erros, atual } = revisao!;
+    todasAsJogadas ??= jogadasDoResumo({ jogo: inteira, cor, avaliacoes, doRepertorio, desde: partida.desde });
+    const vistos = new Set(erros.slice(0, atual).map(({ n }) => n));
+    return iconesDaLista(todasAsJogadas.filter(({ n }) => vistos.has(n)));
+  }
+
   function repetir(): void {
     revisao!.repetir();
     perguntar();
@@ -334,7 +347,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   function seguinte(): void {
     revisao!.seguinte();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: comoDeslizar() });
     if (revisao!.acabou) abrirFim();
     else abrirErro();
   }

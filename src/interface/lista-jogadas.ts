@@ -1,16 +1,24 @@
 import type { Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
+import { NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
 import { icone, type NomeDoIcone } from './icones.ts';
+import { poucoMovimento } from './movimento.ts';
+import { sinal } from './sinais.ts';
 
 export interface ListaDeJogadas {
   lista: HTMLElement;
   /** Botões de início, trás, frente e fim. */
   navegacao: HTMLElement;
-  /** `posicao` é quantas jogadas já estão feitas no tabuleiro que se vê (0 = posição inicial). */
-  mostrar(historico: readonly Lance[], posicao: number, ultimaErrada: boolean): void;
+  /**
+   * `posicao` é quantas jogadas já estão feitas no tabuleiro que se vê (0 = posição inicial). `sinais` diz que
+   * jogadas levam um ícone ao lado, pelo seu número. Só mexe no que mudou desde a última vez.
+   */
+  mostrar(historico: readonly Lance[], posicao: number, ultimaErrada: boolean, sinais?: SinaisDaLista): void;
   andar(passo: Passo): void;
 }
+
+export type SinaisDaLista = ReadonlyMap<number, Classe>;
 
 export type Passo = 'inicio' | 'anterior' | 'seguinte' | 'fim';
 
@@ -29,6 +37,15 @@ export const destino = (passo: Passo, posicao: number, total: number): number =>
     seguinte: Math.min(total, posicao + 1),
     fim: total,
   })[passo];
+
+/** Mais depressa do que isto, a lista vai logo para o sítio: a deslizar, ficava para trás. */
+const ANDAR_DEPRESSA_MS = 250;
+
+/** Quantas jogadas são iguais desde o começo. */
+export function iguais(antes: readonly string[], agora: readonly string[]): number {
+  const i = antes.findIndex((uci, n) => uci !== agora[n]);
+  return i < 0 ? antes.length : i;
+}
 
 /** Liga as setas do teclado a uma lista. Devolve a função que as desliga. */
 export function ligarTeclado({ andar }: Pick<ListaDeJogadas, 'andar'>): () => void {
@@ -55,10 +72,15 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
     { passo: 'seguinte', nome: 'Jogada seguinte' },
     { passo: 'fim', nome: nomeDoFim },
   ];
-  let feitas = '';
-  let total = 0;
+  let feitas: string[] = [];
   let atual = 0;
-  let botoes: HTMLButtonElement[] = [];
+  const botoes: HTMLButtonElement[] = [];
+  /** O ícone que cada botão tem agora. */
+  const comSinal = new Map<HTMLButtonElement, Classe>();
+  let marcado: HTMLButtonElement | undefined;
+  let riscado: HTMLButtonElement | undefined;
+  let porDeslizar = 0;
+  let deslizou = -Infinity;
 
   const lista = el('ol', { className: 'jogadas' });
   lista.setAttribute('aria-label', 'Jogadas');
@@ -73,52 +95,83 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
   navegacao.setAttribute('aria-label', 'Andar nas jogadas');
 
   function andar(passo: Passo): void {
-    const novo = destino(passo, atual, total);
+    const novo = destino(passo, atual, feitas.length);
     if (novo !== atual) aoIr(novo);
   }
 
-  function escrever(historico: readonly Lance[], ultimaErrada: boolean): void {
-    botoes = historico.map((lance, i) =>
-      el(
-        'button',
-        {
-          type: 'button',
-          className: ultimaErrada && i === historico.length - 1 ? 'errada' : '',
-          onclick: () => aoIr(i + 1),
-        },
-        notacaoPortuguesa(lance.san),
-      ),
-    );
-    const pares: HTMLElement[] = [];
-    for (let i = 0; i < botoes.length; i += 2) pares.push(el('li', {}, ...botoes.slice(i, i + 2)));
-    lista.replaceChildren(...pares);
+  /** Tira o que já não está na partida e junta o que é novo. O resto fica quieto. */
+  function acertar(historico: readonly Lance[]): void {
+    const agora = historico.map(({ uci }) => uci);
+    const comuns = iguais(feitas, agora);
+    while (botoes.length > comuns) {
+      const botao = botoes.pop()!;
+      comSinal.delete(botao);
+      // A primeira de cada par leva a linha toda.
+      (botoes.length % 2 === 0 ? botao.parentElement! : botao).remove();
+    }
+    for (const { san } of historico.slice(comuns)) {
+      const n = botoes.length + 1;
+      const botao = el('button', { type: 'button', onclick: () => aoIr(n) }, notacaoPortuguesa(san));
+      if (n % 2 === 1) lista.append(el('li', {}, botao));
+      else lista.lastElementChild!.append(botao);
+      botoes.push(botao);
+    }
+    feitas = agora;
+  }
+
+  function porSinais(sinais: SinaisDaLista): void {
+    botoes.forEach((botao, i) => {
+      const classe = sinais.get(i + 1);
+      if (classe === comSinal.get(botao)) return;
+      while (botao.childNodes.length > 1) botao.lastChild!.remove();
+      if (classe) {
+        botao.append(sinal(classe), el('span', { className: 'so-leitor' }, `, ${NOMES_DAS_CLASSES[classe][0]}`));
+        comSinal.set(botao, classe);
+      } else comSinal.delete(botao);
+    });
+  }
+
+  function marcar(botao: HTMLButtonElement | undefined): void {
+    if (botao === marcado) return;
+    marcado?.removeAttribute('aria-current');
+    botao?.setAttribute('aria-current', 'step');
+    marcado = botao;
+  }
+
+  function riscar(botao: HTMLButtonElement | undefined): void {
+    if (botao === riscado) return;
+    riscado?.classList.remove('errada');
+    botao?.classList.add('errada');
+    riscado = botao;
+  }
+
+  /** Põe a jogada atual a meio da lista. Só desliza a lista, nunca a página, e uma vez por imagem. */
+  function deslizar(): void {
+    porDeslizar ||= requestAnimationFrame(() => {
+      porDeslizar = 0;
+      const { clientWidth: largura, clientHeight: altura } = lista;
+      const left = marcado ? marcado.offsetLeft - (largura - marcado.offsetWidth) / 2 : 0;
+      const top = marcado ? marcado.offsetTop - (altura - marcado.offsetHeight) / 2 : 0;
+      const agora = performance.now();
+      const perto = Math.abs(left - lista.scrollLeft) <= largura && Math.abs(top - lista.scrollTop) <= altura;
+      const devagar = agora - deslizou > ANDAR_DEPRESSA_MS;
+      deslizou = agora;
+      lista.scrollTo({ left, top, behavior: perto && devagar && !poucoMovimento() ? 'smooth' : 'instant' });
+    });
   }
 
   return {
     lista,
     navegacao,
     andar,
-    mostrar(historico, posicao, ultimaErrada) {
-      // Só reescreve se as jogadas mudarem, para não perder o foco ao andar com o teclado.
-      const agora = `${historico.map((l) => l.uci).join(' ')}${ultimaErrada ? '?' : ''}`;
-      if (agora !== feitas) escrever(historico, ultimaErrada);
-      feitas = agora;
-      total = historico.length;
+    mostrar(historico, posicao, ultimaErrada, sinais = new Map()) {
+      acertar(historico);
+      porSinais(sinais);
+      const total = historico.length;
       atual = posicao;
-
-      botoes.forEach((b, i) => {
-        if (i === posicao - 1) b.setAttribute('aria-current', 'step');
-        else b.removeAttribute('aria-current');
-      });
-      const visivel = botoes[posicao - 1];
-      lista.scrollTo(
-        visivel
-          ? {
-              left: visivel.offsetLeft - (lista.clientWidth - visivel.offsetWidth) / 2,
-              top: visivel.offsetTop - (lista.clientHeight - visivel.offsetHeight) / 2,
-            }
-          : { left: 0, top: 0 },
-      );
+      marcar(botoes[posicao - 1]);
+      riscar(ultimaErrada ? botoes.at(-1) : undefined);
+      deslizar();
       setas.forEach((s, i) => (s.disabled = destino(passos[i]!.passo, posicao, total) === posicao));
       navegacao.classList.toggle('no-passado', posicao < total);
     },

@@ -26,6 +26,7 @@ import { ultimaDoRepertorio, type SaidaExplicada } from './explicar-saida.ts';
 import { fimDaPartida } from './fim-da-partida.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
+import { comoDeslizar } from './movimento.ts';
 import type { Ecra } from './navegacao.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
@@ -141,6 +142,7 @@ export function ecraPartida({
       fim.marcar(n);
     },
     sinal: (n, minhas) => (fim.jogada(n) ? fim.sinal(n) : mesa.sinalDaMinha(n, minhas)),
+    icones: fim.icones,
     explicar: (n) => {
       const lance = jogo.historico[n - 1];
       const jogada = fim.jogada(n);
@@ -277,7 +279,7 @@ export function ecraPartida({
     pistaDada = null;
     mesa.limparPista();
     atualizar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: comoDeslizar() });
     mesa.dizer('Boa decisão. Escolhe outra jogada.', 'normal', 'Vê primeiro que peças tuas podem ser comidas.');
   }
 

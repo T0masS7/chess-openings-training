@@ -32,27 +32,22 @@ const DESENHOS: Readonly<Record<Classe, Desenho>> = {
   oportunidade: { forma: 'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22z', dentro: 'M12 5.6a6.4 6.4 0 1 1 0 12.8 6.4 6.4 0 0 1 0-12.8zM12 11.9v.2', cor: '#2f6fb0' },
 };
 
-const partes = ({ forma, dentro, cor }: Desenho, contorno: number) =>
-  [
-    { d: forma, fill: cor, stroke: '#fff', 'stroke-width': contorno, 'stroke-linejoin': 'round' },
-    ...(dentro ? [{ d: dentro, fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }] : []),
-  ] as const;
-
-/** Para pôr ao lado de um texto. Quem diz o que é tem de ser o texto. */
-export function sinal(classe: Classe): SVGSVGElement {
-  return svg(
-    'svg',
-    { class: 'sinal', viewBox: '-1 -1 26 26', 'aria-hidden': 'true' },
-    ...partes(DESENHOS[classe], 0).map((p) => svg('path', p)),
-  );
-}
-
 const emTexto = (atributos: Record<string, string | number>): string =>
   `<path ${Object.entries(atributos).map(([nome, valor]) => `${nome}="${valor}"`).join(' ')}/>`;
 
+const desenhar = ({ forma, dentro, cor }: Desenho, contorno: number): string =>
+  emTexto({ d: forma, fill: cor, stroke: '#fff', 'stroke-width': contorno, 'stroke-linejoin': 'round' }) +
+  (dentro ? emTexto({ d: dentro, fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : '');
+
+/** Para pôr ao lado de um texto. Quem diz o que é tem de ser o texto. */
+export function sinal(classe: Classe): SVGSVGElement {
+  const elemento = svg('svg', { class: 'sinal', viewBox: '-1 -1 26 26', 'aria-hidden': 'true' });
+  elemento.innerHTML = desenhar(DESENHOS[classe], 0);
+  return elemento;
+}
+
 /** O mesmo sinal no canto de cima, à direita, de uma casa de 100 por 100. */
-export const sinalNaCasa = (classe: Classe): string =>
-  `<g transform="translate(55 3) scale(1.75)">${partes(DESENHOS[classe], 1.6).map(emTexto).join('')}</g>`;
+export const sinalNaCasa = (classe: Classe): string => `<g transform="translate(55 3) scale(1.75)">${desenhar(DESENHOS[classe], 1.6)}</g>`;
 
 /** O que se vê na ponta das setas da app: um visto na melhor, um ponto de exclamação no castigo. */
 export const pontaDaSeta = (qual: 'melhor' | 'castigo', cor: string): string =>
