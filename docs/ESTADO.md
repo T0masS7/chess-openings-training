@@ -20,7 +20,7 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 
 ## 7.0
 
-- [ ] A. Página que alarga com textos longos
+- [x] A. Página que alarga com textos longos. `npm run larguras` abre 16 ecrãs em 6 larguras (precisa do Playwright)
 - [ ] B1. Sequência do motor e motivo (`src/explicar/`)
 - [ ] B2. Ícones na casa e setas próprias no tabuleiro
 - [ ] B3. Painel "Porquê?" na revisão, nos erros, contra o bot e nas linhas
@@ -45,4 +45,4 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 
 ## Próximo passo
 
-7.0, etapa A.
+7.0, etapa B1: `src/explicar/sequencia.ts` e `src/explicar/motivo.ts`, com testes.
