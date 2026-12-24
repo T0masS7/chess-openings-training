@@ -67,7 +67,7 @@ A precisão fica a 2 pontos ou menos da das pessoas, e cada nível ganha ao de b
 | 6.2.0 | 3,63 MB | 1,96 MB | 4,4 s |
 | 7.0.0 | 3,66 MB | 1,97 MB | 5,8 s |
 | 7.1.0 | 3,70 MB | 1,98 MB | 5,8 s |
-| 7.2.0 | @@A@@ MB | @@B@@ MB | 5,8 s |
+| 7.2.0 | 4,11 MB | 2,14 MB | 5,8 s |
 
 O tempo foi medido neste computador; um telemóvel demora mais. Subiu na 7.0 porque a app também vê com calma os erros dele.
 

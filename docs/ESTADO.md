@@ -19,6 +19,7 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 | 6.2.0 | 3 626 854 bytes | 1 956 137 bytes | 4,4 s (9 em 10 até 7,2 s) |
 | 7.0.0 | 3 659 381 bytes | 1 969 213 bytes | 5,8 s (9 em 10 até 10,9 s) |
 | 7.1.0 | 3 697 609 bytes | 1 977 531 bytes | igual: a análise não mudou |
+| 7.2.0 | 4 109 959 bytes | 2 140 275 bytes | igual: a análise não mudou |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.
