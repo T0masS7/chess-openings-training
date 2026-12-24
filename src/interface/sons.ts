@@ -1,3 +1,5 @@
+import type { ConjuntoDeSons } from './preferencias.ts';
+
 export const SONS = ['jogada', 'captura', 'xeque', 'roque', 'promocao', 'erro', 'fim'] as const;
 export type Som = (typeof SONS)[number];
 
@@ -21,15 +23,21 @@ export interface GostosDeSom {
   readonly som: boolean;
   /** De 0 a 100. */
   readonly volume: number;
+  readonly conjunto: ConjuntoDeSons;
 }
 
-/** Batidas de madeira gravadas (ver public/sons/LEIA-ME.md). Ficam em memória, para tocarem logo. */
+/** As batidas de um conjunto. `pedido` fica vazio se algum som falhou, para tentar outra vez. */
+interface Conjunto {
+  prontos: Map<Som, AudioBuffer>;
+  pedido: Promise<void> | null;
+}
+
+/** Batidas de madeira (ver public/sons/LEIA-ME.md). As do conjunto escolhido ficam em memória, para tocarem logo. */
 export class Sons {
   #gostos: GostosDeSom;
   #audio: AudioContext | null = null;
   #volume: GainNode | null = null;
-  #prontos = new Map<Som, AudioBuffer>();
-  #aCarregar: Promise<unknown> | null = null;
+  #conjuntos = new Map<ConjuntoDeSons, Conjunto>();
   /** Quando acaba o último som, no relógio do áudio. */
   #acabaAs = 0;
 
@@ -50,10 +58,13 @@ export class Sons {
   ouvir(som: Som): void {
     const audio = this.#ligar();
     if (!audio) return;
-    if (this.#prontos.has(som)) return this.#lancar(audio, som);
-    const pedido = performance.now();
-    void this.#aCarregar?.then(() => {
-      if (performance.now() - pedido < TARDE_DEMAIS_MS) this.#lancar(audio, som);
+    const { prontos, pedido } = this.#carregar(audio, this.#gostos.conjunto);
+    const gravacao = prontos.get(som);
+    if (gravacao) return this.#lancar(audio, som, gravacao);
+    const quando = performance.now();
+    void pedido?.then(() => {
+      const chegou = prontos.get(som);
+      if (chegou && performance.now() - quando < TARDE_DEMAIS_MS) this.#lancar(audio, som, chegou);
     });
   }
 
@@ -65,27 +76,30 @@ export class Sons {
         this.#volume.connect(this.#audio.destination);
       }
       if (this.#audio.state !== 'running') void this.#audio.resume().catch(() => {});
-      this.#aCarregar ??= this.#carregar(this.#audio);
+      this.#carregar(this.#audio, this.#gostos.conjunto);
       return this.#audio;
     } catch {
       return null; // Aparelho sem som: a app continua na mesma.
     }
   }
 
-  async #carregar(audio: AudioContext): Promise<void> {
+  /** Só se abre o conjunto escolhido. O outro fica para quando o escolheres. */
+  #carregar(audio: AudioContext, qual: ConjuntoDeSons): Conjunto {
+    const conjunto: Conjunto = this.#conjuntos.get(qual) ?? { prontos: new Map(), pedido: null };
+    this.#conjuntos.set(qual, conjunto);
     const abrir = async (som: Som) => {
-      const resposta = await fetch(`${import.meta.env.BASE_URL}sons/${som}.wav`);
+      const resposta = await fetch(`${import.meta.env.BASE_URL}sons/${qual}/${som}.wav`);
       if (!resposta.ok) throw new Error(`Falta o som ${som}.`);
-      this.#prontos.set(som, await audio.decodeAudioData(await resposta.arrayBuffer()));
+      conjunto.prontos.set(som, await audio.decodeAudioData(await resposta.arrayBuffer()));
     };
-    const feitos = await Promise.allSettled(SONS.map(abrir));
-    // Se algum falhou (sem rede na primeira visita, por exemplo), tenta outra vez no próximo.
-    if (feitos.some((f) => f.status === 'rejected')) this.#aCarregar = null;
+    conjunto.pedido ??= Promise.allSettled(SONS.map(abrir)).then((feitos) => {
+      // Se algum falhou (sem rede na primeira visita, por exemplo), tenta outra vez no próximo.
+      if (feitos.some((f) => f.status === 'rejected')) conjunto.pedido = null;
+    });
+    return conjunto;
   }
 
-  #lancar(audio: AudioContext, som: Som): void {
-    const gravacao = this.#prontos.get(som);
-    if (!gravacao) return;
+  #lancar(audio: AudioContext, som: Som, gravacao: AudioBuffer): void {
     this.#volume!.gain.value = ganhoDoVolume(this.#gostos.volume);
     const agora = audio.currentTime;
     const inicio = DEPOIS_DA_JOGADA.has(som) ? Math.max(agora, this.#acabaAs) : agora;

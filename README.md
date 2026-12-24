@@ -4,16 +4,19 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- **Treino de hoje**: cerca de 10 minutos com linhas para rever, uma ou duas novas, alguns dos teus erros e quatro puzzles. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
+- **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, alguns dos teus erros e puzzles. As linhas gastam no máximo 60% do tempo. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
+- **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando acertas, sem pistas, em 3 dias diferentes. Com mais de 8 atrasadas, não entram novas.
+- **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
+- **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas e o teu nível nos puzzles.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
 - **Puzzles**: mais de 2000, escolhidos da base do Lichess, com peças soltas, mates em 1 e 2, garfos e cravadas. Começas no nível 450 e ele sobe e desce com os teus resultados. O tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
-- **Continuar treino** volta à última abertura, variante ou linha que treinaste. Por baixo, *treinar tudo misturado* junta as aberturas ligadas. O bot responde com linhas do repertório.
+- **Praticar** junta o que podes treinar à vontade: *Os meus erros*, *Continuar treino* (volta à última abertura, variante ou linha) e *Tudo misturado* (as aberturas ligadas). O bot responde com linhas do repertório.
 - **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
-- Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas que já viste e ainda não sabes.
+- Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas em que chegou o dia de rever.
 - Se jogares a jogada certa de **outra abertura tua**, a app diz-te de qual é e não conta como erro.
 - As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
 - **Procurar** encontra linhas pelo nome (novo ou antigo), pelo código ECO ou por uma jogada: `Fantasy`, `B12`, `Cf3`, `Nf3` ou `1.e4 c6 2.Cf3`.
-- **Página da variante**: toca numa variante para veres as linhas dela e se cada uma é nova, está a rever ou já a sabes. *Ver* mostra a linha jogada a jogada, sem contar para o progresso. *Treinar* treina só essa.
+- **Página da variante**: toca numa variante para veres as linhas dela e se cada uma é nova, está a ser aprendida ou já a sabes, e quando volta. *Ver* mostra a linha jogada a jogada, sem contar para o progresso. *Treinar* treina só essa.
 - **E agora?** No fim de cada linha, diz-te onde pôr as peças, que peão avançar e o que evitar.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
@@ -23,11 +26,10 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
 - No fim da linha podes **continuar a partida** contra o bot. Escolhes a força dele numa barra, de cerca de 250 a cerca de 2000 de Elo. É uma estimativa: pode não bater certo com o teu Elo num site. Abaixo de 1350, erra como um jogador fraco: deixa peças por defender e não vê ameaças.
-- As linhas onde erras mais aparecem mais vezes.
 - Durante o treino, o nome no topo é o da posição que já está no tabuleiro. Assim não revela a jogada seguinte.
 - O botão *voltar* do telemóvel vai para a página anterior.
-- Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons e a força do bot.
-- **Sons de madeira**: jogada, captura, xeque, roque, promoção, erro e fim. Nas Definições ligas e desligas, mudas o volume e ouves cada um.
+- Nas **Definições** (roda dentada) mudas o tema (automático, claro ou escuro), as cores do tabuleiro, os sons, a força do bot e os minutos por dia.
+- **Sons de madeira**: *Madeira seca* ou *Madeira cheia*, para jogada, captura, xeque, roque, promoção, erro e fim. Nas Definições ligas e desligas, mudas o volume e ouves cada um.
 - Funciona sem internet depois da primeira visita, incluindo os sons e os puzzles.
 
 Aberturas incluídas:
@@ -83,7 +85,9 @@ Espera que apareça "Pronta a funcionar sem internet" no fundo do ecrã inicial.
 
 **Progresso**
 
-Fica guardado só no aparelho onde treinas, com os teus erros, os puzzles, as aberturas ligadas e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, nas Definições. Importar **substitui** o que lá estiver, incluindo as aberturas importadas.
+Fica guardado só no aparelho onde treinas, com os teus erros, os puzzles, as aberturas ligadas e a força do bot. Para o passares para outro, usa *Exportar* num e *Importar* no outro, na página *Progresso*. Importar **substitui** o que lá estiver, incluindo as aberturas importadas. Ao fim de duas semanas sem exportar, a app lembra-te.
+
+Quem vinha da versão 5 tem no mesmo sítio um botão para voltar ao progresso de antes da versão 6.
 
 **Importar um PGN teu**
 
@@ -193,4 +197,4 @@ Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/l
 
 Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 2040 de 400 a 1000 de rating, com pelo menos 200 tentativas e bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. Abaixo de 500 a base quase só tem mates: há poucas peças soltas e cravadas tão fáceis.
 
-Os sons são batidas de madeira do pacote [Impact Sounds](https://kenney.nl/assets/impact-sounds), de Kenney (CC0, sem restrições). Em `public/sons/LEIA-ME.md` está o que foi mudado.
+Os sons são feitos de raiz por `scripts/gerar-sons.py` (Python com numpy), deste projeto, sem gravações de ninguém. Mais em `public/sons/LEIA-ME.md`.

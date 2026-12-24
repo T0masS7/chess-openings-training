@@ -7,7 +7,7 @@ import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { icone } from './icones.ts';
 import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
-import { VOLUME_MINIMO, type CoresDoTabuleiro, type Preferencias, type Tema } from './preferencias.ts';
+import { VOLUME_MINIMO, type ConjuntoDeSons, type CoresDoTabuleiro, type Preferencias, type Tema } from './preferencias.ts';
 import { SONS, type Som, type Sons } from './sons.ts';
 
 const TEMAS: readonly Opcao<Tema>[] = [
@@ -24,6 +24,11 @@ const TABULEIROS: readonly Opcao<CoresDoTabuleiro>[] = [
 ];
 
 const MINUTOS: readonly Opcao<Duracao>[] = DURACOES.map((valor) => ({ valor, nome: `${valor} min` }));
+
+const MADEIRAS: readonly Opcao<ConjuntoDeSons>[] = [
+  { valor: 'seca', nome: 'Madeira seca' },
+  { valor: 'cheia', nome: 'Madeira cheia' },
+];
 
 const SOM: readonly Opcao<boolean>[] = [
   { valor: false, nome: 'Desligados' },
@@ -108,6 +113,10 @@ export function ecraDefinicoes({
       escolha('Durante o treino', SOM, preferencias.som, (som) => {
         preferencias.som = som;
         sons.tocar('jogada');
+      }),
+      escolha('Madeira', MADEIRAS, preferencias.conjunto, (conjunto) => {
+        preferencias.conjunto = conjunto;
+        sons.ouvir('jogada');
       }),
       escolhaDoVolume(preferencias, sons),
       ouvirOsSons(sons),

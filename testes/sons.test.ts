@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { Preferencias } from '../src/interface/preferencias.ts';
+import { CONJUNTOS, Preferencias } from '../src/interface/preferencias.ts';
 import { somDoLance, SONS } from '../src/interface/sons.ts';
 
 const pasta = new URL('../public/sons/', import.meta.url);
@@ -22,15 +22,16 @@ describe('somDoLance', () => {
 });
 
 describe('os ficheiros dos sons', () => {
-  const gravacoes = readdirSync(pasta).filter((f) => f.endsWith('.wav'));
+  const ficheiros = CONJUNTOS.flatMap((c) => SONS.map((s) => `${c}/${s}.wav`));
   const abrir = (f: string) => readFileSync(new URL(f, pasta));
 
-  it('há um por cada som, e todos juntos são leves', () => {
-    expect(gravacoes.sort()).toEqual(SONS.map((s) => `${s}.wav`).sort());
-    expect(gravacoes.reduce((soma, f) => soma + abrir(f).length, 0)).toBeLessThan(150_000);
+  it('cada conjunto tem todos os sons, não sobra nenhum, e juntos são leves', () => {
+    const naPasta = (readdirSync(pasta, { recursive: true }) as string[]).filter((f) => f.endsWith('.wav'));
+    expect(naPasta.sort()).toEqual([...ficheiros].sort());
+    expect(ficheiros.reduce((soma, f) => soma + abrir(f).length, 0)).toBeLessThan(350_000);
   });
 
-  it.each(gravacoes)('%s é um WAV simples, curto e começa logo', (ficheiro) => {
+  it.each(ficheiros)('%s é um WAV simples, curto e começa logo', (ficheiro) => {
     const wav = abrir(ficheiro);
     const [formato, canais, taxa] = [wav.readUInt16LE(20), wav.readUInt16LE(22), wav.readUInt32LE(24)];
     expect([wav.toString('latin1', 0, 4), wav.toString('latin1', 8, 12), formato, canais]).toEqual(['RIFF', 'WAVE', 1, 1]);
@@ -43,7 +44,7 @@ describe('os ficheiros dos sons', () => {
 
   it('dizem de onde vêm e com que licença', () => {
     const texto = readFileSync(new URL('LEIA-ME.md', pasta), 'utf8');
-    for (const parte of ['kenney.nl/assets/impact-sounds', 'CC0', ...gravacoes]) expect(texto).toContain(parte);
+    for (const parte of ['scripts/gerar-sons.py', 'GPL-3.0', ...SONS.map((s) => `${s}.wav`)]) expect(texto).toContain(parte);
   });
 });
 

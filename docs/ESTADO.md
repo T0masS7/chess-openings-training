@@ -26,9 +26,9 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] A. Calendário (`src/progresso/calendario.ts`), diário, espelho das datas, cópia do progresso da versão 5
 - [x] B. Aprender uma linha nova: ver, com ajuda, sozinho (`ecra-aprender.ts`; o tabuleiro comum está em `mesa.ts`)
 - [x] C. Ecrã de progresso, lembrete para exportar, início com um botão grande e quatro pequenos, 5/10/20 minutos
-- [ ] D. Sons (`scripts/gerar-sons.py`), Madeira seca e Madeira cheia
+- [x] D. Sons (`scripts/gerar-sons.py`), Madeira seca e Madeira cheia
 - [ ] Revisor, ensaio no navegador (atualização da 5 para a 6), publicação
 
 ## Próximo passo
 
-6.0 D: trocar os sons.
+Revisor independente da 6.0, ensaio no navegador (da 5 para a 6, sem internet, telemóvel e PC) e publicação.
