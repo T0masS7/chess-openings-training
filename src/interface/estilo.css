@@ -488,6 +488,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .pista { scroll-margin-bottom: 6rem; padding: 0.8rem 1rem; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); }
 .pista p { margin: 0; }
 .pista p + p { margin-top: 0.4rem; }
+.pista:not([hidden]) + .pista { margin-top: 0.6rem; }
 .detalhes { display: grid; gap: 0.6rem; }
 .agora, .troca { border-left: 4px solid var(--principal); line-height: 1.5; }
 .confianca { display: flex; gap: 0.5rem; }
