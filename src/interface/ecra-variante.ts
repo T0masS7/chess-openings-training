@@ -3,13 +3,14 @@ import type { Variante } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
+import { COMO_SE_SABE, jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
+import { quandoVolta } from './datas.ts';
 import { EM_TROCA } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 
-const ESTADOS: Record<EstadoDaLinha, string> = { nova: 'Nova', 'a-treinar': 'A rever', sabida: 'Sabida' };
+const ESTADOS: Record<EstadoDaLinha, string> = { nova: 'Nova', 'a-treinar': 'A aprender', sabida: 'Sabida' };
 
 /** O estado em texto e cor, para não depender só da cor. */
 export const etiquetaDoEstado = (estado: EstadoDaLinha): HTMLElement =>
@@ -42,7 +43,12 @@ export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoD
         'div',
         { className: 'texto' },
         el('strong', {}, linha.nome),
-        etiquetaDoEstado(progresso.estado(linha.id)),
+        el(
+          'span',
+          { className: 'como-esta' },
+          etiquetaDoEstado(progresso.estado(linha.id)),
+          el('small', {}, quandoVolta(progresso.marcacao(linha.id))),
+        ),
         el('small', {}, jogadasDaLinha(linha)),
         linha.emTroca && el('small', { className: 'inteiro' }, el('strong', {}, `${EM_TROCA}: `), linha.emTroca),
       ),
@@ -77,7 +83,7 @@ export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoD
         'h2',
         { className: 'grupo' },
         linhas.length === 1 ? 'A linha' : 'As linhas',
-        el('small', {}, 'Uma linha fica sabida à segunda vez seguida sem erros nem pistas.'),
+        el('small', {}, COMO_SE_SABE),
       ),
       el('ul', { className: 'itens' }, ...linhas.map(cartao)),
     ),

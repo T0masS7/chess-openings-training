@@ -205,6 +205,8 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
 .estado.a-treinar::before { border-color: var(--principal); background: linear-gradient(90deg, var(--principal) 50%, transparent 50%); }
 .estado.sabida::before { border-color: var(--certo); background: var(--certo); }
 
+.como-esta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; }
+
 .mini {
   flex: none;
   align-self: flex-start;
@@ -550,6 +552,21 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .promocao button { position: relative; width: 21%; aspect-ratio: 1; padding: 0; background: var(--casa-clara); }
 .tabuleiro .promocao piece { position: absolute; inset: 6%; width: auto; height: auto; pointer-events: none; }
 .nota { margin: 0.4rem 0 0; color: var(--suave); font-size: 0.85rem; }
+
+/* Aprender uma linha: os três passos por cima, e o texto por baixo do tabuleiro para nada saltar. */
+.fases { display: flex; gap: 0.4rem; margin: 0; padding: 0; counter-reset: fase; list-style: none; }
+.fases li { flex: 1; padding-top: 0.3rem; border-top: 4px solid var(--realce); color: var(--suave); counter-increment: fase; font-size: 0.85rem; }
+.fases li::before { content: counter(fase) '. '; }
+.fases .feito { border-color: var(--certo); }
+.fases [aria-current] { border-color: var(--principal); color: var(--texto); font-weight: 600; }
+.aprender .mensagem { min-height: 7rem; align-content: start; }
+/* Num telemóvel baixo, cada linha de texto conta. */
+@media (max-width: 859px) {
+  .aprender { gap: 0.4rem; }
+  .aprender header { min-height: 48px; }
+  .aprender .mensagens { gap: 0.3rem; }
+  .aprender .passo progress { display: none; }
+}
 
 /* O treino de hoje */
 .passo { display: grid; gap: 0.25rem; }

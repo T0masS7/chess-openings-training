@@ -10,6 +10,8 @@ import { miniTabuleiro } from './mini-tabuleiro.ts';
 
 export const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
 
+export const COMO_SE_SABE = 'Uma linha fica sabida quando acertas, sem pistas, em 3 dias diferentes.';
+
 /** Junta o que houver, ex.: "B12 · 1.e4 c6". */
 export const juntar = (...partes: (string | undefined)[]): string => partes.filter(Boolean).join(' · ');
 

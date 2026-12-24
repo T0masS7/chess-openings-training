@@ -24,11 +24,11 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 
 - [x] 0. Linhas e progresso da versão 5 guardados em `testes/dados/`
 - [x] A. Calendário (`src/progresso/calendario.ts`), diário, espelho das datas, cópia do progresso da versão 5
-- [ ] B. Aprender uma linha nova: ver, com ajuda, sozinho
+- [x] B. Aprender uma linha nova: ver, com ajuda, sozinho (`ecra-aprender.ts`; o tabuleiro comum está em `mesa.ts`)
 - [ ] C. Ecrã de progresso, lembrete para exportar, início mais simples
 - [ ] D. Sons (`scripts/gerar-sons.py`), Madeira seca e Madeira cheia
 - [ ] Revisor, ensaio no navegador (atualização da 5 para a 6), publicação
 
 ## Próximo passo
 
-6.0 B: separar `ecra-treino.ts` em treino de uma linha, partida livre e aprender.
+6.0 C: ecrã de progresso, lembrete para exportar e início com um botão grande e quatro pequenos.

@@ -12,18 +12,20 @@ import {
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
 import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
-import { encontrarVariante, escolher, escolherRevisao, soEsta, type Origem } from '../treino/escolha.ts';
+import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
 import { descreverHoje, linhasPorDia, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraAbertura } from './ecra-abertura.ts';
 import { ecraAberturas } from './ecra-aberturas.ts';
+import { ecraAprender } from './ecra-aprender.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
 import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
+import { ecraLinhas } from './ecra-linhas.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
@@ -176,7 +178,7 @@ try {
     preferencias.ultimo = escolha.origem;
     sons.acordar();
     const repertorios = repertoriosPorAbertura(aberturas);
-    return ecraTreino({ escolha, repertorios, progresso, preferencias, sons, aoVoltar });
+    return ecraLinhas({ escolha, repertorios, progresso, preferencias, sons, aoVoltar });
   }
 
   function definicoes(aberturas: readonly Abertura[]): Ecra {
@@ -239,7 +241,10 @@ try {
         if (passo.tipo === 'erro') {
           return ecraErros({ ...comum, erros: [passo.erro], passo: faixa, aoAcabar: aoSair });
         }
-        return ecraTreino({ ...comum, escolha: soEsta(passo.linha), preferencias, passo: faixa });
+        const seguinte = { nome: faixa.ultimo ? 'Acabar' : 'Seguinte', abrir: faixa.seguinte };
+        const daLinha = { ...comum, linha: passo.linha, preferencias, seguinte, passo: faixa };
+        // Se entretanto a aprendeste noutro lado, já não é nova.
+        return progresso.estado(passo.linha.id) === 'nova' ? ecraAprender(daLinha) : ecraTreino(daLinha);
       },
       aoAcabar: () => {
         preferencias.hojeFeito = sessao.dia;

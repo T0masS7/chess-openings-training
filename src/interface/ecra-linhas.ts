@@ -1,0 +1,46 @@
+import { BotRepertorio } from '../bot/bot-repertorio.ts';
+import type { Linha } from '../repertorio/tipos.ts';
+import type { Escolha } from '../treino/escolha.ts';
+import { teoriaDaLinha } from '../treino/teoria.ts';
+import { ecraAprender } from './ecra-aprender.ts';
+import { ecraPartida } from './ecra-partida.ts';
+import { ecraTreino, type PedidoDeTreino } from './ecra-treino.ts';
+import type { Ecra } from './navegacao.ts';
+import { palco } from './palco.ts';
+
+export interface PedidoDasLinhas
+  extends Pick<PedidoDeTreino, 'repertorios' | 'progresso' | 'preferencias' | 'sons' | 'aoVoltar'> {
+  escolha: Escolha;
+}
+
+/** Treinar à vontade: uma linha atrás da outra, e as novas primeiro aprendem-se. */
+export function ecraLinhas({ escolha: { linhas }, ...comum }: PedidoDasLinhas): Ecra {
+  const { repertorios, progresso } = comum;
+  const bot = new BotRepertorio(linhas, Math.random, (l) => progresso.frequencia(l.id));
+  const { elemento, trocar, fechar } = palco();
+  /** Se só há uma linha para treinar, a próxima é outra vez a mesma. */
+  const soUma = linhas().length === 1;
+
+  const abrirOutra = () => void trocar(() => criar(bot.proximaLinha()));
+  const depoisDe = (nomeSeSoUma: string) => ({ nome: soUma ? nomeSeSoUma : 'Próxima linha', abrir: abrirOutra });
+  const seguinte = depoisDe('Repetir a linha');
+  const saltar = { nome: soUma ? 'Recomeçar' : 'Outra linha', abrir: abrirOutra };
+
+  function criar(linha: Linha): Ecra {
+    if (progresso.estado(linha.id) === 'nova') {
+      return ecraAprender({ ...comum, linha, seguinte: depoisDe('Treinar a linha') });
+    }
+    return ecraTreino({
+      ...comum,
+      linha,
+      seguinte,
+      saltar,
+      aoContinuar: (jogo, avaliacoes) => {
+        const teoria = teoriaDaLinha(repertorios, linha);
+        void trocar(() => ecraPartida({ ...comum, jogo, teoria, avaliacoes, seguinte }));
+      },
+    });
+  }
+
+  return { elemento, iniciar: abrirOutra, fechar };
+}

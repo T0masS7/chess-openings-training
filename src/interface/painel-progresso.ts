@@ -1,6 +1,7 @@
 import { lerDados } from '../progresso/dados.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import { COMO_SE_SABE } from './cartoes.ts';
 import { el } from './dom.ts';
 import { guardarFicheiro, pedirFicheiro } from './ficheiros.ts';
 import { perguntar } from './pergunta.ts';
@@ -47,7 +48,7 @@ export function painelProgresso(
     el(
       'p',
       { className: 'nota' },
-      'Uma linha fica sabida à segunda vez seguida sem erros nem pistas. Isto só fica guardado neste aparelho.',
+      `${COMO_SE_SABE} Isto só fica guardado neste aparelho.`,
     ),
     el(
       'div',

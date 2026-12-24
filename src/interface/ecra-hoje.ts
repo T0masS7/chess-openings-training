@@ -3,6 +3,7 @@ import { plural } from './cartoes.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
 import type { Ecra } from './navegacao.ts';
+import { palco } from './palco.ts';
 import type { Passo } from './passo.ts';
 
 export interface PedidoDeHoje {
@@ -22,49 +23,29 @@ const NOMES: Record<PassoDeHoje['tipo'], string> = {
 
 /** Mostra os passos um a seguir ao outro, com os mesmos ecrãs do treino e dos erros. */
 export function ecraHoje({ sessao, criarPasso, aoAcabar, aoVoltar }: PedidoDeHoje): Ecra {
-  const elemento = el('div', {});
-  let ecra: Ecra | null = null;
-  let aMudar = false;
-  let saiu = false;
+  const { elemento, trocar, fechar } = palco();
 
-  async function seguinte(): Promise<void> {
-    if (aMudar || saiu) return; // Dois toques seguidos não podem saltar um passo.
-    aMudar = true;
-    sessao.feitos++;
-    await ecra?.fechar?.();
-    aMudar = false;
-    if (!saiu) mostrar();
-  }
-
-  function mostrar(): void {
+  function criar(): Ecra {
     const passo = sessao.atual;
     if (!passo) {
       aoAcabar();
-      ecra = { elemento: fim(sessao, aoVoltar) };
-    } else {
-      const { feitos, passos } = sessao;
-      ecra = criarPasso(passo, {
-        feitos,
-        total: passos.length,
-        nome: NOMES[passo.tipo],
-        ultimo: feitos === passos.length - 1,
-        seguinte: () => void seguinte(),
-      });
+      return { elemento: fim(sessao, aoVoltar) };
     }
-    elemento.replaceChildren(ecra.elemento);
-    window.scrollTo(0, 0);
-    ecra.iniciar?.();
+    const { feitos, passos } = sessao;
+    return criarPasso(passo, {
+      feitos,
+      total: passos.length,
+      nome: NOMES[passo.tipo],
+      ultimo: feitos === passos.length - 1,
+      seguinte: () => {
+        // O passo conta logo, mesmo que saias enquanto o ecrã muda. Dois toques seguidos contam como um.
+        sessao.feitos = feitos + 1;
+        void trocar(criar);
+      },
+    });
   }
 
-  return {
-    elemento,
-    iniciar: mostrar,
-    fechar: async () => {
-      saiu = true;
-      // A mudar de passo, o ecrã anterior já se está a fechar sozinho.
-      if (!aMudar) await ecra?.fechar?.();
-    },
-  };
+  return { elemento, iniciar: () => void trocar(criar), fechar };
 }
 
 function fim(sessao: SessaoDeHoje, aoVoltar: () => void): HTMLElement {
