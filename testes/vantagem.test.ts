@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { aMeio, mexe } from '../src/interface/barra-vantagem.ts';
 import { Motor } from '../src/motor/motor.ts';
 import { MATE } from '../src/motor/uci.ts';
 import { Jogo } from '../src/regras/jogo.ts';
@@ -46,6 +47,31 @@ describe('vantagem', () => {
   it('muda de lado sem deixar zeros negativos', () => {
     expect(doLado(30, 'pretas')).toBe(-30);
     expect(Object.is(doLado(0, 'pretas'), 0)).toBe(true);
+  });
+});
+
+describe('barra de vantagem', () => {
+  it('não treme com diferenças mínimas, mas elas não se somam', () => {
+    expect(mexe(null, 50)).toBe(true);
+    expect(mexe(50, 50.9)).toBe(false);
+    expect(mexe(50, 48.8)).toBe(true);
+    // Compara com o sítio onde a barra está, e não com o último valor.
+    const movimentos = [50.4, 50.8, 51.2].filter((nova) => mexe(50, nova));
+    expect(movimentos).toEqual([51.2]);
+  });
+
+  it('o número vai sempre na mesma direção e acaba no valor certo', () => {
+    const passos = [0, 0.2, 0.4, 0.6, 0.8, 1].map((parte) => aMeio(-120, 300, parte));
+    expect(passos[0]).toBe(-120);
+    expect(passos.at(-1)).toBe(300);
+    expect([...passos].sort((a, b) => a - b)).toEqual(passos);
+    // Assenta devagar: a primeira metade do tempo faz mais de metade do caminho.
+    expect(aMeio(0, 100, 0.5)).toBeGreaterThan(50);
+  });
+
+  it('a sair de um mate, começa onde a barra está cheia', () => {
+    expect(aMeio(MATE - 2, 200, 0)).toBe(1000);
+    expect(aMeio(-MATE + 2, 200, 0)).toBe(-1000);
   });
 });
 
@@ -103,7 +129,7 @@ describe('Avaliador', () => {
     return { motor, pedidos };
   }
 
-  it('avisa uma vez a meio das contas e guarda do ponto de vista das brancas', async () => {
+  it('mostra as contas a meio sem as guardar, e guarda as finais do ponto de vista das brancas', async () => {
     const { motor, pedidos } = motorFalso([
       'info depth 3 score cp 90 pv a7a6',
       'info depth 9 score cp 20 pv e7e5',
@@ -111,10 +137,11 @@ describe('Avaliador', () => {
     ]);
     const avaliacoes = new Avaliacoes();
     const jogo = depoisDe('a3');
-    const vistos: number[] = [];
+    const vistos: [number, boolean][] = [];
     const avaliador = new Avaliador(() => motor, avaliacoes);
-    const feita = await avaliador.avaliar(jogo, () => vistos.push(avaliacoes.ler(jogo.chave)!.pontos));
-    expect(vistos).toEqual([-20]);
+    const feita = await avaliador.avaliar(jogo, ({ pontos }) => vistos.push([pontos, avaliacoes.ler(jogo.chave) !== undefined]));
+    expect(vistos).toEqual([[-20, false], [-30, false]]);
+    expect(avaliacoes.ler(jogo.chave)).toEqual({ pontos: -30, melhor: 'e7e5' });
     expect(feita).toEqual({ pontos: -30, melhor: 'e7e5' });
     await avaliador.avaliar(jogo);
     expect(pedidos).toHaveLength(1);

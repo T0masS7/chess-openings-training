@@ -1,7 +1,7 @@
 import type { Jogo, Lance, Vista } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Teoria } from '../treino/teoria.ts';
-import { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import { Avaliacoes, type Avaliada } from '../vantagem/avaliacoes.ts';
 import { classeDe } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
@@ -18,6 +18,9 @@ import { painelPorque, type PainelPorque, type PedidoDoPorque } from './painel-p
 import { Tabuleiro, type Sinais } from './tabuleiro.ts';
 
 export type Tom = 'normal' | 'certo' | 'desvio' | 'fora' | 'fim';
+
+/** Com o motor a arrancar, ou num telemóvel lento, a barra não pode ficar parada mais do que isto. */
+const DEMORA_DO_MOTOR_MS = 1000;
 
 export const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -103,6 +106,8 @@ export function mesaDeJogo({
   /** Uma posição que não é do jogo: o painel "Porquê?" está a mostrar o que vinha a seguir. */
   let noTabuleiro: Sinais['icone'] = null;
   let demonstracao: { vista: Vista; sinais: Sinais } | null = null;
+  /** As posições que o motor está a ver agora. O valor provisório só se usa se ele estiver a demorar. */
+  const emContas = new Map<string, { provisoria?: Avaliada; mostrar: boolean }>();
   /** Cancela o que estiver pendente (esperas e contas do motor) quando a situação muda. */
   let tarefa = new AbortController();
 
@@ -210,11 +215,44 @@ export function mesaDeJogo({
     const { jogo, acabou = false } = agora();
     const n = aRever ?? jogo.historico.length;
     const { cor, doRepertorio } = teoria;
-    const minhas = vantagem.mostrar({ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(jogo.chaves[n]!) });
-    if (demonstracao) vantagem.barra.classList.add('sem-valor');
+    const chave = jogo.chaves[n]!;
+    const contas = emContas.get(chave);
+    const minhas = vantagem.mostrar({
+      ...{ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(chave) },
+      emContas: contas && { provisoria: contas.mostrar ? contas.provisoria : undefined },
+    });
+    vantagem.barra.classList.toggle('de-outra-posicao', demonstracao !== null);
     noTabuleiro = (sinal ?? sinalDaMinha)(n, minhas);
     pintarSinais();
     aoAvaliar?.(minhas);
+  }
+
+  /**
+   * O motor começou a ver a posição do jogo: até acabar, a barra fica onde está. Mostra só o valor final, para haver
+   * um movimento por jogada. Se demorar demais, mostra o que já souber. Devolve onde ir deixando as contas a meio.
+   */
+  function aCalcular(chave: string, contas: Promise<unknown>): (provisoria: Avaliada) => void {
+    const estas: { provisoria?: Avaliada; mostrar: boolean } = { mostrar: false };
+    emContas.set(chave, estas);
+    let demora = false;
+    const mostrarJa = () => {
+      if (!demora || estas.mostrar || !estas.provisoria || fechada) return;
+      estas.mostrar = true;
+      mostrarVantagem();
+    };
+    const relogio = setTimeout(() => ((demora = true), mostrarJa()), DEMORA_DO_MOTOR_MS);
+    const acabar = () => {
+      clearTimeout(relogio);
+      if (emContas.get(chave) === estas) emContas.delete(chave);
+      if (!fechada) mostrarVantagem();
+    };
+    contas.then(acabar, acabar);
+    // Para a barra saber já que há contas a caminho.
+    mostrarVantagem();
+    return (provisoria) => {
+      estas.provisoria = provisoria;
+      mostrarJa();
+    };
   }
 
   const pintarSinais = (): void =>
@@ -309,6 +347,7 @@ export function mesaDeJogo({
     sinalDaMinha,
     mostrarOTabuleiro,
     mostrarVantagem,
+    aCalcular,
     atualizar,
     apontar,
     mostrarPista,

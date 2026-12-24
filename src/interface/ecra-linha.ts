@@ -56,7 +56,7 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
   function irPara(n: number): void {
     tabuleiro.mostrar(jogo.vista(n));
     jogadas.mostrar(historico, n, false);
-    vantagem.mostrar(avaliadas[n], explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor));
+    vantagem.mostrar(avaliadas[n], { explicar: explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor) });
     titulo.textContent = linha.oficial
       ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
       : linha.abertura;

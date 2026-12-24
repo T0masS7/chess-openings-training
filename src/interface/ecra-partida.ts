@@ -191,26 +191,30 @@ export function ecraPartida({
     porDecidir = avisado = false;
     mesa.limparPista();
     atualizar();
-    avaliar();
+    avaliarOJogo();
     if (partida.estado === 'vez-do-bot') void jogaOBot();
     else if (partida.estado === 'vez-do-utilizador') mesa.dizer(textoDaVez);
     else mostrarFim(partida.fim!);
   }
 
   /** Só aqui: as posições das linhas já vêm avaliadas. */
-  function avaliar(): void {
+  function avaliarOJogo(): void {
     if (jogo.fim) return;
     const { chave } = jogo;
-    const contasFeitas = () => {
-      erros.confirmar(chave);
-      if (!saiu) mesa.mostrarVantagem();
-    };
-    const contas = avaliador.avaliar(jogo, () => !saiu && mesa.mostrarVantagem());
+    const contas = avaliar(() => erros.confirmar(chave));
     antesDeJogares = contas.catch(() => null);
-    contas.then(contasFeitas, () => {
+    contas.catch(() => {
       // Sem avaliação joga-se na mesma: só a barra e o efeito é que ficam por mostrar.
       if (!saiu) motorDaVantagem.reiniciar();
     });
+  }
+
+  /** Pede as contas ao motor e deixa a barra à espera delas. `aoAcabar` corre antes de a mesa se redesenhar. */
+  function avaliar(aoAcabar = () => {}): Promise<Avaliada> {
+    const contas = avaliador.avaliar(jogo, (provisoria) => aMeio(provisoria));
+    contas.then(aoAcabar, () => {});
+    const aMeio = mesa.aCalcular(jogo.chave, contas);
+    return contas;
   }
 
   // ---------- O treinador ----------
@@ -223,7 +227,7 @@ export function ecraPartida({
     atualizar();
     mesa.dizer(`${notacaoPortuguesa(lance.san)}…`, 'normal', 'O treinador está a ver a tua jogada.');
     // Um empate não precisa de contas.
-    const contas = jogo.fim ? null : avaliador.avaliar(jogo).catch(() => null);
+    const contas = jogo.fim ? null : avaliar().catch(() => null);
     const [antes, depois] = await Promise.all([antesDeJogares, contas]);
     if (sinal.aborted) return;
     if (!avisoPara(jogo, lance, antes, depois, partida.cor)) return avancar('É a tua vez.');

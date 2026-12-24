@@ -366,7 +366,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   background: #f5f5f5;
   transform: scaleY(0.5);
   transform-origin: bottom;
-  transition: transform 0.4s ease-out;
+  /* A mesma duração e o mesmo ritmo do número: ver barra-vantagem.ts. */
+  transition: transform 0.4s cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 .vantagem.de-pretas { --em-cima: #f5f5f5; }
 .vantagem.de-pretas .tua { background: #403d39; }
@@ -374,7 +375,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .vantagem::after { position: absolute; inset: 50% 0 auto; height: 2px; margin-top: -1px; background: var(--desvio); content: ''; }
 /* O valor da posição e, por baixo, o efeito da tua última jogada. As duas linhas têm sempre o lugar guardado. */
 .faixa.da-vantagem { display: grid; align-content: start; gap: 0; }
-.da-vantagem > p { min-height: 1.5rem; }
+.da-vantagem > p:not([hidden]) { min-height: 1.5rem; }
 .faixa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; min-height: 1.5rem; }
 .valor, .efeito { display: flex; align-items: baseline; gap: 0.4rem; margin: 0; }
 .valor { transition: opacity 0.3s; }
@@ -402,9 +403,12 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .grafico .aqui { stroke: var(--principal); stroke-width: 2; }
 .grafico .eixo { color: var(--suave); font-size: 0.85rem; }
 .legenda { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
-.valor strong { font-variant-numeric: tabular-nums; }
+.valor strong { min-width: 2.6rem; font-variant-numeric: tabular-nums; }
 .valor small { color: var(--suave); }
-.sem-valor { opacity: 0.45; }
+.sem-valor, .de-outra-posicao { opacity: 0.45; }
+/* O motor está a demorar: o valor é o de antes, e a barra pulsa devagar. */
+.a-pensar { animation: a-pensar 1.4s ease-in-out infinite alternate; }
+@keyframes a-pensar { to { opacity: 0.65; } }
 /* Enquanto procuras, o que valeu a tua jogada anterior só confundia. */
 .a-procurar .efeito { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .vantagem .tua { transition: none; } }

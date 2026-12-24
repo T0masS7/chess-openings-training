@@ -1,5 +1,5 @@
 import type { Cor, Jogo } from '../regras/jogo.ts';
-import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import type { Avaliacoes, Avaliada } from '../vantagem/avaliacoes.ts';
 import { jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { doLado, type Explicacao } from '../vantagem/vantagem.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
@@ -27,6 +27,8 @@ export interface EstadoDoJogo {
   doRepertorio(chave: string, uci: string): boolean;
   /** Como dizer em palavras o valor da posição à vista. */
   explicar: Explicacao;
+  /** O motor ainda está a ver a posição à vista. O valor provisório só vem se ele estiver a demorar. */
+  emContas?: { provisoria?: Avaliada | undefined } | undefined;
 }
 
 /** Junta a barra, o efeito de cada jogada e o gráfico do fim: são três formas de ver o mesmo. */
@@ -65,11 +67,11 @@ export function painelDaVantagem(
     barra: barra.elemento,
     faixa,
     grafico: caixaDoGrafico,
-    mostrar({ jogo, cor, n, acabou, doRepertorio, explicar }) {
+    mostrar({ jogo, cor, n, acabou, doRepertorio, explicar, emContas }) {
       const todas = vantagens(jogo, avaliacoes);
       const minhas = jogadasAvaliadas(jogo, cor, todas, doRepertorio);
       barra.virar(cor);
-      barra.mostrar(todas[n], explicar);
+      barra.mostrar(todas[n] ?? emContas?.provisoria, { explicar, aPensar: emContas !== undefined });
       // No jogo, a tua última jogada fica à vista enquanto o bot responde.
       const noJogo = n === jogo.historico.length;
       const aVista = minhas.find((m) => m.n === n || (noJogo && m.n === n - 1));

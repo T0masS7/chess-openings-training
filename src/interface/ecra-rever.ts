@@ -224,7 +224,11 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     if (tentativa!.uci === erro!.lance.uci) return falhou(`${jogada} foi o que jogaste na partida.`, 'Procura outra.');
     mesa.dizer(`${jogada}…`, 'normal', 'A ver se a jogada é boa.');
     try {
-      if (!jogo.fim) await avaliador.avaliar(jogo);
+      if (!jogo.fim) {
+        const contas = avaliador.avaliar(jogo, (provisoria) => aMeio(provisoria));
+        const aMeio = mesa.aCalcular(jogo.chave, contas);
+        await contas;
+      }
       if (sinal.aborted) return;
     } catch {
       if (sinal.aborted) return;
