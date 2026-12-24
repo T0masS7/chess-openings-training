@@ -1,7 +1,7 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import { ARMADILHAS, corteEm, cortar } from './corte.ts';
+import { ARMADILHAS, corteEm, cortar, eExtra } from './corte.ts';
 import { NIVEIS, type Nivel } from './niveis.ts';
 
 /** Uma abertura vista de um nível: só as linhas que lá cabem, e só até à jogada que se treina nele. */
@@ -78,6 +78,7 @@ export function ficaEmPausa(
 /**
  * Cortadas, há linhas que ficam iguais ou que são só o começo de outra. Mostra-se uma: a que tiver
  * mais peso ou, em caso de empate, a primeira. As outras aparecem quando se separarem.
+ * As extras não tapam as outras: quem já sabia uma linha não a pode deixar de ver.
  */
 function semRepetidas(linhas: readonly Linha[], peso: (l: Linha) => number): Linha[] {
   const jogadas = linhas.map((l) => `${l.jogadas.map((j) => j.uci).join(' ')} `);
@@ -85,7 +86,7 @@ function semRepetidas(linhas: readonly Linha[], peso: (l: Linha) => number): Lin
     linhas.every((outra, j) => {
       if (i === j || !jogadas[j]!.startsWith(jogadas[i]!)) return true;
       if (peso(linha) === 2) return true;
-      if (jogadas[i] !== jogadas[j]) return false;
+      if (jogadas[i] !== jogadas[j]) return eExtra(outra) && !eExtra(linha);
       return peso(linha) !== peso(outra) ? peso(linha) > peso(outra) : i < j;
     }),
   );

@@ -59,7 +59,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
-[Agora "Ataca a dama outra vez: leva o bispo de c1 para f4. Depois faz roque. Tens muito mais peças em jogo."]
+[Agora "A dama tem de fugir do teu peão. Faz roque. Se ela for para d6 ou e6, joga antes o bispo de c1 para f4. Tens muito mais peças em jogo."]
 [Result "*"]
 
 1. e4 d5 2. exd5 Qxd5
@@ -218,7 +218,7 @@
 [Nivel "1500"]
 [Frequencia "2% 3...Dc6"]
 [Queda "2% 3...Dc6 em 3264"]
-[SeNaoCair "Em 100 pretas, 98 levam a dama para outro lado: a5, d8, e5 ou e6. Joga o peão para d4, tira os cavalos e faz roque. Há uma linha para cada uma, em \"Contra 1...d5\"."]
+[SeNaoCair "Quase todos levam a dama para outro lado: a5, d8, e5 ou e6. Joga o peão para d4, tira os cavalos e faz roque. Há uma linha para cada uma, em \"Contra 1...d5\"."]
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Scandinavian Defense: 3.Cc3 (avisa contra 3...Dc6)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3"]

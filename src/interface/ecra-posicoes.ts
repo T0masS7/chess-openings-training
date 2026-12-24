@@ -148,9 +148,9 @@ export function ecraPosicoes<D extends Desafio>({
     efeito.replaceChildren();
     titulo.textContent = passo || total === 1 ? nome : `${nome} (${vistos} de ${total})`;
     tabuleiro.virar(exercicio.cor);
+    limparPista();
     const { aviso, jogada } = exercicio.erro;
     if (!aviso || !jogada) return perguntar();
-    limparPista();
     dizer(aviso.texto, 'desvio', aviso.nota);
     mostrarBotoes(botaoAgoraTu);
     // Sem "melhor": isso é o que vais procurar.
@@ -160,7 +160,6 @@ export function ecraPosicoes<D extends Desafio>({
   function perguntar(): void {
     novaTarefa();
     porque.fechar();
-    limparPista();
     mostrarPosicao();
     const { pergunta, nota, comSinal, classe } = exercicio.erro;
     dizer(pergunta, '', nota);

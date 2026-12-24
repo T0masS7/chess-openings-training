@@ -9,6 +9,10 @@ export const ARMADILHAS = 'Armadilhas';
 /** O que estas linhas ensinam está no fim, quando ganhas o material: nunca se cortam. */
 export const NUNCA_SE_CORTAM: ReadonlySet<string> = new Set(['Castigar erros', ARMADILHAS]);
 
+/** As da versão 7.1, que entram inteiras: somam-se às outras e não podem tapar nenhuma. */
+export const eExtra = ({ variante, semCorte }: Pick<Linha, 'variante' | 'semCorte'>): boolean =>
+  semCorte === true || variante === ARMADILHAS;
+
 /** Quantas jogadas da linha (as tuas e as dele) se treinam neste nível. */
 export function corteEm({ jogadas, cor, variante, semCorte }: Pick<Linha, 'jogadas' | 'cor' | 'variante' | 'semCorte'>, nivel: Nivel): number {
   if (semCorte || NUNCA_SE_CORTAM.has(variante)) return jogadas.length;

@@ -3,7 +3,7 @@
 - **28 linhas novas** e **2 linhas antigas mais compridas**. Com as 282 que já havia, são 310.
 - **Nível** é o primeiro em que a linha entra no treino. **Avaliação** é a do Stockfish 19 Lite no fim da linha, em peões e do teu lado.
 - Todas passaram pelo Stockfish à profundidade 18.
-- As outras 280 linhas antigas ficam iguais, com o mesmo nível e o mesmo corte. Há um teste que o confirma.
+- As outras 280 linhas antigas ficam iguais: o mesmo nível, o mesmo corte, e à vista nos mesmos níveis. Há um teste que o confirma.
 
 ## 1. Buracos tapados: 8 linhas
 
@@ -21,7 +21,7 @@ Um teste joga um treino por dia e confirma que aparecem todas no treino de hoje,
 | Sistema London, Contra 2...Cc6: 3...f6 e 4...e5 | 400 | +1,9 | 1.d4 d5 2.Bf4 Cc6 3.e3 f6 4.Cf3 e5 5.dxe5 fxe5 6.Cxe5 | A linha toda, também no treino de hoje | Só Stockfish |
 | Sistema London, Contra 2...Cc6: 3...e5 e 4...g5 | 400 | +0,9 | 1.d4 d5 2.Bf4 Cc6 3.e3 e5 4.dxe5 g5 5.Bg3 | A linha toda, também no treino de hoje | Só Stockfish |
 
-Na linha 3...f6, o "E agora?" avisa que 5.Bxe5 perde uma peça.
+Na linha 3...f6, o texto da jogada 5.dxe5 avisa que tomar com o bispo perde uma peça.
 
 ## 2. Armadilhas: 13 linhas
 
@@ -38,11 +38,12 @@ Na linha 3...f6, o "E agora?" avisa que 5.Bxe5 perde uma peça.
 | French Defense: Advance 6.Be3: b2 sem defesa | 700 | +1,0 | 1.e4 e6 2.d4 d5 3.e5 c5 4.c3 Cc6 5.Cf3 Db6 6.Be3 Dxb2 | 6.Be3. Em cada 100 que chegam aqui, 27 caem. (287 partidas) | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 700 | [LWSed, French: armadilhas em partidas do Lichess](https://lwsed.com/tools/french-defense-traps/) |
 | French Defense: Steinitz 7.Be2: o golpe em e5 | 2000 | +1,6 | 1.e4 e6 2.d4 d5 3.Cc3 Cf6 4.e5 Cfd7 5.f4 c5 6.Cf3 Cc6 7.Be2 cxd4 8.Cxd4 Cdxe5 9.fxe5 Dh4+ 10.g3 Dxd4 | 8.Cxd4. Em cada 100 que chegam aqui, 92 caem (em todos os níveis, segundo a fonte). (10610 partidas) | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 2000 | [trychessmate, 26 armadilhas em partidas do Lichess](https://www.trychessmate.com/blog/chess-opening-traps-lichess-data) |
 | King's Gambit: 2...f6: xeque em h5 | 700 | +5,6 | 1.e4 e5 2.f4 f6 3.fxe5 fxe5 4.Dh5+ g6 5.Dxe5+ | 3...fxe5. Em cada 100 que chegam aqui, 95 caem. (134 partidas) | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 700 | Só Stockfish |
-| Sistema London: 3...Db6: o peão envenenado de b2 | 1500 | +5,1 | 1.d4 d5 2.Bf4 c5 3.e3 Db6 4.Cc3 Dxb2 5.Cxd5 | 4...Dxb2. Em cada 100 que chegam aqui, 69 caem (abaixo de 1200, segundo a fonte). (37843 partidas) | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 1500 | [trychessmate, 26 armadilhas em partidas do Lichess](https://www.trychessmate.com/blog/chess-opening-traps-lichess-data) |
+| Sistema London: 3...Db6: o peão envenenado de b2 | 1500 | +5,1 | 1.d4 d5 2.Bf4 c5 3.e3 Db6 4.Cc3 Dxb2 5.Cxd5 | 4...Dxb2. Em cada 100 que chegam aqui, 69 caem (abaixo de 1200, segundo a fonte).  | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 1500 | [trychessmate, 26 armadilhas em partidas do Lichess](https://www.trychessmate.com/blog/chess-opening-traps-lichess-data) |
 | Smith-Morra Gambit: 2...Cc6 e 3...Cd4: o cavalo sem saída | 1000 | +7,6 | 1.e4 c5 2.d4 Cc6 3.d5 Cd4 4.c3 Cb5 5.Bxb5 | 3...Cd4. Em cada 100 que chegam aqui, 10 caem. (420 partidas) | Vê-se no grupo "Armadilhas" e treinas quando quiseres. No treino de hoje, só a partir do nível 1000 | [LWSed, Sicilian (Smith-Morra): armadilhas em partidas do Lichess](https://lwsed.com/tools/sicilian-alapin-smith-morra-traps/) |
 
 - **Quantos caem** foi contado em 2 milhões de partidas do Lichess, com os dois jogadores do mesmo nível. Usei só o nível 400 quando havia 100 partidas ou mais; senão, juntei os níveis seguintes.
 - Com menos de 25 partidas a app não diz um número, a não ser que a fonte da linha o tenha contado.
+- **Peão envenenado de b2**: a fonte diz 69% abaixo de 1200, sem dizer em quantas partidas. Em todos os níveis são 24%, em 37 843. Na minha amostra caíram 2 em 15.
 - **Quase ninguém cai em três delas**: "4...Cf6 e 5...Cxe4" (nenhuma vez em 144), "Scandinavian 3...Dc6" (2 em 100) e "Classical 5.Df3" (6 em 100). Ficam, porque o que ensinam é útil, mas não contes com elas.
 - **"Exchange 6.O-O"** é a linha antiga "5.Cf3 em vez de 5.c3", agora mais comprida. Guarda o progresso (`[Origem "10"]`) e fica no nível 700. Ganha só um peão.
 - A resposta normal, 6.c3, está na linha irmã "4.Cf3, por outra ordem de jogadas", que também cresceu: 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.Cf3 Cc6 5.Bd3 Bg4 6.c3 e6. No nível 400 vês: até 4...Cc6, também no treino de hoje. O resto vem a partir do nível 700.
@@ -74,7 +75,7 @@ São três cartões na página da abertura. Primeiro vês o erro e o castigo, de
 
 ## 5. O que mudei nos teus textos
 
-A app não usa "desenvolve", por ser um termo difícil, nem frases com mais de 18 palavras. As jogadas ficaram todas como estavam.
+Tirei "desenvolve", por ser um termo difícil, e parti as frases com mais de 18 palavras. As jogadas ficaram todas como estavam.
 
 | Armadilha | Como ficou o "E agora?" |
 |---|---|
@@ -82,7 +83,7 @@ A app não usa "desenvolve", por ser um termo difícil, nem frases com mais de 1
 | 5...d6 e 6...Bg4: a cravada falsa | Recuperaste a peça. Agora põe a dama em b3, a apontar para o rei, e faz roque. |
 | 5...Dg5: a dama gulosa | O teu cavalo dá xeque e ataca a dama em h3 ao mesmo tempo: vais ganhá-la. Depois joga com calma. Com uma dama a mais, trocar peças ajuda-te. |
 | 4...Cf6 e 5...Cxe4: o garfo que não funciona | Tens um cavalo a mais por um peão. Se vier xeque em b4, tapa-o com o cavalo em c3. Depois tira o cavalo de g1 e faz roque. |
-| 2...f6: xeque em h5 | A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. A seguir traz a dama de volta, para não ficar presa. |
+| 2...f6: xeque em h5 | A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. Se a dama preta der xeque em e4, tapa-o com o cavalo em e2. Nunca leves o rei para f2. A seguir traz a tua dama de volta, para não ficar presa. |
 | Scandinavian 3...Dc6: a dama cravada | Ganhaste a dama por um bispo. O teu cavalo em b5 ainda ataca c7. Leva o cavalo de g1 para f3, faz roque e não tenhas pressa. |
 | 2.Cc3 e 3.e5: o cavalo de e4 fica no ar | Tens um cavalo a mais. As brancas vão atacar a tua dama: recua-a logo que for preciso. Depois tira o bispo de c8 e joga o peão para e6. |
 | Classical 5.Df3: o bispo solto em g5 | Tens um bispo a mais. Leva o cavalo de g8 para f6, com ataque à dama, e o de b8 para d7. |

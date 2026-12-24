@@ -84,6 +84,9 @@ export class Tabuleiro implements Desenhavel {
         onChange: (desenhos) => avisos?.aoDesenhar(desenhos.length),
       },
     });
+    // O chessground só volta a medir quando a página desliza. Se a mensagem crescer e empurrar o tabuleiro,
+    // o toque acertava na casa errada.
+    elemento.addEventListener('pointerdown', () => this.#cg.state.dom.bounds.clear(), { capture: true });
     if (tocar) elemento.addEventListener('pointerdown', (e) => this.#tocou(e, tocar));
     if (!avisos) return;
     // Antes do chessground, para um dedo poder desenhar em vez de mexer as peças.

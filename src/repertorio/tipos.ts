@@ -28,8 +28,8 @@ export interface Queda {
   /** A jogada dele que é o erro, em meias-jogadas feitas antes dela. */
   n: number;
   percentagem: number;
-  /** Em quantas partidas se mediu. */
-  partidas: number;
+  /** Em quantas partidas se mediu. Só falta se o número for da fonte e ela não o disser. */
+  partidas?: number;
   /** Só quando o número é da fonte da linha: em que partidas ela o contou. */
   naFonte?: string;
 }

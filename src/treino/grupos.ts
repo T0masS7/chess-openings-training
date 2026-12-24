@@ -13,7 +13,7 @@ export interface Grupo {
 export const ERROS_DO_ADVERSARIO: ReadonlyMap<string, string> = new Map([
   ['Castigar erros', 'O adversário erra e tu ganhas material.'],
   ['Jogadas imprecisas', 'Não ganhas material, mas ficas bem.'],
-  [ARMADILHAS, 'O adversário joga o que parece natural, e perde.'],
+  [ARMADILHAS, 'O adversário joga o que parece natural, e tu aproveitas.'],
 ]);
 
 const GRUPOS: readonly Pick<Grupo, 'titulo' | 'nota'>[] = [

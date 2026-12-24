@@ -65,7 +65,10 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
   (`src/interface/ecra-escapar.ts`, sobre o ecrã comum `ecra-posicoes.ts`, que também serve "Os meus erros")
 - [x] 8 linhas para quando ele não cai. Tabela de tudo em `docs/LINHAS-V7.md`
 - [x] `npm run armadilhas` experimenta tudo no navegador
-- [ ] Revisor independente, ensaio de migração e publicação
+- [x] Revisor independente: o xadrez das linhas está certo. Um ponto grave (duas linhas já sabidas deixavam de se ver aos
+  400), um botão que apagava a pista e nove textos ou números errados. Tudo corrigido, com testes
+- [x] Erro antigo, encontrado no ensaio: se a mensagem crescesse e empurrasse o tabuleiro, o toque acertava na casa errada
+- [ ] Verificações finais (testes, `validar`, ensaios no navegador, migração da 6.2 e da 7.0) e publicação
 
 ## 7.2
 

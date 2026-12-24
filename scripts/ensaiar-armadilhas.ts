@@ -45,9 +45,17 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
   await espera('Agora estás do outro lado: jogas de brancas.');
   assert.deepEqual(await sinaisNoTabuleiro(pagina), [], 'o tabuleiro não pode dizer onde está a armadilha');
   await capturar('escapar-antes');
+  await tocar(/^Pista$/);
+  const pista = pagina.locator('.pista:visible');
+  await pista.waitFor();
   await jogar(pagina, 'e1g1');
   await espera('Caíste na armadilha!');
   await tocar(/^Tentar outra vez$/);
+  await espera('jogas de brancas');
+  assert.equal(await pista.count(), 1, 'a pista que pediste tem de ficar à vista');
+  // A mensagem cresce e empurra o tabuleiro: o toque tem de acertar na mesma na casa.
+  await jogar(pagina, 'a1a1');
+  await pagina.evaluate(() => void ((document.querySelector('.mensagem') as HTMLElement).style.paddingBottom = '70px'));
   await jogar(pagina, 'c2c3');
   await espera('Isso mesmo!');
   await botao('O que podia acontecer').waitFor();
