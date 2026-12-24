@@ -38,8 +38,8 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] F. 130 linhas novas (13 aberturas ou grupos) e 12 alongadas com `[Origem]`; ao todo 282. Fontes, níveis, avaliações e nomes feitos; `docs/LINHAS-V6.md` escrito. Ligar uma abertura de 1.e4 sugere os grupos que faltam
 - [x] G. 6000 puzzles em 7 faixas (`src/puzzles/faixas/`), 6 temas novos, tema à escolha ou misturados, nível até 2400. Os 2040 antigos ficaram
 - [x] Revisor independente (nada grave; 5 problemas médios, cerca de 20 textos e 7 pequenos, corrigidos quase todos) e ensaio da 5 e da 6.0 para a 6.1
-- [ ] Publicação (push normal na `main`)
+- [x] Publicação (push normal na `main`)
 
 ## Próximo passo
 
-Publicar a 6.1 com push normal na `main`. Depois a 6.2, que já está começada no branch `claude/v6-2-jogos`.
+6.2, no branch `claude/v6-2-jogos`: o que está feito e o que falta está na versão deste ficheiro que lá se encontra.
