@@ -15,6 +15,12 @@ if (!amostra || !medidas) throw new Error('Falta a amostra ou o ficheiro das med
 /** Com menos jogadas do que isto, uma conta não diz nada: usa-se a mais parecida. */
 const MIN_JOGADAS = 60;
 
+/**
+ * O bot nem sempre tem uma jogada tão má como a sorteada, e por isso fica com menos erros graves do que as pessoas.
+ * Nas faixas em que isso se notou (menos 18% e menos 19%, `npm run realista`), as perdas crescem na mesma medida.
+ */
+const COMPENSAR: Record<string, number> = { 400: 1.15, 700: 1.2 };
+
 const partidas = readFileSync(amostra, 'utf8').trim().split('\n');
 const fases = partidas.map((linha) => {
   const jogo = new Jogo();
@@ -33,9 +39,9 @@ for (const linha of readFileSync(medidas, 'utf8').trim().split('\n')) {
   porPartida.set(c[0]!, [...(porPartida.get(c[0]!) ?? []), { elo: Number(c[1]), jogadas }]);
 }
 
-const quantis = (perdas: number[]): number[] => {
+const quantis = (perdas: number[], vezes: number): number[] => {
   perdas.sort((a, b) => a - b);
-  return Array.from({ length: QUANTIS }, (_, i) => Math.round(perdas[Math.round((i / (QUANTIS - 1)) * (perdas.length - 1))]!));
+  return Array.from({ length: QUANTIS }, (_, i) => Math.min(100, Math.round(vezes * perdas[Math.round((i / (QUANTIS - 1)) * (perdas.length - 1))]!)));
 };
 
 const perfis: Record<string, Perfil> = {};
@@ -53,7 +59,7 @@ for (const [faixa, de, ate] of FAIXAS_DO_LICHESS) {
     });
   }
   const jogadas = Object.values(contas).reduce((soma, c) => soma + c.length, 0);
-  perfis[faixa] = Object.fromEntries(Object.entries(contas).filter(([, c]) => c.length >= MIN_JOGADAS).map(([chave, c]) => [chave, quantis(c)]));
+  perfis[faixa] = Object.fromEntries(Object.entries(contas).filter(([, c]) => c.length >= MIN_JOGADAS).map(([chave, c]) => [chave, quantis(c, COMPENSAR[faixa] ?? 1)]));
   console.log(faixa, `${jogadas} jogadas`, ...[...FASES, 'depois-de-erro'].map((f) => `${f}: ${contas[`${f}:igual`]?.length ?? 0}, erra ${Math.round((100 * (contas[`${f}:igual`] ?? []).filter((p) => p >= 20).length) / (contas[`${f}:igual`]?.length || 1))}%`));
 }
 writeFileSync(new URL('../src/bot/livro/perfis.json', import.meta.url), JSON.stringify(perfis) + '\n');

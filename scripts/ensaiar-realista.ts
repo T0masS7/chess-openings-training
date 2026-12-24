@@ -2,7 +2,7 @@
  * Confirma que o adversário realista joga como os jogadores de cada faixa: põe-o a jogar contra si mesmo, analisa as
  * partidas como a app e compara com as do Lichess. Depois, cada faixa tem de ganhar à anterior.
  * No Lichess quase todos desistem, e o bot não. Para comparar, cada partida dele para no tamanho de uma das deles.
- *   npm run realista -- /caminho/medidas.txt [partidas por faixa] [faixa,faixa] [so-comparar]
+ *   npm run realista -- /caminho/medidas.txt [partidas por faixa] [faixa,faixa] [so-comparar | so-duelos]
  */
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -69,7 +69,7 @@ for (let i = 0; i < Number(quantas); i++) {
   for (const faixa of faixas) {
     const tamanhos = daFaixa(faixa).map((c) => 2 * Number(c[4]));
     const ate = tamanhos.toSorted((a, b) => a - b)[Math.floor(((i + 0.5) / Number(quantas)) * tamanhos.length)]!;
-    tarefas.push(async (motor) => {
+    if (modo !== 'so-duelos') tarefas.push(async (motor) => {
       const jogo = await jogar(motor, faixa, faixa, ate);
       const avaliacoes = new Avaliacoes();
       await analisarPartida({ motor: () => motor, jogo, cor: 'brancas', doRepertorio: semTeoria, avaliacoes });
@@ -80,7 +80,7 @@ for (let i = 0; i < Number(quantas); i++) {
       }
     });
     const anterior = NIVEIS[NIVEIS.indexOf(faixa) - 1];
-    if (anterior === undefined || modo) continue;
+    if (anterior === undefined || modo === 'so-comparar') continue;
     tarefas.push(async (motor) => {
       const jogo = i % 2 ? await jogar(motor, faixa, anterior) : await jogar(motor, anterior, faixa);
       const lado = i % 2 ? 1 : -1;
@@ -98,6 +98,13 @@ await emParalelo(tarefas);
 
 let falhas = 0;
 for (const faixa of faixas) {
+  if (modo === 'so-duelos') {
+    const pontos = duelos.get(faixa)!;
+    const bem = media(pontos) > 0.5;
+    if (!bem) falhas++;
+    console.log(`${faixa}: contra a faixa anterior ${pontos.reduce((a, b) => a + b, 0)} em ${pontos.length}${bem ? '' : '  <- fora do que se quer'}`);
+    continue;
+  }
   const [bot, gente] = [contas(deBots.get(faixa)!), noLichess(faixa)];
   const duelo = duelos.get(faixa)!;
   const bem = Math.abs(bot.precisao - gente.precisao) <= 5 && Math.abs(bot.graves / gente.graves - 1) <= 0.25 && (duelo.length === 0 || media(duelo) > 0.5);

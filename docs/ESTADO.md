@@ -80,7 +80,18 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 - [x] J. "Ganha o que estava ganho" (`ganhos.ts`), "Tempo para pensar" (`src/partidas/tempo.ts`) e "Posso comer?"
   (`posso-comer.ts`)
 - [x] `npm run praticar` experimenta tudo no navegador
-- [ ] Revisor independente
+- [ ] Revisor independente: 3 pontos graves, 6 médios e 8 pequenos. A corrigir, por ordem:
+  - [ ] 1. Seguras: acusa quem só deixou passar uma peça de graça (`seguras.ts`)
+  - [ ] 2. Ganhos: os erros de antes da posição contam como feitos agora (`revisao.ts`, `errosDe` sem `desde`)
+  - [ ] 3. Realista: usa o livro numa partida que começa a meio (`realista.ts`)
+  - [ ] 4. Posso comer?: "compensa" quando a captura perde a partida (`posso-comer.ts`)
+  - [ ] 5. Semana: frases falsas (0 contra 0, iguais, singular, precisão sem conta)
+  - [ ] 6. Semana: prende o ecrã com 100 partidas
+  - [ ] 7. Tempo para pensar: engana quando há mistura (`tempo.ts`)
+  - [ ] 8. Seguras: aceita dar peças quando se está muito à frente
+  - [ ] 10 a 17. Castiga sem castigo claro, "ataque decisivo" sem ataque, "atrás está outra peça" e "ninguém a defende"
+    falsos, limite de 100 recordes, "uma troca que perdia" a mais, fases com poucas jogadas, `semanaVista` apagada por um
+    separador antigo, pista que conta antes de aparecer
 - [ ] Verificações finais (testes, `validar`, ensaios no navegador, migração da 6.2, 7.0 e 7.1) e publicação
 
 ### O adversário realista
