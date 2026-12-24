@@ -81,3 +81,79 @@
 2. d4 { As pretas deixaram-te o centro. Ocupa-o com o segundo peão. } e5
 3. d5 { O cavalo preto está num sítio onde um peão teu o pode atacar. Ganha tempo e espaço. } Nce7
 4. Nf3 { O cavalo recuou e tapa as peças pretas. Ataca o peão de e5, que ficou sem defesa. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...c5"]
+[Linha "Sicilian Defense: Alapin Variation, 2...Cc6"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 4.cxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[EmTroca "O teu cavalo ataca o cavalo preto de d4 e ameaça c7. Recuperas a peça já a seguir e ficas com os dois bispos."]
+[Agora "O teu cavalo ataca o de d4 e ameaça c7. Se as pretas fizerem roque grande (o rei vai para c8), toma em d4. Depois da troca, leva o bispo de c1 a e3: ataca a torre e o peão de a7. As tuas torres entram pelas colunas c e d."]
+[Result "*"]
+
+1. e4 c5 2. c3 { As pretas não querem que tenhas dois peões no centro. Prepara o segundo na mesma, com o apoio de um peão. } Nc6
+3. d4 { O apoio está pronto. Ocupa o centro. } cxd4
+4. cxd4 { Retoma com o peão: ficas com os dois no centro. } d5
+5. exd5 { O teu peão de e4 está atacado. Troca-o: a dama preta tem de sair cedo. } Qxd5
+6. Nf3 { O teu peão de d4 está atacado duas vezes. Defende-o com uma peça nova. } Bg4
+7. Nc3 { Ataca a dama preta com outra peça nova. O cavalo de f3 está preso, mas não faz mal. } Bxf3
+8. gxf3 { A tua dama está presa a d4. Retoma com o peão. } Qxd4
+9. Qxd4 { As pretas tomaram um peão. Troca as damas: o cavalo delas fica num mau sítio. } Nxd4
+10. Nb5 { Ataca o cavalo de d4 e ameaça um xeque em c7, que ataca rei e torre ao mesmo tempo. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...c5"]
+[Linha "Sicilian Defense: Alapin Variation, 2...d6"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 2...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[Agora "Tens dois peões no centro e mais espaço. Se um cavalo preto for para c6, avança o peão para d5 e ataca-o. Joga h3, para o bispo preto não ir a g4. Depois leva a torre a e1 e o bispo de c1 a e3."]
+[Result "*"]
+
+1. e4 c5 2. c3 d6 3. d4 { O apoio está pronto. Ocupa o centro. } cxd4
+4. cxd4 { Retoma com o peão: ficas com os dois no centro. } Nf6
+5. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça que ainda não saiu. } g6
+6. Nf3 { Põe o outro cavalo a jogar, a defender d4. } Bg7
+7. Be2 { Põe o bispo numa casa segura e prepara o roque. } O-O
+8. O-O { O centro é teu. Põe o rei em segurança antes de avançares. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...c5"]
+[Linha "Sicilian Defense: Alapin Variation, 2...d5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 4.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[Agora "Faz roque e leva o bispo de c1 a e3. O teu peão de d4 é isolado: não tem peões ao lado para o defender. Em troca, as tuas peças têm espaço. Põe as torres em c1 e d1. Evita trocar muitas peças."]
+[Result "*"]
+
+1. e4 c5 2. c3 d5 3. exd5 { O teu peão de e4 está atacado. Toma o delas. } Qxd5
+4. d4 { A dama preta está no centro, mas o teu cavalo não a pode atacar de c3. Ocupa antes o centro. } Nc6
+5. Nf3 { Põe uma peça nova a defender d4. } Nf6
+6. Be2 { Prepara o roque. O bispo tapa também a coluna do teu rei. } cxd4
+7. cxd4 { Retoma com o peão. A casa c3 fica livre para o cavalo. } e6
+8. Nc3 { Agora sim: ataca a dama com uma peça nova. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...c5"]
+[Linha "Sicilian Defense: Alapin Variation, 2...Cf6"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 6.cxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[Agora "As pretas vão tomar em e5. Retoma com o cavalo: atacas c6 mais uma vez. Depois faz roque e leva o cavalo de b1 a c3. Se elas taparem com o bispo em d7, troca o que quiseres: o jogo fica igual e simples."]
+[Result "*"]
+
+1. e4 c5 2. c3 Nf6 3. e5 { O cavalo preto ataca e4, e c3 está ocupada. Avança o peão e ataca o cavalo. } Nd5
+4. d4 { Ocupa o centro com um segundo peão. } cxd4
+5. Nf3 { Não tenhas pressa de retomar. Põe primeiro uma peça a jogar. } Nc6
+6. cxd4 { Agora retoma: ficas com um centro forte. } d6
+7. Bc4 { Põe o bispo a jogar e ataca o cavalo do centro. } Nb6
+8. Bb5 { O teu bispo está atacado. Leva-o para uma casa onde prenda o cavalo que ataca o teu centro. } *

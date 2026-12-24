@@ -24,6 +24,21 @@ Uma linha entra no primeiro nível em que passa em todos.
 - **Trocas:** se o corte calhar a meio de uma troca, a linha tem mais uma jogada.
 - **Linhas repetidas:** cortadas, há linhas que ficam iguais. Mostra-se uma, e as outras aparecem quando se separam.
 
+### Aberturas que começam mais acima
+
+As primeiras jogadas da Ruy Lopez ou da Najdorf são comuns em todos os níveis, mas o plano delas é difícil de seguir.
+Por isso há um nível mínimo por abertura, escolhido à mão:
+
+| A partir de | Aberturas |
+|---|---|
+| 400 | Caro-Kann, London, Slav, French, King's Gambit, Danish, Smith-Morra, Italian, Scandinavian, "2.Cf3: outras respostas" |
+| 700 | Four Knights, 1.e4 c5 com 2.c3 |
+| 1000 | Scotch, Vienna, Queen's Gambit |
+| 1500 | Ruy Lopez, Sicilian, King's Indian |
+| 2000 | Najdorf (dentro da Sicilian), Grünfeld, Catalan |
+
+Se ligares uma abertura acima do teu nível, treinas as primeiras linhas dela.
+
 ## Como a linha cresce
 
 Aos 400 aprendes as primeiras 4 jogadas. Quando sobes, a app ensina só as novas. O que já sabias por inteiro continua a

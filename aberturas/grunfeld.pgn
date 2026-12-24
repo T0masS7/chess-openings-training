@@ -1,0 +1,78 @@
+[Event "Grünfeld Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation (4.cxd5)"]
+[Linha "Classical Variation: 7.Bc4"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Grünfeld Defence, até 13.cxd4 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Gr%C3%BCnfeld_Defence"]
+[Agora "O centro branco é grande, mas tens onde o atacar. O teu bispo olha para a2 e o cavalo para c4. Se as brancas jogarem Tc1, podes tomar em a2. Se avançarem d5, o teu bispo de g7 ataca a torre de a1. Leva uma torre a c8."]
+[Result "*"]
+
+1. d4 Nf6 { Impede o avanço do peão de e e põe já uma peça a jogar. }
+2. c4 g6 { Prepara uma casa para o bispo, na diagonal que passa pelo centro. }
+3. Nc3 d5 { Ataca já o centro com um peão, antes de as brancas jogarem e4. }
+4. cxd5 Nxd5 { Retoma com o cavalo. Deixas as brancas fazer um centro grande, para depois o atacares. }
+5. e4 Nxc3 { O teu cavalo está atacado. Troca-o. }
+6. bxc3 Bg7 { Põe o bispo a apontar a d4. }
+7. Bc4 c5 { Ataca d4 com um peão. }
+8. Ne2 Nc6 { Junta mais uma peça ao ataque a d4. }
+9. Be3 O-O { Põe o rei em segurança. A torre vai para a coluna d. }
+10. O-O Bg4 { Prende o cavalo que defende d4. }
+11. f3 Na5 { Em vez de recuares, ataca o outro bispo. }
+12. Bd3 cxd4 { Troca os peões e abre a coluna c. }
+13. cxd4 Be6 { O teu bispo está atacado. Tira-o para uma casa que olhe para a2 e c4. } *
+
+[Event "Grünfeld Defense"]
+[Orientation "black"]
+[Variante "Exchange Variation (4.cxd5)"]
+[Linha "Modern Exchange: 7.Cf3 e 8.Be3"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 6...Bg7, até 7...c5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._c4/2...g6/3._Nc3/3...d5/4._cxd5/4...Nxd5/5._e4/5...Nxc3/6._bxc3/6...Bg7"]
+[Agora "Já não há damas e o centro branco pode ser atacado. Põe a torre em d8, contra d4. Leva o bispo de c8 a g4: ataca o cavalo que o defende. Se as brancas avançarem d5, o teu cavalo vai para e5 ou a5."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. cxd5 Nxd5 5. e4 Nxc3 6. bxc3 Bg7 7. Nf3 c5 { Ataca d4 com um peão. }
+8. Be3 Qa5 { Ataca c3, que defende d4. O peão está preso ao rei. }
+9. Qd2 Nc6 { Junta mais uma peça ao ataque a d4. }
+10. Rc1 cxd4 { Troca os peões antes que as brancas avancem. }
+11. cxd4 Qxd2+ { Troca as damas: sem elas, o centro branco é menos perigoso. }
+12. Kxd2 O-O { Põe o rei em segurança e traz a torre para a coluna d. } *
+
+[Event "Grünfeld Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas"]
+[Linha "Russian Variation: 5.Db3"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Grünfeld Defence, até 7...a6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Gr%C3%BCnfeld_Defence"]
+[Agora "O centro branco é grande, mas está sob pressão. Prepara ...c5 com o cavalo de b8 em d7. Se as brancas avançarem para e5, leva o cavalo de f6 a e4 e troca-o. Os teus dois bispos ficam com diagonais longas."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Nf3 Bg7 { Põe o bispo na casa que preparaste. }
+5. Qb3 dxc4 { A dama ataca d5. Toma em c4 e obriga-a a mexer outra vez. }
+6. Qxc4 O-O { Põe o rei em segurança. As brancas têm o centro, mas a dama está exposta. }
+7. e4 a6 { Prepara o avanço do peão de b, que vai atacar a dama. }
+8. Be2 b5 { Ataca a dama com um peão e ganha espaço. }
+9. Qb3 Bb7 { Põe o bispo a apontar a e4. } *
+
+[Event "Grünfeld Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas"]
+[Linha "Brinckmann Attack: 4.Bf4"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Grünfeld Defence, até 6...Da5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Gr%C3%BCnfeld_Defence"]
+[Agora "O jogo está igual. O bispo de c4 vai recuar para b3. Leva o cavalo de b8 a c6 e a torre a d8. Se o bispo de c8 for para g4, prende o cavalo de f3. A tua dama pode ir a a5 ou h5 quando a atacarem."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 d5 4. Bf4 Bg7 { Põe o bispo na casa que preparaste. }
+5. e3 c5 { Ataca o centro com um peão. }
+6. dxc5 Qa5 { Prende o cavalo de c3 ao rei e ataca c5. }
+7. Rc1 dxc4 { Toma o peão. A tua dama passa a ver mais. }
+8. Bxc4 O-O { Põe o rei em segurança. O peão de c5 não foge. }
+9. Nf3 Qxc5 { Recupera o peão e ataca o bispo. } *

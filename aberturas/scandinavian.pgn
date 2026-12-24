@@ -1,0 +1,210 @@
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Linha principal: 3.Cc3 Da5"]
+[Linha "Mieses Variation: 4.d4 e 5.Cf3"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5, até 7...e6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5"]
+[Agora "Se as brancas atacarem o teu bispo com a3, troca-o pelo cavalo de c3. Depois recua a dama para c7. Faz roque pequeno. O rei branco está do outro lado: avança os peões de b e de a contra ele."]
+[Result "*"]
+
+1. e4 d5 { Ataca já o peão branco e abre o centro. }
+2. exd5 Qxd5 { Retoma com a dama. Sai cedo, mas vais ter uma casa segura para ela. }
+3. Nc3 Qa5 { A tua dama está atacada. Leva-a para o lado, onde não a incomodam e onde olha para o cavalo de c3. }
+4. d4 Nf6 { Põe um cavalo a jogar, na casa habitual. }
+5. Nf3 c6 { Dá uma casa de fuga à tua dama e controla d5 com um peão. }
+6. Bc4 Bf5 { Põe o bispo a jogar antes de fechares a porta com o peão de e. }
+7. Bd2 e6 { O bispo já está cá fora. Fecha o centro e abre caminho ao outro bispo. }
+8. Qe2 Bb4 { Prende o cavalo de c3 ao bispo que está atrás dele e fica pronto para o roque. }
+9. O-O-O Nbd7 { Põe a jogar o cavalo que falta. Não tapa nada importante. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Linha principal: 3.Cc3 Da5"]
+[Linha "4.Cf3 e um jogo calmo"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scandinavian Defense, até 3...Da5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scandinavian_Defense"]
+[Agora "Leva o bispo de f8 a e7 e faz roque. Depois põe o cavalo de b8 em d7. Se as brancas atacarem o teu bispo de f5 com um cavalo em h4, joga ...h6. Se o trocarem, retomas com a dama."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Nf3 Nf6 { Põe um cavalo a jogar, na casa habitual. }
+5. Be2 c6 { Dá uma casa de fuga à tua dama e controla d5 com um peão. }
+6. O-O Bf5 { Põe o bispo a jogar antes de moveres o peão de e. }
+7. d3 e6 { O bispo já está cá fora. Abre caminho ao outro bispo. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Linha principal: 3.Cc3 Da5"]
+[Linha "4.Bc4 e o bispo a apontar a f7"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scandinavian Defense, até 3...Da5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scandinavian_Defense"]
+[Agora "Leva o bispo de f8 a e7 ou a d6 e faz roque. Se um cavalo branco for para h4, recua o teu bispo para g6. Se o trocarem, abres a coluna h. Depois põe o cavalo de b8 em d7."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. Bc4 Nf6 { Põe um cavalo a jogar, na casa habitual. }
+5. d3 c6 { Controla d5 com um peão e dá uma casa de fuga à tua dama. }
+6. Bd2 Qc7 { O bispo branco está atrás do cavalo. Se o cavalo saltar, ataca a tua dama: tira-a já dali. }
+7. Nf3 Bf5 { Põe o bispo a jogar antes de moveres o peão de e. }
+8. O-O e6 { Fecha a diagonal do bispo branco que aponta a f7. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Linha principal: 3.Cc3 Da5"]
+[Linha "Leonhardt Gambit: 4.b4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5 3.Cc3, até 7.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3"]
+[Agora "Tens um peão a mais, mas as brancas têm mais peças a jogar. Leva o peão a g6 e o bispo de f8 a g7. Depois faz roque. Se as brancas trocarem peças, melhor para ti."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. b4 Qxb4 { As brancas oferecem um peão. Toma-o, mas depois tem cuidado com a dama. }
+5. Rb1 Qd6 { A tua dama está atacada. Volta para o centro, onde defende c7. }
+6. Nf3 Nf6 { Põe um cavalo a jogar. Tens um peão a mais, não precisas de atacar. }
+7. d4 a6 { Impede que um cavalo branco vá para b5 atacar a dama e c7. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Outras terceiras jogadas"]
+[Linha "3.Cf3 e o bispo em g4"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5, até 4...Cc6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5"]
+[Agora "Os reis estão em lados diferentes: isso dá ataque aos dois. Põe o cavalo de g8 em f6. Se o cavalo branco atacar a tua dama, recua-a para d6. Depois avança os peões de g e de h contra o rei branco."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 { A tua dama não está atacada. Usa a jogada para pôr um bispo fora e prender o cavalo. }
+4. Be2 Nc6 { Põe um cavalo a jogar e abre caminho ao roque desse lado. }
+5. O-O O-O-O { Põe o rei em segurança e traz uma torre para a coluna da dama. }
+6. h3 Bh5 { O teu bispo está atacado. Recua-o, mas mantém o cavalo branco preso. }
+7. d3 e5 { Ocupa o centro com um peão. A dama e o cavalo já o defendem. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Outras terceiras jogadas"]
+[Linha "3.d4 e o ataque a d4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5, até 7.Be3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5"]
+[Agora "As brancas vão avançar o peão para d5. Responde com o teu em e4, a atacar o cavalo de f3. Os reis estão em lados diferentes, por isso não pares de atacar. Leva o bispo de f8 a d6: aponta para o rei branco."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. d4 Nc6 { Ataca o peão de d4 com uma peça nova. }
+4. Nf3 Bg4 { Prende o cavalo que defende d4. }
+5. Be2 O-O-O { A torre junta-se ao ataque a d4 e o rei fica em segurança. }
+6. c4 Qf5 { A tua dama está atacada. Leva-a para o lado do rei branco. }
+7. Be3 Nf6 { Põe a jogar o cavalo que falta. }
+8. O-O e5 { Ataca d4 mais uma vez. A torre está atrás, na mesma coluna. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Não tomam em d5"]
+[Linha "2.e5: Bf5 e o ataque a d4"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5"]
+[Agora "Todas as tuas peças olham para d4. Leva o bispo de f5 a e4 ou a g4. Assim a casa f5 fica livre para o cavalo de e7. Depois leva o outro bispo a e7 e faz roque."]
+[Result "*"]
+
+1. e4 d5 2. e5 Bf5 { As brancas fecharam o centro. Põe já o bispo do lado de fora dos teus peões. }
+3. d4 e6 { Defende d5 e abre caminho ao outro bispo. }
+4. Nf3 c5 { O peão de d4 segura o de e5. Ataca-o com um peão. }
+5. c3 Nc6 { Põe mais uma peça a atacar d4. }
+6. Be2 cxd4 { Troca os peões. Assim d4 fica com menos defesas. }
+7. cxd4 Nge7 { O cavalo não pode ir a f6. Escolhe uma casa de onde chegue a f5 ou a g6. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Não tomam em d5"]
+[Linha "2.e5: troca de bispos (4.Bd3)"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5"]
+[Agora "Se as brancas tomarem em c5, retoma com a dama. Leva depois o cavalo de e7 a g6: ataca o peão de e5. Se não tomarem, leva-o a f5 e ataca d4. Por fim, bispo em e7 e roque."]
+[Result "*"]
+
+1. e4 d5 2. e5 Bf5 3. d4 e6 4. Bd3 Bxd3 { As brancas oferecem a troca. Aceita: o bispo delas era o que mais atacava o teu rei. }
+5. Qxd3 c5 { Ataca d4, o peão que segura o centro branco. }
+6. c3 Nc6 { Põe mais uma peça a atacar d4. }
+7. Nf3 Qb6 { Junta a dama ao ataque a d4. Ela olha também para b2. }
+8. O-O Nge7 { O cavalo não pode ir a f6. Escolhe uma casa de onde chegue a f5. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Não tomam em d5"]
+[Linha "2.Cc3 e a troca de cavalos"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.Cc3, até 3.Cxe4 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._Nc3"]
+[Agora "Tens os peões de f na mesma coluna, mas o teu rei está seguro. Leva o cavalo de b8 a d7 e depois a f8 ou b6. O bispo de c8 pode ir para f5. As brancas têm mais peões do lado da dama: não os deixes avançar."]
+[Result "*"]
+
+1. e4 d5 2. Nc3 dxe4 { As brancas não te atacam. Toma o peão: vão ter de gastar uma jogada para o recuperar. }
+3. Nxe4 Nf6 { Oferece a troca de cavalos e põe o teu a jogar. }
+4. Nxf6+ exf6 { Retoma com o peão que abre caminho ao bispo e à dama. }
+5. Nf3 Bd6 { Põe o bispo numa boa diagonal e prepara o roque. }
+6. d4 O-O { Põe o rei em segurança. Os três peões à frente dele protegem-no bem. }
+7. Be2 Re8 { A coluna e está aberta. Ocupa-a com uma torre. }
+8. O-O c6 { Controla a casa d5 com um peão. O avanço branco fica travado. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Não tomam em d5"]
+[Linha "2.d3 e o rei branco sem roque"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5, até 4.Rxd1; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5"]
+[Agora "O rei branco está no meio e não pode fazer roque. Faz tu roque grande: o rei vai para c8 e a torre fica na coluna do rei branco. Depois leva o bispo de f8 a c5 ou a d6. O jogo está igual e é simples."]
+[Result "*"]
+
+1. e4 d5 2. d3 dxe4 { As brancas só defenderam o peão. Toma-o e abre a coluna das damas. }
+3. dxe4 Qxd1+ { Troca as damas: o rei branco tem de tomar e perde o roque. }
+4. Kxd1 Nf6 { Ataca o peão de e4 com uma peça nova. }
+5. Nc3 e5 { Impede o peão branco de avançar e abre caminho ao teu bispo. }
+6. Nf3 Nc6 { O teu peão de e5 está atacado. Defende-o com uma peça nova. }
+7. Bb5 Bd7 { O teu defensor está preso. Liberta-o e fica pronto para fazer roque desse lado. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Tennison Gambit (2.Cf3)"]
+[Linha "3.Ce5 e o cavalo trocado"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.Cf3, até 2...dxe4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._Nf3"]
+[Agora "Tens um peão a mais em e4. Defende-o bem e as brancas ficam apertadas. Joga ...e6 e leva o bispo de f8 a c5. A tua dama pode ir a d4. Depois faz roque para o lado que preferires."]
+[Result "*"]
+
+1. e4 d5 2. Nf3 dxe4 { As brancas não defenderam o peão. Toma-o e ataca o cavalo. }
+3. Ne5 Nd7 { Oferece a troca ao único cavalo branco que joga. Quem tem um peão a mais gosta de trocar. }
+4. Nxd7 Bxd7 { Retoma com uma peça que ainda não tinha saído. }
+5. Nc3 Bc6 { Defende o teu peão a mais com o bispo. }
+6. Qe2 Nf6 { Defende-o outra vez, com uma peça nova. } *
+
+[Event "Scandinavian Defense"]
+[Orientation "black"]
+[Variante "Tennison Gambit (2.Cf3)"]
+[Linha "3.Cg5: devolves o peão e ficas com o centro"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.Cf3, até 4...f5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._Nf3"]
+[Agora "Tens dois peões no centro e mais peças a jogar. O bispo branco de c4 não te deixa fazer roque pequeno. Leva o bispo de c8 a d7 e a dama a e7. Depois faz roque grande: o rei vai para c8. Se o bispo branco for para g5, joga ...h6."]
+[Result "*"]
+
+1. e4 d5 2. Nf3 dxe4 3. Ng5 e5 { Não te agarres ao peão de e4. Deixa que o tomem e ocupa o centro. }
+4. Nxe4 f5 { Ataca o cavalo com um peão. Ganhas tempo e espaço. }
+5. Nec3 Nf6 { Põe um cavalo a jogar e controla o centro. }
+6. Bc4 Bc5 { O bispo branco impede o teu roque, por agora. Põe o teu bispo a apontar a f2. }
+7. d3 Nc6 { Põe outra peça a jogar. As brancas só mexeram o mesmo cavalo. } *

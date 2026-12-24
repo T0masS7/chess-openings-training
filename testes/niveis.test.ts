@@ -9,7 +9,7 @@ import { Progresso } from '../src/progresso/progresso.ts';
 import { estadoDaLinha, porAprender } from '../src/progresso/resumo.ts';
 import { organizar, repertoriosPorAbertura } from '../src/repertorio/catalogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
-import type { Linha } from '../src/repertorio/tipos.ts';
+import { jogadasNoId, type Linha } from '../src/repertorio/tipos.ts';
 import { SessaoDeHoje, treinoDeHoje } from '../src/treino/hoje.ts';
 import { Treino } from '../src/treino/treino.ts';
 
@@ -28,6 +28,8 @@ function aparelho() {
   return { textos, abrir, p: abrir() };
 }
 const minhas = (l: Linha) => l.jogadas.filter((j) => j.cor === l.cor).length;
+/** Na versão 6.1 algumas linhas ganharam jogadas no fim, mas o id ficou o antigo. */
+const cresceu = (l: Linha) => jogadasNoId(l.id) < l.jogadas.length;
 const ucis = (l: Linha) => l.jogadas.map((j) => j.uci).join(' ');
 
 describe('as linhas em cada nível', () => {
@@ -138,9 +140,26 @@ describe('a mesma linha cresce contigo', () => {
 
   it('o que já sabias inteiro continua inteiro, mesmo num nível baixo', () => {
     const { p } = aparelho();
-    const l = caro[0]!.linhas.find((x) => x.nivel === 400 && minhas(x) > 5)!;
+    const l = caro[0]!.linhas.find((x) => x.nivel === 400 && minhas(x) > 5 && !cresceu(x))!;
     p.registar(l.id, limpa);
     expect(vista(p, 400).linhas.find((x) => x.id === l.id)).toBe(l);
+  });
+
+  it('numa linha que ficou mais comprida, o que já sabias dela continua sabido e o resto é novo', () => {
+    const alongadas = linhas.filter(cresceu);
+    expect(alongadas).toHaveLength(12);
+    for (const l of alongadas) {
+      const { p } = aparelho();
+      for (const dias of [11, 10, 7]) p.registar(l.id, limpa, Date.now() - dias * DIA);
+      const antes = jogadasNoId(l.id);
+      const daAbertura = [aberturas.find((a) => a.nome === l.abertura)!];
+      const no = (nivel: Nivel) => noNivel(daAbertura, p, { nivel, semFalta: l.id })[0]!.linhas.find((x) => x.id === l.id)!;
+      expect(p.sabeAte(l.id), l.nome).toBeLessThan(l.jogadas.length);
+      if (l.nivel === 400) expect([no(400).jogadas.length, estadoDaLinha(no(400), p)], l.nome).toEqual([antes, 'sabida']);
+      expect([no(2000), porAprender(no(2000), p)], l.nome).toEqual([l, true]);
+      p.aprender(l.id, Date.now(), l.jogadas.length);
+      expect(porAprender(no(2000), p), l.nome).toBe(false);
+    }
   });
 
   it('numa linha nova, salta o que já conheces de outra que começa igual', () => {

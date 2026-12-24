@@ -1,7 +1,7 @@
 import type { Cor } from '../regras/jogo.ts';
 import type { Nivel } from '../niveis/niveis.ts';
 import type { AberturaNoNivel } from '../niveis/vista.ts';
-import { OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
+import { OUTRAS_DEPOIS_DE_CF3, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { plural } from './cartoes.ts';
 import { el } from './dom.ts';
@@ -17,7 +17,19 @@ const PARA_QUE: ReadonlyMap<string, string> = new Map([
   ["King's Gambit", 'Depois de 1.e4 e5. Dás o peão de f4 para atacar.'],
   ['Smith-Morra Gambit', 'Depois de 1.e4 c5. Dás um peão para atacar.'],
   ['French Defense', 'Contra 1.e4. Respondes 1...e6.'],
-  [OUTRAS_RESPOSTAS, 'Contra 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6.'],
+  [OUTRAS_RESPOSTAS, 'Contra 1...c5, 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6.'],
+  ['Italian Game', 'Depois de 1.e4 e5. Peças cá fora e roque cedo.'],
+  ['Four Knights Game', 'Depois de 1.e4 e5. Pouca teoria: põe os dois cavalos a jogar.'],
+  ['Scotch Game', 'Depois de 1.e4 e5. Abre o centro com 3.d4.'],
+  ['Vienna Game', 'Depois de 1.e4 e5. Prepara o avanço do peão para f4.'],
+  ['Ruy Lopez', 'Depois de 1.e4 e5. O passo a seguir à Italian: pressão lenta.'],
+  [OUTRAS_DEPOIS_DE_CF3, 'Quando respondem a 2.Cf3 com 2...d6, 2...Cf6 ou outra.'],
+  ["Queen's Gambit", 'Abres com 1.d4 e 2.c4. Ganhas espaço no centro.'],
+  ['Catalan Opening', 'Abres com 1.d4 e 2.c4 e pões o bispo em g2.'],
+  ['Scandinavian Defense', 'Contra 1.e4. Respondes 1...d5. Mais simples do que a Caro-Kann.'],
+  ['Sicilian Defense', 'Contra 1.e4. Respondes 1...c5. Jogo de ataque para os dois.'],
+  ["King's Indian Defense", 'Contra 1.d4. Bispo em g7 e ataque ao centro depois.'],
+  ['Grünfeld Defense', 'Contra 1.d4 e 2.c4. Dás o centro para o atacares.'],
 ]);
 
 export interface PedidoDeEscolher {

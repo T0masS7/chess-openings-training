@@ -1,0 +1,204 @@
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Vienna Gambit (2...Cf6 3.f4)"]
+[Linha "Vienna Gambit Accepted: 3...exf4 4.e5 Cg8"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cc3 Cf6 3.f4, até 4.e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nc3/2...Nf6/3._f4"]
+[EmTroca "O peão de f4 vai voltar às tuas mãos. Entretanto, o cavalo preto regressou a casa e tu ganhaste jogadas."]
+[Agora "Tens mais peças a jogar. O teu bispo e a tua dama atacam c7. Faz roque grande: o rei vai para c1 e a torre fica atrás de d4. Se as pretas fizerem roque pequeno, leva o bispo de f1 a d3, apontado a h7."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. Nc3 { Põe um cavalo a defender e4. O peão de f fica livre para avançar. } Nf6
+3. f4 { Ataca e5 com um peão. Se as pretas o tomarem, o teu peão de e avança. } exf4
+4. e5 { Agora ataca o cavalo. Ele não tem boas casas. } Ng8
+5. Nf3 { Impede um xeque da dama preta em h4 e põe uma peça a jogar. } d6
+6. d4 { Segura o peão de e5 com outro peão. O bispo de c1 passa a olhar para f4. } dxe5
+7. Qe2 { Não retomes já. Prende o peão de e5 ao rei preto e retoma depois. } Be7
+8. Qxe5 { Agora recupera o peão, com a dama no centro. } Nf6
+9. Bxf4 { Recupera também o outro peão, com uma peça nova. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Vienna Gambit (2...Cf6 3.f4)"]
+[Linha "Main Line: 3...d5 4.fxe5 Cxe4 5.Cf3 Be7"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 5...Be7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "O teu bispo de d3 aponta a h7 e a torre está na coluna f. Leva o bispo de c1 a g5 e a dama a e1 e depois a h4. O teu cavalo pode ir para e5, onde fica forte. Joga sempre a olhar para o rei preto."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 { As pretas responderam no centro. Toma o peão de e5, que ataca o cavalo. } Nxe4
+5. Nf3 { Põe uma peça a jogar e impede um xeque da dama preta em h4. } Be7
+6. d4 { Reforça e5 com outro peão e abre caminho ao bispo. } O-O
+7. Bd3 { Ataca o cavalo de e4 com o bispo e prepara o roque. } f5
+8. exf6 { As pretas defenderam o cavalo. Podes tomar esse peão ao passar (en passant). } Nxf6
+9. O-O { O centro está aberto. Põe o rei em segurança: a torre fica logo na coluna f. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Vienna Gambit (2...Cf6 3.f4)"]
+[Linha "5...Bg4 e a dama em e2"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 7.dxc3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Leva a dama a g3: ataca o bispo de g4. Depois põe o bispo de c1 em e3 e faz roque grande: o rei vai para c1. O teu peão de e5 dá-te espaço. Leva o bispo de f1 a d3."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 Nxe4 5. Nf3 Bg4 6. Qe2 { Ataca o cavalo de e4 com a dama. Tens já dois atacantes. } Nxc3
+7. dxc3 { Retoma com o peão que abre caminho ao bispo e à coluna d. Assim preparas o roque grande. } c6
+8. Qf2 { O cavalo de f3 está preso à dama. Tira-a dali e abre caminho ao bispo de f1. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Vienna Gambit (2...Cf6 3.f4)"]
+[Linha "3...d6 e o centro inteiro"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 4...exf4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens dois peões no centro e as pretas estão apertadas. Faz roque grande: o rei vai para c1. Depois avança contra o rei preto com h3 e g4. Se elas atacarem com ...d5, passa o peão de e para e5."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 d6 4. Nf3 { As pretas defendem e5. Junta mais uma peça ao ataque a esse peão. } exf4
+5. d4 { As pretas largaram o centro. Ocupa-o com dois peões: o teu bispo passa a olhar para f4. } Be7
+6. Bxf4 { Recupera o peão com uma peça nova. } O-O
+7. Qd2 { Tira a dama da primeira fila e prepara o roque grande. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Vienna Gambit (2...Cf6 3.f4)"]
+[Linha "3...Cc6 e os cavalos a fugir"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 6.e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Os cavalos pretos voltaram atrás e tu tens o centro. Faz roque. Se as pretas atacarem d4 com ...c5, leva o bispo de d3 a b5, com xeque. O teu cavalo de c3 pode ir a e2 e depois a g3 ou f4."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 Nc6 4. fxe5 { Toma o peão: o cavalo que retomar vai ser atacado. } Nxe5
+5. d4 { Ataca o cavalo com um peão e ocupa o centro. } Ng6
+6. e5 { Ataca o outro cavalo. As pretas só mexem cavalos. } Ng8
+7. Nf3 { Já ganhaste espaço. Agora põe as peças a jogar, a defender e5. } d5
+8. Bd3 { Põe o bispo a apontar ao rei preto e prepara o roque. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Bispo em c4 (2...Cc6 3.Bc4)"]
+[Linha "3...Cf6 4.d3 Bc5 5.f4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 6.Cf3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "O bispo preto de c8 ficou sem saída. Leva o teu de c1 a g5 e prende o cavalo de f6. O cavalo de c3 pode saltar para d5 e atacá-lo outra vez. Se as pretas jogarem antes ...h6, responde com a3: guarda uma casa para o bispo de c4."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 { Põe o bispo a jogar, apontado a f7. } Nf6
+4. d3 { Defende e4 com um peão e abre caminho ao outro bispo. } Bc5
+5. f4 { Ataca o centro com o peão de f. O cavalo ainda não o tapa. } d6
+6. Nf3 { Põe o outro cavalo a jogar, a atacar e5. } O-O
+7. f5 { Fecha o centro e prende o bispo de c8 atrás dos peões. Agora podes atacar o rei. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Bispo em c4 (2...Cc6 3.Bc4)"]
+[Linha "3...Bc5 e a troca do bispo"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 6.Cf3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens os dois bispos e as pretas só têm um. Abre o jogo: os bispos gostam de espaço. Joga h3 e pergunta ao bispo de g4 o que quer. Se ele tomar em f3, retoma com a dama. Depois leva a dama a g3."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. d3 { Defende e4 com um peão e abre caminho ao outro bispo. } Nf6
+5. f4 d6 6. Nf3 Bg4 7. Na4 { O bispo de c5 não te deixa fazer roque. Ataca-o com o cavalo. } O-O
+8. Nxc5 { Troca-o: agora podes pôr o rei em segurança. } dxc5
+9. O-O { O caminho está livre. Faz roque: a torre fica na coluna f. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Bispo em c4 (2...Cc6 3.Bc4)"]
+[Linha "3...Bc5 4.d3 d6 5.Ca4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 3...Bc5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens os dois bispos em diagonais abertas. Leva o cavalo de g1 a f3 e faz roque. Se o cavalo preto atacar o bispo de c4 em a5, recua para b3. Depois leva a dama a d2 e põe as torres no centro."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. d3 d6 5. Na4 { O bispo de c5 é a melhor peça preta e não te deixa avançar. Ataca-o com o cavalo. } Nf6
+6. Nxc5 { Troca-o pelo teu cavalo: ficas com os dois bispos. } dxc5
+7. f4 { O bispo que apontava a f2 já não existe. Ataca o centro com o peão de f. } exf4
+8. Bxf4 { Recupera o peão com uma peça nova. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Outras segundas jogadas"]
+[Linha "2...d6: 3.Bc4 e 5.f4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cc3 d6, até 2...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nc3/2...d6"]
+[Agora "A tua torre está na coluna f. Se as pretas tomarem em f4, retoma com o bispo. Depois leva a dama a e1 e a g3, perto do rei preto. Se o cavalo delas atacar o bispo de c4, recua-o para b3."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 d6 3. Bc4 { Põe o bispo a jogar, apontado a f7. } Nf6
+4. d3 { Defende e4 com um peão e abre caminho ao outro bispo. } Be7
+5. f4 { Ataca o centro com o peão de f. O cavalo ainda não o tapa. } O-O
+6. Nf3 { Põe o outro cavalo a jogar, a atacar e5. } Nc6
+7. O-O { Põe o rei em segurança. A torre fica atrás do peão de f. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Outras segundas jogadas"]
+[Linha "2...Bc5: 3.Cf3 Cc6 4.Cxe5"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Vienna Game"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens o centro livre para os teus peões. Faz roque. Depois joga o peão para f4: ataca o bispo de e5. Leva o cavalo de c3 a e2 e a g3, perto do rei preto. O bispo de c1 pode ir a e3."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Bc5 3. Nf3 { As pretas não defenderam e5. Ataca esse peão com uma peça nova. } Nc6
+4. Nxe5 { Toma o peão. Perdes o cavalo por um momento, mas vais atacar duas peças com um peão. } Nxe5
+5. d4 { Ataca o bispo e o cavalo ao mesmo tempo. Recuperas a peça. } Bd6
+6. dxe5 { Toma o cavalo. } Bxe5
+7. Bd3 { Põe o bispo a jogar, defende e4 e prepara o roque. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Outras segundas jogadas"]
+[Linha "2...Bc5: 3.Cf3 d6 4.d4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 6.Be2; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens um pouco mais de espaço. O bispo preto ataca o teu cavalo de d4. Se for preciso, recua-o para b3 e atacas tu esse bispo. Depois leva o bispo de c1 a g5 ou a f4. Põe a torre em e1."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Bc5 3. Nf3 d6 4. d4 { O bispo preto está no caminho. Ocupa o centro e ataca-o com um peão. } exd4
+5. Nxd4 { Retoma com o cavalo, que fica forte no meio. } Nf6
+6. Be2 { Põe o bispo numa casa segura e fica pronto para o roque. } O-O
+7. O-O { Põe o rei em segurança antes de avançares. } *
+
+[Event "Vienna Game"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "4...De7 e 6...d6: o cavalo salta para d5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cc3 Cf6 3.f4 exf4, até 5.De2; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nc3/2...Nf6/3._f4/3...exf4"]
+[EmTroca "É xeque da tua dama e o teu peão ataca a dama preta. As pretas perdem-na já a seguir."]
+[Agora "É xeque da tua dama e o peão ataca a dama preta: ela perde-se. Depois de a tomares, defende o rei e troca peças. Leva o peão a d4 e o bispo de c1 a f4."]
+[Result "*"]
+
+1. e4 e5 2. Nc3 Nf6 3. f4 exf4 4. e5 Qe7 5. Qe2 { O peão de e5 está preso ao teu rei. Põe a dama atrás dele: volta a ameaçar. } Ng8
+6. Nf3 { Impede um xeque da dama preta em h4 e defende e5. } d6
+7. Nd5 { A dama preta está sem boas casas. Ataca-a com o cavalo, que olha também para c7. } Qd8
+8. Nxc7+ { O teu cavalo e a tua dama trabalham juntos. Dá-o por um peão, com xeque, para tirar a dama preta do sítio. } Qxc7
+9. exd6+ { O teu peão abre a coluna com xeque e ataca a dama ao mesmo tempo. } *

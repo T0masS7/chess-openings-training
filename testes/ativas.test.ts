@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Progresso } from '../src/progresso/progresso.ts';
 import { distinguirDasDaApp, organizar, repertoriosPorAbertura, type Abertura } from '../src/repertorio/catalogo.ts';
 import { lerAbertura, lerImportado } from '../src/repertorio/pgn.ts';
-import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../src/treino/ativas.ts';
+import { aberturasAtivas, OUTRAS_DEPOIS_DE_CF3, OUTRAS_RESPOSTAS, outrasQueFaltam } from '../src/treino/ativas.ts';
 import { escolher } from '../src/treino/escolha.ts';
 import { aberturaDaJogada, partilhaAPosicao } from '../src/treino/outra-abertura.ts';
 
@@ -84,11 +84,18 @@ describe('as aberturas ativas', () => {
 describe('sugerir as outras respostas a 1.e4', () => {
   const com = (...ligadas: string[]) => aberturasAtivas(daApp, new Map(ligadas.map((n) => [n, true])));
 
-  it('só ao ligar um gambito de 1.e4, e se ainda não estiverem ligadas', () => {
-    expect(faltamOutrasRespostas('Danish Gambit', daApp, com('Danish Gambit'))).toBe(true);
-    expect(faltamOutrasRespostas("King's Gambit", daApp, com("King's Gambit"))).toBe(true);
-    expect(faltamOutrasRespostas('French Defense', daApp, com('French Defense'))).toBe(false);
-    expect(faltamOutrasRespostas('Danish Gambit', daApp, com('Danish Gambit', OUTRAS_RESPOSTAS))).toBe(false);
+  it('só ao ligar uma abertura de 1.e4, e se ainda não estiverem ligadas', () => {
+    expect(outrasQueFaltam('Danish Gambit', daApp, com('Danish Gambit'))).toEqual([OUTRAS_RESPOSTAS]);
+    expect(outrasQueFaltam("King's Gambit", daApp, com("King's Gambit"))).toEqual([OUTRAS_RESPOSTAS]);
+    expect(outrasQueFaltam('French Defense', daApp, com('French Defense'))).toEqual([]);
+    expect(outrasQueFaltam('Danish Gambit', daApp, com('Danish Gambit', OUTRAS_RESPOSTAS))).toEqual([]);
+  });
+
+  it('depois de 2.Cf3 há mais um grupo, só se houver linhas dele no teu nível', () => {
+    expect(outrasQueFaltam('Italian Game', daApp, com())).toEqual([OUTRAS_RESPOSTAS]);
+    const comEsse = [...daApp, { ...daApp[0]!, nome: OUTRAS_DEPOIS_DE_CF3 }];
+    expect(outrasQueFaltam('Italian Game', comEsse, com())).toEqual([OUTRAS_RESPOSTAS, OUTRAS_DEPOIS_DE_CF3]);
+    expect(outrasQueFaltam('Vienna Game', comEsse, com())).toEqual([OUTRAS_RESPOSTAS]);
   });
 });
 

@@ -1,0 +1,181 @@
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Classical Variation (5.Cf3 e 6.Be2)"]
+[Linha "Mar del Plata Variation: 9.Ce1"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Indian Defence, até 9.Ce1; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"]
+[Agora "Agora é uma corrida. Avança ...g5 e ...h5 e depois ...g4, para abrires linhas contra o rei branco. Leva o cavalo de e7 a g6. As brancas vão atacar do outro lado com c5. Não te assustes: o ataque ao rei costuma valer mais."]
+[Result "*"]
+
+1. d4 Nf6 { Impede o avanço do peão de e e põe já uma peça a jogar. }
+2. c4 g6 { Prepara uma casa para o bispo, na diagonal que passa pelo centro. }
+3. Nc3 Bg7 { Põe o bispo na casa que preparaste, a olhar para d4. }
+4. e4 d6 { Trava o avanço em e5. Deixas o centro às brancas para o atacares depois. }
+5. Nf3 O-O { Põe o rei em segurança. O teu sistema está pronto. }
+6. Be2 e5 { Agora ataca o centro branco com um peão. }
+7. O-O Nc6 { Põe mais uma peça a atacar d4. As brancas têm de decidir. }
+8. d5 Ne7 { O teu cavalo está atacado. Leva-o para o lado do rei, onde vais atacar. }
+9. Ne1 Nd7 { O centro está fechado. Tira o cavalo da frente do peão de f. }
+10. Nd3 f5 { Ataca o centro e ganha espaço do lado do rei branco. }
+11. Bd2 Nf6 { Volta com o cavalo, a pressionar e4. }
+12. f3 f4 { O centro está seguro. Fecha este lado e ganha espaço para o ataque. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Classical Variation (5.Cf3 e 6.Be2)"]
+[Linha "Exchange Variation: 7.dxe5"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Indian Defence, até 8...Txd8; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"]
+[Agora "O jogo está igual. O peão branco de d5 está atacado e tapa a coluna. Se as brancas trocarem em c6, retoma com o cavalo ou com o peão. Leva o cavalo de b8 a d7 e depois a c5 ou f6. O teu bispo pode sair por f8."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. dxe5 dxe5 { Retoma com o peão. Se trocarem damas, o jogo fica igual. }
+8. Qxd8 Rxd8 { Retoma com a torre, que ocupa a coluna aberta. }
+9. Bg5 Re8 { O teu cavalo está preso à torre. Tira a torre e defende e5. }
+10. Nd5 Nxd5 { O cavalo branco ataca f6 e c7. Troca-o. }
+11. cxd5 c6 { Ataca o peão avançado e abre linhas para as tuas peças. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas com e4"]
+[Linha "6.Bd3 e o cavalo em d4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Indian Defence, até 5...O-O; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"]
+[Agora "O teu cavalo está muito forte em d4. Se as brancas o trocarem, retoma com o peão e abre a diagonal do teu bispo. Depois leva a torre a e8 e o cavalo de f6 a d7. Ataca e4 com as peças."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Bd3 Nc6 { O bispo branco deixou d4 com menos defesa. Ataca esse ponto com uma peça nova. }
+7. O-O e5 { Ataca d4 outra vez, agora com um peão. }
+8. d5 Nd4 { O teu cavalo está atacado. Em vez de recuares, salta para o centro. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas com e4"]
+[Linha "Sämisch Variation: 5.f3"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, King's Indian Defence, até 7.d5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"]
+[Agora "As brancas têm mais espaço, mas o teu jogo é claro. Leva o cavalo de d7 a f6 e pressiona e4. Podes trocar em e4 e abrir a coluna f para a torre. O rei branco está em c1: joga também ...a6 e ...b5."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O { Põe o rei em segurança. As brancas reforçaram e4, mas o cavalo de g1 ficou sem a melhor casa. }
+6. Be3 e5 { Ataca o centro branco com um peão. }
+7. d5 Nh5 { O centro está fechado. Tira o cavalo da frente do peão de f. }
+8. Qd2 f5 { Ataca a base do centro branco. }
+9. O-O-O Nd7 { Põe a jogar o cavalo que falta. Apoia f6 e olha para c5. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas com e4"]
+[Linha "Four Pawns Attack: 5.f4"]
+[Nivel "1500"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, King's Indian Defence, Four Pawns Attack"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence,_Four_Pawns_Attack"]
+[Agora "A casa e5 é a chave: não deixes o peão branco passar. Troca o bispo de g4 pelo cavalo de f3 quando o atacarem. Põe a torre em e8, contra e4. Do outro lado, avança ...a6 e ...b5: tens mais peões ali."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f4 O-O { As brancas têm quatro peões no centro, mas poucas peças. Põe primeiro o rei em segurança. }
+6. Nf3 c5 { Ataca já o centro, antes que as brancas o segurem. }
+7. d5 e6 { Ataca o centro outra vez, com outro peão. }
+8. Be2 exd5 { Troca e abre a coluna e para a tua torre. }
+9. cxd5 Bg4 { Põe o bispo a jogar e prende o cavalo que apoia o avanço em e5. }
+10. O-O Nbd7 { Controla e5 com mais uma peça. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Outros planos das brancas com e4"]
+[Linha "Makogonov Variation: 5.h3"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.c4 g6 3.Cc3, até 7...Ca6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._c4/2...g6/3._Nc3"]
+[Agora "O teu cavalo de c5 está bem. Joga ...a5, para que não o expulsem com b4. Depois ataca o centro com ...c6 e abre a coluna c. O rei branco ainda está no meio e os peões dele já avançaram muito."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. h3 O-O { As brancas jogam devagar. Põe o rei em segurança. }
+6. Be3 e5 { Ataca o centro branco com um peão. }
+7. d5 Na6 { O centro fechou. Leva este cavalo para uma casa forte: precisa de duas jogadas. }
+8. g4 Nc5 { Põe o cavalo a atacar e4. Nenhum peão branco o expulsa facilmente. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Sem c4 e e4 juntos"]
+[Linha "Fianchetto Variation: 3.g3"]
+[Nivel "1500"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, King's Indian Defence (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/King%27s_Indian_Defence"]
+[Agora "O peão branco de e4 é o alvo. Leva o cavalo de d7 a c5: ataca-o outra vez. Joga ...a5, para o cavalo não ser expulso com b4. O teu bispo de g7 aponta ao cavalo de d4. O peão de d6 é fraco: vigia-o."]
+[Result "*"]
+
+1. d4 Nf6 2. Nf3 g6 { Prepara uma casa para o bispo, na diagonal que passa pelo centro. }
+3. g3 Bg7 { Põe o bispo na casa que preparaste. }
+4. Bg2 O-O { Põe o rei em segurança. }
+5. O-O d6 { Controla e5 e prepara o teu avanço no centro. }
+6. c4 Nbd7 { Apoia o avanço do peão de e com uma peça. }
+7. Nc3 e5 { Ataca d4 com um peão. }
+8. e4 exd4 { Troca e abre a diagonal do teu bispo. }
+9. Nxd4 Re8 { Põe a torre na coluna aberta, contra e4. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Sem c4 e e4 juntos"]
+[Linha "London System: 2.Bf4 e o avanço em e5"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4"]
+[Agora "O bispo branco tem de recuar para h2. Agora tens espaço no centro. Leva o cavalo de f6 a e4 e apoia-o com ...f5. Podes também jogar ...b6 e pôr o outro bispo em b7, apontado a e4."]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 { O bispo branco saiu cedo. Joga o teu sistema na mesma. }
+3. e3 Bg7 { Põe o bispo na casa que preparaste. }
+4. Nf3 d6 { Controla e5, a casa que o bispo branco quer. }
+5. Be2 O-O { Põe o rei em segurança. }
+6. O-O Nbd7 { Apoia o avanço do peão de e com uma peça. }
+7. h3 Qe8 { O avanço em e5 precisa de mais um apoio. Põe a dama atrás do peão de e, fora da coluna d. }
+8. c3 e5 { Está pronto: ocupa o centro e ataca o bispo. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Sem c4 e e4 juntos"]
+[Linha "Pirc Defense: contra 2.Cc3 e 3.e4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Pirc Defence, até 6.O-O (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Pirc_Defence"]
+[Agora "O teu avanço é o peão de e para e5: prepara-o com o cavalo de b8 em d7. Depois troca em d4 ou deixa a tensão. Podes também jogar ...b6 e pôr o bispo de c8 em b7 ou a6. As brancas têm mais espaço, por isso trocar uma ou duas peças ajuda-te."]
+[Result "*"]
+
+1. d4 Nf6 2. Nc3 g6 { As brancas preparam e4. Deixa-as: joga o teu sistema e ataca o centro depois. }
+3. e4 d6 { Trava o avanço em e5. }
+4. Nf3 Bg7 { Põe o bispo na casa que preparaste. }
+5. Be2 O-O { Põe o rei em segurança. }
+6. O-O c6 { Controla d5 e b5 e prepara o avanço do peão de b. }
+7. a4 Qc7 { As brancas travaram o avanço. Prepara antes o do peão de e, com a dama a apoiar. } *
+
+[Event "King's Indian Defense"]
+[Orientation "black"]
+[Variante "Castigar erros"]
+[Linha "London System: 6.Bd3 e a forquilha em e4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4"]
+[Agora "O teu peão ataca o bispo de d3 e o cavalo de f3. As brancas vão salvar uma das peças: toma a outra. Se o bispo de g3 tomar em c7, toma na mesma uma das duas peças. Depois troca peças."]
+[Result "*"]
+
+1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 d6 5. Bd3 O-O { Põe o rei em segurança. }
+6. O-O Nbd7 { Apoia o avanço do peão de e com uma peça. }
+7. c3 Qe8 { Põe a dama atrás do peão de e. O avanço vai atacar o bispo e ameaçar outro passo. }
+8. Nbd2 e5 { Ocupa o centro e ataca o bispo. Repara no bispo de d3 e no cavalo de f3. }
+9. dxe5 dxe5 { Retoma com o peão. O bispo branco continua atacado. }
+10. Bg3 e4 { Avança mais um passo: atacas duas peças ao mesmo tempo com um peão. } *

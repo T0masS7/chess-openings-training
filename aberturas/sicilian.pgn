@@ -1,0 +1,265 @@
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Najdorf Variation (5...a6)"]
+[Linha "English Attack: 6.Be3 e5"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 7.Cb3, até 11.g4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Nf3/2...d6/3._d4/3...cxd4/4._Nxd4/4...Nf6/5._Nc3/5...a6/6._Be3/6...e5/7._Nb3"]
+[Agora "É uma corrida: cada um ataca o rei do outro. Se as brancas jogarem g5, leva o cavalo de f6 a h5. Avança o peão para b4 e ataca o cavalo de c3. A torre em c8 olha para o rei branco. Conta sempre as jogadas."]
+[Result "*"]
+
+1. e4 c5 { Ataca a casa d4 com um peão do lado. Assim o jogo não fica igual dos dois lados. }
+2. Nf3 d6 { Controla e5: as brancas deixam de poder atacar o teu cavalo de f6 com esse avanço. }
+3. d4 cxd4 { Troca um peão do lado por um do centro. É um bom negócio. }
+4. Nxd4 Nf6 { Ataca o peão de e4 com uma peça nova. }
+5. Nc3 a6 { Impede as peças brancas de irem para b5 e prepara o avanço do peão de b. }
+6. Be3 e5 { Ocupa o centro com um peão e ataca o cavalo. }
+7. Nb3 Be6 { Põe o bispo a jogar e controla d5, a casa mais importante do jogo. }
+8. f3 Be7 { Põe o outro bispo a jogar e prepara o roque. }
+9. Qd2 O-O { Põe o rei em segurança antes do ataque das brancas. }
+10. O-O-O Nbd7 { Põe a jogar o cavalo que falta. Pode ir a b6 ou apoiar o avanço de b. }
+11. g4 b5 { Os reis estão em lados diferentes. Não esperes: avança tu também contra o rei branco. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Najdorf Variation (5...a6)"]
+[Linha "Main Line: 6.Bg5 e6 7.f4"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Sicilian Defence, Najdorf Variation, até 10.g4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Sicilian_Defence,_Najdorf_Variation"]
+[Agora "Se as brancas trocarem em f6, retoma com o cavalo. Depois avança para b4 e ataca o cavalo de c3. Leva o bispo de c8 a b7: aponta a e4. A torre em c8 e a dama em c7 olham para o rei branco. Não tenhas pressa de fazer roque."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bg5 e6 { O bispo branco pressiona o teu cavalo. Reforça o centro e abre caminho ao teu bispo. }
+7. f4 Be7 { O cavalo está preso à dama. Liberta-o com uma peça nova. }
+8. Qf3 Qc7 { Põe a dama na coluna c, que está meio aberta para ti, e trava o avanço em e5. }
+9. O-O-O Nbd7 { Apoia o cavalo de f6 com o outro: se trocarem, retomas com uma peça. }
+10. g4 b5 { Os reis vão ficar em lados diferentes. Ataca já com os teus peões. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Najdorf Variation (5...a6)"]
+[Linha "Opocensky Variation: 6.Be2 e5"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 5...a6, até 6...e5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Nf3/2...d6/3._d4/3...cxd4/4._Nxd4/4...Nf6/5._Nc3/5...a6"]
+[Agora "A tua ideia é jogar o peão de d6 para d5 e libertar as peças. Prepara-a com o cavalo de b8 em d7 e a torre em c8. Podes também levar esse cavalo a b6. Se as brancas puserem um cavalo em d5, troca-o."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Be2 e5 { Ocupa o centro com um peão e ataca o cavalo. }
+7. Nb3 Be7 { Põe o bispo a jogar e prepara o roque. }
+8. O-O O-O { Põe o rei em segurança. Aqui ninguém ataca depressa. }
+9. Be3 Be6 { Põe o bispo a controlar d5. É a casa que as brancas querem ocupar. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Najdorf Variation (5...a6)"]
+[Linha "Sozin Variation: 6.Bc4 e6"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Sicilian Defence, Najdorf Variation, até 7.O-O; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Sicilian_Defence,_Najdorf_Variation"]
+[Agora "Faz roque. Depois leva o bispo de c8 a b7: aponta ao peão de e4 e à dama branca. O cavalo de b8 pode ir a c6 ou a d7. Cuidado com os sacrifícios em e6: esse peão está atacado pelo bispo de b3."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bc4 e6 { O bispo branco aponta a f7. Fecha-lhe a diagonal com um peão. }
+7. O-O b5 { Ataca o bispo com um peão e ganha espaço. }
+8. Bb3 Be7 { Põe o bispo a jogar e prepara o roque. }
+9. Qf3 Qc7 { A dama branca olha para a torre de a8. Defende com a tua, que fica também na coluna c. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Najdorf Variation (5...a6)"]
+[Linha "6.Bd3 e5"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 5...a6, até 6.Bd3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Nf3/2...d6/3._d4/3...cxd4/4._Nxd4/4...Nf6/5._Nc3/5...a6"]
+[Agora "Avança o peão para b5 e depois leva o bispo de c8 a b7: aponta a e4. Se as brancas jogarem a4, responde com ...b6. A torre pode ir para e8 ou c8. O avanço do peão de d6 para d5 continua a ser o teu sonho."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6 6. Bd3 e5 { O bispo branco tapa a coluna d. Ocupa o centro e ataca o cavalo. }
+7. Nb3 Be7 { Põe o bispo a jogar e prepara o roque. }
+8. O-O O-O { Põe o rei em segurança. }
+9. f4 Nbd7 { Põe a jogar o cavalo que falta e apoia e5. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3 sem 3.d4"]
+[Linha "3.Bc4 e 4.d3"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.Bc4, até 3.Bc4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Bc4"]
+[Agora "O jogo está igual. Prepara o avanço do peão de d6 para d5: ganhas espaço e fechas o bispo de b3. Podes também jogar ...a6 e ...b5. O cavalo de c6 pode ir a a5 e trocar esse bispo."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 { Põe um cavalo a jogar e ataca e4. }
+4. d3 e6 { O bispo branco aponta a f7. Fecha-lhe a diagonal com um peão. }
+5. O-O Be7 { Põe o bispo a jogar e prepara o roque. }
+6. Nc3 O-O { Põe o rei em segurança. }
+7. Bb3 Nc6 { Põe a jogar o cavalo que falta, a controlar d4. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cf3 sem 3.d4"]
+[Linha "Moscow Variation: 3.Bb5+"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.Cf3 d6, até 3...Bd7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Nf3/2...d6"]
+[Agora "Se as brancas avançarem para e5, leva o cavalo de f6 a e4: fica forte no centro. Depois põe o bispo de f8 em b4 ou em e7 e faz roque. A coluna c é tua: leva para lá uma torre."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 { É xeque. Tapa-o e oferece a troca dos bispos. }
+4. Bxd7+ Qxd7 { Retoma com a dama e deixa a casa d7 livre de cavalos. }
+5. O-O Nf6 { Põe um cavalo a jogar e ataca e4. }
+6. Re1 Nc6 { Põe o outro cavalo a jogar, a controlar d4. }
+7. c3 e6 { As brancas preparam d4. Prepara tu ...d5, com um peão de apoio. }
+8. d4 cxd4 { Troca os peões antes de atacares o centro. }
+9. cxd4 d5 { Ataca o centro branco com um peão. O jogo fica igual. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Alapin Variation (2.c3)"]
+[Linha "2...Cf6 e o cavalo em d5"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 6.cxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[Agora "O jogo está igual. Vão trocar-se várias peças em c6 e d7. Retoma com o bispo ou com a dama. O peão branco de d4 é isolado: não tem peões ao lado para o defender. Ataca-o com as peças. Depois joga ...e6 e faz roque."]
+[Result "*"]
+
+1. e4 c5 2. c3 Nf6 { O peão ocupou a casa c3, e o cavalo branco já não pode ir para lá. Ataca e4. }
+3. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro, onde nenhum peão o expulsa já. }
+4. d4 cxd4 { Troca um peão e abre a coluna c. }
+5. Nf3 Nc6 { Põe outra peça a atacar d4 e e5. }
+6. cxd4 d6 { Ataca o peão de e5, que segura o centro branco. }
+7. Bc4 Nb6 { O teu cavalo está atacado. Tira-o e ataca o bispo. }
+8. Bb5 dxe5 { O teu cavalo de c6 está preso, mas podes trocar no centro. }
+9. Nxe5 Bd7 { Liberta o cavalo de c6 com uma peça nova. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Grand Prix Attack: 3.f4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.Cc3, até 2...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Nc3"]
+[Agora "Faz roque. Se as brancas avançarem para f5, toma: tens muitas peças a defender. O teu avanço é o peão de d6 para d5, que ataca o bispo de c4. Podes também jogar ...a6 e ...b5 e ganhar espaço."]
+[Result "*"]
+
+1. e4 c5 2. Nc3 d6 { Controla e5. Se as brancas jogarem d4, voltas à tua defesa de sempre. }
+3. f4 g6 { As brancas querem atacar o teu rei. Põe o bispo na diagonal grande, onde defende e ataca. }
+4. Nf3 Bg7 { Põe o bispo na casa que preparaste, a olhar para d4. }
+5. Bc4 Nc6 { Põe um cavalo a jogar, a controlar d4 e e5. }
+6. O-O e6 { O bispo branco aponta a f7. Fecha-lhe a diagonal com um peão. }
+7. d3 Nge7 { Não tapes o teu bispo: escolhe a outra casa para o cavalo. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Contra 2.Cc3"]
+[Linha "Closed Variation: 3.g3"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Sicilian Defence, até 6.Be3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Sicilian_Defence"]
+[Agora "A casa d4 é tua: leva para lá um cavalo. Se as brancas jogarem Bh6, troca os bispos. Podes fazer roque ou esperar um pouco. Do lado da dama, avança ...a6, ...b5 e ...b4 contra o cavalo de c3."]
+[Result "*"]
+
+1. e4 c5 2. Nc3 d6 3. g3 g6 { As brancas jogam com calma. Põe também o bispo na diagonal grande. }
+4. Bg2 Bg7 { Põe o bispo na casa que preparaste, a olhar para d4. }
+5. d3 Nc6 { Junta o cavalo ao controlo de d4. }
+6. Be3 e6 { Prepara uma casa para o cavalo que falta e controla d5. }
+7. Qd2 Nge7 { Não tapes o teu bispo: escolhe a outra casa para o cavalo. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Outras segundas jogadas"]
+[Linha "Smith-Morra Gambit recusado: 3...Cf6"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 5...Cc6 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
+[Agora "O jogo está igual. Leva o bispo de c8 a e6 e oferece a troca pelo bispo de b3. Depois joga ...g6, põe o outro bispo em g7 e faz roque. O teu peão de d4 vai ser trocado: não te preocupes com ele."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 { Toma o peão: trocas um do lado por um do centro. }
+3. c3 Nf6 { As brancas oferecem um peão. Não aceites: ataca e4 com uma peça nova. }
+4. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro. }
+5. Nf3 Nc6 { Põe outra peça a atacar d4 e e5. }
+6. Bc4 Nb6 { O teu cavalo está atacado. Tira-o e ataca o bispo. }
+7. Bb3 d5 { Ocupa o centro. Se as brancas tomarem ao passar (en passant), retomas com a dama. }
+8. exd6 Qxd6 { Retoma com a dama, que fica bem colocada no centro. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Outras segundas jogadas"]
+[Linha "2.d4 e a dama branca no centro"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.d4, até 3...Cc6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._d4"]
+[Agora "O rei branco está em c1 e o teu bispo de g7 aponta para esse lado. Joga ...d6 e leva o bispo de c8 a e6. Depois a torre a c8. Avança os peões com ...a6 e ...b5. O teu cavalo pode ir a g4 atacar a dama."]
+[Result "*"]
+
+1. e4 c5 2. d4 cxd4 3. Qxd4 Nc6 { A dama branca saiu cedo. Ataca-a com uma peça nova. }
+4. Qe3 Nf6 { Põe o outro cavalo a jogar, a olhar para e4. }
+5. Nc3 g6 { Põe o bispo na diagonal grande, que aponta ao lado da dama. }
+6. Bd2 Bg7 { Põe o bispo na casa que preparaste. }
+7. O-O-O O-O { Põe o rei em segurança. Já estás pronto para atacar o rei branco. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Outras segundas jogadas"]
+[Linha "Bowdler Attack: 2.Bc4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.Bc4, até 2...e6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Bc4"]
+[Agora "Leva o cavalo de g8 a e7 e faz roque. O teu bispo de d6 aponta ao rei branco. Se as brancas jogarem d4, avança para c4 ou troca. O peão de d5 é isolado: não tem peões ao lado para o defender. Apoia-o com peças."]
+[Result "*"]
+
+1. e4 c5 2. Bc4 e6 { O bispo aponta a f7. Fecha-lhe a diagonal e prepara um golpe no centro. }
+3. Nf3 d5 { Ataca o bispo e o centro ao mesmo tempo com um peão. }
+4. exd5 exd5 { Retoma com o peão e abre caminho ao teu bispo de c8. }
+5. Bb5+ Nc6 { É xeque. Tapa-o com uma peça nova. }
+6. O-O Bd6 { Põe o bispo a jogar, apontado a h2, e prepara o roque. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Outras segundas jogadas"]
+[Linha "McDonnell Attack: 2.f4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.f4, até 3...Cf6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._f4"]
+[EmTroca "As brancas gastaram jogadas a segurar o peão e o rei delas está no meio. As tuas peças saem mais depressa."]
+[Agora "Deste um peão, mas o rei branco está no meio e as peças brancas não saíram. Se as brancas tomarem em e6, retoma com o peão e abre a coluna f. Depois faz roque, leva o cavalo de b8 a c6 e põe uma torre em e8."]
+[Result "*"]
+
+1. e4 c5 2. f4 d5 { As brancas gastaram uma jogada com o peão de f. Ataca já o centro. }
+3. exd5 Nf6 { Não retomes com a dama. Põe um cavalo a jogar: o peão não foge. }
+4. Bb5+ Bd7 { É xeque. Tapa-o e oferece a troca. }
+5. Bxd7+ Qxd7 { Retoma com a dama e ataca d5 outra vez. }
+6. c4 e6 { As brancas agarram-se ao peão. Ataca-o com outro peão e abre o centro. }
+7. Qe2 Bd6 { Não te apresses a tomar. Põe o bispo a jogar, a olhar para f4. } *
+
+[Event "Sicilian Defense"]
+[Orientation "black"]
+[Variante "Castigar erros"]
+[Linha "3.Bc4, 4.Cg5 e 5.O-O perde um peão"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.Bc4, até 3.Bc4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._Bc4"]
+[Agora "Tens um peão a mais. Se as brancas atacarem o teu cavalo com Te1, defende-o com ...d5: atacas também o bispo. Depois põe o bispo de f8 em e7 e faz roque. Não tenhas pressa: com mais material, o tempo joga por ti."]
+[Result "*"]
+
+1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. Ng5 e6 { As brancas atacam f7 duas vezes. Fecha a diagonal do bispo com um peão. }
+5. O-O h6 { O ataque acabou. Manda embora o cavalo. }
+6. Nf3 Nxe4 { As brancas esqueceram-se de e4. Toma o peão. } *

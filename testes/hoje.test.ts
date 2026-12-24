@@ -29,10 +29,12 @@ const limpa = { erros: 0, comAjuda: false, completa: true };
 function comEstados(estados: [EstadoDaLinha, readonly Linha[], atraso?: number][], quantosErros = 0): Progresso {
   const p = new Progresso({ ler: () => null, gravar: () => {} });
   for (const [estado, linhas, atraso = 0] of estados) {
-    for (const { id } of linhas) {
+    for (const { id, jogadas } of linhas) {
+      if (estado === 'nova') continue;
       // Sabida: acertou em três dias, e a última vez foi há 7. A treinar: aprendida na véspera.
-      const quando = estado === 'sabida' ? [11, 10, 7] : estado === 'a-treinar' ? [1] : [];
-      for (const dias of quando) p.registar(id, limpa, haDias(dias + atraso));
+      const [primeira, ...outras] = estado === 'sabida' ? [11, 10, 7] : [1];
+      p.aprender(id, haDias(primeira! + atraso), jogadas.length);
+      for (const dias of outras) p.registar(id, limpa, haDias(dias + atraso));
     }
   }
   for (let i = 0; i < quantosErros; i++) {
@@ -46,11 +48,12 @@ const linhasDe = (passos: readonly PassoDeHoje[], tipo: PassoDeHoje['tipo']) =>
 
 describe('treino de hoje', () => {
   it('num dia normal há de tudo: rever, uma linha nova, erros e puzzles, sem repetir nada', () => {
-    const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', caro.slice(0, 4)]], 6));
+    const quatro = caro.filter((l) => l.jogadas.length <= 16).slice(0, 4);
+    const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', quatro]], 6));
     const tipos = passos.map((p) => p.tipo);
     // As novas ficam a meio das que já viste, e a tática vem no fim.
     expect(tipos.filter((t, i) => t !== tipos[i - 1])).toEqual(['rever', 'nova', 'rever', 'erro', 'puzzle']);
-    expect(new Set(linhasDe(passos, 'rever'))).toEqual(new Set(caro.slice(0, 4)));
+    expect(new Set(linhasDe(passos, 'rever'))).toEqual(new Set(quatro));
     expect([quantos(passos, 'nova'), quantos(passos, 'puzzle')]).toEqual([1, expect.any(Number)]);
   });
 

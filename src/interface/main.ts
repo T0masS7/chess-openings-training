@@ -18,7 +18,7 @@ import {
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
+import { aberturasAtivas, outrasQueFaltam } from '../treino/ativas.ts';
 import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
 import {
   descreverHoje,
@@ -302,14 +302,15 @@ try {
     };
     if (ligada) ligarUma(nome);
     else progresso.ligarAbertura(nome, false);
-    if (ligada && faltamOutrasRespostas(nome, aberturas, asAtivas(aberturas))) {
+    const faltam = ligada ? outrasQueFaltam(nome, aberturas, asAtivas(aberturas)) : [];
+    if (faltam.length > 0) {
       const sim = await perguntar(
-        'Ligar também as outras respostas a 1.e4?\n\n' +
-          'São linhas curtas, para quando o adversário não joga 1...e5.',
+        `Ligar também ${faltam.map((f) => `"${f}"`).join(' e ')}?\n\n` +
+          'São linhas curtas, para quando o adversário responde de outra maneira.',
         'Ligar também',
         'Agora não',
       );
-      if (sim) ligarUma(OUTRAS_RESPOSTAS);
+      if (sim) faltam.forEach(ligarUma);
     }
     await refrescar();
   }

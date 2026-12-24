@@ -1,0 +1,181 @@
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Troca de cavalos (4...Cxd4)"]
+[Linha "5...d6 e o ataque com f4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "Os reis estão em lados diferentes: podes avançar os peões contra o rei preto. A ideia principal é jogar o peão de e4 para e5. Se o bispo preto for para g4, ataca a tua torre: leva-a para d3. Depois põe o bispo de f1 em e2."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. Nf3 { Põe um cavalo a jogar e ataca já o peão de e5. } Nc6
+3. d4 { Abre já o centro com outro peão. Assim as tuas peças saem depressa. } exd4
+4. Nxd4 { Retoma com o cavalo, que fica forte no meio do tabuleiro. } Nxd4
+5. Qxd4 { Retoma com a dama. As pretas já não têm um cavalo em c6 para a atacar. } d6
+6. Nc3 { Põe uma peça a jogar, a defender e4 e a controlar d5. } Nf6
+7. Bg5 { Prende o cavalo de f6 à dama preta. } Be7
+8. O-O-O { Põe o rei em segurança e uma torre na coluna d. } O-O
+9. f4 { Prepara o avanço do peão de e, contra o cavalo e o rei preto. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Troca de cavalos (4...Cxd4)"]
+[Linha "5...Df6 e a troca de damas em b6"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "Tens mais espaço. Faz roque grande: o rei vai para c1 e a torre fica na coluna d. O teu cavalo pode ir a b5 atacar c7. Se as pretas atacarem e5 com o peão em d6 ou f6, defende-o com o peão em f4."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 Qf6 6. e5 { A dama preta quer trocar. Ataca-a com um peão e ganha espaço. } Qb6
+7. Qxb6 { Troca as damas agora: as pretas ficam com dois peões na mesma coluna. } axb6
+8. Nc3 { Põe uma peça a jogar, que pode saltar para b5 ou d5. } Bb4
+9. Bd2 { O teu cavalo está preso ao rei. Liberta-o e prepara o roque desse lado. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Troca de cavalos (4...Cxd4)"]
+[Linha "5...c5 e o avanço em e5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "O cavalo de f6 só pode voltar para g8. Se as pretas fizerem roque, toma-o. Se ele recuar, leva o bispo de f1 a c4 e faz roque. O peão preto de d7 fica fraco e tapa o bispo de c8."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 c5 6. Qa4 { A tua dama está atacada. Leva-a para uma casa de onde prenda o peão de d7 ao rei. } Nf6
+7. Nc3 { Defende e4 com uma peça que ainda não saiu. } Be7
+8. e5 { O peão de d7 está preso. O cavalo preto não tem boas casas: ataca-o. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Classical Variation (4...Bc5)"]
+[Linha "Contra 5...Df6"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 7.Bc4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "As pretas atacam e4. Se tomarem, leva o cavalo de b1 a d2 e recupera o peão. Depois põe a torre em e1. O teu cavalo de d4 é forte: não o troques sem razão. Mais tarde joga f4 e ataca o cavalo de e5."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 { O teu cavalo do centro está atacado. Defende-o com uma peça nova, que também olha para c5. } Qf6
+6. c3 { As pretas atacam d4 três vezes. Junta mais um defensor, com um peão. } Nge7
+7. Bc4 { Põe o bispo a jogar e fica pronto para o roque. } Ne5
+8. Be2 { O teu bispo está atacado. Recua-o para uma casa onde não o incomodem. } d5
+9. O-O { O centro vai abrir-se. Tira já o rei da coluna e. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Classical Variation (4...Bc5)"]
+[Linha "5...Cxd4 e tudo trocado"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 5.Be3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "Tens mais espaço e um final simples. Faz roque grande: o rei vai para c1 e a torre fica na coluna d. Defende o peão de e5 com o outro em f4. O teu cavalo pode ir a b5 atacar c7."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Bc5 5. Be3 Nxd4 6. Bxd4 { Retoma com o bispo, que se opõe ao bispo preto. } Bxd4
+7. Qxd4 { Retoma com a dama. Está no centro e ninguém a ataca. } Qf6
+8. e5 { A dama preta quer trocar. Ataca-a com um peão e ganha espaço. } Qb6
+9. Qxb6 { Troca as damas agora: as pretas ficam com dois peões na mesma coluna. } axb6
+10. Nc3 { Põe uma peça a jogar, que pode saltar para b5 ou d5. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Schmidt Variation (4...Cf6)"]
+[Linha "Scotch Four Knights: 5...Bb4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 exd4 4.Cxd4, até 7.Bd3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...exd4/4._Nxd4"]
+[Agora "O jogo está igual. Leva as torres a e1 e a d1. Podes jogar o cavalo de c3 a e2 e depois a g3 ou d4. Se as pretas te expulsarem o bispo com ...h6, troca-o pelo cavalo ou recua para f4."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça nova. } Bb4
+6. Nxc6 { O bispo preto prende o teu defensor. Troca os cavalos, para o bispo poder ir ajudar e4. } bxc6
+7. Bd3 { Agora sim: defende e4 com o bispo e prepara o roque. } d5
+8. exd5 { As pretas atacam o centro. Troca os peões. } cxd5
+9. O-O { O teu cavalo está preso ao rei. Tira o rei do meio e ele fica livre. } O-O
+10. Bg5 { Prende o cavalo de f6 à dama e ataca quem defende d5. } c6
+11. Qf3 { Junta a dama ao ataque ao cavalo de f6. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Schmidt Variation (4...Cf6)"]
+[Linha "5...Bc5 e o roque grande"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Four Knights Game, até 5...Bc5 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Four_Knights_Game"]
+[Agora "Os reis estão em lados diferentes. Joga o peão para f3, que defende e4. Depois avança g4 e h4 contra o rei preto. Se as pretas trocarem o cavalo de d4, retoma com o bispo."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6 5. Nc3 Bc5 6. Be3 { O teu cavalo do centro está atacado. Defende-o com uma peça nova, que também olha para c5. } Bb6
+7. Qd2 { Tira a dama da primeira fila: assim o lado dela fica livre para o rei. } O-O
+8. O-O-O { Põe o rei em segurança e uma torre atrás do cavalo de d4. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Não trocam ou trocam mal"]
+[Linha "4...d6: Steinitz Defense por outra ordem"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 4.Cxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "Tens mais espaço. Se as pretas trocarem em d4, a tua dama fica forte no centro. Depois leva o bispo de c1 a g5 ou a f4. Põe a outra torre em d1. O peão preto de d6 é o alvo."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 d6 5. Nc3 { Defende e4 com uma peça nova e controla d5. } Nf6
+6. Bb5 { Prende o cavalo de c6 ao rei preto. } Bd7
+7. O-O { Põe o rei em segurança. } Be7
+8. Re1 { Põe a torre atrás do peão de e4, que assim fica bem defendido. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Não trocam ou trocam mal"]
+[Linha "3...d6 e o rei preto sem roque"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 3...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "O rei preto não pode fazer roque. Leva o cavalo de b1 a c3. Depois faz roque grande: o rei vai para c1 e a torre fica na coluna d. Se o cavalo preto atacar o teu bispo em a5, recua-o para e2."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 d6 4. dxe5 { Troca os peões e abre a coluna das damas. } dxe5
+5. Qxd8+ { Troca as damas. Quem retomar fica pior: ou o rei perde o roque, ou o cavalo larga e5. } Kxd8
+6. Bc4 { O ponto f7 ficou sem defesa. Aponta-lhe o bispo. } f6
+7. Be3 { Põe o outro bispo a jogar. O rei preto está no meio e atrapalha as peças dele. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Não trocam ou trocam mal"]
+[Linha "3...Cf6 e o cavalo em d5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 3.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Agora "O teu cavalo ataca a dama e c7. Se ela for para d6, defende e4 com a tua dama em e2. Depois faz roque grande: o rei vai para c1. Se ela for para d8, troca em e5 e leva a dama a d4."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 Nf6 4. dxe5 { Toma o peão e ataca o cavalo ao mesmo tempo. } Ng4
+5. Bg5 { As pretas querem recuperar o peão de e5. Ganha tempo: ataca a dama com uma peça nova. } Be7
+6. Bxe7 { Troca os bispos: a dama preta tem de sair para a coluna e. } Qxe7
+7. Nc3 { Não defendas e5. Prepara um salto que ataca a dama e c7. } Ngxe5
+8. Nd5 { Salta para o centro: atacas a dama e o peão de c7, com ameaça ao rei e à torre. } *
+
+[Event "Scotch Game"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "5...Cf6 e 6...Cd5 perde o cavalo"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 Nf6 6. e5 { O cavalo preto está ao alcance de um peão. Ataca-o e ganha espaço. } Nd5
+7. Qxd5 { O cavalo foi para uma casa onde ninguém o defende. A tua dama já olhava para lá. } *

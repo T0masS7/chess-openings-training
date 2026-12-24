@@ -7,8 +7,10 @@ export type EscolhasDeAberturas = ReadonlyMap<string, boolean>;
 const LIGADAS_DE_ORIGEM: ReadonlySet<string> = new Set(['Caro-Kann', 'Sistema London', 'Slav Defense']);
 
 export const OUTRAS_RESPOSTAS = '1.e4: outras respostas';
-/** Só servem para uma resposta a 1.e4: para as outras respostas é preciso ter o que jogar. */
-const GAMBITOS_DE_E4: ReadonlySet<string> = new Set(['Danish Gambit', "King's Gambit", 'Smith-Morra Gambit']);
+export const OUTRAS_DEPOIS_DE_CF3 = '2.Cf3: outras respostas';
+/** Começam em 1.e4 e só servem contra uma das respostas: para as outras é preciso ter o que jogar. */
+const DEPOIS_DE_CF3 = ['Italian Game', 'Four Knights Game', 'Scotch Game', 'Ruy Lopez'];
+const DEPOIS_DE_E4 = ['Danish Gambit', "King's Gambit", 'Smith-Morra Gambit', 'Vienna Game', ...DEPOIS_DE_CF3];
 
 /** As que importaste vêm ligadas: se as trouxeste, é para as treinares. */
 const vemLigada = ({ nome, importada }: Abertura): boolean => importada !== undefined || LIGADAS_DE_ORIGEM.has(nome);
@@ -21,12 +23,15 @@ export function aberturasAtivas<A extends Abertura>(aberturas: readonly A[], esc
   return aberturas.filter(vemLigada);
 }
 
-/** Ao ligares um gambito de 1.e4, vale a pena teres também o que jogar contra as outras respostas. */
-export function faltamOutrasRespostas(
+/** Ao ligares uma abertura de 1.e4, vale a pena teres também o que jogar contra as outras respostas. */
+export function outrasQueFaltam(
   acabadaDeLigar: string,
   aberturas: readonly Abertura[],
   ativas: readonly Abertura[],
-): boolean {
-  const tem = (lista: readonly Abertura[]) => lista.some((a) => a.nome === OUTRAS_RESPOSTAS);
-  return GAMBITOS_DE_E4.has(acabadaDeLigar) && tem(aberturas) && !tem(ativas);
+): string[] {
+  const tem = (lista: readonly Abertura[], nome: string) => lista.some((a) => a.nome === nome);
+  return [
+    ...(DEPOIS_DE_E4.includes(acabadaDeLigar) ? [OUTRAS_RESPOSTAS] : []),
+    ...(DEPOIS_DE_CF3.includes(acabadaDeLigar) ? [OUTRAS_DEPOIS_DE_CF3] : []),
+  ].filter((nome) => tem(aberturas, nome) && !tem(ativas, nome));
 }

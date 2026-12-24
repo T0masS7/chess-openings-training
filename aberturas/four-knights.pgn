@@ -1,0 +1,145 @@
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Spanish Variation (4.Bb5)"]
+[Linha "Double Spanish: 4...Bb4"]
+[Nivel "700"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Four Knights Game (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Four_Knights_Game"]
+[Agora "As pretas querem atacar o teu bispo de g5 com o cavalo em e6. Se isso acontecer, recua o bispo para c1. Mantém os dois peões no centro. Leva o bispo de b5 a d3 ou a f1 quando o atacarem."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. Nf3 { Põe um cavalo a jogar e ataca já o peão de e5. } Nc6
+3. Nc3 { Põe o outro cavalo a jogar e defende e4. } Nf6
+4. Bb5 { Ataca o cavalo que defende e5. Ficas também pronto para o roque. } Bb4
+5. O-O { Já tens três peças a jogar. Põe o rei em segurança. } O-O
+6. d3 { Defende e4 com um peão e abre caminho ao outro bispo. } d6
+7. Bg5 { Prende o cavalo de f6 à dama preta. } Bxc3
+8. bxc3 { Retoma com o peão: vai apoiar um avanço no centro. } Qe7
+9. Re1 { Põe a torre atrás do peão de e4. Prepara o avanço no centro. } Nd8
+10. d4 { O cavalo preto recuou e larga o centro. Avança. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Spanish Variation (4.Bb5)"]
+[Linha "Classical Variation: 4...Bc5"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5, até 4...Bc5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3/3...Nf6/4._Bb5/4...Bc5"]
+[EmTroca "O teu peão de e5 ataca o bispo e o cavalo ao mesmo tempo. As pretas só salvam um deles: recuperas a peça já a seguir."]
+[Agora "O teu peão ataca o bispo de d6 e o cavalo de f6. Se o bispo recuar para e7, avança o peão para d5 e ataca o outro cavalo. Se ele for para b4, toma em f6. Ficas com o centro e mais espaço."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Bc5 5. O-O { Põe o rei em segurança. O peão de e5 não foge. } O-O
+6. Nxe5 { Toma o peão. Perdes o cavalo por um momento, mas vais atacar duas peças com um peão. } Nxe5
+7. d4 { Ataca o bispo e o cavalo ao mesmo tempo com um peão. Recuperas a peça. } Bd6
+8. f4 { Não tenhas pressa de tomar: o cavalo não foge do ataque. Ataca-o com outro peão. } Nc6
+9. e5 { Agora ataca outras duas peças com um só peão. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Spanish Variation (4.Bb5)"]
+[Linha "Ranken Variation: 4...a6"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Four Knights Game, até 8...Dxe5 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Four_Knights_Game"]
+[Agora "Tens mais peças a jogar e o rei preto ainda está no meio. Se a dama for para f5, leva o bispo de c1 a g5. Se for para d5, leva o cavalo de e4 a g5 e ataca o bispo de e6."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 a6 5. Bxc6 { Troca o bispo pelo cavalo que defende e5. } dxc6
+6. Nxe5 { O peão de e5 ficou sem defesa. Toma-o. } Nxe4
+7. Nxe4 { As pretas querem recuperar o peão. Toma o cavalo. } Qd4
+8. O-O { A dama ataca os teus dois cavalos. Não os defendas aos dois: aproveita o rei preto na coluna e. } Qxe5
+9. Re1 { Aponta a torre à dama e ao rei. O teu cavalo pode sair com muita força. } Be6
+10. d4 { Ataca a dama com um peão e ganha mais uma jogada. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Spanish Variation (4.Bb5)"]
+[Linha "Rubinstein Variation: 4...Cd4"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Four Knights Game, até 8...De5+ (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Four_Knights_Game"]
+[Agora "O jogo está igual e as peças vão sair depressa. Faz roque. Depois leva o bispo de e2 a f3, onde aponta a b7. Põe a torre na coluna e: a dama preta tem de sair de lá."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 Nd4 5. Nxd4 { Troca o cavalo que saltou para o centro. É o caminho mais simples. } exd4
+6. e5 { O teu cavalo está atacado. Em vez de fugires, ataca o cavalo preto com um peão. } dxc3
+7. exf6 { As pretas tomaram o teu cavalo. Toma tu o delas. } Qxf6
+8. dxc3 { Retoma com o peão que abre caminho ao bispo e à dama. } Qe5+
+9. Be2 { É xeque. Tapa-o com o bispo e ficas pronto para o roque. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Outras quartas jogadas das pretas"]
+[Linha "Tarrasch Trap: 4...d6 e o roque que perde um peão"]
+[Nivel "700"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Ruy Lopez, Tarrasch Trap (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Ruy_Lopez,_Tarrasch_Trap"]
+[Agora "Tens um peão a mais. Cuidado com a primeira fila: se a torre sair de e1, a torre preta pode dar mate. Joga o cavalo de e5 para d3 e o bispo de c1 para e3. Troca peças: com menos peças, o teu peão vale mais."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 d6 5. d4 { O cavalo de c6 ficou preso ao rei. Ataca o centro com um peão. } Bd7
+6. O-O { Põe o rei em segurança. A tensão no centro pode esperar. } Be7
+7. Re1 { Defende e4 com a torre. Prepara uma armadilha: agora ameaças ganhar o peão de e5. } O-O
+8. Bxc6 { As pretas caíram na armadilha. Tira o cavalo que defende e5. } Bxc6
+9. dxe5 { Abre a coluna das damas. } dxe5
+10. Qxd8 { Troca as damas: a torre que tomar deixa de defender o resto. } Raxd8
+11. Nxe5 { O peão de e5 ficou sem defesa. Se tomarem em e4, a tua torre está lá. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Outras quartas jogadas das pretas"]
+[Linha "3...d6: como na Steinitz Defense"]
+[Nivel "700"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Three Knights Game, até 3...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Three_Knights_Game"]
+[Agora "Tens mais espaço. Se as pretas trocarem em d4, a tua dama fica forte no centro. Depois leva o bispo de c1 a g5 ou a f4. Põe a outra torre em d1. O peão preto de d6 é o alvo."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 d6 4. d4 { As pretas estão um pouco apertadas. Abre o centro com um peão. } exd4
+5. Nxd4 { Retoma com o cavalo, que fica forte no meio. } Nf6
+6. Bb5 { Prende o cavalo de c6 ao rei preto. } Bd7
+7. O-O { Põe o rei em segurança. } Be7
+8. Re1 { Põe a torre atrás do peão de e4, que assim fica bem defendido. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Outras terceiras jogadas"]
+[Linha "3...Bc5: tomas em e5 e ganhas o centro"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Vienna Game, até 7.Bd3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Vienna_Game"]
+[Agora "Tens os peões de e e de f no centro e mais espaço. O bispo de d4 está no teu campo: ataca-o com o cavalo em e2. Depois leva-o a g3. Se as pretas fizerem roque, avança contra o rei delas."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Bc5 4. Nxe5 { Toma o peão. Perdes o cavalo por um momento, mas vais atacar duas peças com um peão. } Nxe5
+5. d4 { Ataca o bispo e o cavalo ao mesmo tempo. Recuperas a peça. } Bd6
+6. dxe5 { Toma o cavalo. } Bxe5
+7. Bd3 { Põe o bispo a jogar, defende e4 e prepara o roque. } d6
+8. O-O { Põe o rei em segurança antes de avançares os peões. } Nf6
+9. f4 { O bispo preto está no caminho. Ataca-o com um peão. } Bd4+
+10. Kh1 { É xeque. Tira o rei dessa diagonal. } *
+
+[Event "Four Knights Game"]
+[Orientation "white"]
+[Variante "Outras terceiras jogadas"]
+[Linha "3...Bb4: o cavalo salta para d5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3, até 4.Cd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3"]
+[Agora "O teu cavalo de d5 está muito bem. Joga o peão para c3 e depois para b4: o bispo de a5 tem de fugir. Leva o bispo de c1 a g5 e prende o cavalo de f6. Se trocarem em d5, retoma com o peão."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Bb4 4. Nd5 { O bispo preto não tem quem o defenda. Salta para o centro com o cavalo e ataca-o. } Ba5
+5. Bc4 { Põe o bispo a jogar, apontado a f7. } d6
+6. O-O { Põe o rei em segurança. } Nf6
+7. d3 { Defende e4 e abre caminho ao outro bispo. } *

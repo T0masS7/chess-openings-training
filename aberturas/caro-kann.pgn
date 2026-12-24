@@ -4,9 +4,10 @@
 [Linha "Short Variation"]
 [Nivel "400"]
 [Confianca "por confirmar"]
-[Fonte "Lars Schandorff, Playing the Caro-Kann (excerto da editora); até 6.Be3 também na Wikipedia"]
+[Fonte "Lars Schandorff, Playing the Caro-Kann (excerto da editora); até 6.Be3 também na Wikipedia; até 7...Ce7; o resto é do Stockfish"]
 [FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/8413.pdf"]
-[Agora "Leva o cavalo de b8 a c6: ataca o cavalo branco de d4. O teu cavalo de e7 tapa o bispo de f8. Quando ele sair daí, joga o bispo para e7 e faz roque. Se as brancas jogarem o peão para h4, joga o teu para h6. O bispo de f5 ganha uma casa de fuga em h7."]
+[Origem "14"]
+[Agora "O peão branco de e5 é o alvo. O bispo de g7 e o cavalo de c6 atacam-no. O cavalo de e7 pode ir a f5. Se as brancas tomarem em d5, retoma com esse cavalo. Depois faz roque."]
 [Result "*"]
 
 1. e4 c6 { Prepara a luta pelo centro: queres poder avançar um peão central no próximo lance e ter outro peão pronto a apoiá-lo. }
@@ -15,17 +16,23 @@
 4. Nf3 e6 { O bispo já está cá fora. Agora apoia o centro com um peão e abre caminho à outra peça que está ao lado do rei. }
 5. Be2 c5 { O teu bispo já saiu e o centro está firme. É a altura do teu plano principal: bater na base da cadeia de peões. }
 6. Be3 cxd4 { As brancas defenderam d4 com mais uma peça. Resolve a tensão no centro com uma troca. }
-7. Nxd4 Ne7 { Falta desenvolver o cavalo do rei. A casa habitual está controlada pelo peão de e5, por isso usa outra, que também defende o bispo. } *
+7. Nxd4 Ne7 { Falta desenvolver o cavalo do rei. A casa habitual está controlada pelo peão de e5, por isso usa outra, que também defende o bispo. }
+8. Nd2 Nbc6 { Põe a jogar o cavalo que falta e ataca o cavalo branco do centro. }
+9. N2f3 Bg4 { O teu bispo pode ser trocado em f5. Leva-o para onde incomode o cavalo que defende e5. }
+10. O-O Bxf3 { Troca o bispo por um dos cavalos que guardam o centro branco. }
+11. Nxf3 g6 { O cavalo de e7 tapa o teu outro bispo. Abre-lhe uma saída nova, de onde ataca e5. }
+12. c4 Bg7 { Põe o bispo na casa que preparaste. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
 [Variante "Advance Variation"]
 [Linha "Troca de bispos (4.Bd3)"]
 [Nivel "400"]
-[Confianca "fonte lida"]
-[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (melhoria sobre Nimzowitsch-Capablanca, 1927)"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Avanço, 4.Bd3 (melhoria sobre Nimzowitsch-Capablanca, 1927); até 8...Da6; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._e5/3...Bf5/4._Bd3"]
-[Agora "Se as brancas trocarem as damas em a6, toma com o cavalo. Se não trocarem, leva esse cavalo de b8 a d7. Depois avança o peão para c5: ataca o peão de d4, que segura o centro branco. O cavalo de e7 tapa o bispo de f8: leva-o a g6 para o bispo poder sair."]
+[Origem "16"]
+[Agora "Já não há damas e o teu rei está seguro no meio. O teu plano é jogar ...c5, contra d4. O cavalo branco de d3 vigia essa casa: prepara o avanço com ...b6 e a torre em c8. Leva também o bispo de f8 a e7."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. e5 Bf5
@@ -33,7 +40,11 @@
 5. Qxd3 e6 { O teu bispo de casas claras já foi trocado, por isso não prendes nada. Consolida o centro. }
 6. Nc3 Qb6 { Põe a tua peça mais forte numa casa ativa, de onde olha para d4 e b2. }
 7. Nge2 Ne7 { Desenvolve o cavalo do rei. A casa habitual está controlada pelo peão de e5. }
-8. O-O Qa6 { As casas claras brancas estão fracas. Oferece a troca de damas numa diagonal clara. } *
+8. O-O Qa6 { As casas claras brancas estão fracas. Oferece a troca de damas numa diagonal clara. }
+9. Nf4 Qxd3 { Troca as damas agora: sem elas, o ataque branco perde força. }
+10. Nxd3 Nd7 { Põe a jogar o cavalo que falta. Apoia um avanço em c5. }
+11. Be3 h5 { Queres pôr um cavalo em f5. Impede já o peão branco de ir a g4 expulsá-lo. }
+12. Ne2 Nf5 { Põe o cavalo na casa que guardaste. Ataca o bispo e olha para d4. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
@@ -111,10 +122,11 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Variante "Exchange Variation"]
 [Linha "Rubinstein Variation"]
 [Nivel "700"]
-[Confianca "fonte lida"]
-[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6; até 10...Bd6; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
-[Agora "O bispo branco de f4 está atacado e ninguém o defende: se não sair dali, toma-o. Depois faz roque e leva a torre de a8 a b8. Avança o peão de b7 para b5 e b4, para atacar os peões brancos desse lado. Com uma torre branca em e1, não avances para e5: perdes uma peça."]
+[Origem "20"]
+[Agora "Prepara o avanço do peão para b4 com ...a5. Quando atacares c3, as brancas ficam com um peão fraco desse lado. Leva a outra torre a c8. Elas vão atacar o teu rei: se o cavalo de e5 incomodar, troca-o pelo teu."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -125,7 +137,11 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 7. Qb3 Qd7 { A dama branca ataca b7. Defende esse peão com uma peça que também te deixa livre para rocar para qualquer lado. }
 8. Nd2 e6 { O teu bispo já está cá fora. Consolida d5 e abre caminho ao outro bispo. }
 9. Ngf3 Bxf3 { O teu bispo ficou do lado de fora da cadeia de peões e pode ser perseguido. Troca-o. }
-10. Nxf3 Bd6 { As brancas têm um bom bispo em f4. Oferece a troca e prepara o roque. } *
+10. Nxf3 Bd6 { As brancas têm um bom bispo em f4. Oferece a troca e prepara o roque. }
+11. Bxd6 Qxd6 { Retoma com a dama, que fica bem colocada no centro. }
+12. O-O O-O { Põe o rei em segurança. }
+13. Rae1 Rab8 { Defende b7 e prepara o avanço desse peão. A torre fica atrás dele. }
+14. Ne5 b5 { Avança do lado da dama: queres abrir linhas contra c3. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
@@ -162,9 +178,10 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Linha "Panov Attack, Main Line: 7.cxd5"]
 [Nivel "700"]
 [Confianca "por confirmar"]
-[Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa); até 6...Bb4 também na Wikipedia"]
+[Fonte "Modern Chess, Caro-Kann: Panov Attack (excerto lido numa pesquisa); até 6...Bb4 também na Wikipedia; até 10...Be7; o resto é do Stockfish"]
 [FonteUrl "https://www.modern-chess.com/opening/caro-kann-defense-panov-attack/"]
-[Agora "O peão branco de d4 está isolado: não tem peões ao lado que o defendam. Recua o cavalo de d5 para f6. Assim atacas d4 duas vezes: com a dama e com o cavalo de c6. Se só uma peça branca o defender, toma-o. Não jogues já o peão para b6: o cavalo de c6 ficava sem defesa."]
+[Origem "20"]
+[Agora "O peão branco de d4 é isolado: não tem peões ao lado para o defender. Põe um cavalo em d5, à frente dele, para não avançar. Leva uma torre a c8 e troca peças: com menos peças, esse peão fica mais fraco. Se a dama branca apontar a h7, joga ...g6."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5
@@ -174,7 +191,10 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 7. cxd5 Nxd5 { Recaptura com a peça, para manteres pressão sobre c3 e deixares as brancas com um peão isolado em d4. }
 8. Bd2 Nc6 { As brancas saíram da cravada. Desenvolve o último cavalo, a olhar para d4. }
 9. Bd3 O-O { O teu rei ainda está no centro. Põe-no em segurança. }
-10. O-O Be7 { O teu bispo já fez o seu trabalho em b4. Trá-lo de volta para defender a ala do rei. } *
+10. O-O Be7 { O teu bispo já fez o seu trabalho em b4. Trá-lo de volta para defender a ala do rei. }
+11. Re1 Nf6 { Volta com o cavalo para junto do rei. Abres a coluna da tua dama: atacas d4 duas vezes. }
+12. Bg5 b6 { Prepara uma casa para o bispo que falta, na diagonal grande. }
+13. a3 Bb7 { Põe o bispo na casa que preparaste. Defende também o cavalo de c6. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
@@ -195,10 +215,11 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 [Variante "Classical Variation"]
 [Linha "Spassky Variation"]
 [Nivel "400"]
-[Confianca "fonte lida"]
-[Fonte "Wikipedia, Caro-Kann Defence: Classical Variation (10...e6 é da partida Milman-Fang, 2005)"]
-[FonteUrl "https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence#Classical_Variation"]
-[Agora "Leva o cavalo de g8 a f6 e o bispo a e7. Depois faz roque. Com o rei seguro, avança o peão para c5, contra d4. Mas se as brancas já tiverem o peão em c4, espera: respondem d5 e ficam melhor."]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 12...Be7, até 13.Ce4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._Nc3/3...dxe4/4._Nxe4/4...Bf5/5._Ng3/5...Bg6/6._h4/6...h6/7._Nf3/7...Nd7/8._h5/8...Bh7/9._Bd3/9...Bxd3/10._Qxd3/10...e6/11._Bd2/11...Ngf6/12._O-O-O/12...Be7"]
+[Origem "20"]
+[Agora "Se as brancas jogarem o peão para c4, leva a dama a e4 e oferece a troca. Sem damas, o teu rei fica descansado. Se elas defenderem a2, faz roque. Mais tarde avança o peão para c5, contra d4."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5
@@ -209,7 +230,12 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 7. Nf3 Nd7 { O cavalo branco quer ir para e5. Desenvolve uma peça que controle essa casa. }
 8. h5 Bh7 { O bispo está atacado. Usa a casa que preparaste. }
 9. Bd3 Bxd3 { Os bispos estão frente a frente. Troca-os: tens menos espaço, e as trocas ajudam-te. }
-10. Qxd3 e6 { O teu bispo de casas claras já saiu do jogo. Consolida o centro e abre caminho ao outro bispo. } *
+10. Qxd3 e6 { O teu bispo de casas claras já saiu do jogo. Consolida o centro e abre caminho ao outro bispo. }
+11. Bd2 Ngf6 { Põe o outro cavalo a jogar. O de d7 apoia-o. }
+12. O-O-O Be7 { Põe o bispo numa casa segura e prepara o roque. }
+13. Ne4 Nxe4 { As brancas oferecem a troca. Aceita: tens menos espaço, e as trocas ajudam-te. }
+14. Qxe4 Nf6 { Ataca a dama com o cavalo que sobra. }
+15. Qe2 Qd5 { Põe a dama no centro: ataca a2 e, com o cavalo, o peão de h5. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]

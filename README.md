@@ -12,6 +12,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Puzzles**: mais de 2000, escolhidos da base do Lichess, com peças soltas, mates em 1 e 2, garfos e cravadas. Começas no nível 450 e ele sobe e desce com os teus resultados. O tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
 - **Praticar** junta o que podes treinar à vontade: *Os meus erros*, *Continuar treino* (volta à última abertura, variante ou linha) e *Tudo misturado* (as aberturas ligadas). O bot responde com linhas do repertório.
 - **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
+- **Níveis**: 400, 700, 1000, 1500 e 2000. Escolhes o teu e mudas quando quiseres. Aos 400, cada linha para na tua 4.ª jogada; quando sobes, a app ensina só as jogadas novas. Os critérios estão em [docs/NIVEIS.md](docs/NIVEIS.md).
 - Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas em que chegou o dia de rever.
 - Se jogares a jogada certa de **outra abertura tua**, a app diz-te de qual é e não conta como erro.
 - As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
@@ -34,6 +35,24 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 Aberturas incluídas:
 
+Para jogar com as **brancas**:
+
+- **Italian Game** (12 linhas), a partir dos 400: Giuoco Pianissimo e Two Knights com 4.d3, sempre com o mesmo plano, e ainda 3...h6, 3...d6 e 3...Cd4.
+- **Four Knights Game** (8), a partir dos 700: Spanish, Scotch e o que fazer contra 3...Bc5, 3...Bb4 e 3...d6.
+- **Scotch Game** (11), **Vienna Game** (12) e **Queen's Gambit** (18), a partir dos 1000.
+- **Ruy Lopez** (9), a partir dos 1500: Closed, Open, Berlin, Arkhangelsk, Steinitz, Classical e Bird.
+- **Catalan Opening** (5), a partir dos 2000.
+- **2.Cf3: outras respostas** (11): Philidor, Petrov, Damiano e outras. Serve à Italian, à Four Knights, à Scotch e à Ruy Lopez.
+
+Para jogar com as **pretas**:
+
+- **Scandinavian Defense** (12), a partir dos 400, contra 1.e4: com 3...Da5.
+- **Sicilian Defense** (15), a partir dos 1500, contra 1.e4. A Najdorf (5...a6) entra aos 2000.
+- **King's Indian Defense** (10), a partir dos 1500, contra 1.d4.
+- **Grünfeld Defense** (4), a partir dos 2000, contra 1.d4.
+
+As que já vinham de trás:
+
 - **Caro-Kann** (41 linhas), de pretas contra 1.e4: Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
 - **Sistema London** com 2.Bf4, de brancas (32 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
 - **Slav Defense** (26 linhas), de pretas contra 1.d4: contra 2.c4 jogas 2...c6 (Czech, Quiet, Exchange e 3.Cc3). Também tens respostas a 2.Bf4 (London), 2.Cf3, 2.Cc3, 2.e3 e 2.Bg5. E contra 1.c4 e 1.Cf3 jogas o mesmo, com ...c6 e ...d5.
@@ -41,10 +60,12 @@ Aberturas incluídas:
 - **King's Gambit** (12 linhas), de brancas depois de 1.e4 e5: Fischer, Schallopp, Kieseritzky, Abbazia, Cunningham e MacLeod, e ainda 2...Bc5, 2...d5 (Falkbeer), 2...d6 e 2...Dh4+ (Keene).
 - **Smith-Morra Gambit** (12 linhas), de brancas contra 1...c5: Classical, Scheveningen, Siberian, Fianchetto e Kan, e o que fazer quando recusam.
 - **French Defense** (12 linhas), de pretas contra 1.e4: Advance, Exchange, 3.Cc3 (Steinitz e Classical), Tarrasch, 2.Cf3 e 2.Bc4.
-- **1.e4: outras respostas** (5 linhas curtas), de brancas contra 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6. Se ligares um dos três gambitos, a app sugere que ligues também este grupo.
-- A Caro-Kann, o London, o Danish e o Smith-Morra têm **Castigar erros** (ganhas material). A Caro-Kann, o London e a Slav têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
+- **1.e4: outras respostas** (9 linhas), de brancas contra 1...c5 (Alapin, 2.c3), 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6. Se ligares uma abertura de 1.e4, a app sugere que ligues também os grupos que lhe fazem falta.
+- Muitas aberturas têm **Castigar erros** (ganhas material). A Caro-Kann, o London e a Slav têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
 
-As cinco últimas começam **desligadas**. Ligas as que quiseres em *Escolher*.
+Só a Caro-Kann, o London e a Slav começam **ligadas**. Ligas as que quiseres em *Escolher*. Uma abertura de brancas e uma defesa contra cada primeira jogada chegam.
+
+As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md).
 
 **Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 
@@ -119,6 +140,8 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run validar` | Passa todas as linhas pelo Stockfish e avisa se houver erros |
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
 | `npm run avaliar` | Calcula quanto vale cada posição nova das linhas, para a barra de vantagem (`avaliacoes.json`) |
+| `npm run medir -- amostra.txt` | Conta, numa amostra de partidas do Lichess, que respostas aparecem em cada nível |
+| `npm run niveis` | Dá um nível a cada linha (`[Nivel]`), com os critérios de [docs/NIVEIS.md](docs/NIVEIS.md) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
 | `npm run puzzles` | Volta a escolher os puzzles da base do Lichess (`puzzles.json`). Precisa de internet e lê uns 300 MB |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
@@ -143,6 +166,7 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` diz como ele joga em cada Elo) |
 | `src/motor/` | Fala com o Stockfish |
 | `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
+| `src/niveis/` | Os níveis 400 a 2000: que linhas aparecem em cada um e até que jogada |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/puzzles/` | Os puzzles, o teu nível, a escolha do seguinte e a resolução |
 | `src/progresso/` | Guarda, exporta e importa o progresso, os teus erros e os puzzles feitos |
@@ -162,7 +186,8 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 [Variante "Nome da variante"]
 [Linha "Nome da linha"]
 [Frequencia "33% 2.Cf3"]
-[EmTroca "Só num gambito: o que ganhas em troca do material."]
+[EmTroca "Se acabar com material a menos: o que ganhas em troca."]
+[Nivel "400"]
 [Confianca "fonte lida"]
 [Fonte "De onde vem a teoria"]
 [FonteUrl "https://..."]
@@ -177,6 +202,8 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - `Confianca` é `fonte lida`, `por confirmar` ou `só Stockfish`. Se só leste um excerto da fonte, é `por confirmar`.
 - `Frequencia` é opcional: quantas vezes, em cada 100 partidas, o adversário faz essa jogada. Usa `por medir` se não souberes. Com esta etiqueta, a linha entra aos poucos. Sem ela, entra logo.
 - `EmTroca` é obrigatória se a linha acabar com material a menos. `npm run validar` aceita aí jogadas que percam até 1,5 peões, e marca-as como *gambito*.
+- `Nivel` é escrita por `npm run niveis`: não precisas de a pôr à mão.
+- `Origem` só se usa para alongar uma linha antiga: diz quantas jogadas (das duas cores) ela tinha, para o progresso não se perder.
 - `Agora` é opcional: o texto do "E agora?". Usa frases curtas (até 18 palavras) e explica os termos técnicos. Se não tiveres um bom plano, não ponhas a etiqueta.
 - `AgoraFonte` e `AgoraFonteUrl` só entram se a fonte disser tudo o que está no texto. Sem elas, a app mostra *Por confirmar*.
 - `Variante` e `Linha` podem mudar de nome sem perderes progresso.
@@ -184,10 +211,10 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - Uma pista só precisa de estar escrita numa das linhas que passam por essa posição.
 - Podes pôr variantes entre parênteses. Cada uma conta como mais uma linha.
 - Acaba cada linha numa jogada tua.
-- Não mudes as jogadas nem o `Event` de uma linha que já exista: o progresso de quem a treinou está preso a eles. Junta uma linha nova.
+- Não mudes as jogadas nem o `Event` de uma linha que já exista: o progresso de quem a treinou está preso a eles. Podes juntar-lhe jogadas no fim, com `Origem`, ou juntar uma linha nova.
 - Em cada posição, ensina só uma jogada tua. Assim a app sabe sempre qual é a certa.
 
-Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `npm run avaliar` (avalia as posições novas), `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
+Depois corre `npm run nomes` (junta os nomes técnicos das posições novas), `npm run niveis` (dá um nível a cada linha), `npm run avaliar` (avalia as posições novas), `npm test` (verifica estas regras) e `npm run validar` (verifica as jogadas com o Stockfish).
 
 ## Licença
 

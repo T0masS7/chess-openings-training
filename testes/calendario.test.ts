@@ -227,7 +227,7 @@ function simular(perfil: string, minutos: number, sabidas: number, semente: numb
     }
     novas += estreias;
     for (const passo of passos) {
-      if (passo.tipo === 'nova') p.aprender(passo.linha.id, agora);
+      if (passo.tipo === 'nova') p.aprender(passo.linha.id, agora, passo.linha.jogadas.length);
       if (passo.tipo !== 'rever') continue;
       const { id } = passo.linha;
       const espera = -diasAte(p, id, dia);

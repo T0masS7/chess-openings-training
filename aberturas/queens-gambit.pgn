@@ -1,0 +1,326 @@
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Queen's Gambit Accepted (2...dxc4)"]
+[Linha "Classical Defense: 3...Cf6 e 6...a6"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 dxc4, até 6...a6 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...dxc4"]
+[Agora "Prepara o avanço do peão de e: primeiro e4 e depois e5, contra o cavalo de f6. Podes também abrir o centro com d5, porque a tua torre está na coluna d. O bispo de b3 passa a atacar e6."]
+[Result "*"]
+
+1. d4 { Ocupa o centro com um peão. A dama já o defende. } d5
+2. c4 { Ataca o peão de d5 com outro peão. Não é bem dar um peão: quase sempre o recuperas. } dxc4
+3. e3 { Não corras atrás do peão com a dama. Abre caminho ao bispo, que o vai buscar. } Nf6
+4. Bxc4 { Recupera o peão com uma peça nova. } e6
+5. Nf3 { Põe um cavalo a jogar e fica pronto para o roque. } c5
+6. O-O { As pretas atacam o teu centro. Põe primeiro o rei em segurança. } a6
+7. Qe2 { Prepara a torre na coluna d e apoia um avanço no centro. A dama ajuda também o bispo. } b5
+8. Bb3 { O teu bispo está atacado. Recua-o, sem sair da diagonal. } Bb7
+9. Rd1 { Põe a torre na coluna d, atrás do peão e em frente à dama preta. } Nbd7
+10. Nc3 { Põe a jogar o cavalo que falta e prepara o avanço do peão de e. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Queen's Gambit Accepted (2...dxc4)"]
+[Linha "3...e5 e o peão de d sozinho"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 dxc4, até 3.e3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...dxc4"]
+[Agora "O teu peão de d4 é isolado: não tem peões ao lado para o defender. Em troca, as tuas peças têm muito espaço. Leva a torre a e1 e o bispo de c1 a g5. Joga h3, para o bispo preto não ir a g4. Evita trocar muitas peças."]
+[Result "*"]
+
+1. d4 d5 2. c4 dxc4 3. e3 e5 4. Bxc4 { As pretas atacam o teu centro. Recupera primeiro o teu peão, com uma peça nova. } exd4
+5. exd4 { Retoma com o peão e abre caminho ao outro bispo. } Nf6
+6. Nf3 { Põe um cavalo a jogar e fica pronto para o roque. } Be7
+7. O-O { A coluna e está aberta. Tira de lá o teu rei. } O-O
+8. Nc3 { Põe a jogar o cavalo que falta, a controlar d5. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Queen's Gambit Declined (2...e6)"]
+[Linha "Exchange Variation: 5.Bg5 e o plano clássico"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 5.Bg5, até 5...Be7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...e6/3._Nc3/3...Nf6/4._cxd5/4...exd5/5._Bg5"]
+[Agora "Tens dois planos. Num, avanças o peão de b até b5 e atacas c6, com a torre em b1. No outro, pões o cavalo em e5 e atacas o rei. Escolhe um e leva para lá as peças."]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 { Ataca d5 com uma peça nova. } Nf6
+4. cxd5 { Troca os peões. Assim o centro fica parado e o teu bispo de c1 pode sair. } exd5
+5. Bg5 { Prende o cavalo que defende d5. } Be7
+6. e3 { O bispo já está cá fora. Fecha o centro e abre caminho ao outro. } O-O
+7. Bd3 { Põe o bispo a apontar a h7. } Nbd7
+8. Qc2 { Junta a dama à diagonal do bispo. } c6
+9. Nf3 { Põe a jogar o cavalo que falta. } Re8
+10. O-O { Põe o rei em segurança antes de fazeres planos. } Nf8
+11. h3 { Tira a casa g4 às pretas e dá uma casa de fuga ao teu bispo de g5. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Queen's Gambit Declined (2...e6)"]
+[Linha "Semi-Tarrasch: 4...Cxd5 e os dois peões no centro"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Semi-Tarrasch Defense (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Semi-Tarrasch_Defense"]
+[Agora "Tens dois peões no centro e as pretas não têm nenhum. Leva o bispo de f1 a d3 ou a c4 e faz roque. Põe as torres em d1 e e1, atrás dos peões. Quando tudo estiver pronto, avança o peão para d5."]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 Nxd5 5. e4 { As pretas retomaram com o cavalo e deixaram o centro. Ocupa-o e ataca o cavalo. } Nxc3
+6. bxc3 { Retoma com o peão: o teu centro ganha mais um apoio. } c5
+7. Nf3 { As pretas atacam d4. Defende-o com uma peça nova. } cxd4
+8. cxd4 { Retoma com o peão: ficas com dois no centro. } Bb4+
+9. Bd2 { É xeque. Tapa-o e oferece a troca. } Bxd2+
+10. Qxd2 { Retoma com a dama. A primeira fila fica livre para as torres. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Queen's Gambit Declined (2...e6)"]
+[Linha "3...dxc4 e o centro todo para ti"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 e6 3.Cc3, até 4.e4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...e6/3._Nc3"]
+[Agora "Tens muito mais espaço. Leva o cavalo de g1 a f3 e faz roque. Se as pretas atacarem o centro com ...c5, defende d4 com peças. Com d4 seguro, leva o cavalo de c3 a e4 e depois a d6: fica muito forte ali."]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 dxc4 4. e4 { As pretas largaram o centro. Ocupa-o já com o segundo peão. } Nf6
+5. e5 { Ataca o cavalo com um peão e ganha espaço. } Nd5
+6. Bxc4 { Recupera o peão com uma peça nova, que também ataca o cavalo. } Nb6
+7. Bb3 { O teu bispo está atacado. Recua-o, sem deixar de olhar para e6. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Slav Defense (2...c6)"]
+[Linha "Czech Variation: 4...dxc4 5.a4 Bf5"]
+[Nivel "1500"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 8...O-O"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...c6/3._Nf3/3...Nf6/4._Nc3/4...dxc4/5._a4/5...Bf5/6._e3/6...e6/7._Bxc4/7...Bb4/8._O-O/8...O-O"]
+[Agora "A tua ideia é jogar o peão para e4 e atacar o bispo de f5. Se ele recuar para g6 ou h5, continua com e5. Podes também jogar o cavalo para h4 e trocar esse bispo. Põe as torres em d1 e e1."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 { Põe um cavalo a jogar e defende d4. } Nf6
+4. Nc3 { Ataca d5 com mais uma peça. } dxc4
+5. a4 { As pretas querem segurar o peão com ...b5. Impede-o com um peão. } Bf5
+6. e3 { Agora abre caminho ao bispo, que vai buscar o peão. } e6
+7. Bxc4 { Recupera o peão com uma peça nova. } Bb4
+8. O-O { Põe o rei em segurança. } O-O
+9. Qe2 { Prepara o avanço do peão de e. Precisa de mais um apoio. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Slav Defense (2...c6)"]
+[Linha "3...Bf5 e o ataque a b7"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Slav Defense, até 5.Db3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "A dama preta tem de fugir e as pretas têm poucas peças a jogar. Se ela for para b6, leva o cavalo de c3 a b5: ameaças um xeque em c7. Podes também abrir o centro com e4, enquanto o rei preto está no meio."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Bf5 4. cxd5 { O bispo saiu cedo e deixou b7 sem defesa. Troca primeiro os peões, para abrires espaço à dama. } cxd5
+5. Qb3 { Ataca b7 e d5 ao mesmo tempo com a dama. } Qc7
+6. Nc3 { As pretas defenderam b7, mas não d5. Ataca-o com mais uma peça. } e6
+7. Bf4 { A dama preta está nessa diagonal. Ataca-a com uma peça nova. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Slav Defense (2...c6)"]
+[Linha "4...Bf5 e o peão de d5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Slav Defense, até 5.cxd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
+[Agora "Tens um peão a mais. Se as pretas atacarem a tua dama com ...e6, recua-a para b3 e oferece a troca. Se elas derem xeque em b4, tapa-o com o bispo em d2. Depois joga e3, põe o bispo a jogar e faz roque."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 Bf5 5. cxd5 { O bispo saiu cedo e deixou b7 sem defesa. Troca primeiro os peões. } cxd5
+6. Qb3 { Ataca b7 e d5 ao mesmo tempo com a dama. } Qb6
+7. Nxd5 { A dama preta defende b7, mas o peão de d5 tem dois atacantes. Toma-o. } Nxd5
+8. Qxd5 { Retoma com a dama. Tens um peão a mais. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Slav Defense (2...c6)"]
+[Linha "Semi-Slav Defense: Meran Variation"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 c6 3.Cf3 Cf6 4.Cc3 e6, até 6.Bd3 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...c6/3._Nf3/3...Nf6/4._Nc3/4...e6"]
+[Agora "O jogo vai abrir-se e o rei preto ainda está no meio. Se as pretas jogarem ...c4, recua o bispo para c2. Troca em e6 e leva o cavalo a g5, para atacar esse ponto. Põe a torre em e1."]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 e6 5. e3 { Defende c4 com o bispo e deixa o centro firme. } Nbd7
+6. Bd3 { Põe o bispo a apontar a h7 e prepara o avanço do peão de e. } dxc4
+7. Bxc4 { Retoma com o bispo. } b5
+8. Bd3 { O teu bispo está atacado. Volta para a diagonal que aponta a h7. } Bb7
+9. O-O { Põe o rei em segurança antes de abrires o centro. } a6
+10. e4 { Ocupa o centro com o segundo peão. Ameaça avançar outra vez. } c5
+11. d5 { As pretas atacam d4. Em vez de trocares, passa à frente e abre linhas contra o rei. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Marshall Defense (2...Cf6)"]
+[Linha "3...Cxd5 e o cavalo empurrado"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 Cf6 3.cxd5, até 3...Cxd5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...Nf6/3._cxd5"]
+[Agora "Tens dois peões no centro e as pretas não têm nenhum. O teu bispo aponta a h7. Se elas fizerem roque cedo, avança para e5: o cavalo que guarda h7 tem de sair. Se não fizerem, faz tu roque primeiro."]
+[Result "*"]
+
+1. d4 d5 2. c4 Nf6 3. cxd5 { As pretas defenderam d5 com o cavalo. Toma: quem retomar vai ser atacado. } Nxd5
+4. Nf3 { Não empurres já o cavalo com e4: as pretas respondiam com ...e5. Impede isso com uma peça nova. } e6
+5. e4 { Agora sim: ocupa o centro e ataca o cavalo. } Nf6
+6. Nc3 { Defende e4 com uma peça nova. } Bb4
+7. Bd3 { O teu cavalo está preso ao rei. Defende e4 com mais uma peça e prepara o roque. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Marshall Defense (2...Cf6)"]
+[Linha "3...Dxd5 e a dama atacada"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 Cf6 3.cxd5, até 4.Cc3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...Nf6/3._cxd5"]
+[Agora "Tens dois peões no centro e mais espaço. Leva o bispo de f1 a d3 e faz roque. Se as pretas atacarem d4 com ...c5, toma e fica com as peças mais ativas. Depois põe as torres em d1 e e1."]
+[Result "*"]
+
+1. d4 d5 2. c4 Nf6 3. cxd5 Qxd5 4. Nc3 { A dama preta saiu cedo. Ataca-a com uma peça nova. } Qd8
+5. Nf3 { Controla a casa e5 e põe outra peça a jogar. } e6
+6. e4 { O centro é teu. Ocupa-o com o segundo peão. } Be7
+7. Bf4 { Põe o bispo a jogar, numa diagonal que olha para c7. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Outras segundas jogadas"]
+[Linha "Albin Countergambit: 2...e5"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 e5"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...e5"]
+[Agora "Tens um peão a mais e os reis estão em lados diferentes. Avança os peões contra o rei preto: a3, b4 e b5. Leva a dama a a4. O teu bispo de g2 aponta para esse lado. Se as pretas te oferecerem a troca dele, avança o peão para e6."]
+[Result "*"]
+
+1. d4 d5 2. c4 e5 3. dxe5 { As pretas também dão um peão. Toma-o. } d4
+4. Nf3 { Não jogues e3: há uma armadilha com o peão preto. Ataca antes d4 com uma peça nova. } Nc6
+5. g3 { O bispo vai ficar muito forte na diagonal grande. Prepara-lhe a casa. } Be6
+6. Nbd2 { Defende c4 e tira força a um xeque em b4. } Qd7
+7. Bg2 { Põe o bispo na diagonal que aponta a b7 e a c6. } O-O-O
+8. O-O { Põe o rei em segurança: aqui tens um peão a mais. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Outras segundas jogadas"]
+[Linha "3...Bb4: joga como contra a Nimzo-Indian"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Nimzo-Indian Defence (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Nimzo-Indian_Defence"]
+[Agora "O jogo está igual e as tuas peças estão bem. Joga a3 e pergunta ao bispo preto o que quer. Se ele tomar em c3, retoma com o peão e ficas com mais centro. Leva a dama a e2 e uma torre a d1."]
+[Result "*"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Bb4 4. e3 { O teu cavalo está preso ao rei, mas não há pressa. Reforça o centro e abre caminho ao bispo. } Nf6
+5. Bd3 { Põe o bispo a apontar a h7 e prepara o roque. } O-O
+6. Nf3 { Põe a jogar o cavalo que falta. } dxc4
+7. Bxc4 { Retoma com o bispo. } c5
+8. O-O { Põe o rei em segurança: o teu cavalo deixa de estar preso. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Contra 1...Cf6"]
+[Linha "Nimzo-Indian Defense: Rubinstein System"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Nimzo-Indian Defence (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Nimzo-Indian_Defence"]
+[Agora "Tens os dois bispos e um centro forte. Prepara o avanço do peão de e: leva a torre a e1 e a dama a c2. Se as pretas tomarem em c4, retoma com o bispo. Depois abre o jogo para os teus bispos."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 { Ocupa mais espaço no centro. Impede também um peão preto firme em d5. } e6
+3. Nc3 { Prepara o segundo peão no centro. } Bb4
+4. e3 { O teu cavalo está preso ao rei. Reforça o centro e abre caminho ao bispo. } O-O
+5. Bd3 { Põe o bispo a apontar a h7 e controla e4. } d5
+6. Nf3 { Põe a jogar o cavalo que falta. } c5
+7. O-O { Põe o rei em segurança: o teu cavalo deixa de estar preso. } Nc6
+8. a3 { Pergunta ao bispo preto o que quer fazer. } Bxc3
+9. bxc3 { Retoma com o peão: o teu centro fica mais forte. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Contra 1...Cf6"]
+[Linha "King's Indian Defense: Classical Variation"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 8...Ce7, até 9.Ce1; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._c4/2...g6/3._Nc3/3...Bg7/4._e4/4...d6/5._Nf3/5...O-O/6._Be2/6...e5/7._O-O/7...Nc6/8._d5/8...Ne7"]
+[Agora "O centro está fechado: cada um ataca do seu lado. O teu é o da dama. Leva o bispo de c1 a e3 e avança os peões de b e de c, até c5. As pretas vão jogar ...f4 e ...g5. Chega tu primeiro."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 g6 3. Nc3 { Põe uma peça a controlar d5 e e4. } Bg7
+4. e4 { As pretas deixam-te o centro. Ocupa-o todo. } d6
+5. Nf3 { Põe o cavalo a defender d4 e a controlar e5. } O-O
+6. Be2 { Põe o bispo numa casa segura e prepara o roque. } e5
+7. O-O { Não troques já no centro. Põe o rei em segurança. } Nc6
+8. d5 { Fecha o centro e ataca o cavalo com um peão. } Ne7
+9. Ne1 { O centro está fechado. Tira o cavalo da frente: vai para d3 e o peão de f fica livre. } Nd7
+10. Nd3 { Põe o cavalo a apoiar o avanço em c5. } f5
+11. f3 { Defende e4 com firmeza. As pretas vão atacar deste lado. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Contra 1...Cf6"]
+[Linha "Budapest Defense: devolver o peão com calma"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Budapest Gambit (por outra ordem)"]
+[FonteUrl "https://en.wikipedia.org/wiki/Budapest_Gambit"]
+[Agora "O material está igual e tens um pouco mais de espaço. Joga o peão para b3 e põe o bispo em b2: aponta ao cavalo de e5. O teu cavalo pode ir para d5, onde fica muito forte. Só depois joga f4, porque esse avanço deixa e3 mais fraco."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 e5 3. dxe5 { As pretas dão um peão. Toma-o. } Ng4
+4. Nf3 { Defende e5 com uma peça nova, sem te agarrares ao peão. } Bc5
+5. e3 { As pretas atacam f2. Tapa a diagonal do bispo com um peão. } Nc6
+6. Be2 { Prepara o roque. O peão de e5 vai cair, mas as pretas gastam jogadas. } Ngxe5
+7. O-O { Põe o rei em segurança. } O-O
+8. Nxe5 { Troca os cavalos no centro. } Nxe5
+9. Nc3 { Põe outra peça a jogar, a olhar para d5. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Contra 1...Cf6"]
+[Linha "Benoni Defense: Modern Variation"]
+[Nivel "1000"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Modern Benoni"]
+[FonteUrl "https://en.wikipedia.org/wiki/Modern_Benoni"]
+[Agora "Tens mais espaço no centro. Faz roque e leva a torre a e1. O teu grande avanço é o peão para e5: prepara-o com o bispo de c1 em f4. Se as pretas jogarem ...a6, responde com a4 e trava o avanço delas."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 c5 3. d5 { As pretas atacam d4. Avança e ganha espaço. } e6
+4. Nc3 { Dá mais apoio a d5 com uma peça nova. } exd5
+5. cxd5 { Retoma com o peão de c: ficas com mais peões no centro. } d6
+6. e4 { Ocupa o centro com mais um peão e apoia d5. } g6
+7. Nf3 { Põe o cavalo a jogar e a olhar para e5. } Bg7
+8. h3 { Impede que o bispo preto vá para g4 trocar o teu cavalo. } O-O
+9. Bd3 { Põe o bispo a defender e4 e prepara o roque. } *
+
+[Event "Queen's Gambit"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "Queen's Gambit Accepted: 3...b5 perde a torre ou o cavalo"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.d4 d5 2.c4 dxc4, até 3.e3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._c4/2...dxc4"]
+[EmTroca "A tua dama ataca a torre de a8. As pretas só a salvam se derem outra peça, por isso ficas a ganhar."]
+[Agora "A tua dama ataca a torre de a8. As pretas só a salvam se derem outra peça. Se elas taparem com o cavalo em c6, toma-o com a dama, com xeque. Depois põe as outras peças a jogar com calma."]
+[Result "*"]
+
+1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 { As pretas querem ficar com o peão. Ataca a corrente de peões delas pela base. } c6
+5. axb5 { Abre a coluna da tua torre. } cxb5
+6. Qf3 { A diagonal até à torre de a8 ficou aberta. Aproveita-a com a dama. } *

@@ -28,6 +28,26 @@ const UNICAS: Record<Nivel, number> = { 400: 0, 700: 1, 1000: 2, 1500: 4, 2000: 
 /** Quantas frases pode ter a ideia de cada jogada. */
 const FRASES: Record<Nivel, number> = { 400: 2, 700: 2, 1000: 2, 1500: 3, 2000: Infinity };
 
+/**
+ * Aberturas que só valem a pena a partir de um nível, por muito comuns que sejam as primeiras jogadas:
+ * ou o plano é difícil de seguir, ou quase ninguém as joga abaixo disso. Aceita também uma variante.
+ */
+const A_PARTIR_DE: Readonly<Record<string, Nivel>> = {
+  'Four Knights Game': 700,
+  'Contra 1...c5': 700,
+  'Scotch Game': 1000,
+  'Vienna Game': 1000,
+  "Queen's Gambit": 1000,
+  'Ruy Lopez': 1500,
+  'Sicilian Defense': 1500,
+  "King's Indian Defense": 1500,
+  'Najdorf Variation (5...a6)': 2000,
+  'Grünfeld Defense': 2000,
+  'Catalan Opening': 2000,
+};
+const minimo = ({ abertura, variante }: Linha): Nivel =>
+  Math.max(A_PARTIR_DE[abertura] ?? 400, A_PARTIR_DE[variante] ?? 400) as Nivel;
+
 const soVer = process.argv[2] === 'ver';
 const pasta = fileURLToPath(new URL('../aberturas/', import.meta.url));
 const respostas: Record<string, Record<string, number[]>> = JSON.parse(
@@ -97,6 +117,7 @@ function aparece(chave: string, san: string, nivel: Nivel): number | null {
 const frases = (texto = ''): number => texto.split(/[.!?]+(?:\s|$)/).filter((f) => f.trim() !== '').length;
 
 function porque(linha: Linha, nivel: Nivel): string | null {
+  if (nivel < minimo(linha)) return `a abertura começa nos ${minimo(linha)}`;
   const jogo = new Jogo();
   const ate = corteEm(linha, nivel);
   let unicas = 0;

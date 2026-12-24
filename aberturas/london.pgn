@@ -31,9 +31,9 @@
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: partida Kamsky-Shankland, 2014"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
-[Agora "Se as pretas jogarem o cavalo para d7, faz como Kamsky. Troca os cavalos em d7 e os bispos em d6. Depois toma o peão de c5. Se a dama preta tomar em c5, dá o bispo para atacares o rei: Bxh7+. O rei toma, e tu jogas Dh5+ e levas o outro cavalo a e4."]
-[AgoraFonte "Wikipedia, London System: Kamsky contra Shankland, 2014"]
-[AgoraFonteUrl "https://en.wikipedia.org/wiki/London_System"]
+[Origem "17"]
+[EmTroca "Ameaças mate em h7 e o rei preto está quase sozinho. As pretas têm de devolver material para se defenderem."]
+[Agora "Ameaças mate em h7. Se a torre preta sair de f8, toma em f7 com a dama, com xeque. Volta depois a h5. Depois leva a torre de a1 a d1, para o rei não fugir. Se a dama preta for a d3 defender h7, tapa-lhe a diagonal com o peão em e4."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 e6 4. Nd2 c5
@@ -45,7 +45,21 @@
 7... O-O
 8. Bd3 { Falta-te desenvolver o bispo do rei. Aponta-o ao roque preto. }
 8... Qe7
-9. Ne5 { As pretas preparam ...e5. Ocupa essa casa com uma peça bem apoiada. } *
+9. Ne5 { As pretas preparam ...e5. Ocupa essa casa com uma peça bem apoiada. }
+9... Nd7
+10. Nxd7 { Troca os cavalos. O rei preto fica com menos defensores. }
+10... Bxd7
+11. Bxd6 { Troca também os bispos e puxa a dama para d6. }
+11... Qxd6
+12. dxc5 { Toma o peão: se a dama preta o retomar, afasta-se do rei dela. }
+12... Qxc5
+13. Bxh7+ { O rei preto ficou sem defensores. Dá o bispo para o tirar do abrigo. }
+13... Kxh7
+14. Qh5+ { Traz a dama, com xeque. }
+14... Kg8
+15. Ne4 { Traz o cavalo para o ataque e ataca a dama preta ao mesmo tempo. }
+15... Qc4
+16. Ng5 { Ameaça mate em h7 com a dama. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
@@ -53,9 +67,10 @@
 [Linha "Com 8...b6 e 9.De2"]
 [Nivel "700"]
 [Confianca "por confirmar"]
-[Fonte "Chess.com, Openings: London System (excerto lido numa pesquisa)"]
+[Fonte "Chess.com, Openings: London System (excerto lido numa pesquisa); até 9.De2; o resto é do Stockfish"]
 [FonteUrl "https://www.chess.com/openings/London-System"]
-[Agora "O teu plano é avançar o peão para e4. A dama, o cavalo de d2 e o bispo de d3 apoiam-no. Se as pretas não o tomarem, avança outra vez, para e5. O peão ataca então o bispo de d6 e o cavalo de f6. É um garfo: um ataque a duas peças ao mesmo tempo."]
+[Origem "17"]
+[Agora "As pretas têm dois peões juntos, em c5 e d5. Ataca-os: joga o peão para e4. A tua torre de d1 já olha para d5. Se elas avançarem o peão para c4, recua o bispo para c2. Depois põe a outra torre em e1."]
 [Result "*"]
 
 1. d4 d5 2. Bf4 Nf6 3. e3 c5
@@ -63,7 +78,19 @@
 4... Nc6
 5. Nd2 { Desenvolve o cavalo da dama. O peão de c já saiu, por isso não o tapas. }
 5... e6 6. Ngf3 Bd6 7. Bg3 O-O 8. Bd3 b6
-9. Qe2 { Liga as tuas peças: a dama sai da primeira fila, controla a6 e prepara o avanço do peão de e. } *
+9. Qe2 { Liga as tuas peças: a dama sai da primeira fila, controla a6 e prepara o avanço do peão de e. }
+9... Bb7
+10. Rd1 { Põe a torre na coluna da dama preta. O centro vai abrir-se. }
+10... Qe7
+11. Ne5 { Ocupa a casa e5 antes que as pretas avancem o peão de e. }
+11... Nd7
+12. Nxd7 { Troca os cavalos. O rei preto fica com menos defensores. }
+12... Qxd7
+13. Bxd6 { Troca também os bispos, antes de abrires o centro. }
+13... Qxd6
+14. dxc5 { Toma e abre a coluna da tua torre. }
+14... bxc5
+15. O-O { Põe o rei em segurança. A seguir já podes atacar o centro. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
@@ -117,9 +144,10 @@
 [Linha "Com ...c5 e ...b6"]
 [Nivel "1000"]
 [Confianca "por confirmar"]
-[Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
+[Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa); até 10.a4; o resto é do Stockfish"]
 [FonteUrl "https://www.365chess.com/eco/London-System"]
-[Agora "Recua o bispo de f4 para h2: foi para isso que jogaste h3. Lá fica a salvo do cavalo preto e continua na mesma diagonal. Depois põe a torre em e1 e avança o peão de e3 para e4. Assim ficas com dois peões no centro."]
+[Origem "19"]
+[Agora "O teu cavalo de c4 ataca e5, com a ajuda do bispo e do outro cavalo. Se as pretas avançarem ...e4, leva o cavalo de f3 a e5: fica muito forte ali. Leva depois a dama a c2 ou a b3 e uma torre a d1."]
 [Result "*"]
 
 1. d4 Nf6 2. Bf4 g6 3. e3 Bg7 4. Nf3 O-O 5. Be2 d6 6. h3 c5 7. c3 b6
@@ -127,7 +155,15 @@
 8... Bb7
 9. Nbd2 { Falta-te uma peça leve. Desenvolve-a, a controlar e4. }
 9... Nbd7
-10. a4 { As peças já saíram. Ganha espaço na ala da dama, contra o peão de b6. } *
+10. a4 { As peças já saíram. Ganha espaço na ala da dama, contra o peão de b6. }
+10... a6
+11. Bh2 { Tira já o bispo do caminho do peão que vai para e5. Continua na mesma diagonal. }
+11... Re8
+12. Re1 { Põe a torre atrás do peão de e, para quando o centro se abrir. }
+12... e5
+13. dxe5 { Troca os peões e abre a coluna d. }
+13... dxe5
+14. Nc4 { Leva o cavalo para uma casa de onde ataca e5, b6 e d6. } *
 
 [Event "Sistema London"]
 [Orientation "white"]

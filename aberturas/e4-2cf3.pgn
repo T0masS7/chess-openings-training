@@ -1,0 +1,185 @@
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Philidor Defense (2...d6)"]
+[Linha "Exchange Variation: 3...exd4"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 d6 3.d4, até 7.Dd2; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...d6/3._d4"]
+[Agora "Os reis estão em lados diferentes, por isso podes avançar peões sem destapar o teu. Joga f3, depois g4 e h4, contra o rei preto. Se as pretas abrirem o centro com ...d5, toma: a tua torre já está nessa coluna."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. Nf3 { Põe um cavalo a jogar e ataca já o peão de e5. } d6
+3. d4 { As pretas defenderam e5 com um peão. Ataca-o com outro peão e abre o centro. } exd4
+4. Nxd4 { Retoma com o cavalo, que fica forte no meio do tabuleiro. } Nf6
+5. Nc3 { O teu peão de e4 está atacado. Defende-o com uma peça que ainda não saiu. } Be7
+6. Bf4 { Põe o bispo a jogar, numa diagonal livre. } O-O
+7. Qd2 { Tira a dama da primeira fila: assim o lado dela fica livre para o rei. } a6
+8. O-O-O { Põe o rei em segurança e, na mesma jogada, uma torre na coluna d. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Philidor Defense (2...d6)"]
+[Linha "3...Bg4 e a partida da Ópera (Morphy, 1858)"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 d6 3.d4, até 6.Bc4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...d6/3._d4"]
+[Agora "Foi assim que Morphy ganhou uma partida famosa, em 1858. Faz roque grande: o rei vai para c1 e a torre para d1. As pretas ainda têm quase tudo por tirar. Se o peão delas for para b5, podes dar o cavalo por dois peões e atacar o rei."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 { O cavalo de f3 está preso à dama. Toma em e5: se as pretas retomarem já, trocas as damas e ganhas um peão. } Bxf3
+5. Qxf3 { Retoma com a dama, que fica logo bem colocada e aponta a f7. } dxe5
+6. Bc4 { Põe mais uma peça a apontar a f7. A dama e o bispo ameaçam mate. } Nf6
+7. Qb3 { As pretas taparam o mate. Muda a dama para uma casa que ataque f7 e b7 ao mesmo tempo. } Qe7
+8. Nc3 { Podias tomar b7, mas a dama preta trocava as damas com um xeque. Põe antes outra peça a jogar. } c6
+9. Bg5 { O cavalo preto fica preso à dama dele. Assim todas as tuas peças jogam. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Philidor Defense (2...d6)"]
+[Linha "3...Cc6 e o peão de e5 fica solto"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 d6, até 3...Cc6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...d6"]
+[Agora "Tens um peão a mais e já não há damas. Leva primeiro o cavalo de b1 a c3, porque defende e4. Depois põe o bispo de c1 em e3 e faz roque grande: o rei vai para c1. Troca peças sempre que puderes."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Nc6 4. dxe5 { O centro está cheio de tensão. Troca os peões e abre a coluna das damas. } dxe5
+5. Qxd8+ { Troca as damas. Quem retomar fica pior: ou o rei perde o roque, ou o cavalo larga e5. } Nxd8
+6. Nxe5 { O cavalo preto deixou de defender o peão do centro. Toma-o. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Philidor Defense (2...d6)"]
+[Linha "3...Cc6 e 4...Cxe5"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 d6, até 3...Cc6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...d6"]
+[Agora "O jogo está igual, mas é fácil para ti. Leva o cavalo de b1 a c3. Depois faz roque grande: o rei vai para c1 e a torre para a coluna aberta. O rei preto está no meio e atrapalha as torres dele."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 d6 3. d4 Nc6 4. dxe5 Nxe5 5. Nxe5 { Troca o cavalo que está no centro. } dxe5
+6. Qxd8+ { Troca as damas: o rei preto tem de tomar e já não pode fazer roque. } Kxd8
+7. Bc4 { O ponto f7 ficou sem defesa. Aponta-lhe o bispo. } Ke8
+8. Be3 { Põe o outro bispo a jogar, numa casa segura. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Petrov's Defense (2...Cf6)"]
+[Linha "Classical Attack: Nimzowitsch Attack (5.Cc3)"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Petrov's Defence, até 8.Dd2; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Petrov%27s_Defence"]
+[Agora "Os reis estão em lados diferentes. Podes avançar os peões de h e de g contra o rei preto, porque não protegem o teu. Joga h4 e depois h5. Leva o bispo de f1 a d3: fica apontado a h7."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 { As pretas atacam o teu peão em vez de defenderem o delas. Toma já o peão. } d6
+4. Nf3 { O teu cavalo está atacado. Volta à casa de onde veio. } Nxe4
+5. Nc3 { Oferece a troca do cavalo forte do centro. Assim as tuas peças saem depressa. } Nxc3
+6. dxc3 { Retoma com o peão que abre caminho ao bispo e à dama. } Be7
+7. Be3 { Põe o bispo a jogar e liberta a casa c1, para o rei passar. } O-O
+8. Qd2 { Sai com a dama só o preciso para poderes fazer roque desse lado. } Nc6
+9. O-O-O { O rei fica seguro e a torre entra logo na coluna d. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Petrov's Defense (2...Cf6)"]
+[Linha "3...De7 e a dama sai cedo"]
+[Nivel "400"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Petrov's Defence, até 3...De7; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Petrov%27s_Defence"]
+[Agora "A dama preta está exposta. Leva a torre a e1: fica na mesma coluna que ela. Depois ataca-a com o cavalo em c3. Cada vez que ela foge, ganhas uma jogada. Joga também o peão para c4 e ocupa mais espaço."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Qe7 4. Nf3 { O teu cavalo está atacado pela dama. Recua-o para a casa de onde veio. } Qxe4+
+5. Be2 { É xeque. Tapa-o com uma peça que te deixa perto do roque. } Be7
+6. O-O { A dama preta está exposta na coluna do teu rei. Tira-o daí e põe-no em segurança. } O-O
+7. d4 { Ocupa o centro. As pretas só mexeram a dama e o bispo. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Petrov's Defense (2...Cf6)"]
+[Linha "Stafford Gambit: 3...Cc6"]
+[Nivel "400"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 5.d3"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6/3._Nxe5/3...Nc6/4._Nxc6/4...dxc6/5._d3"]
+[Agora "Tens um peão a mais. Se o bispo preto recuar para d6, avança o peão para e5. Depois joga h3 e manda embora o cavalo de g4. Quando as ameaças a f2 e h2 acabarem, faz roque. Com peças trocadas, ganhas tu."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nc6 4. Nxc6 { As pretas dão um peão para atacar depressa. Aceita e troca o cavalo que já mexeste. } dxc6
+5. d3 { Defende e4 sem pressas. Cuidado com armadilhas contra f2. } Bc5
+6. Be2 { Tapa a diagonal da tua dama e prepara o roque. É a casa mais segura para o bispo. } h5
+7. c3 { Prepara um peão em d4, para fechares a diagonal do bispo preto. } Ng4
+8. d4 { As pretas atacam f2 duas vezes. Tapa a diagonal do bispo com um peão e ganha tempo. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "Petrov: 3...Cxe4 e 4...Cf6 perde a dama"]
+[Nivel "400"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cf6: 5.Cc6+ ganha a dama"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nf6 3. Nxe5 Nxe4 4. Qe2 { O cavalo preto está na mesma coluna que o rei dele. Ataca-o com a dama. } Nf6
+5. Nc6+ { O cavalo preto fugiu e abriu a coluna. Mexe o teu cavalo: a dama dá xeque e ele ataca outra peça. } Be7
+6. Nxd8 { As pretas tiveram de tapar o xeque. Toma a dama. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "2...Bc5 deixa o peão de e5"]
+[Nivel "1000"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Bc5 3.Cxe5, até 3...d6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Bc5/3._Nxe5"]
+[Agora "Tens um peão a mais e o centro. Se o bispo preto for para g4, defende já d4 com o bispo em e3. Depois faz roque. Sempre que puderes, troca peças: com menos peças, o teu peão vale mais."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Bc5 3. Nxe5 { As pretas não defenderam e5. Toma o peão. } d6
+4. Nf3 { O teu cavalo está atacado. Volta com ele para casa: já tens um peão a mais. } Nf6
+5. d4 { Ataca o bispo com um peão. Ganhas tempo e ocupas o centro. } Bb6
+6. Bd3 { Defende e4 e fica pronto para o roque. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "Damiano Defense: 2...f6"]
+[Nivel "1500"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Damiano Defence"]
+[FonteUrl "https://en.wikipedia.org/wiki/Damiano_Defence"]
+[Agora "Se o bispo preto tomar o teu, dá xeque com a dama em f5. O rei vai para h6. Depois joga o peão para d4, e o bispo de c1 dá um xeque muito forte. Se as pretas não tomarem, toma a torre de a8 e ganhas mais material."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 f6 3. Nxe5 { O peão de f6 defende mal: abriu o caminho ao rei preto. Dá o cavalo por um ataque. } fxe5
+4. Qh5+ { Dá xeque por essa diagonal aberta. } Ke7
+5. Qxe5+ { Toma um peão, com xeque. } Kf7
+6. Bc4+ { Junta outra peça ao ataque, também com xeque. } d5
+7. Bxd5+ { As pretas dão um peão para respirar. Toma-o, com xeque. } Kg6
+8. h4 { Ameaça mais um passo deste peão, com xeque. O rei preto quase não tem casas. } h5
+9. Bxb7 { O bispo de c8 tem de guardar a casa f5. Aproveita: tira-lhe um peão e ataca a torre. } *
+
+[Event "2.Cf3: outras respostas"]
+[Orientation "white"]
+[Variante "Castigar erros"]
+[Linha "2...Df6 e a dama atrapalha o cavalo"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Df6, até 3.Cc3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Qf6"]
+[Agora "Todas as tuas peças jogam e as pretas só têm a dama fora. Faz roque grande: o rei vai para c1 e a torre para d1. Depois leva o bispo de f1 a c4. O ponto d6 é fraco: aponta para lá as peças."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Qf6 3. Nc3 { A dama preta tirou a casa ao cavalo dela. Põe uma peça a jogar, que pode saltar para d5 e atacá-la. } c6
+4. d4 { As pretas taparam d5. Abre o centro enquanto só a dama delas joga. } exd4
+5. Bg5 { Não retomes já. Ataca a dama com uma peça nova. } Qg6
+6. Qxd4 { Agora retoma, com a dama no meio do tabuleiro. As pretas não têm peças para a atacar. } *

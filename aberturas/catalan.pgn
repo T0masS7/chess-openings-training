@@ -1,0 +1,89 @@
+[Event "Catalan Opening"]
+[Orientation "white"]
+[Variante "Open Catalan (tomam em c4)"]
+[Linha "Classical Line: 7.Dc2 a6 8.a4"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Catalan Opening, até 7...a6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Catalan_Opening"]
+[Agora "Tens um pouco mais de espaço. Leva o cavalo de b1 a c3 e as torres a c1 e d1. Prepara o avanço do peão de e para e4. O peão preto de c7 ficou para trás e é um alvo."]
+[Result "*"]
+
+1. d4 { Ocupa o centro com um peão. A dama já o defende. } Nf6
+2. c4 { Ocupa mais espaço no centro e controla d5. } e6
+3. g3 { Prepara a diagonal grande para o bispo. É a ideia desta abertura. } d5
+4. Bg2 { Põe o bispo na casa que preparaste, a apontar a d5 e b7. } Be7
+5. Nf3 { Põe um cavalo a jogar e fica pronto para o roque. } O-O
+6. O-O { Põe o rei em segurança. O peão de c4 pode esperar. } dxc4
+7. Qc2 { Vai buscar o peão com calma. Controla também e4. } a6
+8. a4 { As pretas querem segurar o peão com ...b5. Impede-o. } Bd7
+9. Qxc4 { Recupera o peão. } Bc6
+10. Bg5 { As pretas opõem-se ao teu bispo. Põe o outro a jogar, contra o cavalo de f6. } *
+
+[Event "Catalan Opening"]
+[Orientation "white"]
+[Variante "Open Catalan (tomam em c4)"]
+[Linha "4...dxc4 5.Cf3 a6 e 7.Ce5"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Catalan Opening, até 5.Cf3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Catalan_Opening"]
+[EmTroca "As peças pretas ainda estão quase todas em casa. O teu bispo de g2 e o teu cavalo de e5 já apontam ao lado da dama delas."]
+[Agora "Deste um peão, mas as peças pretas estão atrasadas. Se tomarem em a4, retoma com a dama. Se defenderem com ...c6, troca em b5 e joga o cavalo para c3. Depois avança e4 e ataca o cavalo de d5. O teu cavalo de e5 olha para f7."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 { Não corras atrás do peão. Põe uma peça a jogar e prepara o roque. } a6
+6. O-O { Põe o rei em segurança. As pretas vão gastar jogadas a segurar o peão. } b5
+7. Ne5 { Abre a diagonal do teu bispo: aponta agora à torre de a8. } Nd5
+8. a4 { Ataca a base da corrente de peões das pretas. } *
+
+[Event "Catalan Opening"]
+[Orientation "white"]
+[Variante "Open Catalan (tomam em c4)"]
+[Linha "4...dxc4 5.Cf3 c5"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Catalan Opening, até 5.Cf3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Catalan_Opening"]
+[Agora "As pretas vão retomar em c5 com o bispo. Leva o cavalo de b1 a c3: ataca b5. Se atacarem a tua dama com o cavalo em b4, recua-a. O teu bispo de g2 é a melhor peça do tabuleiro. Põe uma torre em d1."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 dxc4 5. Nf3 c5 6. O-O { As pretas atacam d4. Põe primeiro o rei em segurança: as peças valem mais do que um peão. } Nc6
+7. Qa4 { Prende o cavalo de c6 e ataca c4. } Bd7
+8. Qxc4 { Recupera o peão. } b5
+9. Qd3 { A tua dama está atacada. Recua-a para a coluna d. } Rc8
+10. dxc5 { Troca no centro e abre a coluna d para as tuas peças. } *
+
+[Event "Catalan Opening"]
+[Orientation "white"]
+[Variante "Closed Catalan"]
+[Linha "6...Cbd7 e o centro com e4"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Catalan Opening, até 7...c6; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Catalan_Opening"]
+[Agora "Avança o peão de e para e4: é o teu grande plano. Se as pretas trocarem em e4, retoma com o cavalo ou joga-o para e5. O bispo de c1 vai para b2. Tens mais espaço: evita trocar muitas peças."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 e6 3. g3 d5 4. Bg2 Be7 5. Nf3 O-O 6. O-O Nbd7 7. Qc2 { Defende c4 com a dama e prepara o avanço do peão de e. } c6
+8. b3 { Dá mais um apoio a c4. O bispo de c1 ganha outra diagonal. } b6
+9. Rd1 { Põe a torre em frente à dama preta. O centro vai abrir-se. } Bb7
+10. Nc3 { Põe a jogar o cavalo que falta, a apoiar e4. } *
+
+[Event "Catalan Opening"]
+[Orientation "white"]
+[Variante "Com xeque em b4"]
+[Linha "Bogo-Indian Defense: 3...Bb4+"]
+[Nivel "2000"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Catalan Opening, até 3.g3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Catalan_Opening"]
+[Agora "Leva o cavalo de b1 a d2 ou a c3 e uma torre a d1. Depois avança o peão de e para e4 e abre o centro. As pretas ficaram com o bispo de c8 fechado: mantém-no assim o mais que puderes."]
+[Result "*"]
+
+1. d4 Nf6 2. c4 e6 3. g3 Bb4+ 4. Bd2 { É xeque. Tapa-o e oferece a troca. } Bxd2+
+5. Qxd2 { Retoma com a dama e deixa a casa c3 livre para o cavalo. } d5
+6. Bg2 { Põe o bispo na diagonal que preparaste. } O-O
+7. Nf3 { Põe um cavalo a jogar e fica pronto para o roque. } c6
+8. O-O { Põe o rei em segurança. } Nbd7
+9. Qc2 { Defende c4 com a dama e prepara o avanço do peão de e. } *

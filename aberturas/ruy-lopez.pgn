@@ -1,0 +1,160 @@
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Morphy Defense (3...a6)"]
+[Linha "Closed Defense: Chigorin Defense"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 9...Ca5, até 10...c5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...Be7/6._Re1/6...b5/7._Bb3/7...d6/8._c3/8...O-O/9._h3/9...Na5"]
+[Agora "Leva o cavalo de d2 a f1 e depois a g3 ou a e3. Mantém a tensão no centro enquanto puderes. O teu bispo de c2 aponta para o rei preto. Se o centro fechar com d5, avança g4 e ataca."]
+[Result "*"]
+
+1. e4 { Ocupa o centro com um peão e abre caminho à dama e ao bispo do rei. } e5
+2. Nf3 { Põe um cavalo a jogar e ataca já o peão de e5. } Nc6
+3. Bb5 { Ataca o cavalo que defende e5. A pressão é lenta, mas dura muito tempo. } a6
+4. Ba4 { O teu bispo está atacado. Recua-o, mas continua a olhar para o cavalo. } Nf6
+5. O-O { Podes deixar e4 por agora: se o tomarem, a coluna e abre-se para a tua torre. } Be7
+6. Re1 { Agora defende e4. A torre deixa o bispo livre para outras tarefas. } b5
+7. Bb3 { O teu bispo está atacado. Passa para a diagonal que aponta a f7. } d6
+8. c3 { Prepara o segundo peão no centro e dá uma casa de fuga ao bispo. } O-O
+9. h3 { Antes de avançares no centro, impede o bispo preto de ir a g4. } Na5
+10. Bc2 { As pretas querem trocar o teu bispo. Guarda-o: vale muito mais tarde. } c5
+11. d4 { Está tudo pronto. Ocupa o centro. } Qc7
+12. Nbd2 { Põe a jogar o cavalo que falta. Vai dar a volta até ao lado do rei. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Morphy Defense (3...a6)"]
+[Linha "4...b5 e 6...Bc5"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 6.Bb3, até 6...Bc5 (por outra ordem); o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...b5/6._Bb3"]
+[Agora "Tens um centro forte. Leva o cavalo de b1 a d2 e a torre a e1, para defenderes e4. O peão preto de b5 é um alvo: ataca-o com a4. Se as pretas trocarem em d4, retoma com o peão de c."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 b5 5. Bb3 { O teu bispo está atacado. Passa para a diagonal que aponta a f7. } Nf6
+6. O-O { Podes deixar e4 por agora. Põe o rei em segurança. } Bc5
+7. c3 { Prepara o segundo peão no centro, que vai atacar o bispo preto. } d6
+8. d4 { Está tudo pronto. Ocupa o centro e ataca o bispo. } Bb6
+9. Be3 { O teu centro está sob pressão. Reforça d4 com uma peça nova. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Morphy Defense (3...a6)"]
+[Linha "Arkhangelsk Defense: 5...b5 e 6...Bb7"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 6...Bb7, até 7...Bc5; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...b5/6._Bb3/6...Bb7"]
+[Agora "Se as pretas avançarem para b4, leva o cavalo de c3 a d5: fica muito forte. Depois podes trocar o cavalo de f6. Leva o bispo de c1 a g5 ou a e3. Joga devagar: a pressão é tua."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O b5 6. Bb3 { O teu bispo está atacado. Passa para a diagonal que aponta a f7. } Bb7
+7. d3 { O bispo preto aponta a e4. Defende esse peão com outro e fecha-lhe a diagonal. } Bc5
+8. Nc3 { Põe uma peça a olhar para d5 e para b5. } d6
+9. a4 { Ataca o peão de b5. As pretas têm de decidir o que fazer com ele. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Morphy Defense (3...a6)"]
+[Linha "Open Variation: 5...Cxe4"]
+[Nivel "1500"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 9.Cbd2"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...a6/4._Ba4/4...Nf6/5._O-O/5...Nxe4/6._d4/6...b5/7._Bb3/7...d5/8._dxe5/8...Be6/9._Nbd2"]
+[Agora "O teu bispo de c2 aponta ao rei preto. Leva o cavalo de d2 a b3 ou a f3 depois de mexeres o outro para d4. O teu peão de e5 dá espaço: apoia-o com f4. Leva a torre a e1."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Nxe4 6. d4 { As pretas gastaram uma jogada com o cavalo. Abre o centro enquanto o rei delas está no meio. } b5
+7. Bb3 { O teu bispo está atacado. Passa para a diagonal que aponta a f7. } d5
+8. dxe5 { Recupera o peão. Agora tens um peão avançado que incomoda. } Be6
+9. Nbd2 { Oferece a troca do cavalo forte das pretas com uma peça nova. } Nc5
+10. c3 { Dá uma casa de fuga ao teu bispo e controla d4. } Be7
+11. Bc2 { Guarda o bispo: daqui aponta a h7. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Berlin Defense (3...Cf6)"]
+[Linha "4...Cxe4 5.Te1 e tudo simples"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Bb5 Cf6 4.O-O Cxe4, até 7.Bf1; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...Nf6/4._O-O/4...Nxe4"]
+[Agora "O jogo está quase igual, mas tens mais espaço. Leva o cavalo de b1 a c3 e o bispo de c1 a f4. Joga c3 se d4 precisar de defesa. Troca as torres só se te convier. O teu cavalo pode ir a d5."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O { Podes deixar e4 por agora: se o tomarem, a coluna e abre-se para a tua torre. } Nxe4
+5. Re1 { O cavalo preto está na coluna do rei dele. Ataca-o com a torre. } Nd6
+6. Nxe5 { Recupera o peão. A torre está atrás do cavalo. } Be7
+7. Bf1 { O teu bispo está atacado. Leva-o para casa: defende o rei e não tapa a torre. } Nxe5
+8. Rxe5 { Retoma com a torre, que fica ativa. } O-O
+9. d4 { Ocupa o centro e abre caminho ao bispo de c1. } Bf6
+10. Re1 { A tua torre está atacada. Recua-a pela mesma coluna. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Berlin Defense (3...Cf6)"]
+[Linha "4...Bc5 e a pressão em f6"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: página de 5.c3, até 6.d4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...Nf6/4._O-O/4...Bc5/5._c3"]
+[Agora "Se as pretas responderem ...a6, troca o bispo pelo cavalo de c6 e avança para a5. Se responderem ...a5, tudo bem: o cavalo de b1 pode ir a a3 e depois a c4. Mantém o cavalo de f6 preso enquanto puderes."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Bc5 5. c3 { Prepara o segundo peão no centro, que vai atacar o bispo preto. } O-O
+6. d4 { Ocupa o centro e ataca o bispo. } Bb6
+7. Bg5 { Prende o cavalo de f6 à dama preta. Assim e4 também fica mais seguro. } d6
+8. a4 { Ameaça fechar o bispo de b6 com mais passos deste peão. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Outras terceiras jogadas"]
+[Linha "Steinitz Defense: 3...d6"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikipedia, Ruy Lopez, Tarrasch Trap, até 5.Cc3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikipedia.org/wiki/Ruy_Lopez,_Tarrasch_Trap"]
+[Agora "Prepara o avanço do peão para e5: ataca o cavalo de f6 e destapa o peão de c6. Leva o bispo de c1 a g5 e faz roque grande: o rei vai para c1. O teu cavalo de d4 pode saltar para f5."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 d6 4. d4 { O cavalo de c6 ficou preso ao rei. Ataca o centro com um peão. } Bd7
+5. Nc3 { As pretas soltaram o cavalo. Põe outra peça a jogar e defende e4. } exd4
+6. Nxd4 { Retoma com o cavalo, que fica forte no meio. } Nf6
+7. Bxc6 { Troca o bispo pelo cavalo: as pretas ficam com peões na mesma coluna. } bxc6
+8. Qf3 { Põe a dama a jogar, a apoiar o avanço do peão de e. O roque fica livre dos dois lados. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Outras terceiras jogadas"]
+[Linha "Classical Defense: 3...Bc5 e 4...Cge7"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Bb5 Bc5, até 4.c3; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...Bc5"]
+[Agora "O cavalo preto tem de fugir. Se for para a5, ataca-o com o peão em b4: fica sem casas. Se recuar para b8, avança o teu peão para d6 e as peças pretas ficam sem espaço. Depois leva o cavalo de b1 a c3."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Bc5 4. c3 { Prepara o segundo peão no centro, que vai atacar o bispo preto. } Nge7
+5. O-O { Põe o rei em segurança antes de abrires o centro. } O-O
+6. d4 { Está tudo pronto. Ocupa o centro e ataca o bispo. } exd4
+7. cxd4 { Retoma com o peão: ficas com dois no centro. } Bb6
+8. d5 { Ataca o cavalo que está no caminho e ganha espaço. } *
+
+[Event "Ruy Lopez"]
+[Orientation "white"]
+[Variante "Outras terceiras jogadas"]
+[Linha "Bird Variation: 3...Cd4"]
+[Nivel "1500"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Bb5 Cd4, até 7.Ba4; o resto é do Stockfish"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bb5/3...Nd4"]
+[Agora "Continua o ataque: avança o peão para f5, que fecha o bispo de c8. Leva a dama a h5 ou a g4. Cuidado com a diagonal do bispo de c5: põe o rei em h1. O teu bispo de a4 pode voltar por b3."]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 Nd4 4. Nxd4 { Troca o cavalo que saltou para o centro. } exd4
+5. O-O { O peão preto de d4 está avançado. Põe primeiro o rei em segurança. } Bc5
+6. d3 { Defende e4 e trava o peão de d4. } c6
+7. Ba4 { O teu bispo está atacado. Recua-o, sem largar a diagonal que passa em c6. } d6
+8. f4 { O teu rei está seguro. Avança o peão de f e ganha espaço contra o rei preto. } *
