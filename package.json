@@ -15,6 +15,7 @@
     "test": "vitest run",
     "nomes": "node scripts/nomes.ts",
     "medir": "node scripts/medir.ts",
+    "quedas": "node scripts/quedas.ts",
     "niveis": "node scripts/niveis.ts",
     "validar": "node scripts/validar-linhas.ts",
     "avaliar": "node scripts/avaliar.ts",

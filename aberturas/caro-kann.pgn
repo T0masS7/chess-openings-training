@@ -145,32 +145,39 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 
 [Event "Caro-Kann"]
 [Orientation "black"]
-[Variante "Exchange Variation"]
-[Linha "5.Cf3 em vez de 5.c3"]
+[Variante "Armadilhas"]
+[Linha "Exchange 6.O-O: o peão de d4 de graça"]
 [Nivel "700"]
-[Confianca "fonte lida"]
-[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 4...Nc6"]
+[Queda "0% 6.O-O em 0"]
+[SeNaoCair "?"]
+[Confianca "por confirmar"]
+[Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 4...Nc6, até 5...Bg4; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6"]
-[Agora "Joga o peão para e6, o bispo de f8 para d6 e o cavalo para f6. Depois faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
+[Origem "10"]
+[Agora "Tens um peão a mais, mas as brancas têm mais peças em jogo. Se atacarem o cavalo, volta com ele para c6. Joga e6 ou g6, tira o bispo e faz roque."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6
-5. Nf3 Bg4 { O cavalo branco defende d4, mas pode ficar cravado. Liberta o teu bispo de casas claras. } *
+5. Nf3 Bg4 { O cavalo branco defende d4, mas pode ficar cravado. Liberta o teu bispo de casas claras. }
+6. O-O Bxf3 { Tira primeiro o defensor de d4. }
+7. Qxf3 Nxd4 { Agora toma o peão. A dama branca também fica atacada. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
 [Variante "Exchange Variation"]
 [Linha "4.Cf3, por outra ordem de jogadas"]
 [Nivel "400"]
-[Confianca "fonte lida"]
-[Fonte "Lichess chess-openings (Exchange Variation, 4.Nf3 Nc6); depois é a mesma posição da página 4...Nc6 do Wikibooks"]
+[Confianca "por confirmar"]
+[Fonte "Lichess chess-openings (Exchange Variation, 4.Nf3 Nc6); depois é a mesma posição da página 4...Nc6 do Wikibooks, até 5...Bg4; o resto é do Stockfish"]
 [FonteUrl "https://github.com/lichess-org/chess-openings"]
-[Agora "Joga o peão para e6, o bispo de f8 para d6 e o cavalo para f6. Depois faz roque. Se as brancas não defenderem d4, podes ganhar esse peão. Toma primeiro o cavalo de f3 com o bispo e só depois d4 com o cavalo. Se tomares d4 primeiro, perdes uma peça."]
+[Origem "10"]
+[Agora "Leva o bispo de f8 a d6 e o cavalo de g8 a f6. Depois faz roque. O peão de c3 defende d4, por isso já não o ganhas de graça. Se as brancas te atacarem o bispo com h3, recua-o para h5."]
 [Result "*"]
 
 1. e4 c6 2. d4 d5 3. exd5 cxd5
 4. Nf3 Nc6 { Desenvolve o cavalo da dama, a olhar para d4. }
-5. Bd3 Bg4 *
+5. Bd3 Bg4
+6. c3 e6 { As brancas defenderam d4. O teu bispo já está cá fora: agora podes abrir caminho ao outro. } *
 
 [Event "Caro-Kann"]
 [Orientation "black"]
@@ -482,6 +489,40 @@ Não tentes recuperar o peão à força: joga depressa no centro com ...Cc6 e ..
 
 [Event "Caro-Kann"]
 [Orientation "black"]
+[Variante "Contra 2.f4"]
+[Linha "Com 3.e5"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "4% 2.f4"]
+[Confianca "fonte lida"]
+[Fonte "carokannchess.com, Caro-Kann: 2.f4"]
+[FonteUrl "https://carokannchess.com/caro-kann"]
+[Agora "Joga o peão para e6 e depois para c5: atacas o centro branco por baixo. Leva o cavalo de b8 a c6 e o de g8 a e7. O bispo já está fora, por isso o e6 não o fecha."]
+[Result "*"]
+
+1. e4 c6 { Prepara o avanço do peão de d para o centro. }
+2. f4 d5 { Ocupa o centro e ataca o peão de e4. }
+3. e5 Bf5 { O centro fechou. Tira o bispo agora, antes de jogares o peão para e6. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Contra 2.f4"]
+[Linha "Com 3.exd5"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "4% 2.f4"]
+[Confianca "fonte lida"]
+[Fonte "carokannchess.com, Caro-Kann: 2.f4"]
+[FonteUrl "https://carokannchess.com/caro-kann"]
+[Agora "Leva o cavalo de b8 a c6 e o de g8 a f6. Tira o bispo de c8 para g4 ou f5. Só depois joga o peão para e6, para não o fechares. Acaba com o roque."]
+[Result "*"]
+
+1. e4 c6 { Prepara o avanço do peão de d para o centro. }
+2. f4 d5 { Ocupa o centro e ataca o peão de e4. }
+3. exd5 cxd5 { Toma de volta com o peão: ficas com um peão no centro. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
 [Variante "Breyer Variation"]
 [Linha "Índio do Rei ao contrário (3.Cd2)"]
 [Nivel "1000"]
@@ -707,3 +748,62 @@ Joga antes ...Cd7, que fecha a coluna d. } *
 1. e4 c6 2. d4 d5 3. exd5 cxd5
 4. Bb5+ Bd7 { É só um xeque, sem ameaça a seguir: tapa-o com uma peça que ofereça a troca. O jogo fica igual, e tu ficas bem. }
 5. Bxd7+ Nxd7 { Recaptura com uma peça que ainda não tinha saído. Não ganhaste material, mas ficas bem: resolveste o problema do teu bispo de casas claras. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "2.Cc3 e 3.e5: o cavalo de e4 fica no ar"]
+[Nivel "400"]
+[Frequencia "10% 2.Cc3"]
+[Queda "0% 5.Cf3 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais. As brancas vão atacar a tua dama: recua-a logo que for preciso. Depois tira o bispo de c8 e joga o peão para e6."]
+[Result "*"]
+
+1. e4 c6
+2. Nc3 d5 { Ocupa o centro. }
+3. e5 d4 { O cavalo branco só tem casas más. Ataca-o. }
+4. Ne4 Qd5 { Uma só jogada pode atacar o cavalo e o peão de e5. }
+5. Nf3 Qxe4+ { As brancas defenderam o peão e esqueceram-se da outra peça. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Classical 5.Df3: o bispo solto em g5"]
+[Nivel "400"]
+[Frequencia "0% 5.Df3"]
+[Queda "0% 6.Bg5 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "carokannchess.com, Caro-Kann: Classical Variation"]
+[FonteUrl "https://carokannchess.com/caro-kann"]
+[Agora "Tens um bispo a mais. Leva o cavalo de g8 para f6, com ataque à dama, e o de b8 para d7."]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4
+4. Nxe4 Bf5 { Tira o bispo antes de jogares e6. }
+5. Qf3 e6 { Defende o bispo com calma. }
+6. Bg5 Bxe4 { A dama branca tem de escolher. Que peça dela fica sem defesa se tomar? }
+7. Qxe4 Qxg5 { Agora já ninguém defende o bispo. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Classical 5.Cg5: o sacrifício que falha"]
+[Nivel "400"]
+[Frequencia "0% 5.Cg5"]
+[Queda "0% 6.Cxf7 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "LWSed, Caro-Kann: armadilhas em partidas do Lichess"]
+[FonteUrl "https://lwsed.com/tools/caro-kann-defense-traps/"]
+[Agora "Tens um cavalo por um peão, e a tua torre está segura. Põe o cavalo em f6 e o peão em e6. O rei volta para g8 quando puderes."]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4
+4. Nxe4 Bf5 { Tira o bispo antes de jogares e6. }
+5. Ng5 h6 { Pergunta ao cavalo o que quer. }
+6. Nxf7 Kxf7 { Não tenhas medo: conta as peças brancas que podem dar xeque. } *

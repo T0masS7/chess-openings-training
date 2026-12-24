@@ -214,3 +214,22 @@
 8. Nxe5 { Troca os cavalos. Se o peão de d6 tomar, as damas ficam frente a frente. } dxe5
 9. Bxf7+ { Só o rei defende a dama preta. Procura um xeque que o obrigue a afastar-se. } Kxf7
 10. Qxd8 { A dama preta ficou sem defesa. Toma-a. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "2...Cc6 e 3...Cd4: o cavalo sem saída"]
+[Nivel "400"]
+[Frequencia "8% 2...Cc6"]
+[Queda "0% 3...Cd4 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "LWSed, Sicilian (Smith-Morra): armadilhas em partidas do Lichess"]
+[FonteUrl "https://lwsed.com/tools/sicilian-alapin-smith-morra-traps/"]
+[Agora "Tens uma peça a mais. Põe o cavalo em f3, faz roque e troca peças quando puderes."]
+[Result "*"]
+
+1. e4 c5 2. d4 Nc6
+3. d5 { Ganha espaço e ataca o cavalo. } Nd4
+4. c3 { O cavalo está no teu lado do tabuleiro. Ataca-o com um peão e conta as casas de fuga. } Nb5
+5. Bxb5 { Não tinha nenhuma casa segura. } *

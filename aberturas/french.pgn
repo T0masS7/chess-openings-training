@@ -223,3 +223,45 @@
 8. cxd4 f6 { Já atacaste d4. Ataca agora o outro peão branco, em e5. }
 9. exf6 Nxf6 { Toma com a peça que volta para o lado do teu rei. }
 10. Nf3 Bd6 { Põe o bispo numa casa ativa e prepara o roque. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Advance 6.Be3: b2 sem defesa"]
+[Nivel "400"]
+[Frequencia "0% 6.Be3"]
+[Queda "0% 6.Be3 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "LWSed, French: armadilhas em partidas do Lichess"]
+[FonteUrl "https://lwsed.com/tools/french-defense-traps/"]
+[Agora "Tens um peão a mais e atacas a torre de a1 e o peão de c3. Não te demores lá: tira a dama antes que a prendam. Depois tira as outras peças."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5
+3. e5 c5 { Ataca a base do centro. }
+4. c3 Nc6 { Ataca d4 outra vez. }
+5. Nf3 Qb6 { Põe pressão em d4 e em b2. }
+6. Be3 Qxb2 { O bispo saiu de c1. O que deixou de defender? } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Steinitz 7.Be2: o golpe em e5"]
+[Nivel "400"]
+[Frequencia "21% 3.Cc3"]
+[Queda "0% 8.Cxd4 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]
+[FonteUrl "https://www.trychessmate.com/blog/chess-opening-traps-lichess-data"]
+[Agora "Recuperaste a peça e ficas com um peão a mais. O rei branco perdeu a proteção. Tira o bispo de f8 e faz roque."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7
+5. f4 c5 { Ataca a base do centro. }
+6. Nf3 Nc6
+7. Be2 cxd4 { Abre o centro e atrai o cavalo. }
+8. Nxd4 Ndxe5 { Sacrifica por um momento. O cavalo de d4 só tem a dama a defendê-lo, e o rei branco tem uma diagonal aberta. }
+9. fxe5 Qh4+ { Um xeque que também olha para d4. }
+10. g3 Qxd4 { Recupera a peça. } *

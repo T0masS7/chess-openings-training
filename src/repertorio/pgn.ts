@@ -8,6 +8,7 @@ import {
 } from 'chessops/pgn';
 import { lerNivel, NIVEIS, type Nivel } from '../niveis/niveis.ts';
 import { Jogo, type Cor } from '../regras/jogo.ts';
+import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { ultimoNome } from './nomes.ts';
 import {
   posicoes,
@@ -16,6 +17,7 @@ import {
   type JogadaDaLinha,
   type Linha,
   type Plano,
+  type Queda,
 } from './tipos.ts';
 
 type PartidaPgn = Game<PgnNodeData>;
@@ -44,12 +46,15 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
       frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
       ...(nivel && { nivel }),
+      ...(lerSim(etiqueta(partida, 'SemCorte'), 'SemCorte', onde) && { semCorte: true as const }),
     }).map((l, n) => {
       // O plano e o que ganhas em troca são da posição final da linha principal. As alternativas acabam noutro sítio.
       const plano = n === 0 ? lerPlano(partida, onde) : undefined;
       const emTroca = n === 0 ? etiqueta(partida, 'EmTroca') : undefined;
+      const queda = n === 0 ? lerQueda(etiqueta(partida, 'Queda'), l, onde) : undefined;
+      const seNaoCair = n === 0 ? etiqueta(partida, 'SeNaoCair') : undefined;
       const id = idDeOrigem(l, etiqueta(partida, 'Origem'), onde);
-      return { ...l, id, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }), ...(emTroca && { emTroca }) };
+      return { ...l, id, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }), ...(emTroca && { emTroca }), ...(queda && { queda }), ...(seNaoCair && { seNaoCair }) };
     });
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
@@ -188,6 +193,24 @@ function lerPlano(partida: PartidaPgn, onde: string): Plano | undefined {
   const fonteUrl = etiqueta(partida, 'AgoraFonteUrl');
   if (!texto && (fonte || fonteUrl)) throw new Error(`${onde}: tem [AgoraFonte], mas falta o texto em [Agora].`);
   return texto ? { texto, ...(fonte && { fonte }), ...(fonteUrl && { fonteUrl }) } : undefined;
+}
+
+function lerSim(texto: string | undefined, nome: string, onde: string): boolean {
+  if (texto !== undefined && texto !== 'sim') throw new Error(`${onde}: [${nome} "${texto}"] só pode ser "sim".`);
+  return texto === 'sim';
+}
+
+/** Aceita "69% 4...Dxb2 em 1234": a percentagem, a jogada em que ele cai e em quantas partidas se mediu. */
+function lerQueda(texto: string | undefined, { jogadas, cor }: Pick<Linha, 'jogadas' | 'cor'>, onde: string): Queda | undefined {
+  if (texto === undefined) return undefined;
+  const partes = /^(\d+)% (\d+)(\.{1,3})(\S+) em (\d+)$/.exec(texto);
+  if (!partes) throw new Error(`${onde}: [Queda "${texto}"] tem de ser como "69% 4...Dxb2 em 1234".`);
+  const n = (Number(partes[2]) - 1) * 2 + (partes[3] === '.' ? 0 : 1);
+  const jogada = jogadas[n];
+  if (!jogada || jogada.cor === cor || notacaoPortuguesa(jogada.san) !== partes[4]) {
+    throw new Error(`${onde}: em [Queda "${texto}"], a jogada não é uma das do adversário nesta linha.`);
+  }
+  return { n, percentagem: Number(partes[1]), partidas: Number(partes[5]) };
 }
 
 /** Aceita "33% 2.Cf3" ou "por medir". */

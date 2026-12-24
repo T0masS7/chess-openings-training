@@ -372,6 +372,130 @@
 
 [Event "Sistema London"]
 [Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...Cf6 e 4...Bf5"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O cavalo de c6 não se pode mexer: se ele sair, o teu bispo dá xeque ao rei. Ataca-o outra vez: leva o cavalo de f3 a e5. Depois faz roque e joga o peão para c4, contra d5."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... Nf6
+4. Nf3 { Tira o cavalo do rei. Vigia a casa e5, onde as pretas querem pôr um peão. }
+4... Bf5
+5. Bb5 { O cavalo de c6 está entre o teu bispo e o rei preto. Prende-o ali. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...Bf5 e 4...e6"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Leva o cavalo de g1 a f3 e a dama a b3. Daí ela ataca o peão de b7, que o bispo preto deixou de defender. Se as pretas tomarem em c4, toma de volta com o bispo. Depois faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... Bf5
+4. c4 { O bispo preto saiu de c8 e já não defende b7. Ataca o centro com o peão de c. }
+4... e6
+5. Nc3 { Ataca d5 com mais uma peça. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...Bf5 e 4...e5: um peão de graça"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais. Se o cavalo preto saltar para b4, quer ir a c2. Aí atacava o teu rei e a tua torre. Joga o cavalo de b1 para a3, que defende essa casa. Depois tira o cavalo de g1 e faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... Bf5
+4. c4 { O bispo preto saiu de c8 e já não defende b7. Ataca o centro com o peão de c. }
+4... e5
+5. Bxe5 { Está um peão de graça. Toma-o com a peça, e não com o peão: assim o teu peão de d4 não sai do centro. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...Bf5 e 4...Cb4: o cavalo quer ir a c2"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais. Se as pretas jogarem o peão para e5, atacam a tua dama e o teu bispo. Toma o peão de b7 com a dama. Perdes o bispo, mas ficas com dois peões a mais."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... Bf5
+4. c4 { O bispo preto saiu de c8 e já não defende b7. Ataca o centro com o peão de c. }
+4... Nb4
+5. Qa4+ { O cavalo quer ir a c2, atacar o rei e a torre. Dá tu xeque primeiro: a dama também ataca esse cavalo. }
+5... Bd7
+6. Qxb4 { O bispo tapou o xeque, mas ninguém defende o cavalo. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...f6 e 4...e5"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais e o rei preto está destapado. Se as pretas tomarem o teu cavalo, toma de volta com o bispo. Depois leva o outro bispo a b5 e faz roque. Não tenhas pressa em atacar."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... f6
+4. Nf3 { As pretas querem jogar o peão para e5. Traz o cavalo para vigiar essa casa. }
+4... e5
+5. dxe5 { Toma com o que vale menos. Se tomasses com o bispo, o peão de f6 tomava-o e perdias uma peça. }
+5... fxe5
+6. Nxe5 { Agora sim, toma com o cavalo. O teu bispo de f4 defende-o. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra 2...Cc6"]
+[Linha "3...e5 e 4...g5"]
+[Nivel "400"]
+[SemCorte "sim"]
+[Frequencia "55% 1...d5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais. Leva o cavalo de b1 a c3 e a dama a d2. Se as pretas avançarem o peão para h5, querem prender o teu bispo. Responde com o peão em h4."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 Nc6
+3. e3 { Apoia o peão de d4 e abre caminho ao bispo de f1. }
+3... e5
+4. dxe5 { As pretas dão um peão. Toma-o com o peão, para o bispo ficar seguro em f4. }
+4... g5
+5. Bg3 { O peão ataca o bispo. Recua-o: em g3 continua a defender o teu peão de e5. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
 [Variante "Englund Gambit"]
 [Linha "Main Line"]
 [Nivel "700"]
@@ -675,3 +799,21 @@
 4. Bxd6 { As pretas gastaram duas jogadas para te oferecer esta troca. Aceita: vão ficar com peões dobrados, e tu ficas bem. }
 4... cxd6
 5. e4 { O teu bispo de casas escuras já saiu do jogo. Ocupa o centro com um segundo peão: ficas bem, com mais espaço. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "3...Db6: o peão envenenado de b2"]
+[Nivel "400"]
+[Frequencia "55% 1...d5"]
+[Queda "0% 4...Dxb2 em 0"]
+[SeNaoCair "?"]
+[Confianca "fonte lida"]
+[Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]
+[FonteUrl "https://www.trychessmate.com/blog/chess-opening-traps-lichess-data"]
+[Agora "Tens duas ameaças. O cavalo pode ir a c7: dá xeque e ataca a torre. E a torre pode ir a b1, atacar a dama. Se a dama der xeque em b4, toma-a com o cavalo. Depois tira as outras peças e faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Qb6
+4. Nc3 { A dama ataca b2. Em vez de defenderes o peão, tira uma peça que ataca d5. } Qxb2
+5. Nxd5 { A dama saiu de perto do rei. Que peão ficou sem defesa, e que casa ataca o teu cavalo a partir daí? } *

@@ -157,3 +157,22 @@
 6. cxd4 { Agora retoma: ficas com um centro forte. } d6
 7. Bc4 { Põe o bispo a jogar e ataca o cavalo do centro. } Nb6
 8. Bb5 { O teu bispo está atacado. Leva-o para uma casa onde prenda o cavalo que ataca o teu centro. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "Scandinavian 3...Dc6: a dama cravada"]
+[Nivel "400"]
+[Frequencia "0% 1...d5"]
+[Queda "0% 3...Dc6 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Ganhaste a dama por um bispo. O teu cavalo em b5 ainda ataca c7. Leva o cavalo de g1 para f3, faz roque e não tenhas pressa."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5
+3. Nc3 { Tira o cavalo e ataca a dama. } Qc6
+4. Bb5 { A dama está na mesma diagonal do rei. Quem a pode atacar por aí? } Qxb5
+5. Nxb5 { O bispo estava defendido. } *

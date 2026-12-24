@@ -211,3 +211,22 @@
 3. Nf3 { O bispo preto não te deixa fazer roque. Primeiro impede o xeque em h4 e ataca e5 na mesma jogada. } exf4
 4. d4 { As pretas tomaram o peão. Ocupa o centro com um peão que também ataca o bispo delas. } Bb6
 5. Bxf4 { O bispo preto recuou. Recupera o peão de f4 com uma peça que ainda não saiu. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "2...f6: xeque em h5"]
+[Nivel "400"]
+[Frequencia "0% 2...f6"]
+[Queda "0% 3...fxe5 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. A seguir traz a dama de volta, para não ficar presa."]
+[Result "*"]
+
+1. e4 e5 2. f4 f6
+3. fxe5 { O peão de f6 abriu o caminho até ao rei preto. Troca para o abrir de vez. } fxe5
+4. Qh5+ { O rei preto está sozinho na diagonal. Quem lhe chega? } g6
+5. Qxe5+ { Dá xeque outra vez. O que está na mesma diagonal, no canto? } *

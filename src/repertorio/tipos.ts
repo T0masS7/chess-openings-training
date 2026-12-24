@@ -23,6 +23,15 @@ export interface Frequencia {
   jogada: string;
 }
 
+/** Numa armadilha: quantos caem, em cada 100 que chegam à posição. */
+export interface Queda {
+  /** A jogada dele que é o erro, em meias-jogadas feitas antes dela. */
+  n: number;
+  percentagem: number;
+  /** Em quantas partidas se mediu. */
+  partidas: number;
+}
+
 /** O que fazer quando a linha acaba. Sem fonte, está por confirmar. */
 export interface Plano {
   texto: string;
@@ -46,6 +55,8 @@ export interface Linha {
   frequencia?: Frequencia;
   /** O primeiro nível em que se treina. As importadas não têm. */
   nivel?: Nivel;
+  /** Escolhida à mão para o nível dela: treina-se sempre inteira. */
+  semCorte?: true;
   /** Está cortada para o teu nível: nos níveis acima tem mais jogadas. */
   continua?: boolean;
   jogadas: JogadaDaLinha[];
@@ -55,6 +66,9 @@ export interface Linha {
   oficial?: Nome;
   /** Só nos gambitos: o que ganhas em troca do que deste. */
   emTroca?: string;
+  /** Só nas armadilhas: quantos caem, e o que fazer quando ele não cai. */
+  queda?: Queda;
+  seNaoCair?: string;
   /** O "E agora?" da posição final. Só existe quando há um bom plano. */
   plano?: Plano;
 }

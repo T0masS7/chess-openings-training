@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Motor } from '../src/motor/motor.ts';
-import { corteEm, NUNCA_SE_CORTA } from '../src/niveis/corte.ts';
+import { corteEm, NUNCA_SE_CORTAM } from '../src/niveis/corte.ts';
 import { JOGADAS_TUAS, NIVEIS, type Nivel } from '../src/niveis/niveis.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
@@ -122,7 +122,7 @@ const frases = (texto = ''): number => texto.split(/[.!?]+(?:\s|$)/).filter((f) 
 function porque(linha: Linha, nivel: Nivel): string | null {
   if (nivel < minimo(linha)) return `a abertura começa nos ${minimo(linha)}`;
   const tuas = linha.jogadas.filter((j) => j.cor === linha.cor).length;
-  if (linha.variante === NUNCA_SE_CORTA && tuas > JOGADAS_TUAS[nivel] + JOGADAS_A_MAIS) return 'não cabe inteira';
+  if (NUNCA_SE_CORTAM.has(linha.variante) && tuas > JOGADAS_TUAS[nivel] + JOGADAS_A_MAIS) return 'não cabe inteira';
   const jogo = new Jogo();
   const ate = corteEm(linha, nivel);
   let unicas = 0;
@@ -144,7 +144,8 @@ function porque(linha: Linha, nivel: Nivel): string | null {
 const niveis = new Map<string, Nivel>();
 for (const { linha } of linhas) {
   const motivos: string[] = [];
-  const nivel = NIVEIS.find((n) => {
+  // Escolhida à mão: fica no nível que lá está escrito.
+  const nivel = linha.semCorte ? (motivos.push('escolhida à mão'), linha.nivel!) : NIVEIS.find((n) => {
     const motivo = porque(linha, n);
     if (motivo) motivos.push(`${n}: ${motivo}`);
     return motivo === null;

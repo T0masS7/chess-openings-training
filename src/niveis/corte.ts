@@ -4,12 +4,14 @@ import { JOGADAS_TUAS, type Nivel } from './niveis.ts';
 
 const captura = (j: JogadaDaLinha | undefined): string | null => (j?.san.includes('x') ? j.uci.slice(2, 4) : null);
 
+/** O grupo das armadilhas de cada abertura. */
+export const ARMADILHAS = 'Armadilhas';
 /** O que estas linhas ensinam está no fim, quando ganhas o material: nunca se cortam. */
-export const NUNCA_SE_CORTA = 'Castigar erros';
+export const NUNCA_SE_CORTAM: ReadonlySet<string> = new Set(['Castigar erros', ARMADILHAS]);
 
 /** Quantas jogadas da linha (as tuas e as dele) se treinam neste nível. */
-export function corteEm({ jogadas, cor, variante }: Pick<Linha, 'jogadas' | 'cor' | 'variante'>, nivel: Nivel): number {
-  if (variante === NUNCA_SE_CORTA) return jogadas.length;
+export function corteEm({ jogadas, cor, variante, semCorte }: Pick<Linha, 'jogadas' | 'cor' | 'variante' | 'semCorte'>, nivel: Nivel): number {
+  if (semCorte || NUNCA_SE_CORTAM.has(variante)) return jogadas.length;
   let minhas = 0;
   const ultima = jogadas.findIndex((j) => j.cor === cor && ++minhas === JOGADAS_TUAS[nivel]);
   if (ultima < 0) return jogadas.length;
@@ -26,7 +28,7 @@ function aMeioDeUmaTroca(jogadas: readonly JogadaDaLinha[], n: number): boolean 
 
 /** A linha só até à jogada `n`. Continua a ser a mesma: o id não muda. */
 export function cortar(linha: Linha, n: number): Linha {
-  const { jogadas, plano: _, emTroca: __, oficial, ...resto } = linha;
+  const { jogadas, plano: _, emTroca: __, queda: ___, seNaoCair: ____, oficial, ...resto } = linha;
   if (n >= jogadas.length) return linha;
   const cortada = { ...resto, jogadas: jogadas.slice(0, n), final: jogadas[n]!.chave, continua: true };
   // O nome tem de ser o da posição onde a linha agora acaba.

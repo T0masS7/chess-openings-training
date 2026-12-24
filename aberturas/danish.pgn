@@ -212,3 +212,62 @@
 1. e4 e5 2. d4 Nc6 3. d5 Nd4
 4. c3 { O cavalo preto entrou sozinho no teu lado. Ataca-o com um peão e conta as casas para onde pode fugir. } Nb5
 5. Bxb5 { O cavalo não tinha nenhuma casa segura. Toma-o. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "5...d6 e 6...Bg4: a cravada falsa"]
+[Nivel "400"]
+[Frequencia "0% 5...d6"]
+[Queda "0% 6...Bg4 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Recuperaste a peça e o rei preto já não pode fazer roque. Tens um peão a menos, mas muito mais peças em jogo. Põe a dama em b3 e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 d6
+6. Nf3 { Tira o cavalo e prepara o roque. } Bg4
+7. Bxf7+ { O cavalo de f3 parece preso à dama. Obriga o rei a sair primeiro. } Kxf7
+8. Ne5+ { Agora o cavalo pode sair, porque dá xeque. Que mais ataca ele? } Ke8
+9. Nxg4 { Toma a peça que ficou sem defesa. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "5...Dg5: a dama gulosa"]
+[Nivel "400"]
+[Frequencia "0% 5...Dg5"]
+[Queda "0% 6...Dxg2 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O teu cavalo dá xeque e ataca a dama em h3 ao mesmo tempo: vais ganhá-la. Depois joga com calma. Com uma dama a mais, trocar peças ajuda-te."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Qg5
+6. Nf3 { Tira o cavalo e ataca a dama. O peão de g2 é um isco. } Qxg2
+7. Rg1 { Ataca a dama outra vez. } Qh3
+8. Bxf7+ { Atrai o rei para uma casa onde o teu cavalo lhe possa dar xeque. } Kxf7
+9. Ng5+ { Procura um garfo: um ataque ao rei e à dama ao mesmo tempo. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "4...Cf6 e 5...Cxe4: o garfo que não funciona"]
+[Nivel "400"]
+[Frequencia "11% 4...Cf6"]
+[Queda "0% 5...Cxe4 em 0"]
+[SeNaoCair "?"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais por um peão. Se vier xeque em b4, tapa-o com o cavalo em c3. Depois tira o cavalo de g1 e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 Nf6
+5. Nxc3 { Tira o cavalo, toma o peão e defende e4. } Nxe4
+6. Nxe4 { Toma o cavalo. O garfo que aí vem não chega. } d5
+7. Qxd5 { O peão ataca duas peças tuas. Tens uma terceira peça que o pode tomar. } *
