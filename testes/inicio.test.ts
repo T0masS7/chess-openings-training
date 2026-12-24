@@ -19,7 +19,8 @@ describe('grupos do início', () => {
     expect(nomes(caro.variantes)).toEqual({
       Principais: ['Advance Variation', 'Exchange Variation', 'Classical Variation'],
       'Outras respostas': ['Contra 2.Cf3', 'Hillbilly Attack', 'Contra 2.Cc3'],
-      Raras: ['Breyer Variation', 'Accelerated Panov Attack', 'Fantasy Variation (Maróczy)', '2.Dh5, 2.Df3 e 2.e5'],
+      Armadilhas: ['Armadilhas'],
+      Raras: ['Contra 2.f4', 'Breyer Variation', 'Accelerated Panov Attack', 'Fantasy Variation (Maróczy)', '2.Dh5, 2.Df3 e 2.e5'],
       'Castigar erros': ['Castigar erros', 'Jogadas imprecisas'],
     });
   });
@@ -28,6 +29,7 @@ describe('grupos do início', () => {
     expect(nomes(london.variantes)).toEqual({
       Principais: ['Contra ...d5', 'Contra ...Cf6 e ...g6', 'Contra ...c5 cedo'],
       'Outras respostas': ['Contra 2...Bf5', 'Contra 2...e6', 'Contra 2...Cc6', 'Englund Gambit', 'Horwitz Defense'],
+      Armadilhas: ['Armadilhas'],
       Raras: ['Contra ...d6', 'Mikenas Defense', 'Dutch Defense', 'Com ...Ch5 a atacar o bispo'],
       'Castigar erros': ['Castigar erros', 'Jogadas imprecisas'],
     });

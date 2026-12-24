@@ -1,10 +1,12 @@
 import type { EstadoDaLinha, Progresso } from '../progresso/progresso.ts';
 import { estadoDaLinha } from '../progresso/resumo.ts';
+import { ARMADILHAS } from '../niveis/corte.ts';
 import type { Variante } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
+import { quantosCaem } from '../treino/queda.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { COMO_SE_SABE, jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
+import { avisoBom, COMO_SE_SABE, jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
 import { quandoVolta } from './datas.ts';
 import { EM_TROCA } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
@@ -22,11 +24,12 @@ export interface PedidoDaVariante {
   /** É de um nível acima do teu e não entra no treino de hoje? */
   emPausa(linha: Linha): boolean;
   progresso: Progresso;
+  aviso?: string | undefined;
   aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
 
-export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }: PedidoDaVariante): Ecra {
+export function ecraVariante({ variante, emPausa, progresso, aviso, aoAbrir, aoVoltar }: PedidoDaVariante): Ecra {
   const { nome, linhas } = variante;
   const { abertura, cor } = linhas[0]!;
 
@@ -36,6 +39,10 @@ export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }
     feito.setAttribute('aria-label', `${texto}: ${linha.nome}`);
     return feito;
   }
+
+  /** Uma armadilha de um nível acima também aparece, mas só a treinas se a escolheres. */
+  const quando = (linha: Linha) =>
+    !emPausa(linha) ? quandoVolta(progresso.marcacao(linha.id)) : nome === ARMADILHAS ? `Nível ${linha.nivel}` : 'Em pausa';
 
   const cartao = (linha: Linha) =>
     el(
@@ -50,9 +57,10 @@ export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }
           'span',
           { className: 'como-esta' },
           etiquetaDoEstado(estadoDaLinha(linha, progresso)),
-          el('small', {}, emPausa(linha) ? 'Em pausa' : quandoVolta(progresso.marcacao(linha.id))),
+          el('small', {}, quando(linha)),
         ),
         el('small', {}, jogadasDaLinha(linha)),
+        linha.queda && el('small', {}, quantosCaem(linha.queda)),
         linha.emTroca && el('small', { className: 'inteiro' }, el('strong', {}, `${EM_TROCA}: `), linha.emTroca),
       ),
       el(
@@ -60,6 +68,7 @@ export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }
         { className: 'botoes' },
         botao('Ver', linha, 'linha'),
         botao('Treinar', linha, 'treino'),
+        linha.queda && botao('Escapar', linha, 'escapar'),
       ),
     );
 
@@ -68,6 +77,7 @@ export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }
       'main',
       { className: 'inicio largo' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, nome)),
+      aviso && avisoBom(aviso),
       el(
         'section',
         { className: 'cartao baixo' },
@@ -86,7 +96,7 @@ export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }
         'h2',
         { className: 'grupo' },
         linhas.length === 1 ? 'A linha' : 'As linhas',
-        el('small', {}, COMO_SE_SABE),
+        el('small', {}, nome === ARMADILHAS ? 'Em "Escapar" jogas do outro lado, para aprenderes a não cair nela.' : COMO_SE_SABE),
       ),
       el('ul', { className: 'itens' }, ...linhas.map(cartao)),
     ),

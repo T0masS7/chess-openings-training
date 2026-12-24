@@ -177,7 +177,8 @@ describe('a mesma linha cresce contigo', () => {
 
   it('numa linha que ficou mais comprida, o que já sabias dela continua sabido e o resto é novo', () => {
     const alongadas = linhas.filter(cresceu);
-    expect(alongadas).toHaveLength(12);
+    // 12 da versão 6.1 e as duas da Exchange, da 7.1.
+    expect(alongadas).toHaveLength(14);
     for (const l of alongadas) {
       const { p } = aparelho();
       for (const dias of [11, 10, 7]) p.registar(l.id, limpa, Date.now() - dias * DIA);

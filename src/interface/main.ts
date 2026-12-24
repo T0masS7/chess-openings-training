@@ -8,6 +8,7 @@ import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { encontros } from '../partidas/o-que-te-jogam.ts';
 import { FINAIS } from '../praticar/finais.ts';
+import { perigosDa } from '../praticar/perigos-da-abertura.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
 import { daquiA } from '../progresso/erros.ts';
 import { estadoDaLinha, porAprender } from '../progresso/resumo.ts';
@@ -40,6 +41,7 @@ import { ecraAprender } from './ecra-aprender.ts';
 import { ecraCoordenadas } from './ecra-coordenadas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
+import { ecraEscapar, ecraPerigos } from './ecra-escapar.ts';
 import { ecraEscolher } from './ecra-escolher.ts';
 import { ecraFinais } from './ecra-finais.ts';
 import { ecraFinal } from './ecra-final.ts';
@@ -171,19 +173,32 @@ try {
     if (tipo === 'aberturas') return asAberturas(aberturas, todas);
     if (tipo === 'escolher') return escolherAberturas(aberturas);
     if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas, todas);
+    if (tipo === 'perigos') return osPerigos(origem);
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
     const abrir = abrirNoNivel(origem.nivel);
     if (tipo === 'variante') {
       const daAbertura = todas.find((a) => a.nome === origem.abertura)?.linhas ?? [];
       const emPausa = (linha: Linha) => ficaEmPausa(linha, daAbertura, progresso);
-      return ecraVariante({ variante, emPausa, progresso, aoAbrir: abrir, aoVoltar });
+      return ecraVariante({ variante, emPausa, progresso, aviso: lerAviso(), aoAbrir: abrir, aoVoltar });
     }
     const comEsteId = (lista: readonly Linha[]) => lista.find((l) => l.id === origem.linha);
     const [noTeuNivel, linha] = [comEsteId(variante.linhas), comEsteId(todas.flatMap((a) => a.linhas))];
-    if (tipo !== 'linha' || !noTeuNivel || !linha) return null;
+    if (!noTeuNivel || !linha) return null;
+    if (tipo === 'escapar' && linha.queda) {
+      sons.acordar();
+      return ecraEscapar({ linha, sons, aoVoltar, aoAcabar: aoSair });
+    }
+    if (tipo !== 'linha') return null;
     const repertorio = repertoriosPorAbertura(todas).get(linha.abertura)!;
     return ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra: preferencias.barra, aoAbrir: abrir, aoVoltar });
+  }
+
+  function osPerigos({ abertura = '' }: Origem): Ecra | null {
+    const perigos = perigosDa(abertura);
+    if (perigos.length === 0) return null;
+    sons.acordar();
+    return ecraPerigos({ perigos, sons, aoVoltar, aoAcabar: aoSair });
   }
 
   /** Se estás a espreitar outro nível, as páginas que abrires a partir dali são desse nível. */
@@ -325,6 +340,8 @@ try {
       aoAbrir: abrirNoNivel(origem.nivel),
       aoVoltar,
       aoApagar: aoSair,
+      perigos: abertura.importada === undefined ? perigosDa(abertura.nome).length : 0,
+      aviso: lerAviso(),
     });
   }
 

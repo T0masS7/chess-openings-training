@@ -182,6 +182,23 @@
 
 [Event "Smith-Morra Gambit"]
 [Orientation "white"]
+[Variante "Não tomam em d4"]
+[Linha "2...Cc6 e o cavalo que volta para b8"]
+[Nivel "1000"]
+[Frequencia "8% 2...Cc6"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens três peões no centro e as pretas só mexeram um. Tira o cavalo de g1 para f3 e o bispo de f1. Faz roque antes de atacar."]
+[Result "*"]
+
+1. e4 c5 2. d4 Nc6
+3. d5 { Ganha espaço e ataca o cavalo. } Nb8
+4. Nc3 { O cavalo dele voltou para casa. Aproveita e tira uma peça que apoia o centro. } d6
+5. f4 { Junta mais um peão ao centro. } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
 [Variante "Castigar erros"]
 [Linha "6...Bg4 deixa o bispo sem defesa"]
 [Nivel "1000"]
@@ -219,10 +236,10 @@
 [Orientation "white"]
 [Variante "Armadilhas"]
 [Linha "2...Cc6 e 3...Cd4: o cavalo sem saída"]
-[Nivel "400"]
+[Nivel "1000"]
 [Frequencia "8% 2...Cc6"]
 [Queda "0% 3...Cd4 em 0"]
-[SeNaoCair "?"]
+[SeNaoCair "Se o cavalo for para e5, joga f4 e ele tem de fugir outra vez. Se voltar para b8, as pretas perderam duas jogadas: ocupa o centro com os peões e tira as peças."]
 [Confianca "fonte lida"]
 [Fonte "LWSed, Sicilian (Smith-Morra): armadilhas em partidas do Lichess"]
 [FonteUrl "https://lwsed.com/tools/sicilian-alapin-smith-morra-traps/"]

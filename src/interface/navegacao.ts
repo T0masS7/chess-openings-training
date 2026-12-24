@@ -18,6 +18,8 @@ export interface Pagina {
     | 'abertura'
     | 'variante'
     | 'linha'
+    | 'escapar'
+    | 'perigos'
     | 'treino'
     | 'hoje'
     | 'praticar'

@@ -6,7 +6,7 @@ import type { Linha } from '../repertorio/tipos.ts';
 import { escolherRevisao } from '../treino/escolha.ts';
 import { agruparVariantes } from '../treino/grupos.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { barraDeProgresso, plural, resumoDaVariante } from './cartoes.ts';
+import { avisoBom, barraDeProgresso, plural, resumoDaVariante } from './cartoes.ts';
 import { el } from './dom.ts';
 import { interruptor } from './interruptor.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
@@ -31,6 +31,9 @@ export interface PedidoDaAbertura {
   aoVoltar(): void;
   /** Apagaste a abertura: volta ao início com este aviso. */
   aoApagar(aviso: string): void;
+  /** Quantas jogadas naturais perdem nesta abertura. */
+  perigos: number;
+  aviso?: string | undefined;
 }
 
 /** Uma abertura: como estás, o que treinar e as variantes dela. */
@@ -47,6 +50,8 @@ export function ecraAbertura({
   aoAbrir,
   aoVoltar,
   aoApagar,
+  perigos,
+  aviso,
 }: PedidoDaAbertura): Ecra {
   const { nome, linhas, variantes, importada, nivel, emPausa } = abertura;
   const { total, sabidas } = resumir(linhas, progresso);
@@ -91,6 +96,7 @@ export function ecraAbertura({
       'main',
       { className: 'inicio largo' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, nome)),
+      aviso && avisoBom(aviso),
       ...(niveis || []),
       el(
         'section',
@@ -141,6 +147,21 @@ export function ecraAbertura({
           ),
         ),
       ]),
+      ...(perigos > 0
+        ? [
+            el('h2', { className: 'grupo' }, 'Perigos para ti', el('small', {}, 'Jogadas que parecem naturais e perdem.')),
+            el(
+              'button',
+              { type: 'button', className: 'item', onclick: () => aoAbrir({ tipo: 'perigos', origem: { abertura: nome } }) },
+              el(
+                'span',
+                { className: 'texto' },
+                el('strong', {}, perigos === 1 ? 'Ver 1 perigo' : `Ver ${perigos} perigos`),
+                el('small', {}, 'Vês o que acontece e depois encontras a jogada certa.'),
+              ),
+            ),
+          ]
+        : []),
       importada !== undefined &&
         el(
           'button',

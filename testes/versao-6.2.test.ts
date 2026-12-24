@@ -38,11 +38,12 @@ function gravarComoA62(texto: string): string {
 }
 
 describe('quem vem da versão 6.2', () => {
-  it('encontra as 282 linhas, com o mesmo id e na mesma variante', () => {
+  it('encontra as 282 linhas, com o mesmo id e na mesma variante, menos a que passou a armadilha', () => {
     const onde = new Map(linhas.map((l) => [l.id, `${l.abertura}/${l.variante}`]));
     const ids = Object.entries(antigas).flatMap(([a, dela]) => Object.entries(dela).flatMap(([v, i]) => i.map((id) => [id, `${a}/${v}`] as const)));
     expect(ids).toHaveLength(282);
-    for (const [id, sitio] of ids) expect(onde.get(id)).toBe(sitio);
+    const mudaram = ids.filter(([id, sitio]) => onde.get(id) !== sitio);
+    expect(mudaram.map(([id, sitio]) => [sitio, onde.get(id)])).toEqual([['Caro-Kann/Exchange Variation', 'Caro-Kann/Armadilhas']]);
   });
 
   it('abre com tudo, e volta a exportar tudo', () => {

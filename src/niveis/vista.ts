@@ -1,7 +1,7 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
-import { corteEm, cortar } from './corte.ts';
+import { ARMADILHAS, corteEm, cortar } from './corte.ts';
 import { NIVEIS, type Nivel } from './niveis.ts';
 
 /** Uma abertura vista de um nível: só as linhas que lá cabem, e só até à jogada que se treina nele. */
@@ -56,7 +56,8 @@ function daAbertura(abertura: Abertura, progresso: OQueSabes, { nivel: teu, mant
     nivel,
     linhas,
     variantes: abertura.variantes
-      .map((v) => ({ ...v, linhas: linhas.filter((l) => l.variante === v.nome) }))
+      // As armadilhas veem-se todas, para as poderes treinar quando quiseres. Em `linhas` só estão as do nível.
+      .map((v) => ({ ...v, linhas: v.nome === ARMADILHAS ? v.linhas : linhas.filter((l) => l.variante === v.nome) }))
       .filter((v) => v.linhas.length > 0),
     emPausa: manter ? [] : deCima,
   };

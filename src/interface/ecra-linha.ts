@@ -11,7 +11,7 @@ import { explicacaoDaPosicao } from '../vantagem/gambito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { barraDeVantagem } from './barra-vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { detalhesDaLinha, eAgora, emTroca } from './detalhes-da-linha.ts';
+import { aQueda, detalhesDaLinha, eAgora, emTroca } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { etiquetaDoEstado } from './ecra-variante.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
@@ -45,7 +45,7 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
   const mensagem = el('p', { className: 'mensagem' });
   mensagem.setAttribute('role', 'status');
   /** O que só faz sentido com a linha toda no tabuleiro. */
-  const doFim = [emTroca(linha), eAgora(linha)].filter((caixa) => caixa !== null);
+  const doFim = [emTroca(linha), aQueda(linha), eAgora(linha)].filter((caixa) => caixa !== null);
   const jogadas = listaDeJogadas(irPara, 'Última jogada');
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;

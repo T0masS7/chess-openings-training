@@ -1,29 +1,35 @@
 import type { ErroGuardado } from '../progresso/erros.ts';
 import { Jogo, type Cor, type Lance } from '../regras/jogo.ts';
 
-/** Uma posição onde erraste, para encontrares uma jogada melhor. */
-export class Exercicio {
-  readonly erro: ErroGuardado;
+/** Uma posição para resolver. `jogada` é a má jogada de lá, se a houver. */
+export interface PosicaoPorResolver {
+  fen: string;
+  jogada?: string;
+}
+
+/** Uma posição onde se erra, para encontrares uma jogada melhor. */
+export class Exercicio<P extends PosicaoPorResolver = ErroGuardado> {
+  readonly erro: P;
   readonly jogo: Jogo;
   readonly cor: Cor;
-  /** A jogada que fizeste na partida. */
-  readonly errada: Lance;
+  /** A má jogada: num erro teu, a que fizeste na partida. */
+  readonly errada: Lance | undefined;
   /** Falso se já falhaste ou pediste ajuda: aí, acertar já não conta. */
   aPrimeira = true;
 
-  private constructor(erro: ErroGuardado, jogo: Jogo, errada: Lance) {
+  private constructor(erro: P, jogo: Jogo, errada: Lance | undefined) {
     this.erro = erro;
     this.jogo = jogo;
-    this.cor = errada.cor;
+    this.cor = jogo.vez;
     this.errada = errada;
   }
 
   /** Devolve null se a posição ou a jogada guardadas não existirem no xadrez. */
-  static abrir(erro: ErroGuardado): Exercicio | null {
+  static abrir<P extends PosicaoPorResolver>(erro: P): Exercicio<P> | null {
     try {
       const jogo = new Jogo(erro.fen);
       const errada = jogo.possiveis.find((l) => l.uci === erro.jogada);
-      return errada ? new Exercicio(erro, jogo, errada) : null;
+      return errada || (erro.jogada === undefined && jogo.possiveis.length > 0) ? new Exercicio(erro, jogo, errada) : null;
     } catch {
       return null;
     }

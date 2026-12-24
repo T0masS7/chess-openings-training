@@ -53,12 +53,15 @@ function gravarComoAVersao5(texto: string): string {
   );
 }
 
+/** Na 7.1, esta cresceu e passou para o grupo das armadilhas. */
+const DA_EXCHANGE = 'Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 f1d3 b8c6 g1f3 c8g4';
+
 describe('quem vem da versão 5', () => {
   it('encontra as 152 linhas, com o mesmo id e na mesma variante', () => {
     expect(idsAntigos).toHaveLength(152);
     const onde = new Map(linhas.map((l) => [l.id, `${l.abertura}/${l.variante}`]));
     for (const { abertura, variante, ids } of variantes) {
-      for (const id of ids) expect(onde.get(id)).toBe(`${abertura}/${variante}`);
+      for (const id of ids) expect(onde.get(id)).toBe(`${abertura}/${id === DA_EXCHANGE ? 'Armadilhas' : variante}`);
     }
   });
 

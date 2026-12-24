@@ -1,4 +1,5 @@
 import type { Confianca, Linha } from '../repertorio/tipos.ts';
+import { jogadaDaQueda, quantosCaem } from '../treino/queda.ts';
 import { jogadasDaLinha } from './cartoes.ts';
 import { el, ligacaoSegura } from './dom.ts';
 
@@ -36,6 +37,7 @@ export function detalhesDaLinha(linha: Linha): HTMLElement {
 export const detalhesDoFim = (linha: Linha): HTMLElement[] =>
   [
     emTroca(linha),
+    aQueda(linha),
     eAgora(linha),
     linha.continua ? el('p', { className: 'nota' }, 'Esta linha continua. As jogadas seguintes aprendes mais tarde.') : null,
     detalhesDaLinha(linha),
@@ -45,6 +47,18 @@ export const detalhesDoFim = (linha: Linha): HTMLElement[] =>
 export function emTroca({ emTroca: texto }: Linha): HTMLElement | null {
   if (!texto) return null;
   return el('div', { className: 'pista troca' }, el('p', {}, el('strong', {}, EM_TROCA)), el('p', {}, texto));
+}
+
+/** Só nas armadilhas: quantos caem, e o que fazer se ele não cair. */
+export function aQueda({ jogadas, queda, seNaoCair }: Linha): HTMLElement | null {
+  if (!queda) return null;
+  return el(
+    'div',
+    { className: 'pista' },
+    el('p', {}, el('strong', {}, 'E se ele não cair?')),
+    el('p', {}, `A armadilha é ${jogadaDaQueda({ jogadas, queda })}. ${quantosCaem(queda)}`),
+    seNaoCair && el('p', {}, seNaoCair),
+  );
 }
 
 /** O que fazer a seguir, para quando a linha acaba. Sem um bom plano, não há caixa. */

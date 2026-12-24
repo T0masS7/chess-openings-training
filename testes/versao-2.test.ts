@@ -19,6 +19,9 @@ const variantes = Object.entries(antigas).flatMap(([abertura, dela]) =>
   Object.entries(dela).map(([variante, ids]) => ({ abertura, variante, ids })),
 );
 
+/** Na 7.1, esta cresceu e passou para o grupo das armadilhas. */
+const DA_EXCHANGE = 'Caro-Kann/e2e4 c7c6 d2d4 d7d5 e4d5 c6d5 f1d3 b8c6 g1f3 c8g4';
+
 describe('quem vem da versão 2', () => {
   it('encontra as 69 linhas, com o mesmo id', () => {
     const ids = variantes.flatMap((v) => v.ids);
@@ -45,6 +48,6 @@ describe('quem vem da versão 2', () => {
     const escolha = escolher(ultimo!, aberturas, { sabeAte: () => 0 });
     // A variante pode ter ganho linhas desde então, mas as antigas continuam lá, pela mesma ordem.
     const antes = new Set(ids);
-    expect(escolha?.linhas().map((l) => l.id).filter((id) => antes.has(id))).toEqual(ids);
+    expect(escolha?.linhas().map((l) => l.id).filter((id) => antes.has(id))).toEqual(ids.filter((id) => id !== DA_EXCHANGE));
   });
 });

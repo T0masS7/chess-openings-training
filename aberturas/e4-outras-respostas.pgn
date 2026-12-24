@@ -17,6 +17,59 @@
 
 [Event "1.e4: outras respostas"]
 [Orientation "white"]
+[Variante "Contra 1...d5"]
+[Linha "Scandinavian Defense: 3...Da5"]
+[Nivel "400"]
+[Frequencia "20% 3...Da5"]
+[Confianca "fonte lida"]
+[Fonte "Wikipedia, Scandinavian Defense: linha principal de 3...Da5"]
+[FonteUrl "https://en.wikipedia.org/wiki/Scandinavian_Defense"]
+[Agora "Faz roque. O cavalo de c3 está preso ao teu rei, por isso leva o bispo de c1 para d2. Se o cavalo sair depois, o bispo ataca a dama."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5
+3. Nc3 { Ataca a dama com uma peça e ganha tempo. } Qa5
+4. d4 { A dama saiu do centro. Ocupa-o com um peão. } c6
+5. Nf3 { Tira uma peça e prepara o roque. } Nf6
+6. Bc4 { Põe o bispo a apontar para f7. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...d5"]
+[Linha "Scandinavian Defense: 3...Dd8"]
+[Nivel "400"]
+[Frequencia "20% 3...Dd8"]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Scandinavian Defense: 3...Dd8"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3/3...Qd8"]
+[Agora "A dama preta voltou para casa e só perdeu tempo. Tu tens o centro e duas peças em jogo. Tira os bispos e faz roque."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5
+3. Nc3 { Ataca a dama com uma peça e ganha tempo. } Qd8
+4. d4 { A dama voltou para casa. Ocupa o centro com um peão. } Nf6
+5. Nf3 { Tira uma peça e defende d4. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Contra 1...d5"]
+[Linha "Scandinavian Defense: 3...De5+"]
+[Nivel "400"]
+[Frequencia "23% 3...De5+"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Ataca a dama outra vez: leva o bispo de c1 para f4. Depois faz roque. Tens muito mais peças em jogo."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5
+3. Nc3 { Ataca a dama com uma peça e ganha tempo. } Qe5+
+4. Be2 { É xeque. Tapa-o com uma peça que te deixa perto do roque. } Bg4
+5. d4 { Ataca a dama com um peão. Se ele trocar os bispos, tens com que retomar. } Bxe2
+6. Ngxe2 { Retoma com uma peça que ainda não tinha saído. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
 [Variante "Contra 1...e6"]
 [Linha "French Defense: Exchange Variation"]
 [Nivel "700"]
@@ -162,13 +215,13 @@
 [Orientation "white"]
 [Variante "Armadilhas"]
 [Linha "Scandinavian 3...Dc6: a dama cravada"]
-[Nivel "400"]
-[Frequencia "0% 1...d5"]
+[Nivel "1500"]
+[Frequencia "2% 3...Dc6"]
 [Queda "0% 3...Dc6 em 0"]
-[SeNaoCair "?"]
-[Confianca "só Stockfish"]
-[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
-[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[SeNaoCair "Em 100 pretas, 98 levam a dama para outro lado: a5, d8, e5 ou e6. Joga o peão para d4, tira os cavalos e faz roque. Há uma linha para cada uma, em \"Contra 1...d5\"."]
+[Confianca "fonte lida"]
+[Fonte "Wikibooks, Scandinavian Defense: 3.Cc3 (avisa contra 3...Dc6)"]
+[FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5/3._Nc3"]
 [Agora "Ganhaste a dama por um bispo. O teu cavalo em b5 ainda ataca c7. Leva o cavalo de g1 para f3, faz roque e não tenhas pressa."]
 [Result "*"]
 

@@ -63,11 +63,12 @@ function daAbertura(
     return { titulo: nome, linhas: () => emTreino(abertura.linhas, progresso), origem: { abertura: nome } };
   }
   const variante = encontrarVariante(origem, aberturas);
-  if (!variante) return null;
   if (origem.linha !== undefined) {
-    const linha = variante.linhas.find((l) => l.id === origem.linha);
+    // O que ficou guardado pode ser de uma linha que mudou de variante: o id é que não muda.
+    const linha = [...(variante?.linhas ?? []), ...abertura.linhas].find((l) => l.id === origem.linha);
     return linha ? soEsta(linha) : null;
   }
+  if (!variante) return null;
   return {
     titulo: `${nome}: ${variante.nome}`,
     // Escolhida à mão, treina-se logo toda, mesmo que seja rara.

@@ -1,6 +1,7 @@
 {
  "r1b1k2r/1pqnbppp/p2ppn2/6B1/3NPP2/2N2Q2/PPP3PP/2KR1B1R w kq -": ["B99","Sicilian Defense: Najdorf Variation, Main Line"],
  "r1b1kbnr/pp2pppp/2n5/2pq4/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq -": ["B22","Sicilian Defense: Alapin Variation, Barmen Defense"],
+ "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2PB1N2/PP3PPP/RNBQK2R b KQkq -": ["C02","French Defense: Advance Variation, Milner-Barry Gambit"],
  "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/P1P2N2/1P3PPP/RNBQKB1R b KQkq -": ["C02","French Defense: Advance Variation, Main Line"],
  "r1b1kbnr/ppp1pppp/2n5/3q4/3P4/8/PPP2PPP/RNBQKBNR w KQkq -": ["B00","Nimzowitsch Defense: Scandinavian Variation, Exchange Variation"],
  "r1b1kbnr/ppppqppp/2n5/4P3/8/5N2/PPP1PPPP/RNBQKB1R w KQkq -": ["A40","Englund Gambit: Main Line"],
@@ -384,6 +385,7 @@
  "rnbqkbnr/ppp1pppp/8/3p4/8/5NP1/PPPPPP1P/RNBQKB1R b KQkq -": ["A07","King's Indian Attack"],
  "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq -": ["D20","Queen's Gambit Accepted: Old Variation"],
  "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq -": ["D20","Queen's Gambit Accepted"],
+ "rnbqkbnr/ppp1pppp/8/8/8/2N5/PPPP1PPP/R1BQKBNR w KQkq -": ["B01","Scandinavian Defense: Valencian Variation"],
  "rnbqkbnr/ppp2ppp/3p4/4P3/8/8/PPP1PPPP/RNBQKBNR w KQkq -": ["A40","Englund Gambit: Hartlaub-Charlick Gambit"],
  "rnbqkbnr/ppp2ppp/3p4/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq -": ["C41","Philidor Defense"],
  "rnbqkbnr/ppp2ppp/3p4/4p3/3PP3/8/PPP2PPP/RNBQKBNR w KQkq -": ["B07","King's Pawn Game: Maróczy Defense"],

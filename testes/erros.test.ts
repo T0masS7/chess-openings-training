@@ -141,7 +141,7 @@ describe('os erros de uma partida', () => {
 describe('Exercicio', () => {
   it('põe-te do lado certo, deixa jogar uma vez e repetir', () => {
     const e = Exercicio.abrir({ fen: posicao('e4'), jogada: 'g7g5', seguidos: 0, volta: 0 })!;
-    expect([e.cor, e.errada.san]).toEqual(['pretas', 'g5']);
+    expect([e.cor, e.errada?.san]).toEqual(['pretas', 'g5']);
     expect(e.tentar('e7', 'e4')).toBeNull();
     expect(e.tentar('e7', 'e5')?.san).toBe('e5');
     expect(e.tentar('d2', 'd4')).toBeNull();

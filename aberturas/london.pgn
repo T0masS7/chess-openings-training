@@ -293,6 +293,40 @@
 
 [Event "Sistema London"]
 [Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "...Db6 e ...Cf6: o cavalo vai a b5"]
+[Nivel "1500"]
+[Frequencia "2% 2...c5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O cavalo preto foi para a6, longe do centro. Tira o cavalo de g1 para f3 e o bispo para e2. Depois faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Qb6
+4. Nc3 { A dama ataca b2. Em vez de defenderes o peão, tira uma peça que ataca d5. } Nf6
+5. Nb5 { Há uma casa perto do rei preto que só o cavalo de b8 pode guardar. Aponta para lá. } Na6
+6. c3 { Apoia o centro com um peão. O teu cavalo também ganha uma casa para voltar atrás. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Contra ...c5 cedo"]
+[Linha "...Db6 e ...e6: o cavalo vai a b5"]
+[Nivel "1500"]
+[Frequencia "2% 2...c5"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "O cavalo preto foi para a6, longe do centro. Tira o cavalo de g1 para f3 e o bispo para e2. Depois faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Qb6
+4. Nc3 { A dama ataca b2. Em vez de defenderes o peão, tira uma peça que ataca d5. } e6
+5. Nb5 { Há uma casa perto do rei preto que só o cavalo de b8 pode guardar. Aponta para lá. } Na6
+6. c3 { Apoia o centro com um peão. O teu cavalo também ganha uma casa para voltar atrás. } *
+
+[Event "Sistema London"]
+[Orientation "white"]
 [Variante "Contra 2...Bf5"]
 [Linha "Simétrica (7.Rd1)"]
 [Nivel "1000"]
@@ -804,10 +838,10 @@
 [Orientation "white"]
 [Variante "Armadilhas"]
 [Linha "3...Db6: o peão envenenado de b2"]
-[Nivel "400"]
-[Frequencia "55% 1...d5"]
+[Nivel "1500"]
+[Frequencia "2% 2...c5"]
 [Queda "0% 4...Dxb2 em 0"]
-[SeNaoCair "?"]
+[SeNaoCair "Se ele jogar Cf6 ou e6, leva o cavalo de c3 para b5. Ameaças entrar em c7, com xeque e ataque à torre. Depois apoia o centro com o peão em c3."]
 [Confianca "fonte lida"]
 [Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]
 [FonteUrl "https://www.trychessmate.com/blog/chess-opening-traps-lichess-data"]
