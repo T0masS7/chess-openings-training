@@ -21,7 +21,7 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 | 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
 | 6.0.0 | 2 929 657 bytes | 1 722 662 bytes |
 | 6.1.0 | 3 574 600 bytes | 1 936 971 bytes |
-| 6.2.0 | 3 623 786 bytes | 1 953 007 bytes |
+| 6.2.0 | 3 626 854 bytes | 1 956 137 bytes |
 
 ## 6.0
 
@@ -50,7 +50,8 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] L. Sequência
 - [x] M. Jogar com treinador, "O que está em perigo?" (no treino de hoje), "O que te jogam" e "O teu ponto fraco"
 - [x] Corrigida a barra de vantagem, que desde a 6.0 estava parada no treino das linhas (`mesa.ts`)
-- [ ] Revisor independente e ensaio da 5, da 6.0 e da 6.1 para a 6.2
+- [x] Revisor independente: nada grave, 5 problemas médios, 14 pequenos e 5 textos. Corrigidos, menos um que só ficou avisado no ecrã
+- [x] Ensaio da 5, da 6.0 e da 6.1 para a 6.2, com um separador antigo aberto e sem internet
 - [ ] Publicação (push normal na `main`)
 
 O Chess.com recusa pedidos feitos a partir do sítio onde a app foi feita (403). A importação foi testada com
