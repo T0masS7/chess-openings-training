@@ -16,7 +16,7 @@ const ERRO_PX = 1;
 
 /** Corre na página: aponta tudo o que se mexe até ao fim do ensaio. */
 function vigiar(): void {
-  const visto = { arranques: 0, botoes: 0, apagada: 0, animacoes: new Set<string>(), deslizou: 0, maiorEspera: 0 };
+  const visto = { arranques: 0, botoes: 0, apagada: 0, animacoes: new Set<string>(), numero: '', numeros: 0 };
   Object.assign(window, { visto });
   addEventListener('transitionrun', (e) => {
     if ((e.target as Element).matches('.tua') && (e as TransitionEvent).propertyName === 'transform') visto.arranques++;
@@ -28,6 +28,9 @@ function vigiar(): void {
     }
   }).observe(document.body, { childList: true, subtree: true });
   const passo = () => {
+    const texto = document.querySelector('.valor strong')?.textContent ?? '';
+    if (texto !== visto.numero) visto.numeros++;
+    visto.numero = texto;
     if (document.querySelector('.vantagem.sem-valor')) visto.apagada++;
     for (const a of document.getAnimations()) {
       const alvo = (a.effect as KeyframeEffect).target;
@@ -97,6 +100,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
   if (parado) assert.deepEqual(doJogo.animacoes, [], 'com "reduzir movimento", nada se anima');
   else {
     assert.ok(doJogo.arranques > 0 && doJogo.arranques <= novas, `a barra mexeu-se ${doJogo.arranques} vezes em ${novas} jogadas`);
+    assert.ok(doJogo.numeros > doJogo.arranques * 2, `o número acompanha a barra: ${doJogo.numeros} valores`);
     assert.ok(doJogo.animacoes.some((a: string) => a.endsWith('transform')), 'a barra anima-se');
   }
   assert.match(await pagina.locator('.vantagem').getAttribute('aria-label'), /^Vantagem: [^–]+, ./);

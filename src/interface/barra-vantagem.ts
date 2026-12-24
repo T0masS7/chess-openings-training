@@ -44,6 +44,8 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
   /** Até onde vai a barra, de 0 a 100, e o valor que está escrito. */
   let onde: number | null = null;
   let escrito = 0;
+  /** O valor para onde o número vai, ou onde já está. */
+  let alvo: number | null = null;
   let aContar = 0;
   let espera: ReturnType<typeof setTimeout> | undefined;
   let pensa = false;
@@ -57,27 +59,31 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
   const valor = el('p', { className: 'valor', hidden: !ligada }, numero, porPalavras);
 
   function virar(nova: Cor): void {
-    if (nova !== atual) onde = null;
+    if (nova !== atual) onde = alvo = null;
     atual = nova;
     elemento.classList.toggle('de-pretas', nova === 'pretas');
+  }
+
+  /** Põe este número, sem o contar. */
+  function escrever(pontos: number): void {
+    escrito = pontos;
+    const texto = escreverVantagem(pontos);
+    // Escrever o mesmo outra vez também obrigava a página a medir-se.
+    if (numero.textContent !== texto) numero.textContent = texto;
   }
 
   /** Leva o número até `pontos` ao mesmo tempo que a barra, a partir do que está escrito agora. */
   function contar(pontos: number): void {
     cancelAnimationFrame(aContar);
     const de = escrito;
-    const acabar = () => {
-      escrito = pontos;
-      numero.textContent = escreverVantagem(pontos);
-    };
+    alvo = pontos;
     // Um mate não se conta: diz-se logo.
-    if (poucoMovimento() || jogadasParaMate(pontos) !== null) return acabar();
+    if (poucoMovimento() || jogadasParaMate(pontos) !== null) return escrever(pontos);
     const comeco = performance.now();
     const passo = (agora: number) => {
       const parte = Math.max(0, agora - comeco) / DURACAO_MS;
-      if (parte >= 1) return acabar();
-      escrito = aMeio(de, pontos, parte);
-      numero.textContent = escreverVantagem(escrito);
+      if (parte >= 1) return escrever(pontos);
+      escrever(aMeio(de, pontos, parte));
       aContar = requestAnimationFrame(passo);
     };
     aContar = requestAnimationFrame(passo);
@@ -113,12 +119,9 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
       onde = nova;
       // Nunca chega às pontas, como no Lichess: mesmo a perder, ainda há jogo.
       tua.style.transform = `scaleY(${nova / 100})`;
-      contar(pontos);
-    } else {
-      cancelAnimationFrame(aContar);
-      escrito = pontos;
-      numero.textContent = escreverVantagem(pontos);
     }
+    // O mesmo valor outra vez não pode cortar a contagem a meio.
+    if (pontos !== alvo) contar(pontos);
     const explicacao = explicar(pontos);
     porPalavras.textContent = explicacao;
     elemento.setAttribute('aria-label', `Vantagem: ${escreverVantagem(pontos)}, ${explicacao}`);
