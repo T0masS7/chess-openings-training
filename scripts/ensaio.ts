@@ -72,7 +72,9 @@ export async function escolherNivel(pagina: any): Promise<void> {
 /** Faz uma jogada com o rato ou com o dedo, no tabuleiro que está à vista. */
 export async function jogar(pagina: any, uci: string): Promise<void> {
   const deLado = await pagina.locator('.tabuleiro.orientation-black, .tabuleiro .orientation-black').count();
-  const caixa = await pagina.locator('.tabuleiro cg-board').boundingBox();
+  const tabuleiro = pagina.locator('.tabuleiro cg-board');
+  await tabuleiro.scrollIntoViewIfNeeded(); // Espera que a página pare, se estiver a deslizar.
+  const caixa = await tabuleiro.boundingBox();
   for (const casa of [uci.slice(0, 2), uci.slice(2, 4)]) {
     const [coluna, fila] = [casa.charCodeAt(0) - 97, Number(casa[1]) - 1];
     const [x, y] = deLado ? [7 - coluna, fila] : [coluna, 7 - fila];

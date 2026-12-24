@@ -223,7 +223,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
-[Agora "A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. A seguir traz a dama de volta, para não ficar presa."]
+[Agora "A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. Se a dama preta der xeque em e4, tapa-o com o cavalo em e2. Nunca leves o rei para f2. A seguir traz a tua dama de volta, para não ficar presa."]
 [Result "*"]
 
 1. e4 e5 2. f4 f6

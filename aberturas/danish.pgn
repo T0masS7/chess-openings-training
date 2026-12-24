@@ -259,11 +259,11 @@
 [Nivel "1500"]
 [Frequencia "1% 5...Dg5"]
 [Queda "57% 6...Dxg2 em 7"]
-[SeNaoCair "Se a dama fugir para g6, faz roque e leva o cavalo a c3. Estás dois peões atrás, mas tens quase todas as peças em jogo e as pretas só têm a dama. Se vier xeque em b4, tapa-o com o cavalo em c3."]
+[SeNaoCair "Se a dama fugir para g6, faz roque e leva o cavalo a c3. Estás dois peões atrás. Em troca, tens quase todas as peças em jogo e as pretas só têm a dama. Se vier xeque em b4, tapa-o com o cavalo em c3."]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
-[EmTroca "Deste um bispo e três peões, mas o cavalo ataca o rei e a dama ao mesmo tempo."]
+[EmTroca "Tens a menos um bispo e dois peões. Em troca, o teu cavalo ataca o rei e a dama ao mesmo tempo."]
 [Agora "O teu cavalo dá xeque e ataca a dama em h3 ao mesmo tempo: vais ganhá-la. Depois joga com calma. Com uma dama a mais, trocar peças ajuda-te."]
 [Result "*"]
 

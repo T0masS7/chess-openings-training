@@ -96,7 +96,7 @@ export function ecraVariante({ variante, emPausa, progresso, aviso, aoAbrir, aoV
         'h2',
         { className: 'grupo' },
         linhas.length === 1 ? 'A linha' : 'As linhas',
-        el('small', {}, nome === ARMADILHAS ? 'Em "Escapar" jogas do outro lado, para aprenderes a não cair nela.' : COMO_SE_SABE),
+        el('small', {}, linhas.some((l) => l.queda) ? 'Em "Escapar" jogas do outro lado, para aprenderes a não cair nela.' : COMO_SE_SABE),
       ),
       el('ul', { className: 'itens' }, ...linhas.map(cartao)),
     ),

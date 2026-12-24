@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BotRepertorio } from '../src/bot/bot-repertorio.ts';
-import { corteEm, cortar } from '../src/niveis/corte.ts';
+import { corteEm, cortar, eExtra } from '../src/niveis/corte.ts';
 import { JOGADAS_TUAS, NIVEIS, nivelSeguinte, type Nivel } from '../src/niveis/niveis.ts';
 import { paraSubir, podesSubir } from '../src/niveis/subir.ts';
 import { ficaEmPausa, jaConheces, nivelDeEntrada, noNivel, porNivel } from '../src/niveis/vista.ts';
@@ -43,7 +43,8 @@ describe('as linhas em cada nível', () => {
       for (const l of dela) {
         expect(minhas(l), l.id).toBeLessThanOrEqual(JOGADAS_TUAS[qual] + 3);
         expect(l.jogadas.at(-1)!.cor, l.id).toBe(l.cor);
-        const [igual] = dela.filter((o) => o !== l && `${ucis(o)} `.startsWith(`${ucis(l)} `));
+        // As extras da 7.1 podem começar por uma linha antiga: não a tapam.
+        const [igual] = dela.filter((o) => o !== l && !(eExtra(o) && !eExtra(l)) && `${ucis(o)} `.startsWith(`${ucis(l)} `));
         expect(igual?.id, l.id).toBeUndefined();
       }
     }

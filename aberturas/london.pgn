@@ -305,8 +305,8 @@
 
 1. d4 d5 2. Bf4 c5 3. e3 Qb6
 4. Nc3 { A dama ataca b2. Em vez de defenderes o peão, tira uma peça que ataca d5. } Nf6
-5. Nb5 { Há uma casa perto do rei preto que só o cavalo de b8 pode guardar. Aponta para lá. } Na6
-6. c3 { Apoia o centro com um peão. O teu cavalo também ganha uma casa para voltar atrás. } *
+5. Nb5 { Há uma casa perto do rei preto que só a dama defende. Ataca-a com mais uma peça. } Na6
+6. c3 { Apoia o centro com um peão. Assim o teu peão de d4 fica bem defendido. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
@@ -322,8 +322,8 @@
 
 1. d4 d5 2. Bf4 c5 3. e3 Qb6
 4. Nc3 { A dama ataca b2. Em vez de defenderes o peão, tira uma peça que ataca d5. } e6
-5. Nb5 { Há uma casa perto do rei preto que só o cavalo de b8 pode guardar. Aponta para lá. } Na6
-6. c3 { Apoia o centro com um peão. O teu cavalo também ganha uma casa para voltar atrás. } *
+5. Nb5 { Há uma casa perto do rei preto que só a dama defende. Ataca-a com mais uma peça. } Na6
+6. c3 { Apoia o centro com um peão. Assim o teu peão de d4 fica bem defendido. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
@@ -462,7 +462,7 @@
 3... Bf5
 4. c4 { O bispo preto saiu de c8 e já não defende b7. Ataca o centro com o peão de c. }
 4... e5
-5. Bxe5 { Está um peão de graça. Toma-o com a peça, e não com o peão: assim o teu peão de d4 não sai do centro. } *
+5. Bxe5 { Está um peão de graça. Toma-o com a peça, e não com o peão. Com o peão, tapavas o caminho ao teu bispo. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
@@ -840,7 +840,7 @@
 [Linha "3...Db6: o peão envenenado de b2"]
 [Nivel "1500"]
 [Frequencia "2% 2...c5"]
-[Queda "69% 4...Dxb2 em 37843 da fonte, abaixo de 1200"]
+[Queda "69% 4...Dxb2 na fonte, abaixo de 1200"]
 [SeNaoCair "Se ele jogar Cf6 ou e6, leva o cavalo de c3 para b5. Ameaças entrar em c7, com xeque e ataque à torre. Depois apoia o centro com o peão em c3."]
 [Confianca "fonte lida"]
 [Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]

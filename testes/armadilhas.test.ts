@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { corteEm } from '../src/niveis/corte.ts';
+import { corteEm, eExtra } from '../src/niveis/corte.ts';
 import { NIVEIS } from '../src/niveis/niveis.ts';
-import { noNivel } from '../src/niveis/vista.ts';
+import { jaConheces, noNivel } from '../src/niveis/vista.ts';
 import { abrirPerigo, PERIGOS_DA_ABERTURA, perigosDa } from '../src/praticar/perigos-da-abertura.ts';
 import { Progresso } from '../src/progresso/progresso.ts';
 import { porAprender } from '../src/progresso/resumo.ts';
@@ -27,6 +27,13 @@ const limpa = { erros: 0, comAjuda: false, completa: true };
 const progressoCom = (textos = new Map<string, string>()) =>
   new Progresso({ ler: (c) => textos.get(c) ?? null, gravar: (c, t) => void textos.set(c, t) });
 
+/** O aparelho de quem vem da 6.2, já com linhas treinadas. */
+const da62 = () => {
+  const p = progressoCom(new Map(Object.entries(JSON.parse(ler('./dados/aparelho-v6.2.json')) as Record<string, string>)));
+  expect(linhas.filter((l) => p.sabeAte(l.id) > 0).length).toBeGreaterThan(0);
+  return p;
+};
+
 describe('as 282 linhas da versão 6.2', () => {
   const antigas: Record<string, Record<string, string[]>> = JSON.parse(ler('./dados/linhas-v6.2.json'));
   const ids = Object.values(antigas).flatMap((dela) => Object.values(dela).flat());
@@ -41,6 +48,29 @@ describe('as 282 linhas da versão 6.2', () => {
       return NIVEIS.some((n, k) => corteEm(l, n) !== niveis[i]![k + 1]);
     });
     expect(mudaram.map((id) => por.get(id)!.nome).sort()).toEqual(['4.Cf3, por outra ordem de jogadas', 'Exchange 6.O-O: o peão de d4 de graça']);
+  });
+
+  it.each(['sem progresso', 'com o progresso da 6.2'])('veem-se as mesmas em cada nível, %s', (qual) => {
+    const semNovas = organizar(linhas.filter((l) => ids.includes(l.id)));
+    const p = qual === 'sem progresso' ? progressoCom() : da62();
+    const vistas = (todas: typeof aberturas, nivel: (typeof NIVEIS)[number]) =>
+      noNivel(todas, p, { nivel }).flatMap((a) => a.linhas.map((l) => `${l.id} ${l.jogadas.length}`));
+    for (const nivel of NIVEIS) {
+      const agora = new Set(vistas(aberturas, nivel));
+      expect(vistas(semNovas, nivel).filter((l) => !agora.has(l)), `aos ${nivel}`).toEqual([]);
+    }
+  });
+
+  it('as que já sabias continuam à vista, e a nova só ensina o resto', () => {
+    const p = progressoCom();
+    for (const l of noNivel(organizar(linhas.filter((l) => ids.includes(l.id))), p, { nivel: 400 }).flatMap((a) => a.linhas)) {
+      p.aprender(l.id, AGORA, l.jogadas.length);
+    }
+    const [caro] = noNivel(aberturas.filter((a) => a.nome === 'Caro-Kann'), p, { nivel: 400 });
+    const sabidas = caro!.linhas.filter((l) => p.sabeAte(l.id) > 0);
+    expect(sabidas).toHaveLength(caro!.linhas.length - 3);
+    const cg5 = caro!.linhas.find((l) => l.nome.startsWith('Classical 5.Cg5'))!;
+    expect(jaConheces(cg5, caro!.linhas, p)).toBe(8);
   });
 });
 
@@ -57,12 +87,13 @@ describe('as linhas que tapam buracos', () => {
   });
 
   /** Um treino por dia, sempre bem feito, até aparecerem todas. */
-  function diasAteAprender(p: Progresso, nome: string, quais: Linha[]): number {
-    const daAbertura = aberturas.filter((a) => a.nome === nome);
+  function diasAteAprender(p: Progresso, nomes: string[], quais: Linha[]): number {
+    const ligadas = aberturas.filter((a) => nomes.includes(a.nome));
+    expect(ligadas).toHaveLength(nomes.length);
     const faltam = new Set(quais.map((l) => l.id));
     for (let dia = 0; dia < 60; dia++) {
       const agora = AGORA + dia * DIA;
-      const vista = noNivel(daAbertura, p, { nivel: 400 });
+      const vista = noNivel(ligadas, p, { nivel: 400 });
       for (const passo of treinoDeHoje(vista, p, { agora, aleatorio: () => 0.5 })) {
         if (passo.tipo === 'nova') {
           if (faltam.delete(passo.linha.id)) expect(passo.linha.jogadas).toHaveLength(linhas.find((l) => l.id === passo.linha.id)!.jogadas.length);
@@ -74,11 +105,6 @@ describe('as linhas que tapam buracos', () => {
     }
     return Infinity;
   }
-  const da62 = () => {
-    const p = progressoCom(new Map(Object.entries(JSON.parse(ler('./dados/aparelho-v6.2.json')) as Record<string, string>)));
-    expect(linhas.filter((l) => p.sabeAte(l.id) > 0).length).toBeGreaterThan(0);
-    return p;
-  };
 
   it.each([
     ['quem começa do zero', () => progressoCom()],
@@ -87,8 +113,12 @@ describe('as linhas que tapam buracos', () => {
     for (const nome of ['Sistema London', 'Caro-Kann']) {
       const quais = novas.filter((l) => l.abertura === nome);
       expect(quais.every((l) => porAprender(l, novo()))).toBe(true);
-      expect(diasAteAprender(novo(), nome, quais), nome).toBeLessThanOrEqual(30);
+      expect(diasAteAprender(novo(), [nome], quais), nome).toBeLessThanOrEqual(30);
     }
+  });
+
+  it('também aparecem com as três primeiras aberturas ligadas ao mesmo tempo', () => {
+    expect(diasAteAprender(progressoCom(), ['Caro-Kann', 'Sistema London', 'Slav Defense'], novas)).toBeLessThanOrEqual(45);
   });
 });
 
@@ -99,7 +129,15 @@ describe('as armadilhas', () => {
       expect(l.jogadas[l.queda!.n]!.cor, l.nome).not.toBe(l.cor);
       expect(jogadaDaQueda(l), l.nome).toMatch(/^\d+\.(\.\.)?\S+$/);
       expect(l.seNaoCair, l.nome).toBeTruthy();
-      for (const frase of l.seNaoCair!.split(/[.!?:](?:\s|$)/)) expect(frase.split(/\s+/).length, frase).toBeLessThanOrEqual(20);
+      for (const frase of [l.seNaoCair, l.emTroca].join(' ').split(/(?<=[.!?])\s+/)) expect(frase.trim().split(/\s+/).length, frase).toBeLessThanOrEqual(18);
+    }
+  });
+
+  it('os comentários das linhas novas são frases curtas', () => {
+    for (const l of linhas.filter(eExtra)) {
+      for (const { dica } of l.jogadas) {
+        for (const frase of (dica ?? '').split(/(?<=[.!?])\s+/)) expect(frase.split(/\s+/).length, frase).toBeLessThanOrEqual(18);
+      }
     }
   });
 
@@ -139,7 +177,7 @@ describe('as armadilhas', () => {
     expect(quantosCaem({ n: 7, percentagem: 69, partidas: 1234 })).toBe('Em cada 100 que chegam aqui, 69 caem.');
     expect(quantosCaem({ n: 7, percentagem: 1, partidas: 25 })).toBe('Em cada 100 que chegam aqui, 1 cai.');
     expect(quantosCaem({ n: 7, percentagem: 0, partidas: 25 })).toBe('Em cada 100 que chegam aqui, nenhum cai.');
-    expect(quantosCaem({ n: 7, percentagem: 69, partidas: 37843, naFonte: 'abaixo de 1200' })).toBe(
+    expect(quantosCaem({ n: 7, percentagem: 69, naFonte: 'abaixo de 1200' })).toBe(
       'Em cada 100 que chegam aqui, 69 caem (abaixo de 1200, segundo a fonte).',
     );
     expect(quantosCaem({ n: 7, percentagem: 69, partidas: 24 })).toMatch(/ainda não dá para medir/);

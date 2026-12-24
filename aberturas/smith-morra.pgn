@@ -189,7 +189,7 @@
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
 [FonteUrl "https://github.com/official-stockfish/Stockfish"]
-[Agora "Tens três peões no centro e as pretas só mexeram um. Tira o cavalo de g1 para f3 e o bispo de f1. Faz roque antes de atacar."]
+[Agora "Tens três peões no centro e as pretas têm muito menos espaço. Tira o cavalo de g1 para f3 e o bispo de f1. Faz roque antes de atacar."]
 [Result "*"]
 
 1. e4 c5 2. d4 Nc6
@@ -239,7 +239,7 @@
 [Nivel "1000"]
 [Frequencia "8% 2...Cc6"]
 [Queda "10% 3...Cd4 em 420"]
-[SeNaoCair "Se o cavalo for para e5, joga f4 e ele tem de fugir outra vez. Se voltar para b8, as pretas perderam duas jogadas: ocupa o centro com os peões e tira as peças."]
+[SeNaoCair "Se o cavalo for para e5, joga f4 e ele tem de fugir outra vez. Se voltar para b8, as pretas perderam duas jogadas. Ocupa o centro com os peões e tira as peças."]
 [Confianca "fonte lida"]
 [Fonte "LWSed, Sicilian (Smith-Morra): armadilhas em partidas do Lichess"]
 [FonteUrl "https://lwsed.com/tools/sicilian-alapin-smith-morra-traps/"]

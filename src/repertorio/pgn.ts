@@ -202,19 +202,20 @@ function lerSim(texto: string | undefined, nome: string, onde: string): boolean 
 
 /**
  * Aceita "69% 4...Dxb2 em 1234": a percentagem, a jogada em que ele cai e em quantas partidas se mediu.
- * Se o número for da fonte, diz quais foram as partidas: "69% 4...Dxb2 em 37843 da fonte, abaixo de 1200".
+ * Se o número for da fonte, diz em que partidas ela o contou: "92% 8.Cxd4 em 10610 da fonte, em todos os níveis".
+ * Se ela não disser quantas foram: "69% 4...Dxb2 na fonte, abaixo de 1200".
  */
 function lerQueda(texto: string | undefined, { jogadas, cor }: Pick<Linha, 'jogadas' | 'cor'>, onde: string): Queda | undefined {
   if (texto === undefined) return undefined;
-  const partes = /^(\d+)% (\d+)(\.{1,3})(\S+) em (\d+)(?: da fonte, (.+))?$/.exec(texto);
+  const partes = /^(\d+)% (\d+)(\.{1,3})(\S+) (?:em (\d+)(?: da fonte, (.+))?|na fonte, (.+))$/.exec(texto);
   if (!partes) throw new Error(`${onde}: [Queda "${texto}"] tem de ser como "69% 4...Dxb2 em 1234".`);
   const n = (Number(partes[2]) - 1) * 2 + (partes[3] === '.' ? 0 : 1);
   const jogada = jogadas[n];
   if (!jogada || jogada.cor === cor || notacaoPortuguesa(jogada.san) !== partes[4]) {
     throw new Error(`${onde}: em [Queda "${texto}"], a jogada não é uma das do adversário nesta linha.`);
   }
-  const naFonte = partes[6];
-  return { n, percentagem: Number(partes[1]), partidas: Number(partes[5]), ...(naFonte && { naFonte }) };
+  const naFonte = partes[6] ?? partes[7];
+  return { n, percentagem: Number(partes[1]), ...(partes[5] && { partidas: Number(partes[5]) }), ...(naFonte && { naFonte }) };
 }
 
 /** Aceita "33% 2.Cf3" ou "por medir". */
