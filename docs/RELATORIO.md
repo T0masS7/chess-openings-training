@@ -1,100 +1,93 @@
-# Relatório da versão 6
+# Relatório da versão 7
 
-Três partes, publicadas uma a uma: **6.0** (aprender e não esquecer), **6.1** (níveis, aberturas e puzzles) e **6.2** (as tuas partidas e praticar).
+Três partes, publicadas uma a uma: **7.0** (perceber as minhas partidas), **7.1** (repertório e armadilhas) e **7.2** (treino mais real). O da versão 6 está em [RELATORIO-V6.md](RELATORIO-V6.md).
 
 ## O que mudou para ti
 
-| Antes (5.0) | Agora (6.2) |
+| Antes (6.2) | Agora (7.2) |
 |---|---|
-| Uma linha ficava sabida com 2 passagens no mesmo dia, e não voltava | Volta 1, 3, 7, 14, 30 e 60 dias depois. Se falhares, volta mais cedo |
-| Uma linha nova aparecia sem explicação | Primeiro vês, depois jogas com ajuda, depois sozinho |
-| As mesmas linhas para quem tem 400 ou 1500 | 5 níveis. Aos 400, cada linha para na tua 4.ª jogada |
-| 152 linhas em 8 aberturas | 282 linhas em 20 aberturas |
-| 2040 puzzles, até 1200 | 6000 puzzles, até 2200, com 6 temas novos |
-| Só erros das partidas contra o bot | Também os das tuas partidas do Chess.com ou de um PGN |
+| Dizia onde erraste | Diz também porquê, mostra o castigo a vermelho e a melhor a verde, e joga a sequência no tabuleiro |
+| No fim da partida, só um gráfico | Um resumo: precisão dos dois, quantas jogadas de cada tipo, as três fases, o que mais te custou e "cerca de N" |
+| Só os teus erros | Também as oportunidades perdidas: ele errou e tu não aproveitaste |
+| 282 linhas | 310, com 13 armadilhas (12 novas), e 8 linhas que tapam buracos aos 400 |
+| Um bot com a força que escolhes | Também um adversário que abre e erra como as pessoas do teu nível |
+| Praticar: erros, perigos e finais | Mais cinco: 10 jogadas seguras, Castiga o erro, Ganha o que estava ganho, Posso comer? e a tua semana em três frases |
 
 ## Capturas
 
-| Início | Praticar | O que está em perigo? |
+| Porquê? | Resumo da partida | Armadilhas |
 |---|---|---|
-| <img src="capturas/inicio.webp" width="240" alt="Início: treino de hoje e quatro botões"> | <img src="capturas/praticar.webp" width="240" alt="Praticar: partidas, jogos rápidos e finais"> | <img src="capturas/perigo.webp" width="240" alt="Exemplo com as peças em perigo a laranja"> |
+| <img src="capturas/v7-porque.webp" width="240" alt="Seta vermelha no castigo, seta verde na melhor e o motivo por baixo"> | <img src="capturas/v7-resumo.webp" width="240" alt="O que mais te custou, a precisão dos dois e as jogadas de cada tipo"> | <img src="capturas/v7-armadilhas.webp" width="240" alt="O grupo Armadilhas de uma abertura"> |
 
-| Onde saíste do repertório | Encontra melhor | A partida revista |
+| Castiga o erro | Posso comer? | A tua semana |
 |---|---|---|
-| <img src="capturas/onde-saiste.webp" width="240" alt="A app diz com que jogada saíste da linha"> | <img src="capturas/erro.webp" width="240" alt="A app pára num erro e pede uma jogada melhor"> | <img src="capturas/partida-revista.webp" width="240" alt="Gráfico da vantagem ao longo da partida"> |
+| <img src="capturas/v7-castigar.webp" width="240" alt="Ele acabou de errar e tens de o aproveitar"> | <img src="capturas/v7-comer.webp" width="240" alt="A resposta certa e a conta da troca"> | <img src="capturas/v7-semana.webp" width="240" alt="Três frases: o que melhorou, onde falhas mais e o que treinar"> |
 
-No PC, em modo escuro: [escolher o nível](capturas/pc-nivel.webp) e [partida revista](capturas/pc-partida-revista.webp). As partidas das capturas são inventadas.
+No PC: [resumo da partida](capturas/v7-pc-resumo.webp) e [Praticar](capturas/v7-pc-praticar.webp). As partidas das capturas são inventadas.
 
 ## Linhas novas
 
-130 novas e 12 alongadas. A tabela completa, com jogadas, nível, avaliação e fonte, está em [LINHAS-V6.md](LINHAS-V6.md). As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
+28 novas e 2 mais compridas. As jogadas, as fontes e **o que vês de cada uma no nível 400** estão em [LINHAS-V7.md](LINHAS-V7.md). As outras 280 ficaram iguais.
 
-| Abertura | Jogas | 400 | 700 | 1000 | 1500 | 2000 |
-|---|---|---|---|---|---|---|
-| Italian Game | brancas | 7 | 8 | 12 | 12 | 12 |
-| 2.Cf3: outras respostas | brancas | 6 | 7 | 9 | 11 | 11 |
-| 1.e4: outras respostas (só as novas) | brancas | 0 | 2 | 4 | 4 | 4 |
-| Scandinavian Defense | pretas | 4 | 6 | 12 | 12 | 12 |
-| Four Knights Game | brancas | 0 | 4 | 8 | 8 | 8 |
-| Scotch Game | brancas | 0 | 0 | 10 | 10 | 10 |
-| Vienna Game | brancas | 0 | 0 | 12 | 12 | 12 |
-| Queen's Gambit | brancas | 0 | 0 | 17 | 18 | 18 |
-| Ruy Lopez | brancas | 0 | 0 | 0 | 9 | 9 |
-| Sicilian Defense | pretas | 0 | 0 | 0 | 10 | 15 |
-| King's Indian Defense | pretas | 0 | 0 | 0 | 10 | 10 |
-| Grünfeld Defense | pretas | 0 | 0 | 0 | 0 | 4 |
-| Catalan Opening | brancas | 0 | 0 | 0 | 0 | 5 |
-| **Todas as novas** | | **17** | **27** | **84** | **116** | **130** |
+| Abertura | Buracos (400, sem corte) | Armadilhas | Se ele não cair |
+|---|---|---|---|
+| Sistema London | 6 | 1 | 2 |
+| Caro-Kann | 2 | 4 | 0 |
+| Danish Gambit | 0 | 3 | 1 |
+| 1.e4: outras respostas | 0 | 1 | 3 |
+| French Defense | 0 | 2 | 1 |
+| King's Gambit | 0 | 1 | 0 |
+| Smith-Morra Gambit | 0 | 1 | 1 |
+| **Total** | **8** | **13** | **8** |
 
-Só 16 das linhas novas estão inteiras numa fonte lida. Nas outras, a app diz até onde vai a fonte e marca *Por confirmar*. Todas passaram pelo Stockfish à profundidade 18.
+- Uma das 13 armadilhas (Exchange 6.O-O) é uma linha antiga que cresceu. O progresso dela fica.
+- **Aos 400**, só uma armadilha entra no treino de hoje: a do sacrifício em f7 (caem 92 em 100). As outras vês e treinas quando quiseres.
+- Em três delas quase ninguém cai no teu nível. Ficaram pelo que ensinam, e a app diz os números.
 
-## Peso
+## Números medidos
 
-| Versão | App | Comprimida |
-|---|---|---|
-| 5.0.0 | 2,68 MB | 1,53 MB |
-| 6.0.0 | 2,93 MB | 1,72 MB |
-| 6.1.0 | 3,57 MB | 1,94 MB |
-| 6.2.0 | 3,63 MB | 1,96 MB |
+- **Motivos do "Porquê?"**: certos em 91% a 99,8% dos casos, conforme o motivo. Sem certeza, a app mostra só a sequência.
+- **"Cerca de N"**: numa só partida falha até 538 pontos em 2 de cada 3 casos. Em dez, até 212. Por isso o destaque é a média das últimas 10.
+- **Adversário realista**, em 30 partidas por nível:
 
-Funciona tudo sem internet, menos buscar partidas ao Chess.com.
+@@REAL@@
+
+## Peso e tempo de análise
+
+| Versão | App | Comprimida | Analisar uma partida de 40 jogadas |
+|---|---|---|---|
+| 6.2.0 | 3,63 MB | 1,96 MB | 4,4 s |
+| 7.0.0 | 3,66 MB | 1,97 MB | 5,8 s |
+| 7.1.0 | 3,70 MB | 1,98 MB | 5,8 s |
+| 7.2.0 | @@A@@ MB | @@B@@ MB | 5,8 s |
+
+O tempo foi medido neste computador; um telemóvel demora mais. Subiu na 7.0 porque a app também vê com calma os erros dele.
 
 ## O que os revisores encontraram
 
-Um revisor independente viu cada parte antes de ser publicada.
+Um revisor independente viu o plano e cada parte antes de ser publicada.
 
-- **6.0**: 6 problemas a sério e 10 pequenos, todos corrigidos. Exemplos: repor a cópia do progresso da versão 5 e retomar um treino deixado a meio.
-- **6.1**: nada grave. 5 problemas médios, cerca de 20 textos e 7 pequenos, quase todos corrigidos. Exemplos: linhas que paravam a meio de uma troca, e pistas que diziam a jogada.
-- **6.2**: nada grave. 5 problemas médios, 14 pequenos e 5 textos, corrigidos. Exemplos: o treinador calava-se se afogasses o rei a ganhar, dois toques seguidos podiam abandonar a partida, e a app dizia "nível acima do teu" quando a resposta estava só noutro grupo de aberturas. Ficou um por resolver: se saíres a meio da análise de uma partida, ela recomeça do princípio. O ecrã avisa.
+- **7.0**: nada grave, 8 pontos médios e 9 pequenos. Corrigidos todos menos um: se apagares partidas, as voltares a trazer e as revires, os erros contam duas vezes no diário. O resumo da semana conta pelas partidas, por isso não é afetado.
+- **7.1**: um ponto grave: duas linhas que já sabias deixavam de aparecer aos 400. Também um botão que apagava a pista e nove textos ou números errados. Tudo corrigido.
+- **7.2**: @@REV@@
 
-**Um erro meu:** nas versões 6.0 e 6.1, a barra de vantagem ficou parada durante o treino das linhas. Nas partidas funcionava. Dei por ela ao fazer a 6.2, e está corrigida.
-
-## Melhorias pequenas que não pediste
-
-- "Três aberturas chegam": a app aconselha uma de brancas e uma defesa contra cada primeira jogada.
-- Ao ligares uma abertura de 1.e4, sugere os grupos de respostas que faltam.
-- Um cartão diz o que falta para subires de nível.
-- Com um tema de puzzles escolhido, o teu nível só mexe metade.
-- O puzzle em que a sequência acaba volta daqui a 3 dias.
-- Antes de "O que está em perigo?" vês um exemplo resolvido.
-- No telemóvel, as pistas sobem para onde se veem.
-- No treino de hoje podes saltar o minuto de "O que está em perigo?".
+**Um erro antigo que encontrei a ensaiar:** se a mensagem crescia e empurrava o tabuleiro, o toque acertava na casa errada. Está corrigido desde a 7.1.
 
 ## O que falta saber
 
-- **Chess.com:** a API recusou os pedidos feitos daqui, por isso a importação só foi testada com respostas a fingir, no mesmo formato. Se falhar no teu telemóvel, a app explica e podes colar o PGN.
 - **iPhone:** só tinha o Chromium. Experimenta tu no Safari.
-- **Uma versão 6.0 esquecida noutro separador:** a app pode voltar a pedir o resto de uma linha que já tinhas aprendido. Fora isso, não se perde nada.
+- **As tuas partidas a sério:** testei com partidas inventadas e do Lichess, não com a tua conta.
+- **O adversário realista** foi medido em partidas do Lichess, e o nível é uma estimativa na escala do Chess.com.
 
 ## Decisões fáceis de reverter
 
-- Uma linha que já treinaste mas é de um nível acima fica em pausa, com o progresso guardado. Podes mantê-las ativas com um toque.
-- As linhas que te aparecem nas partidas passam à frente das outras no treino de hoje.
-- Ficam guardadas as últimas 100 partidas.
-- Vão para "Os meus erros" no máximo 3 erros por partida.
+- "Posso comer?" conta só a troca naquela casa. É para treinar a conta, não é sempre a melhor jogada.
+- Em "Ganha o que estava ganho" jogas contra o adversário realista do teu nível, sem avisos.
+- O aviso da semana aparece no início só quando não há outro mais importante.
+- Vão para "Os meus erros" até 2 oportunidades perdidas por partida, além dos 3 erros de sempre.
 
 ## Origem e licenças
 
-- Puzzles, nomes e frequências: Lichess (CC0). Fontes das linhas: Wikibooks e Wikipedia, com ligação em cada uma.
-- Sons: feitos por `scripts/gerar-sons.py`. Nada do Chess.com nem dos sons "standard" do Lichess.
-- As ideias vieram do Lichess, do Chess.com e do Chessable, mas o código é todo escrito de raiz. A app continua em GPL-3.0.
+- Frequências, erros por nível, nomes e puzzles: base do Lichess (CC0). Só entraram as contas, sem partidas nem nomes.
+- A fórmula da precisão é a que o Lichess publica. O código é meu, e a app continua em GPL-3.0.
+- As fontes das linhas estão em cada uma. As que não têm fonte dizem "Só Stockfish".
