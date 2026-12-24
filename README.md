@@ -20,10 +20,10 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
   - Ficam as últimas 100, só no aparelho. O teu nome e as partidas não vão no ficheiro exportado, e o nome do adversário nunca se guarda. Podes apagar tudo com um botão.
 - **Jogar com treinador**: uma partida inteira contra o bot. Antes de uma asneira grave, a app avisa-te e deixa-te mudar de jogada. Se quiseres, mostra porquê.
 - **Adversário realista**: uma partida contra alguém que abre com as jogadas mais comuns no nível que escolheres e erra tanto como as pessoas desse nível. Vem de partidas do Lichess (só as contas, sem nomes). No fim, diz até que jogada seguiste o teu repertório e quem saiu dele.
-- **10 jogadas seguras**: depois de uma linha, joga 10 vezes sem perder material nem levar mate. Se falhares, vês porquê e podes voltar atrás.
+- **10 jogadas seguras**: depois de uma linha, joga 10 vezes sem perder material nem levar mate. Deixar passar uma peça de graça não conta como falhar. Se falhares, vês porquê e podes voltar atrás.
 - **Castiga o erro**: ele acabou de errar, e tens de o aproveitar. Séries de 5: até 3 vêm das tuas partidas e as outras dos puzzles.
 - **Ganha o que estava ganho**: as posições das tuas partidas em que estavas a ganhar por muito, e não ganhaste. Joga-as outra vez, contra o adversário realista.
-- **Posso comer?**: dez capturas. Dizes se a troca compensa, e depois vês a troca toda no tabuleiro.
+- **Posso comer?**: dez capturas. Dizes se a troca compensa, e depois vês a troca toda no tabuleiro. As respostas estão todas confirmadas no Stockfish.
 - **O que está em perigo?**: 60 segundos a tocar nas peças que se podem perder, tuas e dele.
 - **Sequência**: puzzles cada vez mais difíceis, até falhares. Não mexe no teu nível.
 - **Coordenadas**: 30 segundos a encontrar a casa pedida, de brancas ou de pretas.
@@ -170,7 +170,8 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run puzzles` | Junta puzzles da base do Lichess até haver os do plano (`src/puzzles/faixas/`). Precisa de internet e lê uns 300 MB |
 | `npm run livro -- aberturas.txt` | Faz o livro de aberturas do adversário realista (`src/bot/livro/`) a partir de uma amostra do Lichess |
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
-| `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior |
+| `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
+| `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |

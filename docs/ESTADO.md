@@ -80,18 +80,13 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 - [x] J. "Ganha o que estava ganho" (`ganhos.ts`), "Tempo para pensar" (`src/partidas/tempo.ts`) e "Posso comer?"
   (`posso-comer.ts`)
 - [x] `npm run praticar` experimenta tudo no navegador
-- [ ] Revisor independente: 3 pontos graves, 6 médios e 8 pequenos. A corrigir, por ordem:
-  - [ ] 1. Seguras: acusa quem só deixou passar uma peça de graça (`seguras.ts`)
-  - [ ] 2. Ganhos: os erros de antes da posição contam como feitos agora (`revisao.ts`, `errosDe` sem `desde`)
-  - [ ] 3. Realista: usa o livro numa partida que começa a meio (`realista.ts`)
-  - [ ] 4. Posso comer?: "compensa" quando a captura perde a partida (`posso-comer.ts`)
-  - [ ] 5. Semana: frases falsas (0 contra 0, iguais, singular, precisão sem conta)
-  - [ ] 6. Semana: prende o ecrã com 100 partidas
-  - [ ] 7. Tempo para pensar: engana quando há mistura (`tempo.ts`)
-  - [ ] 8. Seguras: aceita dar peças quando se está muito à frente
-  - [ ] 10 a 17. Castiga sem castigo claro, "ataque decisivo" sem ataque, "atrás está outra peça" e "ninguém a defende"
-    falsos, limite de 100 recordes, "uma troca que perdia" a mais, fases com poucas jogadas, `semanaVista` apagada por um
-    separador antigo, pista que conta antes de aparecer
+- [x] Revisor independente: 3 pontos graves, 6 médios e 8 pequenos. Tudo corrigido, com testes, menos um pequeno (último ponto)
+  - Graves: "10 jogadas seguras" acusava quem só tinha deixado passar uma peça de graça. "Ganha o que estava ganho" voltava a
+    contar os erros antigos dessa partida em "Os meus erros". O adversário realista usava o livro em partidas começadas a meio
+  - Médios: "Posso comer?" dizia "compensa" quando havia coisa pior ou um mate melhor (agora as perguntas estão em
+    `src/praticar/capturas.json`, confirmadas no Stockfish por `npm run capturas`). Frases falsas na semana e no "Tempo para
+    pensar". A semana prendia o ecrã com 100 partidas. "Seguras" aceitava peças dadas quando estavas muito à frente
+  - Por corrigir: um separador antigo da 7.1 que grave as preferências apaga a data do aviso da semana. Só atrasa o aviso 7 dias
 - [ ] Verificações finais (testes, `validar`, ensaios no navegador, migração da 6.2, 7.0 e 7.1) e publicação
 
 ### O adversário realista
