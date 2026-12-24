@@ -1,15 +1,19 @@
 import { Bot } from '../bot/bot.ts';
 import { nivelDoElo } from '../bot/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
-import type { FimDeJogo, Jogo } from '../regras/jogo.ts';
+import { explicarPerigo } from '../praticar/perigos.ts';
+import type { FimDeJogo, Jogo, Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
+import { vigiar } from '../regras/perigo.ts';
 import { ErrosDaPartida } from '../treino/erros-da-partida.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import type { Teoria } from '../treino/teoria.ts';
 import type { Pista } from '../treino/treino.ts';
-import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import type { Avaliacoes, Avaliada } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
+import { efeitoDe } from '../vantagem/efeito.ts';
+import { doLado, jogadasParaMate } from '../vantagem/vantagem.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
@@ -36,6 +40,10 @@ export interface PedidoDaPartida {
   preferencias: Preferencias;
   sons: Sons;
   seguinte: OQueSeSegue;
+  /** Avisa-te antes de uma asneira grave, e deixa-te mudar de jogada. */
+  comTreinador?: boolean;
+  /** A primeira mensagem, se fores tu a jogar. */
+  comeco?: string;
   aoVoltar(): void;
 }
 
@@ -48,12 +56,18 @@ export function ecraPartida({
   preferencias,
   sons,
   seguinte,
+  comTreinador = false,
+  comeco = 'A partida continua. É a tua vez.',
   aoVoltar,
 }: PedidoDaPartida): Ecra {
   const partida = new Partida(jogo, teoria.cor);
   const erros = new ErrosDaPartida(progresso);
   let pistaDada: Required<Pista> | null = null;
   let saiu = false;
+  /** As contas da posição em que estás a pensar. Null se o motor falhou. */
+  let antesDeJogares: Promise<Avaliada | null> = Promise.resolve(null);
+  /** Quantas vezes o treinador avisou, e em quantas mudaste de jogada. */
+  const avisos = { dados: 0, ouvidos: 0 };
 
   const mesa = mesaDeJogo({
     teoria,
@@ -63,11 +77,13 @@ export function ecraPartida({
     agora: () => ({ jogo, podeMover: partida.estado === 'vez-do-utilizador', acabou: partida.estado === 'acabou' }),
     aoAvaliar: (minhas) => erros.guardar(jogo, minhas),
     aoMover: (de, para, promocao) => {
-      mesa.novaTarefa();
+      const sinal = mesa.novaTarefa();
+      const { chave } = jogo;
       const lance = partida.jogar(de, para, promocao);
       if (!lance) return atualizar();
       mesa.soar(lance);
-      avancar('É a tua vez.');
+      if (comTreinador && !jogo.fim && !teoria.doRepertorio(chave, lance.uci)) void verAntesDeJogar(lance, sinal);
+      else avancar('É a tua vez.');
     },
     aoVoltar,
   });
@@ -77,9 +93,13 @@ export function ecraPartida({
   const botaoTentar = botao('Tentar outra vez', () => void jogaOBot(), 'principal');
   const botaoSeguinte = botao(seguinte.nome, seguinte.abrir);
   const botaoPista = botao('Pista', () => void mostrarPista());
+  const botaoMudar = botao('Mudar de jogada', mudarDeJogada, 'principal');
+  const botaoPorque = botao('Ver porquê', () => {});
+  const botaoAssim = botao('Jogar assim', () => avancar('É a tua vez.'));
+  const doTreinador = [botaoMudar, botaoPorque, botaoAssim];
   const elemento = mesa.montar({
     depoisDasJogadas: [nivel],
-    botoes: [botaoTentar, botaoPista, mesa.botaoDesenhar, botaoSeguinte],
+    botoes: [...doTreinador, botaoTentar, botaoPista, mesa.botaoDesenhar, botaoSeguinte],
   });
 
   function atualizar(): void {
@@ -87,10 +107,11 @@ export function ecraPartida({
     const acabou = estado === 'acabou';
     mesa.atualizar();
     mesa.chamar(teoria.nome(jogo));
-    botaoPista.hidden = acabou;
     botaoPista.disabled = estado !== 'vez-do-utilizador';
     botaoPista.textContent = 'Pista';
     botaoTentar.hidden = true;
+    for (const b of doTreinador) b.hidden = true;
+    for (const b of [botaoPista, mesa.botaoDesenhar, botaoSeguinte]) b.hidden = b === botaoPista && acabou;
     botaoSeguinte.classList.toggle('principal', acabou);
     nivel.hidden = acabou;
   }
@@ -113,11 +134,68 @@ export function ecraPartida({
       erros.confirmar(chave);
       if (!saiu) mesa.mostrarVantagem();
     };
-    avaliador.avaliar(jogo, () => !saiu && mesa.mostrarVantagem()).then(contasFeitas, () => {
+    const contas = avaliador.avaliar(jogo, () => !saiu && mesa.mostrarVantagem());
+    antesDeJogares = contas.catch(() => null);
+    contas.then(contasFeitas, () => {
       // Sem avaliação joga-se na mesma: só a barra e o efeito é que ficam por mostrar.
       if (!saiu) motorDaVantagem.reiniciar();
     });
   }
+
+  // ---------- O treinador ----------
+
+  /** A jogada já está no tabuleiro, mas só vale depois de se ver se não é uma asneira. */
+  async function verAntesDeJogar(lance: Lance, sinal: AbortSignal): Promise<void> {
+    mesa.limparPista();
+    atualizar();
+    mesa.dizer(`${notacaoPortuguesa(lance.san)}…`, 'normal', 'O treinador está a ver a tua jogada.');
+    const [antes, depois] = await Promise.all([antesDeJogares, avaliador.avaliar(jogo).catch(() => null)]);
+    if (sinal.aborted) return;
+    const pontos = (a: Avaliada) => doLado(a.pontos, partida.cor);
+    const grave =
+      antes && depois && antes.melhor !== lance.uci && efeitoDe(pontos(antes), pontos(depois)) === 'erro-grave';
+    if (!grave) return avancar('É a tua vez.');
+    avisos.dados++;
+    sons.tocar('erro');
+    mesa.dizer(
+      `Espera! Olha bem para ${notacaoPortuguesa(lance.san)}.`,
+      'desvio',
+      'O que pode o adversário fazer a seguir? Ainda podes mudar.',
+    );
+    for (const b of [botaoPista, mesa.botaoDesenhar, botaoSeguinte]) b.hidden = true;
+    for (const b of doTreinador) b.hidden = false;
+    botaoPorque.disabled = false;
+    botaoPorque.onclick = () => {
+      botaoPorque.disabled = true;
+      explicarOAviso(depois);
+    };
+  }
+
+  /** A resposta que castiga a jogada e, se for o caso, a peça que se perde. */
+  function explicarOAviso({ pontos, melhor }: Avaliada): void {
+    const resposta = jogo.possiveis.find((l) => l.uci === melhor);
+    if (!resposta) return;
+    const perdida = vigiar(jogo.fen)?.find((p) => p.emPerigo && p.cor === partida.cor && p.casa === resposta.para);
+    const levasMate = jogadasParaMate(pontos) !== null;
+    mesa.mostrarPista(
+      levasMate ? 'O adversário passa a ter xeque-mate.' : perdida ? explicarPerigo(perdida) : 'O adversário tem uma boa resposta.',
+      resposta,
+    );
+  }
+
+  function mudarDeJogada(): void {
+    avisos.ouvidos++;
+    jogo.desfazer();
+    pistaDada = null;
+    mesa.limparPista();
+    atualizar();
+    mesa.dizer('Boa decisão. Escolhe outra jogada.', 'normal', 'Vê primeiro que peças tuas podem ser comidas.');
+  }
+
+  const oQueAvisou = (): string =>
+    avisos.dados > 0
+      ? `O treinador avisou-te ${avisos.dados === 1 ? '1 vez' : `${avisos.dados} vezes`} e mudaste ${avisos.ouvidos}. `
+      : '';
 
   async function jogaOBot(): Promise<void> {
     const sinal = mesa.novaTarefa();
@@ -140,7 +218,7 @@ export function ecraPartida({
 
   function mostrarFim({ motivo, vencedor }: FimDeJogo): void {
     if (vencedor) sons.tocar(vencedor === partida.cor ? 'fim' : 'erro');
-    const nota = erros.quantos > 0 ? 'Guardei os teus erros. Estão em Praticar, "Os meus erros".' : '';
+    const nota = oQueAvisou() + (erros.quantos > 0 ? 'Guardei os teus erros. Estão em Praticar, "Os meus erros".' : '');
     if (motivo !== 'mate') mesa.dizer(EMPATES[motivo], 'fim', nota);
     else if (vencedor === partida.cor) mesa.dizer('Xeque-mate! Ganhaste.', 'fim', nota);
     else mesa.dizer('Xeque-mate. Desta vez ganhou o bot.', 'desvio', nota);
@@ -172,7 +250,7 @@ export function ecraPartida({
     elemento,
     iniciar: () => {
       mesa.iniciar();
-      avancar('A partida continua. É a tua vez.');
+      avancar(comeco);
     },
     fechar: () => {
       if (!mesa.fechar()) return;

@@ -5,6 +5,13 @@ export default defineConfig({
   // Caminhos relativos: a app funciona em qualquer subpasta (ex.: GitHub Pages).
   base: './',
   plugins: [
+    {
+      // Em desenvolvimento, o Vite serve os JSON como código, e o navegador recusa-os se se pedir "json".
+      name: 'json-em-desenvolvimento',
+      apply: 'serve',
+      enforce: 'pre',
+      transform: (codigo) => codigo.replaceAll(/(import\([^()]+\.json'), \{ with: \{ type: 'json' \} \}\)/g, '$1)'),
+    },
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',

@@ -24,7 +24,7 @@ import {
 import { anotar, type Diario } from './diario.ts';
 import { aprendido, daquiA, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
-import type { JogoRapido } from './recordes.ts';
+import type { Recorde } from './recordes.ts';
 import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado, type PuzzleFeito } from './puzzles.ts';
 
 /** Onde se guarda o texto: o localStorage na app, memória nos testes. */
@@ -296,14 +296,14 @@ export class Progresso {
   }
 
   /** O teu melhor resultado num jogo rápido. 0 se ainda não jogaste. */
-  recorde(jogo: JogoRapido): number {
-    return this.#dados.recordes.get(jogo) ?? 0;
+  recorde(qual: Recorde): number {
+    return this.#dados.recordes.get(qual) ?? 0;
   }
 
   /** Devolve verdadeiro se for o melhor até agora. */
-  baterRecorde(jogo: JogoRapido, pontos: number): boolean {
-    if (pontos <= this.recorde(jogo)) return false;
-    this.#mudar(({ recordes }) => void recordes.set(jogo, pontos));
+  baterRecorde(qual: Recorde, pontos: number): boolean {
+    if (pontos <= this.recorde(qual)) return false;
+    this.#mudar(({ recordes }) => void recordes.set(qual, pontos));
     return true;
   }
 

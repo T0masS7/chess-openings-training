@@ -1,5 +1,5 @@
 import type { Progresso } from '../progresso/progresso.ts';
-import type { JogoRapido } from '../progresso/recordes.ts';
+import type { Recorde } from '../progresso/recordes.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { avisoBom } from './cartoes.ts';
@@ -33,8 +33,8 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
       ? 'Aparecem aqui quando errares numa partida contra o bot.'
       : `${porRever > 0 ? `${porRever} para rever.` : 'Nada para rever hoje.'} Aprendeste ${aprendidos} de ${total}.`;
   const continuar = ultimo?.origem.abertura !== undefined ? ultimo : null;
-  const comRecorde = (nota: string, ...jogos: JogoRapido[]) => {
-    const recorde = Math.max(...jogos.map((jogo) => progresso.recorde(jogo)));
+  const comRecorde = (nota: string, ...quais: Recorde[]) => {
+    const recorde = Math.max(...quais.map((qual) => progresso.recorde(qual)));
     return recorde > 0 ? `${nota} Recorde: ${recorde}.` : nota;
   };
   const grupo = (titulo: string, ...opcoes: (HTMLElement | null)[]) => [

@@ -1,25 +1,22 @@
-/** Os jogos de um minuto que têm recorde. */
-export const JOGOS_RAPIDOS = ['perigo', 'coordenadas-brancas', 'coordenadas-pretas', 'sequencia'] as const;
-export type JogoRapido = (typeof JOGOS_RAPIDOS)[number];
+/** Os teus melhores resultados nos jogos rápidos e, em cada final, quantas vezes já o conseguiste. */
+export type Recorde = 'perigo' | 'coordenadas-brancas' | 'coordenadas-pretas' | 'sequencia' | `final-${string}`;
 export type Recordes = Map<string, number>;
+
+const NOME = /^[a-z0-9-]{1,40}$/;
+const MAX_RECORDES = 100;
 
 /** É um extra: o que estiver estragado fica de fora. */
 export function lerRecordes(bruto: unknown): Recordes {
   if (typeof bruto !== 'object' || bruto === null) return new Map();
-  const todos = bruto as Record<string, unknown>;
-  return new Map(
-    JOGOS_RAPIDOS.flatMap((jogo): [string, number][] => {
-      const pontos = todos[jogo];
-      return Number.isInteger(pontos) && (pontos as number) > 0 && (pontos as number) < 1e5 ? [[jogo, pontos as number]] : [];
-    }),
+  const certos = Object.entries(bruto).filter(
+    (r): r is [string, number] => NOME.test(r[0]) && Number.isInteger(r[1]) && r[1] > 0 && r[1] < 1e5,
   );
+  return new Map(certos.slice(0, MAX_RECORDES));
 }
 
-/** De cada jogo, fica o melhor dos dois. */
-export const juntarRecordes = (a: Recordes, b: Recordes): Recordes =>
-  new Map(
-    JOGOS_RAPIDOS.flatMap((jogo): [string, number][] => {
-      const melhor = Math.max(a.get(jogo) ?? 0, b.get(jogo) ?? 0);
-      return melhor > 0 ? [[jogo, melhor]] : [];
-    }),
-  );
+/** De cada um, fica o melhor dos dois. */
+export function juntarRecordes(a: Recordes, b: Recordes): Recordes {
+  const juntos = new Map(a);
+  for (const [nome, valor] of b) juntos.set(nome, Math.max(valor, a.get(nome) ?? 0));
+  return juntos;
+}

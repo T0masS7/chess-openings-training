@@ -251,7 +251,9 @@ export function ecraPuzzles(pedido: PedidoDosPuzzles): Ecra {
         ),
       ),
     );
-    revelar(pista);
+    // No fim de uma sequência, o que interessa ver primeiro é quantos fizeste.
+    if (sequencia) pista.hidden = false;
+    else revelar(pista);
   }
 
   function quandoVolta(aPrimeira: boolean): string {

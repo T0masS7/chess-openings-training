@@ -56,7 +56,9 @@ export class TreinoDeFinal {
       if (pontos < JA_PERDE) this.#estado = 'falhaste';
       else if (this.tuas >= JOGADAS_A_AGUENTAR) this.#estado = 'conseguiste';
     } else if (pontos < AINDA_GANHA) this.#estado = 'falhaste';
-    else if (objetivo === 'promover' && pontos >= PROMOVEU_BEM && this.#promoveu) this.#estado = 'conseguiste';
+    else if (objetivo === 'promover' && pontos >= PROMOVEU_BEM && (this.#promoveu || this.#soFaltaOMate)) {
+      this.#estado = 'conseguiste';
+    }
   }
 
   /** Desfaz a jogada com que deixaste fugir o final, e a resposta do motor se já a houver. */
@@ -69,6 +71,13 @@ export class TreinoDeFinal {
 
   get #promoveu(): boolean {
     return this.jogo.historico.some((l) => l.cor === this.final.cor && l.uci.length === 5);
+  }
+
+  /** Ele deu a torre pelo peão: ficou só com o rei, e tu com uma torre. */
+  get #soFaltaOMate(): boolean {
+    const pecas = this.jogo.fen.split(' ')[0]!;
+    const [minhas, dele] = this.final.cor === 'brancas' ? [/[QR]/, /[qrbnp]/] : [/[qr]/, /[QRBNP]/];
+    return minhas.test(pecas) && !dele.test(pecas);
   }
 
   #verFim(): void {

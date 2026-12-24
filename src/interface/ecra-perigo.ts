@@ -71,12 +71,14 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
     tabuleiro.marcar(marcas);
   }
 
-  function explicar(titulo: string, pecas: readonly PecaVigiada[]): void {
+  /** No princípio e no fim não desce a página, para a mensagem de cima ficar à vista. */
+  function explicar(titulo: string, pecas: readonly PecaVigiada[], descer = false): void {
     pista.replaceChildren(
       el('p', {}, el('strong', {}, titulo)),
       ...pecas.map((p) => el('p', {}, explicarPerigo(p))),
     );
-    revelar(pista);
+    if (descer) revelar(pista);
+    else pista.hidden = false;
   }
 
   /** Põe a posição seguinte no tabuleiro. Devolve falso se não conseguiu abrir os puzzles. */
@@ -128,7 +130,6 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
   }
 
   async function seguinte(): Promise<void> {
-    mesa.mostrarBotoes();
     if (!(await abrir())) return;
     perguntar();
     mesa.mostrarBotoes(['Não vejo mais', desistir]);
@@ -158,7 +159,6 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
     aJogar = false;
     tempo.parar();
     mesa.dizer('Estão todas!', 'certo');
-    mesa.mostrarBotoes();
     setTimeout(() => !saiu && void seguinte(), ESPERA_MS);
   }
 
@@ -167,16 +167,16 @@ export function ecraPerigo({ progresso, sons, passo, aoVoltar }: PedidoDoPerigo)
     if (!aJogar) return;
     aJogar = false;
     tempo.parar();
-    mostrarFaltas();
+    mostrarFaltas(true);
     mesa.dizer('Vê com calma: o relógio está parado.', 'fora');
     mesa.mostrarBotoes(['Continuar', () => void seguinte()]);
   }
 
-  function mostrarFaltas(): void {
+  function mostrarFaltas(descer = false): void {
     const { faltam } = ronda;
     for (const p of faltam) marcas.set(p.casa, 'falta');
     tabuleiro.marcar(marcas);
-    if (faltam.length > 0) explicar(faltam.length === 1 ? 'Faltava esta:' : 'Faltavam estas:', faltam);
+    if (faltam.length > 0) explicar(faltam.length === 1 ? 'Faltava esta:' : 'Faltavam estas:', faltam, descer);
   }
 
   function acabou(): void {

@@ -3,7 +3,7 @@ import { nomeDuranteOTreino } from '../repertorio/nomes.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { explicacaoDaPosicao } from '../vantagem/gambito.ts';
-import type { Explicacao } from '../vantagem/vantagem.ts';
+import { explicarVantagem, type Explicacao } from '../vantagem/vantagem.ts';
 import { aberturaDaJogada } from './outra-abertura.ts';
 
 /** O que o teu repertório diz das posições à vista. */
@@ -26,5 +26,16 @@ export function teoriaDaLinha(repertorios: ReadonlyMap<string, Repertorio>, linh
       repertorio.julgar(chave, uci) === 'na-linha' || aberturaDaJogada(repertorios, linha, chave, uci) !== undefined,
     explicar: (chave) => explicacaoDaPosicao(repertorio, chave, cor),
     nome: (jogo) => (oficial ? (nomeDuranteOTreino(jogo.posicoes)?.nome ?? 'Posição inicial') : abertura),
+  };
+}
+
+/** Numa partida inteira valem todas as tuas aberturas deste lado. */
+export function teoriaLivre(repertorios: ReadonlyMap<string, Repertorio>, cor: Cor): Teoria {
+  const meus = [...repertorios.values()].filter((r) => r.linhas[0]?.cor === cor);
+  return {
+    cor,
+    doRepertorio: (chave, uci) => meus.some((r) => r.julgar(chave, uci) === 'na-linha'),
+    explicar: () => explicarVantagem,
+    nome: (jogo) => nomeDuranteOTreino(jogo.posicoes)?.nome ?? 'Partida',
   };
 }
