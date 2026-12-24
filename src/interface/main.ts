@@ -1,6 +1,7 @@
 import './estilo.css';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
+import { nomeDoDia } from '../progresso/diario.ts';
 import { EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import {
   carregarCatalogo,
@@ -12,7 +13,7 @@ import {
 import { lerImportado } from '../repertorio/pgn.ts';
 import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { encontrarVariante, escolher, escolherRevisao, soEsta, type Origem } from '../treino/escolha.ts';
-import { descreverHoje, diaDeHoje, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
+import { descreverHoje, linhasPorDia, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraAbertura } from './ecra-abertura.ts';
@@ -42,6 +43,8 @@ acompanharOAparelho(preferencias);
 try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
+  progresso.guardarCopiaDaVersao5();
+  progresso.espalhar(linhasPorDia(preferencias.minutos));
   const sons = new Sons(preferencias);
   const escolhaDePuzzles = new EscolhaDePuzzles();
   const vista: VistaDoInicio = { pesquisa: '', outras: false };
@@ -204,7 +207,7 @@ try {
 
   /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda estiverem ligadas. */
   function aMeio(ativas: readonly Abertura[]): SessaoDeHoje | null {
-    if (!hoje || hoje.acabou || hoje.dia !== diaDeHoje()) return null;
+    if (!hoje || hoje.acabou || hoje.dia !== nomeDoDia()) return null;
     const ligada = (nome: string) => ativas.some((a) => a.nome === nome);
     return hoje.passos.every((p) => !('linha' in p) || ligada(p.linha.abertura)) ? hoje : null;
   }
@@ -214,16 +217,16 @@ try {
     if (sessao && sessao.feitos > 0) {
       return { titulo: 'Continuar o treino de hoje', nota: `Vais em ${sessao.feitos} de ${sessao.passos.length}.` };
     }
-    if (preferencias.hojeFeito === diaDeHoje()) {
+    if (preferencias.hojeFeito === nomeDoDia()) {
       return { titulo: 'Treino de hoje feito', nota: 'Se quiseres, podes fazer outro.' };
     }
-    const passos = treinoDeHoje(ativas, progresso);
+    const passos = treinoDeHoje(ativas, progresso, { minutos: preferencias.minutos });
     return { titulo: 'Treino de hoje', nota: `Cerca de ${minutosDeHoje(passos)} minutos: ${descreverHoje(passos)}.` };
   }
 
   function treinarHoje(aberturas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
-    const sessao = (hoje = aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso), progresso));
+    const sessao = (hoje = aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso, { minutos: preferencias.minutos }), progresso));
     const repertorios = repertoriosPorAbertura(aberturas);
     const comum = { repertorios, progresso, sons, aoVoltar };
     sons.acordar();

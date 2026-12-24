@@ -1,5 +1,7 @@
 import { acertarElo } from '../bot/niveis.ts';
 import type { Cor } from '../regras/jogo.ts';
+import { lerMarcacao, type Marcacao } from './calendario.ts';
+import { escreverDiario, lerDiario, type Diario } from './diario.ts';
 import { MAX_ERROS, type ErroGuardado } from './erros.ts';
 import { escreverPuzzles, lerPuzzles, semPuzzles, type DadosDosPuzzles } from './puzzles.ts';
 
@@ -11,7 +13,7 @@ const MAX_LINHAS = 5000;
 const MAX_IMPORTADAS = 50;
 const MAX_ESCOLHAS = 200;
 
-export interface RegistoDaLinha {
+export interface RegistoDaLinha extends Partial<Marcacao> {
   /** Quantas vezes chegaste ao fim. */
   vezes: number;
   /** Jogadas erradas, somadas de todas as passagens. */
@@ -44,6 +46,8 @@ export interface Dados {
   /** As aberturas que ligaste (true) ou desligaste (false) à mão. */
   escolhas: Map<string, boolean>;
   puzzles: DadosDosPuzzles;
+  /** O que treinaste em cada dia. */
+  diario: Diario;
 }
 
 export const dadosVazios = (): Dados => ({
@@ -53,10 +57,11 @@ export const dadosVazios = (): Dados => ({
   erros: [],
   escolhas: new Map(),
   puzzles: semPuzzles(),
+  diario: new Map(),
 });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles } = dados;
+  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles, diario } = dados;
   // O que veio depois da versão 3 só entra se existir: um ficheiro antigo volta a sair igual.
   return JSON.stringify(
     {
@@ -69,11 +74,21 @@ export function escreverDados(dados: Dados): string {
       ...(erros.length > 0 && { errosDasPartidas: erros }),
       ...(escolhas.size > 0 && { aberturasLigadas: Object.fromEntries(escolhas) }),
       ...(puzzles.feitos > 0 && { puzzles: escreverPuzzles(puzzles) }),
+      ...(diario.size > 0 && { dias: escreverDiario(diario) }),
+      // A versão 5 deita fora o que não conhece: sem esta marca, sabe-se que ela gravou por cima.
+      ...(temNovidades(dados) && { gravadoPela: 6 }),
     },
     null,
     1,
   );
 }
+
+/** Há alguma coisa que só a versão 6 conhece? */
+export const temNovidades = ({ linhas, puzzles, diario }: Dados): boolean =>
+  diario.size > 0 || puzzles.temas.size > 0 || [...linhas.values()].some((r) => r.volta !== undefined);
+
+/** Quem gravou este texto conhecia as datas das linhas? */
+export const gravadoPelaVersao6 = (texto: string): boolean => /"gravadoPela": ?6/.test(texto);
 
 /** Lê e confirma tudo antes de aceitar. Lança um erro com uma explicação simples. */
 export function lerDados(texto: string): Dados {
@@ -98,6 +113,7 @@ export function lerDados(texto: string): Dados {
     erros: lerErros(bruto['errosDasPartidas'] ?? []),
     escolhas: lerEscolhas(bruto['aberturasLigadas'] ?? {}),
     puzzles: lerPuzzles(bruto['puzzles']),
+    diario: lerDiario(bruto['dias']),
   };
 }
 
@@ -146,6 +162,8 @@ function lerRegisto(id: string, bruto: unknown): RegistoDaLinha {
     ajudas: numero(bruto['ajudas'], 'ajudas'),
     seguidas: numero(bruto['seguidas'], 'seguidas'),
     dificuldade: numero(bruto['dificuldade'], 'dificuldade', 1),
+    // Uma data estragada não pode deitar fora o resto: fica sem data e volta a ser marcada.
+    ...lerMarcacao(bruto['degrau'], bruto['volta']),
   };
 }
 

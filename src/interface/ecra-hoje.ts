@@ -15,8 +15,7 @@ export interface PedidoDeHoje {
 
 const NOMES: Record<PassoDeHoje['tipo'], string> = {
   rever: 'linha a rever',
-  nova: 'linha nova, usa a Pista',
-  'outra-vez': 'a linha nova, outra vez',
+  nova: 'linha nova',
   erro: 'um erro teu',
   puzzle: 'puzzle',
 };

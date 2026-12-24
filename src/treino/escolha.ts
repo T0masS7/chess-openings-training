@@ -86,8 +86,9 @@ export const soEsta = (linha: Linha): Escolha => ({
   origem: origemDaLinha(linha),
 });
 
-/** As linhas de uma abertura que já treinaste e ainda não sabes. Null se não houver. */
-export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado'>): Escolha | null {
+/** As linhas de uma abertura que estão na altura de rever. Null se não houver. */
+export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado' | 'vence'>): Escolha | null {
+  // Fica a mesma lista até ao fim: ao acertares numa, ela deixa logo de estar por rever.
   const { aRever } = resumir(abertura.linhas, progresso);
   if (aRever.length === 0) return null;
   return { titulo: `${abertura.nome}: rever`, linhas: () => aRever, origem: { abertura: abertura.nome } };

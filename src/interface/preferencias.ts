@@ -1,5 +1,6 @@
 import type { Armazem } from '../progresso/progresso.ts';
 import type { Origem } from '../treino/escolha.ts';
+import { DURACAO_DE_ORIGEM, DURACOES, type Duracao } from '../treino/hoje.ts';
 
 /**
  * Gostos deste aparelho: aspeto, som e o que treinaste por último.
@@ -8,7 +9,10 @@ import type { Origem } from '../treino/escolha.ts';
 
 export const TEMAS = ['auto', 'claro', 'escuro'] as const;
 export const TABULEIROS = ['castanho', 'verde', 'azul', 'cinzento'] as const;
+/** Os dois conjuntos de sons, em public/sons/. O primeiro é o de origem. */
+export const CONJUNTOS = ['seca', 'cheia'] as const;
 export type Tema = (typeof TEMAS)[number];
+export type ConjuntoDeSons = (typeof CONJUNTOS)[number];
 export type CoresDoTabuleiro = (typeof TABULEIROS)[number];
 
 interface Dados {
@@ -17,11 +21,18 @@ interface Dados {
   som: boolean;
   /** De 10 a 100. Para não ouvir nada, desligam-se os sons. */
   volume: number;
+  conjunto: ConjuntoDeSons;
   /** A barra de vantagem ao lado do tabuleiro. */
   barra: boolean;
   ultimo: Origem | null;
   /** O último dia em que acabaste o treino de hoje, ou vazio. */
   hojeFeito: string;
+  /** Quantos minutos dura o treino de hoje. */
+  minutos: Duracao;
+  /** Quando exportaste, em milissegundos desde 1970. Antes disso, quando começaste a usar a app. */
+  exportado: number;
+  /** "Agora não": só volta a lembrar depois deste dia. */
+  lembrarDepois: number;
 }
 
 const VOLUME_DE_ORIGEM = 70;
@@ -64,6 +75,35 @@ export class Preferencias {
   }
   set volume(volume: number) {
     this.#mudar({ volume: acertarVolume(volume) });
+  }
+
+  get conjunto(): ConjuntoDeSons {
+    return this.#dados.conjunto;
+  }
+  set conjunto(conjunto: ConjuntoDeSons) {
+    this.#mudar({ conjunto });
+  }
+
+  get minutos(): Duracao {
+    return this.#dados.minutos;
+  }
+  set minutos(minutos: Duracao) {
+    this.#mudar({ minutos });
+  }
+
+  /** Zero se ainda não se sabe. */
+  get exportado(): number {
+    return this.#dados.exportado;
+  }
+  set exportado(exportado: number) {
+    this.#mudar({ exportado, lembrarDepois: 0 });
+  }
+
+  get lembrarDepois(): number {
+    return this.#dados.lembrarDepois;
+  }
+  set lembrarDepois(lembrarDepois: number) {
+    this.#mudar({ lembrarDepois });
   }
 
   get barra(): boolean {
@@ -115,6 +155,10 @@ function ler(armazem: Armazem): Dados {
     barra: bruto['barra'] !== false,
     ultimo: lerOrigem(bruto['ultimo']),
     hojeFeito: typeof bruto['hojeFeito'] === 'string' ? bruto['hojeFeito'] : '',
+    conjunto: umDe(CONJUNTOS, bruto['conjunto']),
+    minutos: DURACOES.find((d) => d === bruto['minutos']) ?? DURACAO_DE_ORIGEM,
+    exportado: acertarData(bruto['exportado']),
+    lembrarDepois: acertarData(bruto['lembrarDepois']),
   };
 }
 
@@ -122,6 +166,8 @@ const acertarVolume = (valor: unknown): number =>
   typeof valor === 'number' && Number.isFinite(valor)
     ? Math.round(Math.min(100, Math.max(VOLUME_MINIMO, valor)))
     : VOLUME_DE_ORIGEM;
+
+const acertarData = (valor: unknown): number => (Number.isSafeInteger(valor) && (valor as number) > 0 ? (valor as number) : 0);
 
 const umDe = <T extends string>(opcoes: readonly T[], valor: unknown): T =>
   opcoes.find((o) => o === valor) ?? opcoes[0]!;

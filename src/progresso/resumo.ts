@@ -5,14 +5,14 @@ import type { Progresso } from './progresso.ts';
 export interface Resumo {
   total: number;
   sabidas: number;
-  /** Já as treinaste, mas ainda não as sabes. */
+  /** Já as treinaste, e chegou o dia de voltar a elas. */
   aRever: Linha[];
 }
 
-export function resumir(linhas: readonly Linha[], progresso: Pick<Progresso, 'estado'>): Resumo {
+export function resumir(linhas: readonly Linha[], progresso: Pick<Progresso, 'estado' | 'vence'>): Resumo {
   return {
     total: linhas.length,
     sabidas: linhas.filter((l) => progresso.estado(l.id) === 'sabida').length,
-    aRever: linhas.filter((l) => progresso.estado(l.id) === 'a-treinar'),
+    aRever: linhas.filter((l) => progresso.vence(l.id)),
   };
 }

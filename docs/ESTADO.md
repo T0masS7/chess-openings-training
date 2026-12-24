@@ -1,0 +1,34 @@
+# Estado da versão 6
+
+Este ficheiro serve para continuar o trabalho a meio. Atualiza-se no fim de cada etapa.
+
+## Plano, em poucas palavras
+
+- **6.0** (`claude/v6-0-aprender`): calendário de revisões, linhas novas explicadas, ecrã de progresso, sons novos.
+- **6.1** (`claude/v6-1-niveis`): níveis 400 a 2000, cerca de 100 linhas novas, 6000 puzzles.
+- **6.2** (`claude/v6-2-jogos`): importar e rever partidas, praticar, coordenadas, sequência, e quatro ideias:
+  jogar com treinador, "O que está em perigo?" (prioritária, entra no treino de hoje), "O que te jogam a ti" e
+  "O teu ponto fraco".
+
+Cada parte tem um branch. Publica-se com push normal na `main`, só com tudo verde e depois de um revisor independente.
+Antes de publicar a 6.1, gravar `docs/LINHAS-V6.md` com as linhas novas e alongadas (jogadas, nível, avaliação, fonte).
+No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
+
+## Peso
+
+| Versão | `dist` | Comprimida (tar.gz) |
+|---|---|---|
+| 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
+
+## 6.0
+
+- [x] 0. Linhas e progresso da versão 5 guardados em `testes/dados/`
+- [x] A. Calendário (`src/progresso/calendario.ts`), diário, espelho das datas, cópia do progresso da versão 5
+- [ ] B. Aprender uma linha nova: ver, com ajuda, sozinho
+- [ ] C. Ecrã de progresso, lembrete para exportar, início mais simples
+- [ ] D. Sons (`scripts/gerar-sons.py`), Madeira seca e Madeira cheia
+- [ ] Revisor, ensaio no navegador (atualização da 5 para a 6), publicação
+
+## Próximo passo
+
+6.0 B: separar `ecra-treino.ts` em treino de uma linha, partida livre e aprender.

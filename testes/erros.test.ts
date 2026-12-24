@@ -90,9 +90,9 @@ describe('guardar um erro', () => {
     expect(outra.errosGuardados.total).toBe(0);
   });
 
-  it('sem erros guardados, o ficheiro sai como na versão 3', () => {
+  it('sem erros guardados, um ficheiro da versão 3 volta a sair igual', () => {
     const p = new Progresso(emMemoria());
-    p.registar('a', { erros: 1, comAjuda: false, completa: true });
+    p.importar('{"app":"treino-de-aberturas","versao":1,"nivel":1,"linhas":{}}');
     expect(Object.keys(JSON.parse(p.exportar()))).toEqual(['app', 'versao', 'nivel', 'linhas', 'importadas']);
   });
 

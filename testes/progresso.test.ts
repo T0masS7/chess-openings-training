@@ -12,21 +12,23 @@ function emMemoria(inicial: Record<string, string> = {}): Armazem & { textos: Ma
     gravar: (chave, texto) => void textos.set(chave, texto),
   };
 }
+const dia = (dias: number) => new Date(2026, 11, 24 + dias, 18).getTime();
 const limpa = { erros: 0, comAjuda: false, completa: true };
 const comErro = { erros: 2, comAjuda: false, completa: true };
 const comAjuda = { erros: 0, comAjuda: true, completa: true };
 
 describe('Progresso', () => {
-  it('uma linha fica sabida à segunda vez limpa e deixa de o ser com um erro', () => {
+  it('uma linha fica sabida ao terceiro dia em que acertas e deixa de o ser com um erro', () => {
     const p = new Progresso(emMemoria());
     expect(p.estado('a')).toBe('nova');
-    p.registar('a', limpa);
+    p.registar('a', limpa, dia(0));
+    p.registar('a', limpa, dia(1));
     expect(p.estado('a')).toBe('a-treinar');
-    p.registar('a', limpa);
+    p.registar('a', limpa, dia(4));
     expect(p.estado('a')).toBe('sabida');
-    p.registar('a', comErro);
+    p.registar('a', comErro, dia(11));
     expect(p.estado('a')).toBe('a-treinar');
-    expect(p.registo('a')).toMatchObject({ vezes: 3, erros: 2, seguidas: 0 });
+    expect(p.registo('a')).toMatchObject({ vezes: 4, erros: 2, seguidas: 0 });
   });
 
   it('pedir pista não é erro, mas também não conta como saber', () => {
@@ -123,8 +125,7 @@ describe('Progresso', () => {
         throw new Error('cheio');
       },
     });
-    p.registar('a', limpa);
-    p.registar('a', limpa);
+    for (const quando of [0, 1, 4]) p.registar('a', limpa, dia(quando));
     expect(p.estado('a')).toBe('sabida');
     expect(p.aviso).toMatch(/não deixou guardar/);
   });
@@ -136,7 +137,7 @@ describe('PassagemEmCurso', () => {
     passagem.juntar(new Promise((r) => setTimeout(() => r({ efeito: 'erro-grave', antes: 0, depois: -300 }), 10)));
     passagem.juntar(Promise.resolve({ efeito: 'boa', antes: 10, depois: 0 }));
     passagem.juntar(Promise.reject(new Error('sem motor')));
-    expect(await passagem.terminar(true)).toEqual({ erros: 1, comAjuda: false, completa: true });
+    expect(await passagem.terminar(true)).toEqual({ erros: 1, comAjuda: false, foraDaLinha: true, completa: true });
     expect(await passagem.terminar(true)).toBeNull();
   });
 });

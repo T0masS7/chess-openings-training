@@ -1,3 +1,4 @@
+import { nomeDoDia } from '../progresso/diario.ts';
 import type { ErroGuardado } from '../progresso/erros.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
@@ -7,64 +8,138 @@ import { emTreino } from './entrada.ts';
 
 /** Um passo do treino de hoje: uma linha inteira, a posição de um erro teu ou um puzzle. */
 export type PassoDeHoje =
-  | { tipo: 'rever' | 'nova' | 'outra-vez'; linha: Linha }
+  | { tipo: 'rever' | 'nova'; linha: Linha }
   | { tipo: 'erro'; erro: ErroGuardado }
   /** O puzzle só se escolhe na altura, para ser do teu nível nesse momento. */
   | { tipo: 'puzzle'; rever: boolean };
 
+/** Quanto tempo podes dar ao treino em cada dia. */
+export const DURACOES = [5, 10, 20] as const;
+export type Duracao = (typeof DURACOES)[number];
+export const DURACAO_DE_ORIGEM: Duracao = 10;
+
 /**
- * Quantos passos de cada tipo. Uma linha leva mais ou menos um minuto, uma nova quase dois, um erro
- * três quartos e um puzzle meio: tudo junto dá cerca de 10 minutos.
+ * Ao teu nível, perde-se mais por deixar peças de graça do que por falta de teoria: as aberturas
+ * nunca levam mais do que esta parte do tempo. O resto é tática.
  */
-const MINUTOS = { rever: 1, nova: 2, 'outra-vez': 1, erro: 0.75, puzzle: 0.5 } as const;
-const LINHAS_A_REVER = 4;
-const ERROS = 3;
-const PUZZLES = 4;
-/** Dos puzzles, quantos podem ser dos que falhaste. */
-const PUZZLES_A_REVER = 2;
-/** Com muito para rever, só entra uma linha nova. */
-const NOVAS = 2;
-/** Sem contar os puzzles. Abaixo disto ainda há pouco para fazer: as linhas novas repetem-se no fim. */
-const POUCOS_PASSOS = 5;
+const PARTE_DAS_LINHAS = 0.6;
+/** Com muitas atrasadas, primeiro põe-se o calendário em dia. Fica sempre um bocado para tática. */
+const PARTE_COM_ATRASO = 0.85;
+/** Com mais atrasadas do que isto, não entram linhas novas. */
+export const MUITAS_ATRASADAS = 8;
+/** Só entra uma segunda linha nova se o calendário estiver quase em dia. */
+const POUCAS_ATRASADAS = 3;
+/** Mesmo com pouco tempo, as atrasadas saem todas dentro destes dias: o treino estica uns minutos. */
+const DIAS_PARA_POR_EM_DIA = 6;
+/** Uma linha nova joga-se três vezes: a ver, com ajuda e sozinho. */
+const VOLTAS_DE_UMA_NOVA = 3;
+const MINUTOS_DE_UM_ERRO = 0.75;
+const MINUTOS_DE_UM_PUZZLE = 0.5;
+/** Um erro teu por cada 3 minutos, para haver tempo para o resto. */
+const MINUTOS_POR_ERRO = 3;
+const [MIN_PUZZLES, MAX_PUZZLES] = [2, 30];
 
-type OQuePrecisa = Pick<Progresso, 'estado' | 'registo' | 'errosPorRever' | 'puzzlesPorRever'>;
+/** Uns segundos para começar e mais uns por cada jogada tua. */
+const minutosDaLinha = ({ jogadas, cor }: Linha): number =>
+  (10 + 6 * jogadas.filter((j) => j.cor === cor).length) / 60;
 
-/** Escolhe o treino de hoje. Vazio só se não houver linhas nenhumas. */
+const minutosDoPasso = (passo: PassoDeHoje): number => {
+  if (passo.tipo === 'rever') return minutosDaLinha(passo.linha);
+  if (passo.tipo === 'nova') return minutosDaLinha(passo.linha) * VOLTAS_DE_UMA_NOVA;
+  return passo.tipo === 'erro' ? MINUTOS_DE_UM_ERRO : MINUTOS_DE_UM_PUZZLE;
+};
+
+/** Quantas linhas cabem num dia, para repartir as que já sabes pelas próximas semanas. */
+export const linhasPorDia = (minutos: number): number => Math.max(1, Math.floor((minutos * PARTE_DAS_LINHAS) / (40 / 60)));
+
+type OQuePrecisa = Pick<
+  Progresso,
+  'estado' | 'registo' | 'marcacao' | 'vence' | 'atrasada' | 'errosPorRever' | 'puzzlesPorRever'
+>;
+
+export interface ComoTreinar {
+  minutos?: number;
+  agora?: number;
+  aleatorio?: Aleatorio;
+}
+
+/** Escolhe o treino de hoje. */
 export function treinoDeHoje(
   aberturas: readonly Abertura[],
   progresso: OQuePrecisa,
-  aleatorio: Aleatorio = Math.random,
+  { minutos = DURACAO_DE_ORIGEM, agora = Date.now(), aleatorio = Math.random }: ComoTreinar = {},
 ): PassoDeHoje[] {
-  const rever = linhasARever(aberturas, progresso, aleatorio);
-  const novas = linhasNovas(aberturas, progresso).slice(0, rever.length === LINHAS_A_REVER ? 1 : NOVAS);
-  const erros = progresso.errosPorRever().slice(0, ERROS);
-  const puzzlesARever = progresso.puzzlesPorRever().slice(0, PUZZLES_A_REVER).length;
-  const poucos = rever.length + novas.length + erros.length < POUCOS_PASSOS;
+  const { rever, novas } = escolherLinhas(aberturas, progresso, minutos, agora);
+  const linhas: PassoDeHoje[] = [
+    ...rever.map((linha) => ({ tipo: 'rever' as const, linha })),
+    ...novas.map((linha) => ({ tipo: 'nova' as const, linha })),
+  ];
+  const sobra = minutos - linhas.reduce((soma, p) => soma + minutosDoPasso(p), 0);
+
+  // Metade do que sobra para os teus erros, e o resto para puzzles.
+  const cabem = Math.max(1, Math.min(minutos / MINUTOS_POR_ERRO, sobra / 2 / MINUTOS_DE_UM_ERRO));
+  const erros = progresso.errosPorRever(agora).slice(0, Math.floor(cabem));
+  const quantos = Math.round((sobra - erros.length * MINUTOS_DE_UM_ERRO) / MINUTOS_DE_UM_PUZZLE);
+  const puzzles = Math.min(MAX_PUZZLES, Math.max(MIN_PUZZLES, quantos));
+  const falhados = Math.min(progresso.puzzlesPorRever(agora).length, Math.ceil(puzzles / 2));
 
   // Primeiro o que já viste, para aquecer. As novas ficam a meio, ainda com a cabeça fresca.
   const meio = Math.ceil(rever.length / 2);
+  const ordem = [...linhas.slice(0, meio), ...linhas.slice(rever.length), ...linhas.slice(meio, rever.length)];
   return [
-    ...rever.slice(0, meio).map((linha) => ({ tipo: 'rever' as const, linha })),
-    ...novas.map((linha) => ({ tipo: 'nova' as const, linha })),
-    ...rever.slice(meio).map((linha) => ({ tipo: 'rever' as const, linha })),
+    ...ordem,
     ...erros.map((erro) => ({ tipo: 'erro' as const, erro })),
-    ...Array.from({ length: PUZZLES }, (_, i) => ({ tipo: 'puzzle' as const, rever: i < puzzlesARever })),
-    ...(poucos ? novas.map((linha) => ({ tipo: 'outra-vez' as const, linha })) : []),
+    ...baralharPuzzles(puzzles, falhados, aleatorio),
   ];
 }
 
-/** As que ainda não sabes, a começar pelas mais difíceis. Se não chegarem, relembra as que já sabes. */
-function linhasARever(aberturas: readonly Abertura[], progresso: OQuePrecisa, aleatorio: Aleatorio): Linha[] {
-  const todas = aberturas.flatMap((a) => a.linhas);
-  const noEstado = (estado: string) =>
-    todas
-      .filter((l) => progresso.estado(l.id) === estado)
-      // Entre linhas igualmente difíceis decide a sorte, para não saírem sempre as mesmas.
-      .map((linha) => ({ linha, peso: progresso.registo(linha.id).dificuldade + aleatorio() * 0.3 }))
-      .sort((a, b) => b.peso - a.peso)
-      .map(({ linha }) => linha);
-  return [...noEstado('a-treinar'), ...noEstado('sabida')].slice(0, LINHAS_A_REVER);
+/** Os que falhaste misturam-se com os novos: se viessem todos seguidos, já sabias o que eram. */
+function baralharPuzzles(quantos: number, falhados: number, aleatorio: Aleatorio): PassoDeHoje[] {
+  return Array.from({ length: quantos }, (_, i) => ({ rever: i < falhados, ordem: aleatorio() }))
+    .sort((a, b) => a.ordem - b.ordem)
+    .map(({ rever }) => ({ tipo: 'puzzle', rever }));
 }
+
+/** Primeiro as que esperam há mais tempo. Uma linha nova tem lugar marcado, se não houver muitas atrasadas. */
+function escolherLinhas(
+  aberturas: readonly Abertura[],
+  progresso: OQuePrecisa,
+  minutos: number,
+  agora: number,
+): { rever: Linha[]; novas: Linha[] } {
+  const porRever = aberturas
+    .flatMap((a) => a.linhas)
+    .filter((l) => progresso.vence(l.id, agora))
+    .sort((a, b) => {
+      const [x, y] = [progresso.marcacao(a.id, agora)!, progresso.marcacao(b.id, agora)!];
+      return x.volta - y.volta || progresso.registo(b.id).dificuldade - progresso.registo(a.id).dificuldade;
+    });
+  const atrasadas = porRever.filter((l) => progresso.atrasada(l.id, agora)).length;
+  const [primeira, segunda] = atrasadas > MUITAS_ATRASADAS ? [] : linhasNovas(aberturas, progresso);
+
+  const novas = primeira ? [primeira] : [];
+  const paraLinhas = minutos * (atrasadas > MUITAS_ATRASADAS ? PARTE_COM_ATRASO : PARTE_DAS_LINHAS);
+  let sobra = paraLinhas - (primeira ? minutosDaLinha(primeira) * VOLTAS_DE_UMA_NOVA : 0);
+  // Pelo menos uma, mesmo que a linha nova já tenha levado o tempo quase todo.
+  const noMinimo = Math.max(1, Math.ceil(atrasadas / DIAS_PARA_POR_EM_DIA));
+  const rever: Linha[] = [];
+  for (const linha of porRever) {
+    const custo = minutosDaLinha(linha);
+    if (rever.length >= noMinimo && sobra < custo / 2) break;
+    rever.push(linha);
+    sobra -= custo;
+  }
+  const emDia = rever.length === porRever.length && atrasadas <= POUCAS_ATRASADAS;
+  if (segunda && emDia && sobra >= minutosDaLinha(segunda) * VOLTAS_DE_UMA_NOVA) novas.push(segunda);
+  return { rever, novas };
+}
+
+/** Quantas linhas destas aberturas já deviam ter aparecido. */
+export const quantasAtrasadas = (
+  aberturas: readonly Abertura[],
+  progresso: Pick<Progresso, 'atrasada'>,
+  agora = Date.now(),
+): number => aberturas.flatMap((a) => a.linhas).filter((l) => progresso.atrasada(l.id, agora)).length;
 
 /** As próximas por estrear, uma de cada abertura. A abertura onde viste menos linhas vai à frente. */
 function linhasNovas(aberturas: readonly Abertura[], progresso: OQuePrecisa): Linha[] {
@@ -89,7 +164,7 @@ function principaisPrimeiro(a: Linha, b: Linha): number {
 
 /** Uma estimativa, para saberes se tens tempo. */
 export const minutosDeHoje = (passos: readonly PassoDeHoje[]): number =>
-  Math.round(passos.reduce((soma, { tipo }) => soma + MINUTOS[tipo], 0));
+  Math.round(passos.reduce((soma, passo) => soma + minutosDoPasso(passo), 0));
 
 /** "4 para rever, 1 linha nova, 3 erros teus e 4 puzzles". */
 export function descreverHoje(passos: readonly PassoDeHoje[]): string {
@@ -102,12 +177,6 @@ export function descreverHoje(passos: readonly PassoDeHoje[]): string {
     puzzles > 0 && `${puzzles} ${puzzles === 1 ? 'puzzle' : 'puzzles'}`,
   ].filter((p) => p !== false);
   return partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}` : (partes[0] ?? '');
-}
-
-/** O dia no relógio do aparelho, ex.: "2026-12-23". */
-export function diaDeHoje(agora = new Date()): string {
-  const doisDigitos = (n: number) => String(n).padStart(2, '0');
-  return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`;
 }
 
 /** O que conseguiste no treino de um dia. */
@@ -136,7 +205,7 @@ export class SessaoDeHoje {
   constructor(
     passos: readonly PassoDeHoje[],
     progresso: OQueMuda,
-    dia = diaDeHoje(),
+    dia = nomeDoDia(),
   ) {
     this.dia = dia;
     this.passos = passos;
@@ -147,7 +216,7 @@ export class SessaoDeHoje {
   }
 
   get #linhas(): Linha[] {
-    return this.passos.flatMap((p) => ('linha' in p && p.tipo !== 'outra-vez' ? [p.linha] : []));
+    return this.passos.flatMap((p) => ('linha' in p ? [p.linha] : []));
   }
 
   get atual(): PassoDeHoje | undefined {

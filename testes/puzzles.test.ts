@@ -230,6 +230,16 @@ describe('guardar os puzzles', () => {
     }
   });
 
+  it('de cada tema ficam os últimos 20, e um tema estragado sai sem levar os outros', () => {
+    const p = new Progresso({ ler: () => null, gravar: () => {} });
+    for (let i = 0; i < 25; i++) p.responderAoPuzzle({ id: 'abcde', rating: 450, tema: 'garfo' }, i >= 20);
+    expect(p.puzzles.temas).toEqual(new Map([['garfo', '0'.repeat(15) + '1'.repeat(5)]]));
+    const dados = JSON.parse(p.exportar());
+    dados.puzzles.temas = { ...dados.puzzles.temas, cravada: '01x', 'mate-em-1': 7, '<b>': '1' };
+    p.importar(JSON.stringify(dados));
+    expect([...p.puzzles.temas.keys()]).toEqual(['garfo']);
+  });
+
   it('um falhado estragado sai, e os outros ficam', () => {
     const bom = { id: 'abcde', seguidos: 0, volta: 5 };
     const lido = lerPuzzles({
@@ -239,6 +249,7 @@ describe('guardar os puzzles', () => {
       vistos: 'abcde mau! 0000H',
       falhados: [bom, null, { id: 'x' }, { ...bom, volta: 'ontem' }],
     });
-    expect(lido).toEqual({ nivel: 500, feitos: 3, certos: 3, vistos: new Set(['abcde', '0000H']), falhados: [bom] });
+    const vistos = new Set(['abcde', '0000H']);
+    expect(lido).toEqual({ nivel: 500, feitos: 3, certos: 3, vistos, falhados: [bom], temas: new Map() });
   });
 });

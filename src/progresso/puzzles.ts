@@ -19,12 +19,16 @@ export interface DadosDosPuzzles {
   certos: number;
   vistos: Set<string>;
   falhados: PuzzleFalhado[];
+  /** Como correram os últimos de cada tema, do mais antigo para o mais novo: "1" certo, "0" falhado. */
+  temas: Map<string, string>;
 }
 
 const DIAS_SE_FALHAS = 3;
 const DIAS_SE_ACERTAS = 7;
 /** Quantas vezes seguidas tens de acertar, depois de falhares, para ficar aprendido. */
 const SEGUIDAS_PARA_APRENDER = 2;
+/** Os últimos de cada tema. Mais antigos do que isto já não dizem como estás agora. */
+const ULTIMOS_DO_TEMA = 20;
 
 export const semPuzzles = (): DadosDosPuzzles => ({
   nivel: NIVEL_INICIAL,
@@ -32,18 +36,21 @@ export const semPuzzles = (): DadosDosPuzzles => ({
   certos: 0,
   vistos: new Set(),
   falhados: [],
+  temas: new Map(),
 });
 
 /** O que muda depois de tentares um puzzle. Só a primeira tentativa conta. */
 export function responderAoPuzzle(
   antes: DadosDosPuzzles,
-  { id, rating }: { id: string; rating: number },
+  { id, rating, tema }: { id: string; rating: number; tema?: string },
   acertou: boolean,
   agora: number,
 ): DadosDosPuzzles {
   const falhado = antes.falhados.find((f) => f.id === id);
   const seguidos = acertou && falhado ? falhado.seguidos + 1 : 0;
   const fica = acertou ? falhado && seguidos < SEGUIDAS_PARA_APRENDER : true;
+  const temas = new Map(antes.temas);
+  if (tema) temas.set(tema, ((temas.get(tema) ?? '') + (acertou ? '1' : '0')).slice(-ULTIMOS_DO_TEMA));
   return {
     // Numa revisão já conheces a solução: não diz nada sobre o teu nível.
     nivel: falhado ? antes.nivel : novoNivel(antes.nivel, rating, acertou, antes.feitos),
@@ -54,6 +61,7 @@ export function responderAoPuzzle(
       ...antes.falhados.filter((f) => f.id !== id),
       ...(fica ? [{ id, seguidos, volta: daquiA(acertou ? DIAS_SE_ACERTAS : DIAS_SE_FALHAS, agora) }] : []),
     ],
+    temas,
   };
 }
 
@@ -64,14 +72,19 @@ export const puzzlesPorRever = ({ falhados }: DadosDosPuzzles, agora: number): P
 // ---------- Ficheiro ----------
 
 const CODIGO = /^\w{5}$/;
-const MAX_PUZZLES = 5000;
+const MAX_PUZZLES = 10_000;
+const TEMA = /^[a-z0-9-]{1,30}$/;
 
 /** Os códigos vão num texto só: com milhares de puzzles, ocupa muito menos. */
-export const escreverPuzzles = ({ vistos, ...resto }: DadosDosPuzzles) => ({ ...resto, vistos: [...vistos].join(' ') });
+export const escreverPuzzles = ({ vistos, temas, ...resto }: DadosDosPuzzles) => ({
+  ...resto,
+  vistos: [...vistos].join(' '),
+  ...(temas.size > 0 && { temas: Object.fromEntries(temas) }),
+});
 
 /** É um extra: se vier estragado, recomeça do zero sem pôr em risco o resto do progresso. */
 export function lerPuzzles(bruto: unknown): DadosDosPuzzles {
-  const { nivel, feitos, certos, vistos, falhados } = (bruto ?? {}) as Record<string, unknown>;
+  const { nivel, feitos, certos, vistos, falhados, temas } = (bruto ?? {}) as Record<string, unknown>;
   const conta = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1e6;
   if (!conta(nivel) || nivel < 100 || nivel > 3000 || !conta(feitos) || !conta(certos)) return semPuzzles();
   if (typeof vistos !== 'string' || !Array.isArray(falhados)) return semPuzzles();
@@ -84,5 +97,14 @@ export function lerPuzzles(bruto: unknown): DadosDosPuzzles {
       if (typeof f?.id !== 'string' || !CODIGO.test(f.id) || !conta(f.seguidos) || !Number.isFinite(f.volta)) return [];
       return [{ id: f.id, seguidos: f.seguidos, volta: f.volta! }];
     }),
+    temas: lerTemas(temas),
   };
+}
+
+export function lerTemas(bruto: unknown): Map<string, string> {
+  if (typeof bruto !== 'object' || bruto === null) return new Map();
+  const certos = Object.entries(bruto).filter(
+    (t): t is [string, string] => TEMA.test(t[0]) && typeof t[1] === 'string' && /^[01]+$/.test(t[1]),
+  );
+  return new Map(certos.slice(0, 50).map(([tema, ultimos]) => [tema, ultimos.slice(-ULTIMOS_DO_TEMA)]));
 }

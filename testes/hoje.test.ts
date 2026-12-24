@@ -1,25 +1,38 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { nomeDoDia } from '../src/progresso/diario.ts';
 import type { ErroGuardado } from '../src/progresso/erros.ts';
 import { Progresso, type EstadoDaLinha } from '../src/progresso/progresso.ts';
 import { organizar } from '../src/repertorio/catalogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 import type { Linha } from '../src/repertorio/tipos.ts';
-import { descreverHoje, diaDeHoje, minutosDeHoje, SessaoDeHoje, treinoDeHoje, type PassoDeHoje } from '../src/treino/hoje.ts';
+import {
+  descreverHoje,
+  minutosDeHoje,
+  MUITAS_ATRASADAS,
+  quantasAtrasadas,
+  SessaoDeHoje,
+  treinoDeHoje,
+  type PassoDeHoje,
+} from '../src/treino/hoje.ts';
 
 const aberturas = ['caro-kann.pgn', 'london.pgn', 'slav.pgn'].flatMap((f) =>
   organizar(lerAbertura(readFileSync(new URL(`../aberturas/${f}`, import.meta.url), 'utf8'), f)),
 );
 const [caro, london, slav] = aberturas.map((a) => a.linhas) as [Linha[], Linha[], Linha[]];
 
-/** Um progresso novo, com as linhas já no estado pedido. */
-function comEstados(estados: [EstadoDaLinha, readonly Linha[]][], quantosErros = 0): Progresso {
+const DIA = 24 * 60 * 60 * 1000;
+const haDias = (dias: number) => Date.now() - dias * DIA;
+const limpa = { erros: 0, comAjuda: false, completa: true };
+
+/** Um progresso novo, com as linhas já no estado pedido e a data de rever a calhar há `atraso` dias. */
+function comEstados(estados: [EstadoDaLinha, readonly Linha[], atraso?: number][], quantosErros = 0): Progresso {
   const p = new Progresso({ ler: () => null, gravar: () => {} });
-  const passar = (l: Linha, erros: number) => p.registar(l.id, { erros, comAjuda: false, completa: true });
-  for (const [estado, linhas] of estados) {
-    for (const l of linhas) {
-      passar(l, estado === 'a-treinar' ? 1 : 0);
-      if (estado === 'sabida') passar(l, 0);
+  for (const [estado, linhas, atraso = 0] of estados) {
+    for (const { id } of linhas) {
+      // Sabida: acertou em três dias, e a última vez foi há 7. A treinar: aprendida na véspera.
+      const quando = estado === 'sabida' ? [11, 10, 7] : estado === 'a-treinar' ? [1] : [];
+      for (const dias of quando) p.registar(id, limpa, haDias(dias + atraso));
     }
   }
   for (let i = 0; i < quantosErros; i++) {
@@ -27,78 +40,97 @@ function comEstados(estados: [EstadoDaLinha, readonly Linha[]][], quantosErros =
   }
   return p;
 }
-const tipos = (passos: readonly PassoDeHoje[]) => passos.map((p) => p.tipo);
+const quantos = (passos: readonly PassoDeHoje[], tipo: PassoDeHoje['tipo']) => passos.filter((p) => p.tipo === tipo).length;
 const linhasDe = (passos: readonly PassoDeHoje[], tipo: PassoDeHoje['tipo']) =>
   passos.flatMap((p) => (p.tipo === tipo && 'linha' in p ? [p.linha] : []));
 
 describe('treino de hoje', () => {
-  it('com muito para rever: quatro linhas, uma nova, três erros e quatro puzzles, sem repetir nada', () => {
-    const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', caro.slice(0, 12)]], 6));
-    expect(tipos(passos)).toEqual([
-      ...['rever', 'rever', 'nova', 'rever', 'rever'],
-      ...['erro', 'erro', 'erro'],
-      ...['puzzle', 'puzzle', 'puzzle', 'puzzle'],
-    ]);
-    expect(new Set(linhasDe(passos, 'rever')).size).toBe(4);
-    expect(descreverHoje(passos)).toBe('4 para rever, 1 linha nova, 3 erros teus e 4 puzzles');
-    expect(minutosDeHoje(passos)).toBe(10);
+  it('num dia normal há de tudo: rever, uma linha nova, erros e puzzles, sem repetir nada', () => {
+    const passos = treinoDeHoje(aberturas, comEstados([['a-treinar', caro.slice(0, 4)]], 6));
+    const tipos = passos.map((p) => p.tipo);
+    // As novas ficam a meio das que já viste, e a tática vem no fim.
+    expect(tipos.filter((t, i) => t !== tipos[i - 1])).toEqual(['rever', 'nova', 'rever', 'erro', 'puzzle']);
+    expect(new Set(linhasDe(passos, 'rever'))).toEqual(new Set(caro.slice(0, 4)));
+    expect([quantos(passos, 'nova'), quantos(passos, 'puzzle')]).toEqual([1, expect.any(Number)]);
   });
 
-  it('no primeiro dia há duas linhas novas, e repetem-se no fim', () => {
-    const passos = treinoDeHoje(aberturas, comEstados([]));
-    expect(tipos(passos)).toEqual(['nova', 'nova', ...Array(4).fill('puzzle'), 'outra-vez', 'outra-vez']);
-    expect(linhasDe(passos, 'outra-vez')).toEqual(linhasDe(passos, 'nova'));
-    expect(descreverHoje(passos)).toBe('2 linhas novas e 4 puzzles');
-    expect(minutosDeHoje(passos)).toBe(8);
+  it.each([5, 10, 20])('com %s minutos, o treino dura mais ou menos isso e nunca é só aberturas', (minutos) => {
+    for (const estado of [comEstados([]), comEstados([['a-treinar', caro.slice(0, 6)]], 6)]) {
+      const passos = treinoDeHoje(aberturas, estado, { minutos });
+      expect(Math.abs(minutosDeHoje(passos) - minutos)).toBeLessThanOrEqual(2);
+      expect(quantos(passos, 'puzzle')).toBeGreaterThanOrEqual(2);
+      expect(descreverHoje(passos)).toMatch(/puzzles$/);
+    }
+  });
+
+  it('primeiro as que esperam há mais tempo', () => {
+    const progresso = comEstados([
+      ['a-treinar', caro.slice(0, 3), 1],
+      ['sabida', caro.slice(3, 5), 4],
+      ['a-treinar', caro.slice(5, 7), 2],
+    ]);
+    const rever = linhasDe(treinoDeHoje(aberturas, progresso, { minutos: 5 }), 'rever');
+    expect(new Set(rever.slice(0, 2))).toEqual(new Set(caro.slice(3, 5)));
+  });
+
+  it('com muitas atrasadas não entram novas, e elas ganham mais tempo', () => {
+    const com = (n: number) => comEstados([['a-treinar', caro.slice(0, n), 2]]);
+    const [limite, demais] = [com(MUITAS_ATRASADAS), com(MUITAS_ATRASADAS + 1)];
+    expect(quantasAtrasadas(aberturas, demais)).toBe(MUITAS_ATRASADAS + 1);
+    const [antes, depois] = [limite, demais].map((p) => treinoDeHoje(aberturas, p)) as [PassoDeHoje[], PassoDeHoje[]];
+    expect([quantos(antes, 'nova'), quantos(depois, 'nova')]).toEqual([1, 0]);
+    expect(quantos(depois, 'rever')).toBeGreaterThan(quantos(antes, 'rever'));
+  });
+
+  it('as que ainda não chegaram ao dia ficam de fora', () => {
+    const p = comEstados([['sabida', caro.slice(0, 5), -2]]);
+    expect(quantos(treinoDeHoje(aberturas, p), 'rever')).toBe(0);
   });
 
   it('as novas vêm de aberturas diferentes, a começar na que viste menos', () => {
-    const progresso = comEstados([['sabida', [...caro, ...london.slice(0, 20)]]]);
-    const novas = linhasDe(treinoDeHoje(aberturas, progresso, () => 0), 'nova');
-    // Quatro sabidas para relembrar enchem a parte de rever: só entra uma nova.
-    expect(novas.map((l) => l.abertura)).toEqual(['Slav Defense']);
-    const quase = comEstados([['a-treinar', caro.slice(0, 3)]]);
-    expect(linhasDe(treinoDeHoje(aberturas, quase), 'nova').map((l) => l.abertura)).toEqual([
-      'Sistema London',
-      'Slav Defense',
-    ]);
+    const progresso = comEstados([['sabida', [...caro, ...london.slice(0, 20)], -3]]);
+    const novas = linhasDe(treinoDeHoje(aberturas, progresso, { minutos: 20 }), 'nova');
+    expect(novas.map((l) => l.abertura)).toEqual(['Slav Defense', 'Sistema London']);
   });
 
   it('das novas, primeiro as principais e as raras só no fim', () => {
     const principais = slav.filter((l) => !l.frequencia);
     const [nova] = linhasDe(treinoDeHoje([aberturas[2]!], comEstados([])), 'nova');
     expect(principais).toContain(nova);
-    const depois = linhasDe(treinoDeHoje([aberturas[2]!], comEstados([['sabida', principais]])), 'nova');
+    const depois = linhasDe(treinoDeHoje([aberturas[2]!], comEstados([['sabida', principais, -3]])), 'nova');
     expect(depois[0]!.frequencia!.percentagem).toBe(Math.max(...slav.map((l) => l.frequencia?.percentagem ?? 0)));
   });
 
-  it('sem nada por aprender, relembra as linhas que já sabes', () => {
-    const passos = treinoDeHoje(aberturas, comEstados([['sabida', [...caro, ...london, ...slav]]]));
-    expect(tipos(passos)).toEqual([...Array(4).fill('rever'), ...Array(4).fill('puzzle')]);
+  it('com tudo sabido e em dia, o treino é só tática', () => {
+    const passos = treinoDeHoje(aberturas, comEstados([['sabida', [...caro, ...london, ...slav], -3]], 2));
+    expect(new Set(passos.map((p) => p.tipo))).toEqual(new Set(['erro', 'puzzle']));
   });
 
   it('os erros que só voltam noutro dia ficam de fora', () => {
     const progresso = comEstados([], 3);
     for (const erro of progresso.errosPorRever() as ErroGuardado[]) progresso.responderAoErro(erro, true);
-    expect(tipos(treinoDeHoje(aberturas, progresso))).not.toContain('erro');
+    expect(quantos(treinoDeHoje(aberturas, progresso), 'erro')).toBe(0);
   });
 
-  it('dos quatro puzzles, no máximo dois são dos que falhaste', () => {
+  it('dos puzzles, no máximo metade são dos que falhaste', () => {
     const aRever = (falhados: number) => {
       const progresso = comEstados([]);
-      const haDias = Date.now() - 5 * 24 * 60 * 60 * 1000;
-      for (let i = 0; i < falhados; i++) progresso.responderAoPuzzle({ id: `falh${i}`, rating: 450 }, false, haDias);
-      return treinoDeHoje(aberturas, progresso).flatMap((p) => (p.tipo === 'puzzle' ? [p.rever] : []));
+      for (let i = 0; i < falhados; i++) progresso.responderAoPuzzle({ id: `falh${i}`, rating: 450 }, false, haDias(5));
+      const todos = treinoDeHoje(aberturas, progresso).flatMap((p) => (p.tipo === 'puzzle' ? [p.rever] : []));
+      return [todos.filter(Boolean).length, Math.ceil(todos.length / 2)] as const;
     };
-    expect(aRever(0)).toEqual([false, false, false, false]);
-    expect(aRever(1)).toEqual([true, false, false, false]);
-    expect(aRever(5)).toEqual([true, true, false, false]);
+    expect(aRever(0)[0]).toBe(0);
+    expect(aRever(1)[0]).toBe(1);
+    const [muitos, metade] = aRever(9);
+    expect(muitos).toBe(metade);
   });
 });
 
 describe('SessaoDeHoje', () => {
   it('lembra-se de onde ias e no fim conta só o que aprendeste agora', () => {
-    const progresso = comEstados([['sabida', caro.slice(0, 1)], ['a-treinar', caro.slice(1, 3)]], 1);
+    // A segunda acertaste-a há 3 dias: se hoje voltares a acertar, fica sabida.
+    const progresso = comEstados([['sabida', caro.slice(0, 1)], ['a-treinar', caro.slice(1, 3), 3]], 1);
+    progresso.registar(caro[1]!.id, limpa, haDias(3));
     const [erro] = progresso.errosPorRever() as [ErroGuardado];
     const sessao = new SessaoDeHoje(
       [
@@ -106,16 +138,15 @@ describe('SessaoDeHoje', () => {
         { tipo: 'erro', erro },
         { tipo: 'puzzle', rever: false },
         { tipo: 'puzzle', rever: false },
-        { tipo: 'outra-vez', linha: caro[1]! },
       ],
       progresso,
     );
-    expect([sessao.dia, sessao.atual, sessao.acabou]).toEqual([diaDeHoje(), sessao.passos[0], false]);
-    for (let i = 0; i < 2; i++) progresso.registar(caro[1]!.id, { erros: 0, comAjuda: false, completa: true });
+    expect([sessao.dia, sessao.atual, sessao.acabou]).toEqual([nomeDoDia(), sessao.passos[0], false]);
+    progresso.registar(caro[1]!.id, limpa);
     for (let i = 0; i < 2; i++) progresso.responderAoErro(erro, true);
     progresso.responderAoPuzzle({ id: 'aaaaa', rating: 450 }, true);
     progresso.responderAoPuzzle({ id: 'bbbbb', rating: 450 }, false);
-    sessao.feitos = 7;
+    sessao.feitos = 6;
     expect([sessao.acabou, sessao.atual]).toEqual([true, undefined]);
     expect(sessao.resultado).toEqual({
       ...{ linhas: 3, sabidas: 1, erros: 1, aprendidos: 1 },
@@ -124,6 +155,6 @@ describe('SessaoDeHoje', () => {
   });
 
   it('o dia é o do relógio do aparelho', () => {
-    expect(diaDeHoje(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(nomeDoDia(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });
 });

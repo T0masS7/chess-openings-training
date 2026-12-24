@@ -116,16 +116,17 @@ describe('o que treinar', () => {
     expect(escolher({}, [], novo())).toBeNull();
   });
 
-  it('para rever ficam só as linhas treinadas que ainda não sabes', () => {
+  it('para rever ficam só as linhas em que chegou o dia, mesmo as que já sabes', () => {
     const p = novo();
-    const [a, b] = aberturas[0]!.linhas;
+    const [a, b, c] = aberturas[0]!.linhas;
     expect(escolherRevisao(aberturas[0]!, p)).toBeNull();
+    const haDias = (dias: number) => Date.now() - dias * 24 * 60 * 60 * 1000;
     const limpa = { erros: 0, comAjuda: false, completa: true };
-    p.registar(a!.id, limpa);
-    p.registar(a!.id, limpa);
-    p.registar(b!.id, { ...limpa, erros: 1 });
-    expect(escolherRevisao(aberturas[0]!, p)?.linhas()).toEqual([b]);
-    expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aRever: [b] });
+    for (const dias of [20, 18, 14]) p.registar(a!.id, limpa, haDias(dias));
+    p.registar(b!.id, { ...limpa, erros: 1 }, haDias(3));
+    p.registar(c!.id, limpa);
+    expect(escolherRevisao(aberturas[0]!, p)?.linhas()).toEqual([a, b]);
+    expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aRever: [a, b] });
   });
 });
 
