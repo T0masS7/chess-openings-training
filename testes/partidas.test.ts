@@ -341,6 +341,18 @@ describe('rever uma partida', () => {
     expect(progresso.errosGuardados.aprendidos).toBe(0);
   });
 
+  it('numa partida que começou a meio, os erros de antes não contam outra vez', async () => {
+    const { jogo, analise, minhas, progresso } = await analisada();
+    const avaliacoes = reporAnalise(jogo, analise);
+    const erros = (desde?: number) =>
+      new Revisao({ partida: { ...armadilha, ...(desde && { desde }) }, avaliacoes, doRepertorio: semTeoria, minhas, progresso }).erros.map(({ n }) => n);
+    expect([erros(), erros(6), erros(7), erros(10)]).toEqual([[7, 9], [7, 9], [9], []]);
+    // Um erro já aprendido fica como estava.
+    const aMeio = new Revisao({ partida: { ...armadilha, desde: 10 }, avaliacoes, doRepertorio: semTeoria, minhas, progresso });
+    aMeio.guardar(analise);
+    expect([progresso.errosGuardados.total, Object.keys(progresso.diario).length]).toEqual([0, 0]);
+  });
+
   it('se os erros mudaram desde a última vez, recomeça; se já estava revista, continua revista', async () => {
     const { jogo, analise, minhas, progresso } = await analisada();
     const avaliacoes = reporAnalise(jogo, analise);

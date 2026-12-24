@@ -27,10 +27,13 @@ export function jogoDe(partida: Pick<PartidaGuardada, 'lances'>): Jogo {
   return jogo;
 }
 
-/** Os erros a sério do teu lado, pela ordem da partida. As imprecisões ficam de fora. */
-export const errosDe = (jogo: Jogo, cor: Cor, avaliacoes: Avaliacoes, doRepertorio: DoRepertorio): JogadaAvaliada[] =>
+/**
+ * Os erros a sério do teu lado, pela ordem da partida. As imprecisões ficam de fora, e também as primeiras `desde`
+ * meias-jogadas: se a partida começou a meio, essas já vinham feitas.
+ */
+export const errosDe = (jogo: Jogo, cor: Cor, avaliacoes: Avaliacoes, doRepertorio: DoRepertorio, desde = 0): JogadaAvaliada[] =>
   jogadasAvaliadas(jogo, cor, vantagens(jogo, avaliacoes), doRepertorio).filter(
-    ({ efeito }) => efeito === 'erro' || efeito === 'erro-grave',
+    ({ n, efeito }) => n > desde && (efeito === 'erro' || efeito === 'erro-grave'),
   );
 
 /** Os erros graves que mais custaram, para voltares a eles noutro dia. */

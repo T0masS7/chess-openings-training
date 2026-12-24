@@ -40,7 +40,7 @@ export class Revisao {
     this.#pedido = pedido;
     const { cor, desde } = partida;
     const jogo = jogoDe(partida);
-    this.erros = errosDe(jogo, cor, avaliacoes, doRepertorio);
+    this.erros = errosDe(jogo, cor, avaliacoes, doRepertorio, desde);
     this.#guardadas = partida.oportunidades !== undefined;
     this.#paraRever = paraRever({ jogo, cor, avaliacoes, doRepertorio, desde }, this.erros);
     const { vistos = 0, erros = this.erros.length } = partida;

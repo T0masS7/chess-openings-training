@@ -3,13 +3,15 @@ import { cortar } from '../explicar/sequencia.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { Jogo, type Cor, type Lance } from '../regras/jogo.ts';
-import { materialDepois } from '../regras/material.ts';
+import { materialAMais, materialDepois } from '../regras/material.ts';
 import { eBoa, efeitoDe, levaMate, type Efeito } from '../vantagem/efeito.ts';
 
 /** "10 jogadas seguras": depois de uma linha, jogar sem perder material. */
 export const JOGADAS_SEGURAS = 10;
 /** Em peões. Um peão pode ser de propósito; uma peça, uma torre por um bispo ou dois peões já não. */
 const PERDER = 2;
+/** Muito à frente, a probabilidade de ganhar quase não mexe. Por isso conta também o que se perdeu, em centésimos de peão. */
+const CUSTOU = 150;
 
 export type EstadoDaRonda = 'vez-do-utilizador' | 'vez-do-bot' | 'conseguiste' | 'falhaste';
 
@@ -42,12 +44,15 @@ export class RondaSegura {
   comAjuda = false;
   seguras = 0;
   falha: Falha | null = null;
-  /** O material com que começaste, já com as trocas feitas. */
+  /** O material que era teu antes da jogada dele, já com as trocas feitas. */
+  #tinhas: number;
+  /** O material com que começaste a ronda. */
   #comeco: number | null = null;
 
   constructor(fen: string, cor: Cor) {
     this.jogo = new Jogo(fen);
     this.cor = cor;
+    this.#tinhas = materialAMais(fen, cor);
   }
 
   get estado(): EstadoDaRonda {
@@ -58,8 +63,9 @@ export class RondaSegura {
   }
 
   /**
-   * A tua última jogada foi segura? `antes` é a posição em que pensaste e `depois` a que deixaste. Só falhas se a
-   * jogada também for má: dar uma peça para ganhar a dama não é perder material.
+   * A tua última jogada foi segura? `antes` é a posição em que pensaste e `depois` a que deixaste.
+   * - Deixar passar uma peça de graça não é perder material: só conta o que já era teu.
+   * - A jogada também tem de ser má: dar uma peça para ganhar a dama não é perder material.
    */
   julgar(antes: Contas, depois: Contas | null): boolean {
     const { jogo, cor } = this;
@@ -69,15 +75,19 @@ export class RondaSegura {
     const castigo = depois ? cortar(jogo.fen, depois.variante) : [];
     // Ainda agora, com a melhor jogada, ficavas com isto; e com a tua, com isto.
     const [comAMelhor, comATua] = [materialDepois(fen, melhor, cor), materialDepois(jogo.fen, castigo, cor)];
-    this.#comeco ??= comAMelhor;
+    // O que ele te deu agora ainda não é teu, e o que já não podias salvar também não.
+    const teu = Math.min(comAMelhor, Math.max(this.#tinhas, materialAMais(fen, cor)));
+    this.#comeco ??= teu;
     const efeito = depois ? efeitoDe(antes.pontos, -depois.pontos) : 'otima';
-    const perdeste = comAMelhor - comATua;
+    const custou = depois ? antes.pontos + depois.pontos : 0;
+    const perdeste = teu - comATua;
     const material = perdeste >= PERDER || (perdeste >= 1 && comATua <= this.#comeco - PERDER);
     const mate = depois !== null && levaMate(-depois.pontos) && !levaMate(antes.pontos);
-    if (!eBoa(efeito) && (material || mate)) {
+    if ((!eBoa(efeito) || custou >= CUSTOU) && (material || mate)) {
       this.falha = { lance, fen, efeito, porque: mate ? 'mate' : 'material', castigo, melhor };
       return false;
     }
+    this.#tinhas = Math.min(comATua, Math.max(teu, materialAMais(jogo.fen, cor)));
     this.seguras++;
     return true;
   }

@@ -2,7 +2,7 @@ import type { Motor } from '../motor/motor.ts';
 import type { Avaliacao } from '../motor/uci.ts';
 import type { Nivel } from '../niveis/niveis.ts';
 import { fasesDe } from '../partidas/fases.ts';
-import type { Jogo, LancePossivel } from '../regras/jogo.ts';
+import { Jogo, type LancePossivel } from '../regras/jogo.ts';
 import { probabilidade } from '../vantagem/vantagem.ts';
 import type { Aleatorio } from './bot-repertorio.ts';
 import { atracao } from './bot.ts';
@@ -79,8 +79,8 @@ export class Realista {
 
   async pensar(jogo: Jogo, sinal?: AbortSignal): Promise<string> {
     const possiveis = jogo.possiveis;
-    // O livro conta as partidas desde a posição inicial.
-    const daqui = noLivro(this.#feitio.livro, jogo.historico.map((l) => l.san));
+    // O livro conta as partidas desde a posição inicial. Numa que começa a meio, diria a 1.ª jogada de uma partida nova.
+    const daqui = jogo.vista(0).fen === new Jogo().fen && noLivro(this.#feitio.livro, jogo.historico.map((l) => l.san));
     const san = daqui && escolherDoLivro(daqui, this.#aleatorio);
     const doLivro = possiveis.find((l) => l.san === san);
     if (doLivro) return doLivro.uci;

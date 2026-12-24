@@ -221,11 +221,12 @@ export function ecraSeguras({ comeco, outra, nivel, progresso, sons, aoVoltar }:
 
   async function pedirPista(): Promise<void> {
     const sinal = tarefa.signal;
-    ronda.comAjuda = true;
     await antes; // O motor faz uma conta de cada vez.
     if (sinal.aborted) return;
     try {
       const { ideia } = await pistaDoMotor(motorDoBot.obter(), ronda.jogo, sinal);
+      if (sinal.aborted) return;
+      ronda.comAjuda = true; // Só agora: se jogares antes de ela aparecer, não te ajudou.
       pista.replaceChildren(el('p', {}, ideia));
       revelar(pista);
       mesa.mostrarBotoes(...deNovo());

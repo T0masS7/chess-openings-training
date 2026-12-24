@@ -112,4 +112,14 @@ describe('o adversário realista', () => {
     expect(depois.possiveis.map((l) => l.uci)).toContain(await bot.pensar(depois));
     expect(pedidos).toBeGreaterThan(0);
   });
+
+  it('numa partida que começa a meio não abre pelo livro, mesmo que a jogada seja possível', async () => {
+    let pedidos = 0;
+    const motor = {
+      analisar: async () => (pedidos++, [{ uci: 'c4b6', pontos: 0, variante: [] }]),
+    } as unknown as Motor;
+    const bot = new Realista(motor, { livro: lerLivro('(e4 100)'), perfil: {} }, sorte(0, 0, 0, 0));
+    expect(await bot.pensar(new Jogo('4k3/8/8/8/2N5/8/4P3/4K3 w - - 0 1'))).toBe('c4b6');
+    expect(pedidos).toBeGreaterThan(0);
+  });
 });

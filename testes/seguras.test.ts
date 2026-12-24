@@ -33,6 +33,42 @@ describe('10 jogadas seguras', () => {
     expect([ronda.estado, ronda.comAjuda, ronda.jogo.fen]).toEqual(['vez-do-utilizador', true, FEN]);
   });
 
+  /** Joga (a tua, a dele, a tua…) e julga só a última, com a melhor jogada e o castigo que se derem. */
+  const julgar = (fen: string, cor: 'brancas' | 'pretas', lances: string, antes: Contas, depois: Contas) => {
+    const ronda = new RondaSegura(fen, cor);
+    for (const uci of lances.split(' ')) expect(ronda.jogo.jogarUci(uci), uci).toBeTruthy();
+    return { segura: ronda.julgar(antes, depois), ronda };
+  };
+
+  it('deixar passar uma peça de graça não é perder material', () => {
+    // 1.e4 e5 2.Cf3 Cc6 3.Bc4 Ba3?? e fazes roque em vez de comeres o bispo.
+    const fen = 'r1bqk1nr/pppp1ppp/2n5/4p3/2B1P3/b4N2/PPPP1PPP/RNBQK2R w KQkq - 0 1';
+    expect(julgar(fen, 'brancas', 'e1g1', contas(420, 'b1a3'), contas(-20, 'a3c5')).segura).toBe(true);
+  });
+
+  it('não retomar a peça que ele acabou de comer é perder material', () => {
+    // Ele come em c6 e tu, de pretas, não comes de volta.
+    const fen = 'r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1';
+    expect(julgar(fen, 'pretas', 'b5c6 h7h6', contas(10, 'd7c6'), contas(420, 'c6d5')).segura).toBe(false);
+    expect(julgar(fen, 'pretas', 'b5c6 d7c6', contas(10, 'd7c6'), contas(-10, 'e1g1')).segura).toBe(true);
+  });
+
+  it('dar uma peça conta mesmo quando estás muito à frente', () => {
+    // As brancas têm uma dama a mais: a probabilidade quase não mexe, mas o cavalo foi-se.
+    const fen = 'rnb1kbnr/pppp1ppp/8/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1';
+    const { segura, ronda } = julgar(fen, 'brancas', 'f3d4', contas(1000, 'f3e5'), contas(-700, 'e5d4'));
+    expect([segura, ronda.falha?.porque]).toEqual([false, 'material']);
+  });
+
+  it('o que ganhaste passa a ser teu: perdê-lo depois já conta', () => {
+    const ronda = new RondaSegura('4k3/7p/8/8/3n4/2B5/7P/4K3 w - - 0 1', 'brancas');
+    ronda.jogo.jogarUci('c3d4');
+    expect(ronda.julgar(contas(300, 'c3d4'), contas(-300, 'e8d7'))).toBe(true);
+    for (const uci of ['e8e7', 'd4e5', 'e7e6']) ronda.jogo.jogarUci(uci);
+    ronda.jogo.jogarUci('e1e2');
+    expect(ronda.julgar(contas(300, 'e5d4'), contas(0, 'e6e5'))).toBe(false);
+  });
+
   it('uma jogada boa conta, mesmo que dê material de propósito', () => {
     const ronda = new RondaSegura(FEN, 'brancas');
     ronda.jogo.jogarUci('c3d5');

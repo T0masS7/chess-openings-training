@@ -73,7 +73,7 @@ async function contar(partidas: readonly PartidaGuardada[], doRepertorio: Pedido
       contas.graves++;
       contas.fases[j.fase].graves++;
     }
-    for (const tipo of tiposDosErros(jogo, errosDe(jogo, cor, avaliacoes, teoria), analise!)) {
+    for (const tipo of tiposDosErros(jogo, errosDe(jogo, cor, avaliacoes, teoria, desde), analise!)) {
       contas.tipos.set(tipo, (contas.tipos.get(tipo) ?? 0) + 1);
     }
   }
