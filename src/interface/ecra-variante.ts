@@ -19,12 +19,14 @@ export const etiquetaDoEstado = (estado: EstadoDaLinha): HTMLElement =>
 
 export interface PedidoDaVariante {
   variante: Variante;
+  /** É de um nível acima do teu e não entra no treino de hoje? */
+  emPausa(linha: Linha): boolean;
   progresso: Progresso;
   aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
 
-export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoDaVariante): Ecra {
+export function ecraVariante({ variante, emPausa, progresso, aoAbrir, aoVoltar }: PedidoDaVariante): Ecra {
   const { nome, linhas } = variante;
   const { abertura, cor } = linhas[0]!;
 
@@ -48,7 +50,7 @@ export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoD
           'span',
           { className: 'como-esta' },
           etiquetaDoEstado(estadoDaLinha(linha, progresso)),
-          el('small', {}, quandoVolta(progresso.marcacao(linha.id))),
+          el('small', {}, emPausa(linha) ? 'Em pausa' : quandoVolta(progresso.marcacao(linha.id))),
         ),
         el('small', {}, jogadasDaLinha(linha)),
         linha.emTroca && el('small', { className: 'inteiro' }, el('strong', {}, `${EM_TROCA}: `), linha.emTroca),

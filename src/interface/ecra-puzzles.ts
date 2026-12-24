@@ -90,19 +90,19 @@ export function ecraPuzzles({ progresso, sons, escolha, passo, rever = true, aoV
   // ---------- Escolher ----------
 
   /** Primeiro os que falhaste e já podem voltar. Com um tema escolhido, só vêm os novos desse tema. */
-  async function proximo(): Promise<Puzzle | undefined> {
+  async function proximo(): Promise<{ puzzle: Puzzle | undefined; falhado: boolean }> {
     const { puzzles } = progresso;
     const falhados = rever && !tema() ? progresso.puzzlesPorRever().map(({ id }) => id) : [];
     const falhado = await procurarPuzzle(falhados, puzzles.nivel);
-    aRever = falhado !== undefined;
-    return falhado ?? escolha.proximo(puzzles, tema());
+    return { puzzle: falhado ?? (await escolha.proximo(puzzles, tema())), falhado: falhado !== undefined };
   }
 
   async function abrir(): Promise<void> {
     const esta = ++vez;
     try {
-      const puzzle = await proximo();
+      const { puzzle, falhado } = await proximo();
       if (saiu || esta !== vez || !puzzle) return;
+      aRever = falhado;
       comecar(puzzle);
     } catch {
       if (saiu || esta !== vez) return;

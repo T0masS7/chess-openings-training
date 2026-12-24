@@ -4,15 +4,24 @@ import { JOGADAS_TUAS, type Nivel } from './niveis.ts';
 
 const captura = (j: JogadaDaLinha | undefined): string | null => (j?.san.includes('x') ? j.uci.slice(2, 4) : null);
 
+/** O que estas linhas ensinam está no fim, quando ganhas o material: nunca se cortam. */
+export const NUNCA_SE_CORTA = 'Castigar erros';
+
 /** Quantas jogadas da linha (as tuas e as dele) se treinam neste nível. */
-export function corteEm({ jogadas, cor }: Pick<Linha, 'jogadas' | 'cor'>, nivel: Nivel): number {
+export function corteEm({ jogadas, cor, variante }: Pick<Linha, 'jogadas' | 'cor' | 'variante'>, nivel: Nivel): number {
+  if (variante === NUNCA_SE_CORTA) return jogadas.length;
   let minhas = 0;
   const ultima = jogadas.findIndex((j) => j.cor === cor && ++minhas === JOGADAS_TUAS[nivel]);
   if (ultima < 0) return jogadas.length;
-  const n = ultima + 1;
-  // Não se pára a meio de uma troca: se ele toma e tu retomas na mesma casa, a tua jogada ainda entra.
-  const dele = captura(jogadas[n]);
-  return dele !== null && dele === captura(jogadas[n + 1]) ? n + 2 : n;
+  let n = ultima + 1;
+  while (aMeioDeUmaTroca(jogadas, n)) n += 2;
+  return Math.min(n, jogadas.length);
+}
+
+/** Ele toma já a seguir na casa onde acabaste de tomar, ou toma e tu retomas na mesma casa. */
+function aMeioDeUmaTroca(jogadas: readonly JogadaDaLinha[], n: number): boolean {
+  const casa = captura(jogadas[n]);
+  return casa !== null && (casa === captura(jogadas[n - 1]) || casa === captura(jogadas[n + 1]));
 }
 
 /** A linha só até à jogada `n`. Continua a ser a mesma: o id não muda. */

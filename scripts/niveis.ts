@@ -8,8 +8,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { Motor } from '../src/motor/motor.ts';
-import { corteEm } from '../src/niveis/corte.ts';
-import { NIVEIS, type Nivel } from '../src/niveis/niveis.ts';
+import { corteEm, NUNCA_SE_CORTA } from '../src/niveis/corte.ts';
+import { JOGADAS_TUAS, NIVEIS, type Nivel } from '../src/niveis/niveis.ts';
 import { Jogo } from '../src/regras/jogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 import type { Linha } from '../src/repertorio/tipos.ts';
@@ -27,6 +27,9 @@ const APARECE: Record<Nivel, number> = { 400: 10, 700: 5, 1000: 3, 1500: 2, 2000
 const UNICAS: Record<Nivel, number> = { 400: 0, 700: 1, 1000: 2, 1500: 4, 2000: Infinity };
 /** Quantas frases pode ter a ideia de cada jogada. */
 const FRASES: Record<Nivel, number> = { 400: 2, 700: 2, 1000: 2, 1500: 3, 2000: Infinity };
+
+/** Uma linha que não se corta pode ter mais estas jogadas tuas do que as outras do mesmo nível. */
+const JOGADAS_A_MAIS = 2;
 
 /**
  * Aberturas que só valem a pena a partir de um nível, por muito comuns que sejam as primeiras jogadas:
@@ -118,6 +121,8 @@ const frases = (texto = ''): number => texto.split(/[.!?]+(?:\s|$)/).filter((f) 
 
 function porque(linha: Linha, nivel: Nivel): string | null {
   if (nivel < minimo(linha)) return `a abertura começa nos ${minimo(linha)}`;
+  const tuas = linha.jogadas.filter((j) => j.cor === linha.cor).length;
+  if (linha.variante === NUNCA_SE_CORTA && tuas > JOGADAS_TUAS[nivel] + JOGADAS_A_MAIS) return 'não cabe inteira';
   const jogo = new Jogo();
   const ate = corteEm(linha, nivel);
   let unicas = 0;

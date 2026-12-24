@@ -90,7 +90,7 @@
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: 1.e4 c5 2.c3, até 4.cxd4; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c5/2._c3"]
-[EmTroca "O teu cavalo ataca o cavalo preto de d4 e ameaça c7. Recuperas a peça já a seguir e ficas com os dois bispos."]
+[EmTroca "O teu cavalo ataca o cavalo preto de d4 e ameaça c7. Recuperas o peão já a seguir e ficas com os dois bispos."]
 [Agora "O teu cavalo ataca o de d4 e ameaça c7. Se as pretas fizerem roque grande (o rei vai para c8), toma em d4. Depois da troca, leva o bispo de c1 a e3: ataca a torre e o peão de a7. As tuas torres entram pelas colunas c e d."]
 [Result "*"]
 

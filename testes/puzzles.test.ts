@@ -207,6 +207,14 @@ describe('escolher um puzzle', () => {
     expect(escolha.escolher([], { nivel: 450, vistos }, dado())).toBeUndefined();
   });
 
+  it('com um tema todo visto, os que acabaram de sair não voltam logo', async () => {
+    const vistos = new Set(todos.map((p) => p.id));
+    const escolha = new EscolhaDePuzzles();
+    const sairam: string[] = [];
+    for (let i = 0; i < 40; i++) sairam.push((await escolha.proximo({ nivel: 450, vistos }, 'garfo', dado()))!.id);
+    expect(new Set(sairam).size).toBe(40);
+  });
+
   it('com um tema escolhido, só vêm desse, os mais perto do teu nível', async () => {
     const escolha = new EscolhaDePuzzles();
     for (const tema of TEMAS) {

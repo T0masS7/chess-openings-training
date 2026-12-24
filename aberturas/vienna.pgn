@@ -31,7 +31,7 @@
 [Agora "O teu bispo de d3 aponta a h7 e a torre está na coluna f. Leva o bispo de c1 a g5 e a dama a e1 e depois a h4. O teu cavalo pode ir para e5, onde fica forte. Joga sempre a olhar para o rei preto."]
 [Result "*"]
 
-1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 { As pretas responderam no centro. Toma o peão de e5, que ataca o cavalo. } Nxe4
+1. e4 e5 2. Nc3 Nf6 3. f4 d5 4. fxe5 { As pretas responderam no centro. Abre a coluna f e ataca o cavalo ao mesmo tempo. } Nxe4
 5. Nf3 { Põe uma peça a jogar e impede um xeque da dama preta em h4. } Be7
 6. d4 { Reforça e5 com outro peão e abre caminho ao bispo. } O-O
 7. Bd3 { Ataca o cavalo de e4 com o bispo e prepara o roque. } f5
@@ -117,7 +117,7 @@
 1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. d3 { Defende e4 com um peão e abre caminho ao outro bispo. } Nf6
 5. f4 d6 6. Nf3 Bg4 7. Na4 { O bispo de c5 não te deixa fazer roque. Ataca-o com o cavalo. } O-O
 8. Nxc5 { Troca-o: agora podes pôr o rei em segurança. } dxc5
-9. O-O { O caminho está livre. Faz roque: a torre fica na coluna f. } *
+9. O-O { O caminho está livre. Põe o rei em segurança e a torre na coluna f. } *
 
 [Event "Vienna Game"]
 [Orientation "white"]

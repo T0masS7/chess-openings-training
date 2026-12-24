@@ -115,7 +115,7 @@
 [Result "*"]
 
 1. e4 c5 2. Nf3 d6 3. Bb5+ Bd7 { É xeque. Tapa-o e oferece a troca dos bispos. }
-4. Bxd7+ Qxd7 { Retoma com a dama e deixa a casa d7 livre de cavalos. }
+4. Bxd7+ Qxd7 { Retoma com a dama. O cavalo de b8 fica livre para ir para c6. }
 5. O-O Nf6 { Põe um cavalo a jogar e ataca e4. }
 6. Re1 Nc6 { Põe o outro cavalo a jogar, a controlar d4. }
 7. c3 e6 { As brancas preparam d4. Prepara tu ...d5, com um peão de apoio. }
@@ -134,7 +134,7 @@
 [Result "*"]
 
 1. e4 c5 2. c3 Nf6 { O peão ocupou a casa c3, e o cavalo branco já não pode ir para lá. Ataca e4. }
-3. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro, onde nenhum peão o expulsa já. }
+3. e5 Nd5 { O teu cavalo está atacado. Leva-o para o centro. }
 4. d4 cxd4 { Troca um peão e abre a coluna c. }
 5. Nf3 Nc6 { Põe outra peça a atacar d4 e e5. }
 6. cxd4 d6 { Ataca o peão de e5, que segura o centro branco. }
@@ -154,7 +154,7 @@
 [Result "*"]
 
 1. e4 c5 2. Nc3 d6 { Controla e5. Se as brancas jogarem d4, voltas à tua defesa de sempre. }
-3. f4 g6 { As brancas querem atacar o teu rei. Põe o bispo na diagonal grande, onde defende e ataca. }
+3. f4 g6 { As brancas querem atacar o teu rei. Prepara a diagonal grande para o bispo, onde ele defende e ataca. }
 4. Nf3 Bg7 { Põe o bispo na casa que preparaste, a olhar para d4. }
 5. Bc4 Nc6 { Põe um cavalo a jogar, a controlar d4 e e5. }
 6. O-O e6 { O bispo branco aponta a f7. Fecha-lhe a diagonal com um peão. }
@@ -171,7 +171,7 @@
 [Agora "A casa d4 é tua: leva para lá um cavalo. Se as brancas jogarem Bh6, troca os bispos. Podes fazer roque ou esperar um pouco. Do lado da dama, avança ...a6, ...b5 e ...b4 contra o cavalo de c3."]
 [Result "*"]
 
-1. e4 c5 2. Nc3 d6 3. g3 g6 { As brancas jogam com calma. Põe também o bispo na diagonal grande. }
+1. e4 c5 2. Nc3 d6 3. g3 g6 { As brancas jogam com calma. Prepara tu também a diagonal grande para o bispo. }
 4. Bg2 Bg7 { Põe o bispo na casa que preparaste, a olhar para d4. }
 5. d3 Nc6 { Junta o cavalo ao controlo de d4. }
 6. Be3 e6 { Prepara uma casa para o cavalo que falta e controla d5. }
@@ -209,7 +209,7 @@
 
 1. e4 c5 2. d4 cxd4 3. Qxd4 Nc6 { A dama branca saiu cedo. Ataca-a com uma peça nova. }
 4. Qe3 Nf6 { Põe o outro cavalo a jogar, a olhar para e4. }
-5. Nc3 g6 { Põe o bispo na diagonal grande, que aponta ao lado da dama. }
+5. Nc3 g6 { Prepara a diagonal grande para o bispo. Ela aponta ao lado da dama. }
 6. Bd2 Bg7 { Põe o bispo na casa que preparaste. }
 7. O-O-O O-O { Põe o rei em segurança. Já estás pronto para atacar o rei branco. } *
 
@@ -262,4 +262,4 @@
 
 1. e4 c5 2. Nf3 d6 3. Bc4 Nf6 4. Ng5 e6 { As brancas atacam f7 duas vezes. Fecha a diagonal do bispo com um peão. }
 5. O-O h6 { O ataque acabou. Manda embora o cavalo. }
-6. Nf3 Nxe4 { As brancas esqueceram-se de e4. Toma o peão. } *
+6. Nf3 Nxe4 { As brancas esqueceram-se de um peão no centro. } *

@@ -119,10 +119,10 @@
 [Confianca "por confirmar"]
 [Fonte "Wikipedia, Slav Defense, até 5.Db3; o resto é do Stockfish"]
 [FonteUrl "https://en.wikipedia.org/wiki/Slav_Defense"]
-[Agora "A dama preta tem de fugir e as pretas têm poucas peças a jogar. Se ela for para b6, leva o cavalo de c3 a b5: ameaças um xeque em c7. Podes também abrir o centro com e4, enquanto o rei preto está no meio."]
+[Agora "A dama preta está atacada. Se ela tomar o teu bispo, toma b7 com a dama: atacas a torre de a8. Se ela for para b6, leva o cavalo de c3 a b5: ameaças um xeque em c7. Podes também abrir o centro com e4, enquanto o rei preto está no meio."]
 [Result "*"]
 
-1. d4 d5 2. c4 c6 3. Nf3 Bf5 4. cxd5 { O bispo saiu cedo e deixou b7 sem defesa. Troca primeiro os peões, para abrires espaço à dama. } cxd5
+1. d4 d5 2. c4 c6 3. Nf3 Bf5 4. cxd5 { O bispo saiu cedo e deixou b7 sem defesa. Troca primeiro os peões, para depois atacares duas coisas ao mesmo tempo. } cxd5
 5. Qb3 { Ataca b7 e d5 ao mesmo tempo com a dama. } Qc7
 6. Nc3 { As pretas defenderam b7, mas não d5. Ataca-o com mais uma peça. } e6
 7. Bf4 { A dama preta está nessa diagonal. Ataca-a com uma peça nova. } *
@@ -140,7 +140,7 @@
 
 1. d4 d5 2. c4 c6 3. Nf3 Nf6 4. Nc3 Bf5 5. cxd5 { O bispo saiu cedo e deixou b7 sem defesa. Troca primeiro os peões. } cxd5
 6. Qb3 { Ataca b7 e d5 ao mesmo tempo com a dama. } Qb6
-7. Nxd5 { A dama preta defende b7, mas o peão de d5 tem dois atacantes. Toma-o. } Nxd5
+7. Nxd5 { A dama preta defende b7, mas o peão de d5 tem dois atacantes teus. Se ela tomar a tua dama, dá primeiro xeque em f6 com o cavalo e só depois retoma. } Nxd5
 8. Qxd5 { Retoma com a dama. Tens um peão a mais. } *
 
 [Event "Queen's Gambit"]

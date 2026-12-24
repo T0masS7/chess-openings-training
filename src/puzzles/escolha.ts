@@ -9,6 +9,8 @@ const MAIS_LONGE = 4000;
 const MAIS_PERTO = 12;
 /** Um tema só volta a sair depois destes: abaixo de 500, sem isto, eram quase todos mates. */
 const TEMAS_SEM_REPETIR = 3;
+/** Quando já fizeste todos os de um tema, um só volta a sair depois destes. */
+const PUZZLES_SEM_REPETIR = 40;
 
 export interface OndeVais {
   nivel: number;
@@ -21,6 +23,7 @@ export class EscolhaDePuzzles {
   /** Só deste tema, se o escolheste. Null: misturados. Não conta no treino de hoje. */
   tema: Tema | null = null;
   #ultimos: Tema[] = [];
+  #recentes: string[] = [];
 
   /** O próximo, a abrir só as faixas perto do teu nível. Se nessas já não houver nada, vai alargando. */
   async proximo(onde: OndeVais, tema: Tema | null = null, aleatorio?: Aleatorio): Promise<Puzzle | undefined> {
@@ -37,8 +40,9 @@ export class EscolhaDePuzzles {
   /** Devolve undefined só se a lista estiver vazia. */
   escolher(todos: readonly Puzzle[], onde: OndeVais, aleatorio: Aleatorio = Math.random): Puzzle | undefined {
     const porVer = todos.filter((p) => !onde.vistos.has(p.id));
-    // Já os fizeste todos: volta a haver de tudo.
-    const lista = porVer.length > 0 ? porVer : todos;
+    // Já os fizeste todos: volta a haver de tudo, menos os que acabaram de sair.
+    const outraVez = todos.filter((p) => !this.#recentes.includes(p.id));
+    const lista = [porVer, outraVez, todos].find((l) => l.length > 0) ?? [];
     const doTema = (temas: readonly Tema[]) =>
       baralhar(temas, aleatorio)
         .map((tema) => lista.filter((p) => p.tema === tema && longe(p, onde) <= PERTO))
@@ -47,7 +51,10 @@ export class EscolhaDePuzzles {
     const candidatos = doTema(TEMAS.filter((t) => !this.#ultimos.includes(t))) ?? doTema(TEMAS) ?? lista;
     const perto = candidatos.toSorted((a, b) => longe(a, onde) - longe(b, onde)).slice(0, MAIS_PERTO);
     const escolhido = perto[Math.floor(aleatorio() * perto.length)];
-    if (escolhido) this.#ultimos = [escolhido.tema, ...this.#ultimos].slice(0, TEMAS_SEM_REPETIR);
+    if (escolhido) {
+      this.#ultimos = [escolhido.tema, ...this.#ultimos].slice(0, TEMAS_SEM_REPETIR);
+      this.#recentes = [escolhido.id, ...this.#recentes].slice(0, PUZZLES_SEM_REPETIR);
+    }
     return escolhido;
   }
 }

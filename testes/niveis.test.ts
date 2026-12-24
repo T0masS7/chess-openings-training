@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BotRepertorio } from '../src/bot/bot-repertorio.ts';
 import { corteEm, cortar } from '../src/niveis/corte.ts';
 import { JOGADAS_TUAS, NIVEIS, nivelSeguinte, type Nivel } from '../src/niveis/niveis.ts';
-import { podesSubir } from '../src/niveis/subir.ts';
+import { paraSubir, podesSubir } from '../src/niveis/subir.ts';
 import { ficaEmPausa, jaConheces, nivelDeEntrada, noNivel, porNivel } from '../src/niveis/vista.ts';
 import { Progresso } from '../src/progresso/progresso.ts';
 import { estadoDaLinha, porAprender } from '../src/progresso/resumo.ts';
@@ -41,7 +41,7 @@ describe('as linhas em cada nível', () => {
     for (const { nome, linhas: dela, nivel: qual } of noNivel(aberturas, aparelho().p, { nivel })) {
       expect(dela.length, nome).toBeGreaterThan(0);
       for (const l of dela) {
-        expect(minhas(l), l.id).toBeLessThanOrEqual(JOGADAS_TUAS[qual] + 1);
+        expect(minhas(l), l.id).toBeLessThanOrEqual(JOGADAS_TUAS[qual] + 3);
         expect(l.jogadas.at(-1)!.cor, l.id).toBe(l.cor);
         const [igual] = dela.filter((o) => o !== l && `${ucis(o)} `.startsWith(`${ucis(l)} `));
         expect(igual?.id, l.id).toBeUndefined();
@@ -91,6 +91,29 @@ describe('o corte', () => {
   it('não pára a meio de uma troca', () => {
     expect(corteEm(linha('1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bb5 a6 5. Bxc6 dxc6 6. Qxd4'), 400)).toBe(7);
     expect(corteEm(linha('1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6 4. d4 exd4 5. Nxd4 Bb4 6. Nxc6'), 400)).toBe(9);
+    // Ele retoma na casa onde acabaste de tomar, uma ou mais vezes.
+    expect(corteEm(linha('1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6 4. Nxe5 Nxe5 5. d4 Bb4 6. dxe5'), 400)).toBe(9);
+    expect(corteEm(linha('1. e4 e5 2. Nf3 d6 3. d4 Nd7 4. dxe5 dxe5 5. Nxe5 Nxe5 6. Bf4'), 400)).toBe(11);
+  });
+
+  it('nenhuma linha acaba com uma peça tua a ser retomada já a seguir', () => {
+    const toma = (l: Linha, i: number) => (l.jogadas[i]?.san.includes('x') ? l.jogadas[i].uci.slice(2, 4) : null);
+    for (const nivel of NIVEIS) {
+      const mas = linhas.filter((l) => {
+        const n = corteEm(l, nivel);
+        return l.nivel! <= nivel && toma(l, n) !== null && toma(l, n) === toma(l, n - 1);
+      });
+      expect(mas.map((l) => l.id)).toEqual([]);
+    }
+  });
+
+  it('as de "Castigar erros" ficam inteiras: o que ensinam está no fim', () => {
+    const castigar = linhas.filter((l) => l.variante === 'Castigar erros');
+    expect(castigar.length).toBeGreaterThan(15);
+    for (const l of castigar) {
+      expect(corteEm(l, 400)).toBe(l.jogadas.length);
+      expect(minhas(l), l.nome).toBeLessThanOrEqual(JOGADAS_TUAS[l.nivel!] + 2);
+    }
   });
 
   it('o plano do fim só aparece com a linha inteira', () => {
@@ -261,6 +284,12 @@ describe('subir de nível', () => {
     expect(podesSubir([vista!], com(quase - 1, 600), 400)).toBeNull();
     expect(podesSubir([vista!], com(total, 500), 400)).toBeNull();
     expect(podesSubir([vista!], com(total, 2400), 2000)).toBeNull();
+    expect(podesSubir([], com(total, 2400), 400)).toBeNull();
+    expect(paraSubir([vista!], com(quase - 1, 500), 400)).toEqual({
+      para: 700,
+      linhas: { sabes: quase - 1, precisas: quase },
+      puzzles: { nivel: 500, precisas: 600 },
+    });
     expect(nivelSeguinte(1500)).toBe(2000);
   });
 });

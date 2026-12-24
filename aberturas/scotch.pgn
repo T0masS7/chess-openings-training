@@ -43,7 +43,7 @@
 [Confianca "por confirmar"]
 [Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
 [FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
-[Agora "O cavalo de f6 só pode voltar para g8. Se as pretas fizerem roque, toma-o. Se ele recuar, leva o bispo de f1 a c4 e faz roque. O peão preto de d7 fica fraco e tapa o bispo de c8."]
+[Agora "O cavalo de f6 está atacado e não tem boas casas. Se as pretas fizerem roque, toma-o. Se ele recuar para g8, leva o bispo de f1 a c4 e faz roque. O peão preto de d7 fica fraco e tapa o bispo de c8."]
 [Result "*"]
 
 1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 c5 6. Qa4 { A tua dama está atacada. Leva-a para uma casa de onde prenda o peão de d7 ao rei. } Nf6
@@ -166,16 +166,3 @@
 6. Bxe7 { Troca os bispos: a dama preta tem de sair para a coluna e. } Qxe7
 7. Nc3 { Não defendas e5. Prepara um salto que ataca a dama e c7. } Ngxe5
 8. Nd5 { Salta para o centro: atacas a dama e o peão de c7, com ameaça ao rei e à torre. } *
-
-[Event "Scotch Game"]
-[Orientation "white"]
-[Variante "Castigar erros"]
-[Linha "5...Cf6 e 6...Cd5 perde o cavalo"]
-[Nivel "2000"]
-[Confianca "por confirmar"]
-[Fonte "Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish"]
-[FonteUrl "https://en.wikipedia.org/wiki/Scotch_Game"]
-[Result "*"]
-
-1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4 Nf6 6. e5 { O cavalo preto está ao alcance de um peão. Ataca-o e ganha espaço. } Nd5
-7. Qxd5 { O cavalo foi para uma casa onde ninguém o defende. A tua dama já olhava para lá. } *
