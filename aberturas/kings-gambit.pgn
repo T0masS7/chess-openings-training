@@ -218,7 +218,7 @@
 [Linha "2...f6: xeque em h5"]
 [Nivel "700"]
 [Frequencia "5% 2...f6"]
-[Queda "0% 3...fxe5 em 0"]
+[Queda "95% 3...fxe5 em 134"]
 [SeNaoCair "Se ele não retomar em e5, o peão a mais é teu. Contra 3...d6, toma também esse peão. Contra 3...Cc6, tira o cavalo de g1 para f3 e o bispo para c4."]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]

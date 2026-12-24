@@ -10,7 +10,8 @@ const PAGINAS: Record<string, unknown>[] = [
   { tipo: 'inicio' }, { tipo: 'aberturas' }, { tipo: 'abertura', origem: { abertura: 'Caro-Kann' } },
   { tipo: 'praticar' }, { tipo: 'puzzles' }, { tipo: 'perigo' }, { tipo: 'sequencia' }, { tipo: 'coordenadas' },
   { tipo: 'finais' }, { tipo: 'partida', id: PARTIDA_REVISTA.id }, { tipo: 'jogar' }, { tipo: 'partidas' }, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id },
-  { tipo: 'treino', origem: { abertura: 'Caro-Kann' } }, { tipo: 'progresso' }, { tipo: 'nivel' }, { tipo: 'definicoes' },
+  { tipo: 'treino', origem: { abertura: 'Caro-Kann' } }, { tipo: 'variante', origem: { abertura: 'Caro-Kann', variante: 'Armadilhas' } },
+  { tipo: 'perigos', origem: { abertura: 'Caro-Kann' } }, { tipo: 'progresso' }, { tipo: 'nivel' }, { tipo: 'definicoes' },
 ];
 const PASTA = process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url));
 

@@ -238,7 +238,7 @@
 [Linha "2...Cc6 e 3...Cd4: o cavalo sem saída"]
 [Nivel "1000"]
 [Frequencia "8% 2...Cc6"]
-[Queda "0% 3...Cd4 em 0"]
+[Queda "10% 3...Cd4 em 420"]
 [SeNaoCair "Se o cavalo for para e5, joga f4 e ele tem de fugir outra vez. Se voltar para b8, as pretas perderam duas jogadas: ocupa o centro com os peões e tira as peças."]
 [Confianca "fonte lida"]
 [Fonte "LWSed, Sicilian (Smith-Morra): armadilhas em partidas do Lichess"]

@@ -139,6 +139,9 @@ describe('as armadilhas', () => {
     expect(quantosCaem({ n: 7, percentagem: 69, partidas: 1234 })).toBe('Em cada 100 que chegam aqui, 69 caem.');
     expect(quantosCaem({ n: 7, percentagem: 1, partidas: 25 })).toBe('Em cada 100 que chegam aqui, 1 cai.');
     expect(quantosCaem({ n: 7, percentagem: 0, partidas: 25 })).toBe('Em cada 100 que chegam aqui, nenhum cai.');
+    expect(quantosCaem({ n: 7, percentagem: 69, partidas: 37843, naFonte: 'abaixo de 1200' })).toBe(
+      'Em cada 100 que chegam aqui, 69 caem (abaixo de 1200, segundo a fonte).',
+    );
     expect(quantosCaem({ n: 7, percentagem: 69, partidas: 24 })).toMatch(/ainda não dá para medir/);
   });
 });

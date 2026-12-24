@@ -27,6 +27,8 @@ export interface Desafio extends PosicaoPorResolver {
   aviso?: { texto: string; nota: string };
   /** O que dizer se fizeres a má jogada. */
   seCaires: string;
+  /** A má jogada nunca se aceita, mesmo que o motor a ache só um bocadinho pior: é a armadilha. */
+  nuncaAceita?: boolean;
   /** O que já se sabe do que vem a seguir, em UCI. O que faltar, pede-se ao motor. */
   castigo?: readonly string[];
   melhor?: readonly string[];
@@ -212,6 +214,7 @@ export function ecraPosicoes<D extends Desafio>({
       const conhecida = aceita(fen.split(' ').slice(0, 4).join(' '), lance.uci);
       // As jogadas do repertório valem sempre, mesmo que o motor prefira outra por pouco.
       if (conhecida && !eBoa(juizo.efeito)) juizo.efeito = 'boa';
+      if (exercicio.erro.nuncaAceita && lance.uci === exercicio.errada?.uci && eBoa(juizo.efeito)) juizo.efeito = 'imprecisa';
       efeito.replaceChildren(...etiquetaDoEfeito({ n: 1, lance, ...juizo }));
       tabuleiro.sinais({ icone: { casa: lance.para, classe: classeDe(juizo.efeito, lance.uci, undefined, conhecida) } });
       if (eBoa(juizo.efeito)) acertaste(lance);

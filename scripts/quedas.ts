@@ -14,6 +14,8 @@ if (!amostra) throw new Error('Falta o ficheiro da amostra.');
 
 /** Usam-se só os do nível 400 se houver partidas que cheguem. Senão, juntam-se os níveis seguintes. */
 const CHEGAM = 100;
+/** Com menos do que isto, o que a fonte da linha contou vale mais do que a nossa amostra. */
+const POUCAS = 25;
 /** Quem não cai: a partir de quantos em cada 100 é que a resposta é comum. */
 const COMUM = 10;
 
@@ -45,6 +47,10 @@ for (const { ficheiro, linha, chave } of armadilhas) {
     if (outra !== semSinais(san) && em100(v) >= COMUM / 2) console.log(`    ${em100(v)}% ${numero}${outra}${em100(v) >= COMUM ? '  (comum)' : ''}`);
   }
   const bloco = new RegExp(`(\\[Linha "${linha.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\][\\s\\S]*?\\[Queda ")[^"]*`);
+  if (n < POUCAS && linha.queda!.naFonte) {
+    console.log('    poucas partidas: fica o número da fonte');
+    continue;
+  }
   textos.set(ficheiro, textos.get(ficheiro)!.replace(bloco, (_, antes: string) => antes + queda));
 }
 if (modo !== 'ver') for (const [f, texto] of textos) writeFileSync(pasta + f, texto);

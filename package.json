@@ -27,6 +27,7 @@
     "porque": "node scripts/ensaiar-porque.ts",
     "migracao": "node scripts/ensaiar-migracao.ts",
     "larguras": "node scripts/ensaiar-larguras.ts",
+    "armadilhas": "node scripts/ensaiar-armadilhas.ts",
     "resumo": "node scripts/ensaiar-resumo.ts",
     "amostra": "node scripts/amostra.ts",
     "amostra-aberturas": "node scripts/amostra-aberturas.ts",

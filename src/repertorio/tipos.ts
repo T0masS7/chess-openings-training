@@ -30,6 +30,8 @@ export interface Queda {
   percentagem: number;
   /** Em quantas partidas se mediu. */
   partidas: number;
+  /** Só quando o número é da fonte da linha: em que partidas ela o contou. */
+  naFonte?: string;
 }
 
 /** O que fazer quando a linha acaba. Sem fonte, está por confirmar. */

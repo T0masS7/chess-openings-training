@@ -840,7 +840,7 @@
 [Linha "3...Db6: o peão envenenado de b2"]
 [Nivel "1500"]
 [Frequencia "2% 2...c5"]
-[Queda "0% 4...Dxb2 em 0"]
+[Queda "69% 4...Dxb2 em 37843 da fonte, abaixo de 1200"]
 [SeNaoCair "Se ele jogar Cf6 ou e6, leva o cavalo de c3 para b5. Ameaças entrar em c7, com xeque e ataque à torre. Depois apoia o centro com o peão em c3."]
 [Confianca "fonte lida"]
 [Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]

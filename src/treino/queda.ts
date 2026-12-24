@@ -5,9 +5,10 @@ import { jogadaComNumero } from '../regras/notacao.ts';
 export const PARTIDAS_PARA_MEDIR = 25;
 
 /** "Em cada 100 que chegam aqui, 69 caem", sempre da mesma forma. */
-export function quantosCaem({ percentagem, partidas }: Queda): string {
+export function quantosCaem({ percentagem, partidas, naFonte }: Queda): string {
   if (partidas < PARTIDAS_PARA_MEDIR) return 'É raro chegar aqui: ainda não dá para medir quantos caem.';
-  return `Em cada 100 que chegam aqui, ${percentagem === 1 ? '1 cai' : percentagem === 0 ? 'nenhum cai' : `${percentagem} caem`}.`;
+  const quantos = percentagem === 0 ? 'nenhum cai' : percentagem === 1 ? '1 cai' : `${percentagem} caem`;
+  return `Em cada 100 que chegam aqui, ${quantos}${naFonte ? ` (${naFonte}, segundo a fonte)` : ''}.`;
 }
 
 /** A jogada em que ele cai: "4...Dxb2". */
