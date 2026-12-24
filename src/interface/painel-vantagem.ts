@@ -27,6 +27,8 @@ export interface EstadoDoJogo {
   doRepertorio(chave: string, uci: string): boolean;
   /** Como dizer em palavras o valor da posição à vista. */
   explicar: Explicacao;
+  /** Estás a andar depressa pelas jogadas. */
+  depressa?: boolean;
   /** O motor ainda está a ver a posição à vista. O valor provisório só vem se ele estiver a demorar. */
   emContas?: { provisoria?: Avaliada | undefined } | undefined;
 }
@@ -67,11 +69,11 @@ export function painelDaVantagem(
     barra: barra.elemento,
     faixa,
     grafico: caixaDoGrafico,
-    mostrar({ jogo, cor, n, acabou, doRepertorio, explicar, emContas }) {
+    mostrar({ jogo, cor, n, acabou, doRepertorio, explicar, depressa, emContas }) {
       const todas = vantagens(jogo, avaliacoes);
       const minhas = jogadasAvaliadas(jogo, cor, todas, doRepertorio);
       barra.virar(cor);
-      barra.mostrar(todas[n] ?? emContas?.provisoria, { explicar, aPensar: emContas !== undefined });
+      barra.mostrar(todas[n] ?? emContas?.provisoria, { explicar, aPensar: emContas !== undefined, depressa });
       // No jogo, a tua última jogada fica à vista enquanto o bot responde.
       const noJogo = n === jogo.historico.length;
       const aVista = minhas.find((m) => m.n === n || (noJogo && m.n === n - 1));

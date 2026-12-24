@@ -3,7 +3,7 @@ import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
 import { icone, type NomeDoIcone } from './icones.ts';
-import { poucoMovimento } from './movimento.ts';
+import { medirPassos, poucoMovimento } from './movimento.ts';
 import { sinal } from './sinais.ts';
 
 export interface ListaDeJogadas {
@@ -37,9 +37,6 @@ export const destino = (passo: Passo, posicao: number, total: number): number =>
     seguinte: Math.min(total, posicao + 1),
     fim: total,
   })[passo];
-
-/** Mais depressa do que isto, a lista vai logo para o sítio: a deslizar, ficava para trás. */
-const ANDAR_DEPRESSA_MS = 250;
 
 /** Quantas jogadas são iguais desde o começo. */
 export function iguais(antes: readonly string[], agora: readonly string[]): number {
@@ -80,7 +77,7 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
   let marcado: HTMLButtonElement | undefined;
   let riscado: HTMLButtonElement | undefined;
   let porDeslizar = 0;
-  let deslizou = -Infinity;
+  const depressa = medirPassos();
 
   const lista = el('ol', { className: 'jogadas' });
   lista.setAttribute('aria-label', 'Jogadas');
@@ -145,18 +142,24 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
     riscado = botao;
   }
 
-  /** Põe a jogada atual a meio da lista. Só desliza a lista, nunca a página, e uma vez por imagem. */
+  /**
+   * Põe a jogada atual a meio da lista. Só desliza a lista, nunca a página, e uma vez por imagem. A andar depressa,
+   * só quando ela sai da vista: deslizar a cada passo era o que mais pesava.
+   */
   function deslizar(): void {
     porDeslizar ||= requestAnimationFrame(() => {
       porDeslizar = 0;
+      const devagar = !depressa();
+      if (!marcado) return lista.scrollTo({ left: 0, top: 0, behavior: 'instant' });
       const { clientWidth: largura, clientHeight: altura } = lista;
-      const left = marcado ? marcado.offsetLeft - (largura - marcado.offsetWidth) / 2 : 0;
-      const top = marcado ? marcado.offsetTop - (altura - marcado.offsetHeight) / 2 : 0;
-      const agora = performance.now();
-      const perto = Math.abs(left - lista.scrollLeft) <= largura && Math.abs(top - lista.scrollTop) <= altura;
-      const devagar = agora - deslizou > ANDAR_DEPRESSA_MS;
-      deslizou = agora;
-      lista.scrollTo({ left, top, behavior: perto && devagar && !poucoMovimento() ? 'smooth' : 'instant' });
+      const [caixa, botao] = [lista.getBoundingClientRect(), marcado.getBoundingClientRect()];
+      const [x, y] = [botao.left - caixa.left - lista.clientLeft, botao.top - caixa.top - lista.clientTop];
+      const aVista = x >= 0 && y >= 0 && x + botao.width <= largura && y + botao.height <= altura;
+      if (!devagar && aVista) return;
+      // O que falta andar para ela ficar a meio.
+      const [left, top] = [x - (largura - botao.width) / 2, y - (altura - botao.height) / 2];
+      const perto = Math.abs(left) <= largura && Math.abs(top) <= altura;
+      lista.scrollBy({ left, top, behavior: perto && devagar && !poucoMovimento() ? 'smooth' : 'instant' });
     });
   }
 

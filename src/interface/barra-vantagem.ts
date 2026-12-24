@@ -8,6 +8,8 @@ export interface OpcoesDaBarra {
   explicar?: Explicacao;
   /** O motor está mesmo a fazer estas contas? Sem isto, não se diz que está a pensar. */
   aPensar?: boolean;
+  /** Estás a andar depressa pelas jogadas: o número vai logo para o valor final. */
+  depressa?: boolean;
 }
 
 export interface BarraDeVantagem {
@@ -73,12 +75,12 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
   }
 
   /** Leva o número até `pontos` ao mesmo tempo que a barra, a partir do que está escrito agora. */
-  function contar(pontos: number): void {
+  function contar(pontos: number, logo: boolean): void {
     cancelAnimationFrame(aContar);
     const de = escrito;
     alvo = pontos;
     // Um mate não se conta: diz-se logo.
-    if (poucoMovimento() || jogadasParaMate(pontos) !== null) return escrever(pontos);
+    if (logo || poucoMovimento() || jogadasParaMate(pontos) !== null) return escrever(pontos);
     const comeco = performance.now();
     const passo = (agora: number) => {
       const parte = Math.max(0, agora - comeco) / DURACAO_MS;
@@ -104,7 +106,7 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
     for (const e of [elemento, valor]) e.classList.remove('a-pensar', 'sem-valor');
   }
 
-  function mostrar(avaliada: Avaliada | undefined, { explicar = explicarVantagem, aPensar = false }: OpcoesDaBarra = {}): void {
+  function mostrar(avaliada: Avaliada | undefined, { explicar = explicarVantagem, aPensar = false, depressa = false }: OpcoesDaBarra = {}): void {
     if (!avaliada) {
       const mudou = aPensar !== pensa;
       pensa = aPensar;
@@ -121,7 +123,7 @@ export function barraDeVantagem(cor: Cor, ligada: boolean): BarraDeVantagem {
       tua.style.transform = `scaleY(${nova / 100})`;
     }
     // O mesmo valor outra vez não pode cortar a contagem a meio.
-    if (pontos !== alvo) contar(pontos);
+    if (pontos !== alvo) contar(pontos, depressa);
     const explicacao = explicar(pontos);
     porPalavras.textContent = explicacao;
     elemento.setAttribute('aria-label', `Vantagem: ${escreverVantagem(pontos)}, ${explicacao}`);

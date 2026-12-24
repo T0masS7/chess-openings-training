@@ -15,6 +15,7 @@ import { aQueda, detalhesDaLinha, eAgora, emTroca } from './detalhes-da-linha.ts
 import { el } from './dom.ts';
 import { etiquetaDoEstado } from './ecra-variante.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
+import { medirPassos } from './movimento.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
@@ -53,10 +54,11 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
   const dicaDe = ({ chave, uci, dica }: JogadaDaLinha) =>
     dica ?? repertorio.jogadasEm(chave).find((j) => j.uci === uci)?.dica;
 
+  const passouDepressa = medirPassos();
   function irPara(n: number): void {
     tabuleiro.mostrar(jogo.vista(n));
     jogadas.mostrar(historico, n, false);
-    vantagem.mostrar(avaliadas[n], { explicar: explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor) });
+    vantagem.mostrar(avaliadas[n], { explicar: explicacaoDaPosicao(repertorio, jogo.chaves[n]!, linha.cor), depressa: passouDepressa() });
     titulo.textContent = linha.oficial
       ? (ultimoNome(posicoes.slice(0, n))?.nome ?? 'Posição inicial')
       : linha.abertura;

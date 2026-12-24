@@ -1,5 +1,6 @@
 import type { Motor } from '../motor/motor.ts';
 import { Jogo } from '../regras/jogo.ts';
+import { PRIMEIRA_A_MOSTRAR } from '../vantagem/avaliador.ts';
 import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
 
 const PROFUNDIDADE = 14;
@@ -20,13 +21,23 @@ export async function julgarJogada(
   fenAntes: string,
   uci: string,
   sinal?: AbortSignal,
+  /** Recebe o que a jogada vale, do lado de quem a fez, com as contas ainda a meio. */
+  aoVer?: (pontos: number) => void,
 ): Promise<Juizo> {
   const depois = new Jogo(fenAntes);
   depois.jogarUci(uci);
   const limites = { profundidade: PROFUNDIDADE, tempoMs: TEMPO_MS };
   const [melhor] = await motor.analisar({ fen: fenAntes, ...limites }, sinal);
   if (melhor?.uci === uci) return { efeito: 'otima', antes: melhor.pontos, depois: melhor.pontos };
-  const [resposta] = await motor.analisar({ fen: depois.fen, ...limites }, sinal);
+  const [resposta] = await motor.analisar(
+    {
+      ...{ fen: depois.fen, ...limites },
+      aoVer: ({ pontos }, profundidade) => {
+        if (profundidade >= PRIMEIRA_A_MOSTRAR) aoVer?.(0 - pontos);
+      },
+    },
+    sinal,
+  );
   if (!melhor || !resposta) throw new Error('O motor não deu uma avaliação.');
 
   const pontos = { antes: melhor.pontos, depois: 0 - resposta.pontos };

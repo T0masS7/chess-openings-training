@@ -217,9 +217,9 @@ export function ecraTreino({
     mesa.dizer('Saíste da linha.', 'desvio', 'A ver se a jogada é boa…');
     try {
       // As contas continuam mesmo que repitas logo, para o erro ficar registado.
-      const contas = julgarJogada(motorDoBot.obter(), fenAntes, lance.uci);
+      const contas = julgarJogada(motorDoBot.obter(), fenAntes, lance.uci, undefined, (p) => aMeio({ pontos: doLado(p, lance.cor) }));
       passagem.juntar(contas);
-      mesa.aCalcular(jogo.chave, contas);
+      const aMeio = mesa.aCalcular(jogo.chave, contas);
       const juizo = await contas;
       const gravidade = GRAVIDADE[juizo.efeito];
       // Mesmo que já tenhas repetido, o erro conta: no fim da linha tens de o poder ver.

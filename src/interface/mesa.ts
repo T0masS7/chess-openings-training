@@ -9,7 +9,7 @@ import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas, type SinaisDaLista } from './lista-jogadas.ts';
-import { aparecer, comoDeslizar } from './movimento.ts';
+import { aparecer, comoDeslizar, medirPassos } from './movimento.ts';
 import { painelDaVantagem } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
@@ -101,6 +101,8 @@ export function mesaDeJogo({
   let fechada = false;
   /** Quantas jogadas estão feitas na posição que andas a rever, ou null se vês o jogo. */
   let aRever: number | null = null;
+  const passouDepressa = medirPassos();
+  let depressa = false;
   /** A jogada da pista, para a seta voltar quando voltares ao jogo. */
   let seta: string | null = null;
   /** Uma posição que não é do jogo: o painel "Porquê?" está a mostrar o que vinha a seguir. */
@@ -219,7 +221,7 @@ export function mesaDeJogo({
     const chave = jogo.chaves[n]!;
     const contas = emContas.get(chave);
     const minhas = vantagem.mostrar({
-      ...{ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(chave) },
+      ...{ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(chave), depressa },
       emContas: contas && { provisoria: contas.mostrar ? contas.provisoria : undefined },
     });
     vantagem.barra.classList.toggle('de-outra-posicao', demonstracao !== null);
@@ -277,6 +279,7 @@ export function mesaDeJogo({
     porque?.largar();
     demonstracao = null;
     aRever = posicao === agora().jogo.historico.length ? null : posicao;
+    depressa = passouDepressa();
     mostrar();
   }
 
@@ -285,6 +288,7 @@ export function mesaDeJogo({
     porque?.fechar();
     demonstracao = null;
     aRever = null;
+    depressa = false;
     mostrar();
   }
 

@@ -388,11 +388,11 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .faixa .selo { white-space: normal; }
 .faixa select { width: auto; min-width: 0; max-width: 62%; min-height: 44px; padding: 0.4rem 0.6rem; text-overflow: ellipsis; }
 .selo { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
-.selo::before { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--efeito); content: ''; }
-.otima, .boa { --efeito: var(--certo); }
-.imprecisa { --efeito: #fbb315; }
-.erro { --efeito: #f18a59; }
-.erro-grave { --efeito: #dc3c3d; }
+.selo .sinal { width: 1.2rem; height: 1.2rem; }
+/* Os pontos do gráfico têm a cor dos ícones da legenda (sinais.ts). */
+.imprecisa { --efeito: #ffc21a; }
+.erro { --efeito: #f0640a; }
+.erro-grave { --efeito: #d6142b; }
 
 /* Gráfico no fim da partida */
 .grafico svg { display: block; width: 100%; overflow: visible; cursor: pointer; touch-action: manipulation; }
@@ -509,6 +509,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   position: relative;
   display: flex;
   gap: 0.1rem;
+  /* O que muda cá dentro não obriga o resto da página a desenhar-se outra vez. */
+  contain: layout paint;
   min-height: 44px;
   margin: 0 calc(-1 * var(--margem));
   padding: 0 var(--margem);
@@ -576,7 +578,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   .barra .botoes button { flex-basis: 7rem; }
   .painel { display: flex; flex-direction: column; }
   /* A tabela ocupa o que sobra ao lado do tabuleiro, e encolhe para dar lugar ao que aparece. */
-  .jogadas { display: block; flex: 1 0 9rem; height: 9rem; margin: 0; padding: 0; overflow: hidden auto; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); scrollbar-width: thin; }
+  .jogadas { display: block; flex: 1 0 4.5rem; height: 4.5rem; contain: strict; margin: 0; padding: 0; overflow: hidden auto; border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); scrollbar-width: thin; }
   .com-resumo .jogadas { flex-basis: 15rem; }
   .jogadas li { display: grid; grid-template-columns: 2.8rem 1fr 1fr; }
   .jogadas li:nth-child(even) { background: color-mix(in srgb, var(--realce) 45%, transparent); }
@@ -585,6 +587,13 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   .jogadas button[aria-current] { border-radius: 6px; }
 }
 @media (min-width: 860px) and (hover: hover) { .so-pc { display: block; } }
+/* Portátil baixo: tudo mais junto, para o "Porquê?" caber sem a página deslizar. */
+@media (min-width: 860px) and (max-height: 780px) {
+  .treino { row-gap: 0.5rem; }
+  .mensagem { min-height: 4.6rem; padding-block: 0.3rem; line-height: 1.25; }
+  .painel { gap: 0.4rem; }
+  .painel .so-pc { display: none; }
+}
 
 /* Telemóvel deitado: tabuleiro com a altura toda */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -685,7 +694,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 @media (max-width: 859px) and (max-height: 720px) and (orientation: portrait) {
   .treino { gap: 0.35rem; }
   .treino header { min-height: 48px; }
-  .mensagem { min-height: 3.6rem; padding-block: 0.3rem; }
+  /* Três linhas cabem: o tabuleiro não salta com um texto mais comprido. */
+  .mensagem { gap: 0; min-height: 3.8rem; padding-block: 0.2rem; line-height: 1.2; }
   .painel { gap: 0.4rem; }
   .barra { gap: 0.4rem; padding-top: 0.4rem; padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
   .barra .botoes button { min-height: 48px; }
@@ -710,8 +720,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .porque .nota:empty { display: none; }
 .escolhas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .comandos button { min-width: 3.5rem; }
-/* No telemóvel, o "Porquê?" tem de caber entre as setas e os botões de baixo. */
-@media (max-width: 859px) {
+/* No telemóvel e num portátil baixo, o "Porquê?" tem de caber entre as setas e os botões de baixo. */
+@media (max-width: 859px), (max-height: 780px) {
   .porque { gap: 0.45rem; padding: 0.6rem 0.8rem; line-height: 1.35; }
   .porque .frases { gap: 0.3rem; }
   .porque .escolhas button { min-height: 44px; padding: 0.4rem 0.8rem; }

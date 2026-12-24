@@ -112,7 +112,9 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
   const seta = pagina.locator('.navegacao button').nth(1);
   await seta.focus();
   const total = await quantas();
+  const { numeros } = await visto();
   for (let i = 0; i < total; i++) await pagina.keyboard.press('ArrowLeft');
+  assert.ok((await visto()).numeros - numeros <= total + 20, 'com as setas depressa, o número não conta');
   for (let i = 0; i < 3; i++) await pagina.keyboard.press('ArrowRight');
   await pagina.waitForTimeout(100);
   assert.equal(await pagina.evaluate(() => scrollY), alto, 'a página não desliza com as setas');
@@ -138,6 +140,10 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
   assert.ok(Math.abs((await sitios())[0]! - semPorque[0]!) <= ERRO_PX, 'as setas ficam no sítio com o "Porquê?" aberto');
   assert.ok(Math.abs((await sitios())[1]! - semPorque[1]!) <= ERRO_PX, `os botões de baixo ficam no sítio: ${semPorque[1]} → ${(await sitios())[1]}`);
   await capturar('porque');
+  const altura = await pagina.evaluate(() => scrollY);
+  await botao('O que podia acontecer').click();
+  await pagina.waitForTimeout(500);
+  if (nome.startsWith('pc')) assert.deepEqual([...(await sitios()), await pagina.evaluate(() => scrollY)], [...semPorque, altura], 'a ver a sequência, nada muda de sítio');
 
   // 4. A partida já revista: os ícones estão lá, e têm nome.
   await irPara(pagina, { tipo: 'partida', id: PARTIDA_REVISTA.id });
@@ -155,6 +161,7 @@ const navegador = await chromium.launch();
 try {
   await Promise.all([
     ensaiar('pc', { viewport: { width: 1280, height: 800 } }, site.url),
+    ensaiar('pc-baixo', { viewport: { width: 1366, height: 657 } }, site.url),
     ensaiar('telemovel', devices['iPhone 13'], site.url),
     ensaiar('pc-parado', { viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, site.url),
   ]);

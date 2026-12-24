@@ -7,7 +7,7 @@ import { doLado } from './vantagem.ts';
 const TEMPO_MS = 400;
 const PROFUNDIDADE = 16;
 /** Antes disto, a avaliação ainda salta muito e não vale a pena mostrá-la. */
-const PRIMEIRA_A_MOSTRAR = 8;
+export const PRIMEIRA_A_MOSTRAR = 8;
 
 /**
  * Avalia em direto as posições de uma partida livre. Usa um motor só para si, à parte do motor

@@ -2,52 +2,78 @@ import type { Classe } from '../vantagem/classe.ts';
 import { svg } from './dom.ts';
 
 /**
- * Os sinais de cada tipo de jogada, desenhados pela app. Cada um tem a sua forma: distinguem-se mesmo
- * sem ver as cores. Cabem todos num quadrado de 24 por 24.
+ * Os ícones de cada tipo de jogada, desenhados de raiz para a app, num quadrado de 24 por 24. O azulejo é igual para
+ * todos: o que os distingue, mesmo sem ver as cores, é o desenho de dentro. Quem usa ?!, ? e ?? já os conhece do xadrez.
  */
-interface Desenho {
-  /** A forma de fora, cheia. */
-  forma: string;
-  /** O que está lá dentro, a branco. */
-  dentro: string;
-  cor: string;
+interface Camada {
+  d: string;
+  cheio?: string;
+  traco?: string;
+  largura?: number;
 }
 
-const DESENHOS: Readonly<Record<Classe, Desenho>> = {
-  // Uma estrela.
-  melhor: { forma: 'M12 1.2l3.2 6.9 7.5.9-5.5 5.2 1.4 7.5L12 18l-6.6 3.7 1.4-7.5L1.3 9l7.5-.9z', dentro: '', cor: '#1f8a5b' },
-  // Um losango com um visto.
-  otima: { forma: 'M12 .8 23.2 12 12 23.2.8 12z', dentro: 'M7.4 12.2l3.2 3.2 6-6.4', cor: '#2b8a3e' },
-  // Um círculo com um visto.
-  boa: { forma: 'M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21z', dentro: 'M7.2 12.4l3.3 3.3 6.3-7', cor: '#5a8f3c' },
-  // Um livro aberto.
-  teoria: { forma: 'M1.5 4.5C5 3.2 9 3.4 12 5.6c3-2.2 7-2.4 10.5-1.1v15c-3.5-1.3-7.5-1.1-10.5 1.1-3-2.2-7-2.4-10.5-1.1z', dentro: 'M12 8v9.5', cor: '#8a6a3f' },
-  // Um triângulo com um ponto de exclamação.
-  imprecisa: { forma: 'M12 1.2 23.4 22H.6z', dentro: 'M12 9v5.4M12 18v.2', cor: '#a87400' },
-  // Um quadrado com um ponto de interrogação.
-  erro: { forma: 'M2 2h20v20H2z', dentro: 'M8.6 9.2a3.4 3.4 0 1 1 5.2 2.9c-1.2.8-1.8 1.3-1.8 2.6M12 18v.2', cor: '#c4571a' },
-  // Um octógono, como o sinal de parar, com uma cruz.
-  'erro-grave': { forma: 'M7.3 1h9.4L23 7.3v9.4L16.7 23H7.3L1 16.7V7.3z', dentro: 'M8 8l8 8M16 8l-8 8', cor: '#c02c2c' },
-  // Um alvo.
-  oportunidade: { forma: 'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22z', dentro: 'M12 5.6a6.4 6.4 0 1 1 0 12.8 6.4 6.4 0 0 1 0-12.8zM12 11.9v.2', cor: '#2f6fb0' },
+const BRANCO = '#fff';
+const ESCURO = '#14110c';
+const CORES: Readonly<Record<Classe, string>> = {
+  melhor: '#00875a',
+  otima: '#2f9e1f',
+  boa: '#6d8f00',
+  teoria: '#8b5522',
+  imprecisa: '#ffc21a',
+  erro: '#f0640a',
+  'erro-grave': '#d6142b',
+  oportunidade: '#1769d8',
+};
+
+/** Um ponto de interrogação ou de exclamação, com o centro em (x, y) e o tamanho `t`. */
+const pergunta = (x: number, y: number, t: number): string =>
+  `M${x - 3.2 * t} ${y - 3 * t}a${3.3 * t} ${3.3 * t} 0 1 1 ${5.1 * t} ${2.9 * t}c${-1.2 * t} ${0.8 * t} ${-1.9 * t} ${1.3 * t} ${-1.9 * t} ${2.6 * t}M${x} ${y + 6 * t}v.1`;
+const exclama = (x: number, y: number, t: number): string => `M${x} ${y - 6 * t}v${7.6 * t}M${x} ${y + 6 * t}v.1`;
+
+const risco = (d: string, largura: number, traco = BRANCO): Camada => ({ d, traco, largura });
+
+const DESENHOS: Readonly<Record<Classe, readonly Camada[]>> = {
+  // Uma coroa.
+  melhor: [{ d: 'M4.6 17.8 3.4 7.6l4.8 3.6L12 4.6l3.8 6.6 4.8-3.6-1.2 10.2z', cheio: BRANCO }],
+  // Um polegar para cima: só o punho e o polegar, para se perceber em pequeno.
+  otima: [{ d: 'M4.3 11.2h2.9v8H4.3zM9.4 11.4 12.6 4.6c1.9 0 2.8 1.4 2.4 3.1l-.6 2.7h4.2c.9 0 1.5.8 1.3 1.7l-1.4 5.7c-.2.9-1 1.4-1.8 1.4H9.4z', cheio: BRANCO, traco: BRANCO, largura: 0.9 }],
+  // Um certo.
+  boa: [risco('M6 12.7l4.2 4.3 7.9-9.6', 3.4)],
+  // Uma folha escrita.
+  teoria: [{ d: 'M6 4h12v16H6z', cheio: BRANCO }, risco('M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4', 1.7, CORES.teoria)],
+  imprecisa: [risco(pergunta(8.2, 12, 1) + exclama(17, 12, 1), 2.9, ESCURO)],
+  erro: [risco(pergunta(12.4, 12, 1.2), 3.3)],
+  'erro-grave': [risco(pergunta(7.7, 12, 0.95) + pergunta(17, 12, 0.95), 2.7)],
+  // Um X.
+  oportunidade: [risco('M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6', 3.4)],
 };
 
 const emTexto = (atributos: Record<string, string | number>): string =>
   `<path ${Object.entries(atributos).map(([nome, valor]) => `${nome}="${valor}"`).join(' ')}/>`;
 
-const desenhar = ({ forma, dentro, cor }: Desenho, contorno: number): string =>
-  emTexto({ d: forma, fill: cor, stroke: '#fff', 'stroke-width': contorno, 'stroke-linejoin': 'round' }) +
-  (dentro ? emTexto({ d: dentro, fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) : '');
+const AZULEJO = 'M5 1h14a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z';
+
+/** Com um contorno branco e, por fora, um risco escuro: vê-se em casas claras e escuras. */
+export const desenhar = (classe: Classe): string =>
+  [
+    { d: AZULEJO, cheio: ESCURO, traco: ESCURO, largura: 3 },
+    { d: AZULEJO, cheio: CORES[classe], traco: BRANCO, largura: 1.5 },
+    ...DESENHOS[classe],
+  ]
+    .map(({ d, cheio = 'none', traco = 'none', largura = 0 }: Camada) =>
+      emTexto({ d, fill: cheio, stroke: traco, 'stroke-width': largura, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }),
+    )
+    .join('');
 
 /** Para pôr ao lado de um texto. Quem diz o que é tem de ser o texto. */
 export function sinal(classe: Classe): SVGSVGElement {
-  const elemento = svg('svg', { class: 'sinal', viewBox: '-1 -1 26 26', 'aria-hidden': 'true' });
-  elemento.innerHTML = desenhar(DESENHOS[classe], 0);
+  const elemento = svg('svg', { class: 'sinal', viewBox: '-1.6 -1.6 27.2 27.2', 'aria-hidden': 'true' });
+  elemento.innerHTML = desenhar(classe);
   return elemento;
 }
 
 /** O tamanho do sinal, em percentagem do lado da casa, e o que sai para fora dela. */
-const LADO = 44;
+const LADO = 42;
 const DE_FORA = 10;
 
 /**
@@ -57,8 +83,7 @@ const DE_FORA = 10;
 export function sinalNaCasa(classe: Classe, naPonta = false, emCima = false): string {
   const lado = LADO * (naPonta && emCima ? 0.78 : naPonta || emCima ? 0.88 : 1);
   const [x, y] = [100 - lado + (naPonta ? 0 : DE_FORA), emCima ? 0 : -DE_FORA];
-  const desenho = desenhar(DESENHOS[classe], 1.6);
-  return `<g transform="translate(${x} ${y}) scale(${lado / 26}) translate(1 1)"><g class="sinal-na-casa">${desenho}</g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${lado / 26}) translate(1 1)"><g class="sinal-na-casa">${desenhar(classe)}</g></g>`;
 }
 
 /** O que se vê na ponta das setas da app: um visto na melhor, um ponto de exclamação no castigo. */

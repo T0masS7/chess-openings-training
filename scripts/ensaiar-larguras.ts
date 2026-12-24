@@ -44,7 +44,7 @@ async function ensaiar(largura: number): Promise<string[]> {
     const excesso: number = await pagina.evaluate(() => {
       // O pior caso de cada texto que muda durante o jogo.
       for (const e of document.querySelectorAll('.efeito')) {
-        e.innerHTML = '<span class="selo erro-grave">Oportunidade perdida: Cxd8=D+</span><small>mate em 14 contra ti → mate em 12 contra ti</small>';
+        e.innerHTML = '<span class="selo"><svg class="sinal"></svg>Oportunidade perdida: Cxd8=D+</span><small>mate em 14 contra ti → mate em 12 contra ti</small>';
       }
       return document.documentElement.scrollWidth - innerWidth;
     });

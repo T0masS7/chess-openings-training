@@ -2,7 +2,7 @@ import { jogadaComNumero } from '../regras/notacao.ts';
 import { eBoa, type Efeito, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { probabilidade } from '../vantagem/vantagem.ts';
 import { el, svg } from './dom.ts';
-import { NOMES_DOS_EFEITOS } from './efeitos.ts';
+import { NOMES_DOS_EFEITOS, selo } from './efeitos.ts';
 
 const LARGURA = 320;
 const ALTURA = 110;
@@ -112,8 +112,6 @@ function legenda(erros: readonly JogadaAvaliada[]): HTMLElement {
   return el(
     'p',
     { className: 'legenda' },
-    ...contar(erros).map(({ efeito, quantos }) =>
-      el('span', { className: `selo ${efeito}` }, porExtenso(efeito, quantos)),
-    ),
+    ...contar(erros).map(({ efeito, quantos }) => selo(efeito, porExtenso(efeito, quantos))),
   );
 }
