@@ -56,7 +56,10 @@ export const chaveDaPosicao = (fen: string): string => fen.split(' ').slice(0, 4
 
 export class Jogo {
   #chess: Chess;
-  /** O chess.js volta a jogar a partida toda de cada vez que se pede o histórico. */
+  /**
+   * O chess.js volta a jogar a partida toda de cada vez que se pede o histórico. Por isso pede-se uma vez, e daí
+   * em diante junta-se a jogada nova ou tira-se a última.
+   */
   #jogadas: Move[] | null = null;
 
   constructor(fen?: string) {
@@ -175,14 +178,14 @@ export class Jogo {
   }
 
   desfazer(): void {
-    this.#jogadas = null;
-    this.#chess.undo();
+    if (this.#chess.undo()) this.#jogadas?.pop();
   }
 
   #tentar(jogada: () => Move): Lance | null {
-    this.#jogadas = null;
     try {
-      return paraLance(jogada());
+      const feita = jogada();
+      this.#jogadas?.push(feita);
+      return paraLance(feita);
     } catch {
       return null;
     }
