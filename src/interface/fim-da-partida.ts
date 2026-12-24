@@ -1,10 +1,11 @@
-import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { motivoDoErro } from '../partidas/para-guardar.ts';
+import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { resumoDaPartida, type JogadaDoResumo } from '../partidas/resumo.ts';
 import type { Revisao } from '../partidas/revisao.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { el } from './dom.ts';
+import { aQueNivel } from './nivel-jogado.ts';
 import { painelDoResumo } from './resumo-partida.ts';
 import type { Sinais } from './tabuleiro.ts';
 
@@ -14,6 +15,8 @@ export interface PedidoDoFim {
   avaliacoes: Avaliacoes;
   doRepertorio(chave: string, uci: string): boolean;
   revisao: Revisao;
+  /** As partidas da mesma lista, para a média do rating. */
+  todas: readonly PartidaGuardada[];
   /** Leva o tabuleiro até uma jogada. */
   aoIr(n: number): void;
 }
@@ -27,7 +30,7 @@ export function fimDaPartida() {
   return {
     elemento,
 
-    mostrar({ partida, jogo, avaliacoes, doRepertorio, revisao, aoIr }: PedidoDoFim): void {
+    mostrar({ partida, jogo, avaliacoes, doRepertorio, revisao, todas, aoIr }: PedidoDoFim): void {
       const { cor, desde, analise } = partida;
       const resumo = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio, desde });
       jogadas = resumo.jogadas;
@@ -35,7 +38,7 @@ export function fimDaPartida() {
       const painel = painelDoResumo({
         resumo,
         porque: (resumo.aPior && motivoDoErro(jogo, resumo.aPior, analise)?.frase) ?? '',
-        rating: [],
+        rating: aQueNivel(partida, todas),
         aoIr,
         porGuardar: quantas > 0 ? { quantas, guardar: () => revisao.guardarOportunidades() } : undefined,
       });

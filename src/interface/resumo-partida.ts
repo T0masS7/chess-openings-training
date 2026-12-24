@@ -79,7 +79,7 @@ export function painelDoResumo({ resumo, porque, rating, aoIr, porGuardar }: Ped
 
   const elemento = el(
     'section',
-    { className: 'pista resumo' },
+    { className: 'pista resumo-da-partida' },
     el('h2', {}, 'Resumo da partida'),
     oQueCustou(aPior, porque, aoIr),
     porGuardar && aGuardar(porGuardar),

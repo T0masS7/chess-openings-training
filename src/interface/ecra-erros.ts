@@ -124,10 +124,10 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     dizer(
       `Numa partida jogaste ${notacaoPortuguesa(exercicio.errada.san)}. Encontra melhor.`,
       '',
-      `Jogas de ${exercicio.cor}. Vale qualquer jogada boa.`,
+      `${exercicio.erro.oportunidade ? 'Ele tinha errado aqui: aproveita. ' : ''}Jogas de ${exercicio.cor}. Vale qualquer jogada boa.`,
     );
     // Só o sinal da jogada da partida: a resposta fica para depois.
-    tabuleiro.sinais({ icone: { casa: exercicio.errada.para, classe: 'erro' } });
+    tabuleiro.sinais({ icone: { casa: exercicio.errada.para, classe: exercicio.erro.oportunidade ? 'oportunidade' : 'erro' } });
     botaoTentar.hidden = true;
     botaoSeguinte.hidden = true;
     botaoMostrar.hidden = false;
@@ -249,7 +249,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     botaoSeguinte.textContent = passo?.ultimo || (!passo && porVer.length === 0) ? 'Acabar' : 'Seguinte';
     botaoSeguinte.hidden = false;
     const { erro } = exercicio;
-    void porque.abrir({ fen: erro.fen, jogada: erro.jogada, classe: 'erro', castigo: [], melhor: [] }, novaTarefa());
+    void porque.abrir({ fen: erro.fen, jogada: erro.jogada, classe: erro.oportunidade ? 'oportunidade' : 'erro', castigo: [], melhor: [] }, novaTarefa());
   }
 
   /** Só a ideia. A jogada vê-se em "Mostrar". */

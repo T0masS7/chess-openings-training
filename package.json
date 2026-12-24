@@ -28,6 +28,7 @@
     "resumo": "node scripts/ensaiar-resumo.ts",
     "amostra": "node scripts/amostra.ts",
     "calibrar": "node scripts/calibrar.ts",
+    "ajustar-rating": "node scripts/ajustar-rating.ts",
     "tempo": "node scripts/tempo-analise.ts"
   },
   "dependencies": {

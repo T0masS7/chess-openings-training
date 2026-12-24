@@ -44,11 +44,11 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
   }
   assert.ok(feitas >= 5, `só consegui fazer ${feitas} jogadas`);
   await botao('Desistir e ver o resumo').click();
-  await pagina.locator('.resumo .medidor').first().waitFor();
+  await pagina.locator('.resumo-da-partida .medidor').first().waitFor();
   await pagina.waitForTimeout(400);
   await capturar('bot-resumo');
 
-  assert.match(await pagina.locator('.resumo').innerText(), /Não se compara com a do Chess.com/);
+  assert.match(await pagina.locator('.resumo-da-partida').innerText(), /Não se compara com a do Chess.com/);
   // O bot joga sozinho a última: conto as minhas no resumo.
   const minhas = await pagina.locator('.de-quem:visible .grupo-de-jogadas strong').allInnerTexts();
   assert.equal(minhas.map(Number).reduce((a: number, b: number) => a + b, 0), feitas, 'cada jogada conta uma vez');

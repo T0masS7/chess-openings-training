@@ -398,7 +398,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     onde = 'fim';
     aProcurar = false;
     fim.mostrar({
-      ...{ partida, jogo: inteira, avaliacoes, doRepertorio, revisao: revisao! },
+      ...{ partida, jogo: inteira, avaliacoes, doRepertorio, revisao: revisao!, todas: minhas.todas },
       aoIr: (n) => {
         mesa.irPara(n);
         mesa.mostrarOTabuleiro('start');

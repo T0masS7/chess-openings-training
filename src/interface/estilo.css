@@ -677,13 +677,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .comandos button { min-width: 3.5rem; }
 
 /* ---------- O resumo no fim de uma partida ---------- */
-.resumo { display: grid; gap: 0.6rem; }
-.resumo h2, .resumo h3, .resumo p { margin: 0; }
-.resumo h2 { font-size: 1.2rem; }
-.resumo h3 { margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--realce); font-size: 1rem; }
-.resumo .custou { padding-left: 0.8rem; border-left: 4px solid var(--desvio); }
-.resumo .jogada { min-height: 44px; padding: 0.3rem 0.7rem; }
-.resumo .por-guardar { display: grid; gap: 0.5rem; justify-items: start; }
+.resumo-da-partida { display: grid; gap: 0.6rem; }
+.resumo-da-partida h2, .resumo-da-partida h3, .resumo-da-partida p { margin: 0; }
+.resumo-da-partida h2 { font-size: 1.2rem; }
+.resumo-da-partida h3 { margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--realce); font-size: 1rem; }
+.resumo-da-partida .custou { padding-left: 0.8rem; border-left: 4px solid var(--desvio); }
+.resumo-da-partida .jogada { min-height: 44px; padding: 0.3rem 0.7rem; }
+.resumo-da-partida .por-guardar { display: grid; gap: 0.5rem; justify-items: start; }
+.nivel-jogado { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.2rem 0.9rem; }
+.nivel-jogado strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .medidor { display: grid; grid-template-columns: 2.2rem 1fr 2.6rem; align-items: center; gap: 0.6rem; }
 .medidor strong { font-size: 1.3rem; text-align: right; font-variant-numeric: tabular-nums; }
 .medidor.ele strong { font-weight: 500; }

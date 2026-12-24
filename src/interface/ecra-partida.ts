@@ -326,7 +326,7 @@ export function ecraPartida({
       revisao.guardar(analise);
       guardada.oportunidades = contraOBot.achar(guardada.id)?.oportunidades ?? 0;
       fim.mostrar({
-        ...{ partida: guardada, jogo, avaliacoes: contas, doRepertorio, revisao },
+        ...{ partida: guardada, jogo, avaliacoes: contas, doRepertorio, revisao, todas: contraOBot.todas },
         aoIr: (n) => {
           mesa.irPara(n);
           mesa.mostrarOTabuleiro('start');
