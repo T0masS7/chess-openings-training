@@ -18,6 +18,7 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 |---|---|---|---|
 | 6.2.0 | 3 626 854 bytes | 1 956 137 bytes | 4,4 s (9 em 10 até 7,2 s) |
 | 7.0.0 | 3 659 381 bytes | 1 969 213 bytes | 5,8 s (9 em 10 até 10,9 s) |
+| 7.1.0 | 3 697 282 bytes | 1 977 111 bytes | igual: a análise não mudou |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.
@@ -59,10 +60,11 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## 7.1
 
-Está quase toda feita no branch `claude/v7-1-armadilhas` (ver lá este ficheiro).
-
-- [x] D. Linhas novas da London e da Caro-Kann
-- [x] E. Armadilhas
+- [x] D. 8 linhas novas aos 400, sem corte: 6 da London (2...Cc6) e 2 da Caro-Kann (2.f4)
+- [x] E. 13 armadilhas (`Variante "Armadilhas"`), com `[Queda]`, `[SeNaoCair]`, "Escapar" e "Perigos para ti"
+  (`src/interface/ecra-escapar.ts`, sobre o ecrã comum `ecra-posicoes.ts`, que também serve "Os meus erros")
+- [x] 8 linhas para quando ele não cai. Tabela de tudo em `docs/LINHAS-V7.md`
+- [x] `npm run armadilhas` experimenta tudo no navegador
 - [ ] Revisor independente, ensaio de migração e publicação
 
 ## 7.2

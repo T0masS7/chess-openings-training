@@ -28,9 +28,11 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Níveis**: 400, 700, 1000, 1500 e 2000. Escolhes o teu e mudas quando quiseres. Aos 400, cada linha para na tua 4.ª jogada; quando sobes, a app ensina só as jogadas novas. Os critérios estão em [docs/NIVEIS.md](docs/NIVEIS.md).
 - Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas em que chegou o dia de rever.
 - Se jogares a jogada certa de **outra abertura tua**, a app diz-te de qual é e não conta como erro.
-- As variantes estão em quatro grupos: **principais**, **outras respostas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
+- As variantes estão em cinco grupos: **principais**, **outras respostas**, **armadilhas**, **raras** e **castigar erros**. Cada uma mostra um mini-tabuleiro e o teu progresso.
 - **Procurar** encontra linhas pelo nome (novo ou antigo), pelo código ECO ou por uma jogada: `Fantasy`, `B12`, `Cf3`, `Nf3` ou `1.e4 c6 2.Cf3`.
 - **Página da variante**: toca numa variante para veres as linhas dela e se cada uma é nova, está a ser aprendida ou já a sabes, e quando volta. *Ver* mostra a linha jogada a jogada, sem contar para o progresso. *Treinar* treina só essa.
+- **Armadilhas**: veem-se todas, de todos os níveis, e treinas as que quiseres. No treino de hoje só entram as do teu nível. No fim de cada uma vês quantos caem, em cada 100, e o que fazer se ele não cair. *Escapar* põe-te do outro lado, na posição de quem costuma cair.
+- **Perigos para ti**, na página da Caro-Kann e do King's Gambit: jogadas que parecem naturais e perdem. Vês o castigo e depois encontras tu a jogada certa.
 - **E agora?** No fim de cada linha, diz-te onde pôr as peças, que peão avançar e o que evitar.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
@@ -66,19 +68,20 @@ Para jogar com as **pretas**:
 
 As que já vinham de trás:
 
-- **Caro-Kann** (41 linhas), de pretas contra 1.e4: Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.Dh5, 2.Df3 e 2.e5.
-- **Sistema London** com 2.Bf4, de brancas (32 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, ...Cc6 (Mikenas), ...f5 (Dutch), e ...Ch5 a atacar o bispo.
+- **Caro-Kann** (46 linhas), de pretas contra 1.e4: Advance, Exchange (com o Panov Attack), Classical e Fantasy (Maróczy), e ainda respostas a 2.Cf3, 2.Bc4 (Hillbilly), 2.Cc3, 2.d3 (Breyer), 2.c4 (Accelerated Panov), 2.f4, 2.Dh5, 2.Df3 e 2.e5.
+- **Sistema London** com 2.Bf4, de brancas (41 linhas): contra ...d5, ...Bf5, ...Cf6 com ...g6, ...c5 cedo, ...e5 (Englund Gambit), ...e6 (Horwitz), ...d6, 1...Cc6 (Mikenas), 2...Cc6, ...f5 (Dutch), e ...Ch5 a atacar o bispo.
 - **Slav Defense** (26 linhas), de pretas contra 1.d4: contra 2.c4 jogas 2...c6 (Czech, Quiet, Exchange e 3.Cc3). Também tens respostas a 2.Bf4 (London), 2.Cf3, 2.Cc3, 2.e3 e 2.Bg5. E contra 1.c4 e 1.Cf3 jogas o mesmo, com ...c6 e ...d5.
-- **Danish Gambit** (12 linhas), de brancas depois de 1.e4 e5: aceite com dois peões, aceite com um, e recusado com 3...d5 (Sörensen), 3...d6, 3...Cf6, 3...Cc6, 2...d6 (Maróczy) e 2...Cc6.
-- **King's Gambit** (12 linhas), de brancas depois de 1.e4 e5: Fischer, Schallopp, Kieseritzky, Abbazia, Cunningham e MacLeod, e ainda 2...Bc5, 2...d5 (Falkbeer), 2...d6 e 2...Dh4+ (Keene).
-- **Smith-Morra Gambit** (12 linhas), de brancas contra 1...c5: Classical, Scheveningen, Siberian, Fianchetto e Kan, e o que fazer quando recusam.
-- **French Defense** (12 linhas), de pretas contra 1.e4: Advance, Exchange, 3.Cc3 (Steinitz e Classical), Tarrasch, 2.Cf3 e 2.Bc4.
-- **1.e4: outras respostas** (9 linhas), de brancas contra 1...c5 (Alapin, 2.c3), 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6. Se ligares uma abertura de 1.e4, a app sugere que ligues também os grupos que lhe fazem falta.
+- **Danish Gambit** (16 linhas), de brancas depois de 1.e4 e5: aceite com dois peões, aceite com um, e recusado com 3...d5 (Sörensen), 3...d6, 3...Cf6, 3...Cc6, 2...d6 (Maróczy) e 2...Cc6.
+- **King's Gambit** (13 linhas), de brancas depois de 1.e4 e5: Fischer, Schallopp, Kieseritzky, Abbazia, Cunningham e MacLeod, e ainda 2...Bc5, 2...d5 (Falkbeer), 2...d6 e 2...Dh4+ (Keene).
+- **Smith-Morra Gambit** (14 linhas), de brancas contra 1...c5: Classical, Scheveningen, Siberian, Fianchetto e Kan, e o que fazer quando recusam.
+- **French Defense** (15 linhas), de pretas contra 1.e4: Advance, Exchange, 3.Cc3 (Steinitz e Classical), Tarrasch, 2.Cf3 e 2.Bc4.
+- **1.e4: outras respostas** (13 linhas), de brancas contra 1...c5 (Alapin, 2.c3), 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6. Se ligares uma abertura de 1.e4, a app sugere que ligues também os grupos que lhe fazem falta.
+- Sete aberturas têm **Armadilhas** (13 linhas): o adversário joga o que parece natural, e perde.
 - Muitas aberturas têm **Castigar erros** (ganhas material). A Caro-Kann, o London e a Slav têm **Jogadas imprecisas** (não ganhas nada, mas ficas bem).
 
 Só a Caro-Kann, o London e a Slav começam **ligadas**. Ligas as que quiseres em *Escolher*. Uma abertura de brancas e uma defesa contra cada primeira jogada chegam.
 
-As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md). O resumo da versão 6 está em [docs/RELATORIO.md](docs/RELATORIO.md).
+As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 6 está em [docs/RELATORIO.md](docs/RELATORIO.md).
 
 **Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 
@@ -154,6 +157,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run validar -- 18 london` | O mesmo, mas só para `london.pgn` e com profundidade 18 |
 | `npm run avaliar` | Calcula quanto vale cada posição nova das linhas, para a barra de vantagem (`avaliacoes.json`) |
 | `npm run medir -- amostra.txt` | Conta, numa amostra de partidas do Lichess, que respostas aparecem em cada nível |
+| `npm run quedas -- amostra.txt` | Conta quantos adversários caem em cada armadilha (`[Queda]`) |
 | `npm run niveis` | Dá um nível a cada linha (`[Nivel]`), com os critérios de [docs/NIVEIS.md](docs/NIVEIS.md) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
 | `npm run puzzles` | Junta puzzles da base do Lichess até haver os do plano (`src/puzzles/faixas/`). Precisa de internet e lê uns 300 MB |
@@ -218,6 +222,8 @@ Para uso rápido, importa o PGN na própria app. Para a abertura ficar sempre in
 - `Frequencia` é opcional: quantas vezes, em cada 100 partidas, o adversário faz essa jogada. Usa `por medir` se não souberes. Com esta etiqueta, a linha entra aos poucos. Sem ela, entra logo.
 - `EmTroca` é obrigatória se a linha acabar com material a menos. `npm run validar` aceita aí jogadas que percam até 1,5 peões, e marca-as como *gambito*.
 - `Nivel` é escrita por `npm run niveis`: não precisas de a pôr à mão.
+- `SemCorte` com `sim` é a exceção escolhida à mão: a linha fica no `Nivel` que lá está e nunca se corta.
+- `Queda` só se usa nas armadilhas: `69% 4...Dxb2 em 1234` diz quantos caem, em que jogada e em quantas partidas se contou. `npm run quedas` escreve-a. `SeNaoCair` diz o que fazer se ele não cair.
 - `Origem` só se usa para alongar uma linha antiga: diz quantas jogadas (das duas cores) ela tinha, para o progresso não se perder.
 - `Agora` é opcional: o texto do "E agora?". Usa frases curtas (até 18 palavras) e explica os termos técnicos. Se não tiveres um bom plano, não ponhas a etiqueta.
 - `AgoraFonte` e `AgoraFonteUrl` só entram se a fonte disser tudo o que está no texto. Sem elas, a app mostra *Por confirmar*.
