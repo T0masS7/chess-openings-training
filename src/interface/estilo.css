@@ -676,6 +676,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .escolhas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .comandos button { min-width: 3.5rem; }
 
+/* O resumo já conta as jogadas de cada tipo: a legenda do gráfico repetia-as. */
+.com-resumo .grafico .legenda {
+  display: none;
+}
+
 /* ---------- O resumo no fim de uma partida ---------- */
 .resumo-da-partida { display: grid; gap: 0.6rem; }
 .resumo-da-partida h2, .resumo-da-partida h3, .resumo-da-partida p { margin: 0; }

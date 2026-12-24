@@ -112,7 +112,9 @@ export async function analisarPartida(pedido: PedidoDeAnalise): Promise<Analise>
 export function reporAnalise(jogo: Jogo, { pontos, melhores }: Analise): Avaliacoes {
   const avaliacoes = new Avaliacoes();
   const jogadas = melhores.split(' ');
-  jogo.chaves.forEach((chave, n) => {
+  // O fim da partida não é uma avaliação. Numa repetição, a posição é igual a outras de trás e estragava-as.
+  const chaves = jogo.fim ? jogo.chaves.slice(0, -1) : jogo.chaves;
+  chaves.forEach((chave, n) => {
     const melhor = jogadas[n];
     if (pontos[n] !== undefined) avaliacoes.guardar(chave, { pontos: pontos[n], ...(melhor && melhor !== '-' && { melhor }) });
   });

@@ -7,6 +7,7 @@ import { FaltaSaberQuemEs, lerPartidas } from '../src/partidas/ler-partidas.ts';
 import { MAX_PARTIDAS, MinhasPartidas } from '../src/partidas/minhas-partidas.ts';
 import { encontros, oQueTeJogam } from '../src/partidas/o-que-te-jogam.ts';
 import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
+import { motivoDoErro } from '../src/partidas/para-guardar.ts';
 import { Revisao } from '../src/partidas/revisao.ts';
 import { ondeHaResposta, saidaDoRepertorio } from '../src/partidas/saida.ts';
 import { juntarSemPerder, MAX_ERROS, responderAoErro, type ErroGuardado } from '../src/progresso/erros.ts';
@@ -377,12 +378,41 @@ describe('rever uma partida', () => {
     const leves = pontos.map((p) => (p > 100 ? 160 : p));
     const outra = { ...comum, avaliacoes: reporAnalise(jogo, { ...analise, pontos: leves }) };
     const revisao = new Revisao({ ...outra, partida: { ...armadilha, analise } });
-    expect([revisao.erros.length, revisao.oportunidadesPorGuardar]).toEqual([3, 2]);
+    expect([revisao.erros.length, revisao.piores, revisao.oportunidadesPorGuardar]).toEqual([3, 0, 2]);
     revisao.guardarOportunidades();
-    expect(revisao.oportunidadesPorGuardar).toBe(0);
+    expect([revisao.piores, revisao.oportunidadesPorGuardar]).toEqual([2, 0]);
     expect(progresso.errosPorRever()).toMatchObject([{ oportunidade: true }, { oportunidade: true }]);
     expect(new Progresso(armazem).errosPorRever()).toMatchObject([{ oportunidade: true }, { oportunidade: true }]);
     expect(new MinhasPartidas(armazem).achar(armadilha.id)).toMatchObject({ oportunidades: 2 });
+  });
+
+  it('acabada de analisar, a partida não volta a pedir para guardar as oportunidades', () => {
+    const jogo = jogoDe(armadilha);
+    const pontos = [30, 30, 160, 30, 160, 30, 160, 30, 30, 30, 30, 30, 30, 30, 30];
+    const analise = { pontos, melhores: pontos.map(() => '-').join(' ') };
+    const { armazem } = aparelho();
+    const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
+    minhas.juntar([armadilha]);
+    const partida = { ...armadilha };
+    const revisao = new Revisao({ partida, avaliacoes: reporAnalise(jogo, analise), doRepertorio: semTeoria, minhas, progresso });
+    revisao.guardar(analise);
+    expect([revisao.piores, revisao.oportunidadesPorGuardar]).toEqual([2, 0]);
+  });
+
+  it('uma repetição no fim não estraga as contas das posições iguais de trás', () => {
+    const jogo = jogoDe({ lances: 'g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8' });
+    expect(jogo.fim?.motivo).toBe('repeticao');
+    const avaliacoes = reporAnalise(jogo, { pontos: [500, 500, 500, 500, 500, 500, 500, 500, 0], melhores: '- - - - - - - - -' });
+    expect(avaliacoes.ler(jogo.chaves[0]!)?.pontos).toBe(500);
+  });
+
+  it('sem um castigo claro, diz o que a melhor jogada ganhava; retomar uma peça não é ganhá-la', () => {
+    const jogo = jogoDe({ lances: 'e2e4 e7e5 g1f3 d8h4 b1c3' });
+    const [erro] = [{ n: 5, lance: jogo.historico[4]! }];
+    const analise = (melhor: string) => ({ pontos: [], melhores: '', sequencias: { 4: melhor } });
+    expect(motivoDoErro(jogo, erro, analise('f3h4 b8c6'))).toMatchObject({ tipo: 'peca-solta', frase: expect.stringMatching(/^Melhor era Cxh4\. /) });
+    const troca = jogoDe({ lances: 'e2e4 e7e5 d2d4 e5d4 g1f3' });
+    expect(motivoDoErro(troca, { n: 5, lance: troca.historico[4]! }, analise('d1d4 b8c6 d4d1'))).toBeNull();
   });
 
   it('só os três erros graves que mais custaram vão para os meus erros', () => {

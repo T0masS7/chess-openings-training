@@ -105,9 +105,7 @@ const porExtenso = (efeito: Efeito, quantos: number): string =>
   `${quantos} ${quantos === 1 ? NOMES_DOS_EFEITOS[efeito].toLowerCase() : PLURAL[efeito]}`;
 
 const resumo = (erros: readonly JogadaAvaliada[]): string =>
-  `Gráfico da tua vantagem. Fizeste ${contar(erros)
-    .map(({ efeito, quantos }) => porExtenso(efeito, quantos))
-    .join(', ')}.`;
+  `Gráfico da tua vantagem, com ${erros.length === 1 ? '1 jogada marcada' : `${erros.length} jogadas marcadas`}.`;
 
 function legenda(erros: readonly JogadaAvaliada[]): HTMLElement {
   if (erros.length === 0) return el('p', {}, 'Não fizeste nenhum erro nesta partida.');

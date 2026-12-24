@@ -9,7 +9,9 @@ import { chromium, devices, escolherNivel, irPara, jogar, servir, sinaisNoTabule
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
 const [capturas] = process.argv.slice(2);
 /** Jogadas que quase sempre se podem fazer, com asneiras pelo meio. */
-const PLANO = ['e2e4', 'd2d4', 'g1f3', 'b1c3', 'f1e2', 'c1f4', 'h2h4', 'a2a4', 'h4h5', 'a4a5', 'g2g3', 'b2b3', 'e1f1', 'h1h4', 'a1a4'];
+const PLANO = ['e2e4', 'd2d4', 'g1f3', 'b1c3', 'f1e2', 'c1f4', 'h2h4', 'a2a4', 'h4h5', 'a4a5', 'g2g3', 'b2b3', 'e1f1', 'h1h4', 'a1a4',
+  // Se o bot tiver estragado as outras, estas chegam para acabar.
+  'c2c3', 'f2f3', 'b2b4', 'g2g4', 'd2d3', 'c3b1', 'f3g1', 'b1c3', 'g1f3', 'a1b1', 'h1g1', 'e2d3', 'e1d2', 'e1e2', 'f1g1', 'f1g2'];
 const JOGADAS = 8;
 
 async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: string): Promise<void> {
@@ -76,8 +78,10 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
 const site = await servir('dist');
 const navegador = await chromium.launch();
 try {
-  await ensaiar('pc', { viewport: { width: 1280, height: 800 } }, site.url);
-  await ensaiar('telemovel', { ...devices['iPhone 13'], defaultBrowserType: undefined }, site.url);
+  await Promise.all([
+    ensaiar('pc', { viewport: { width: 1280, height: 800 } }, site.url),
+    ensaiar('telemovel', { ...devices['iPhone 13'], defaultBrowserType: undefined }, site.url),
+  ]);
 } finally {
   await navegador.close();
   site.fechar();

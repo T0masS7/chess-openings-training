@@ -48,6 +48,8 @@ export const PARTIDA_DE_ENSAIO = {
   analise: { pontos: [20, 20, 20, 20, 0, -600, -9996, -9998, -9998, -9999, -9999], melhores: [...LANCES, '-'].map(() => 'g1f3').join(' ') },
   erros: 1, vistos: 0,
 };
+/** A mesma, já revista: abre logo no resumo. */
+export const PARTIDA_REVISTA = { ...PARTIDA_DE_ENSAIO, id: 'ensaio2', vistos: 1 };
 export const CHAVE_DAS_PARTIDAS = 'treino-de-aberturas.partidas';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */

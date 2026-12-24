@@ -91,7 +91,7 @@ export function painelDoResumo({ resumo, porque, rating, aoIr, porGuardar }: Ped
     el('div', { className: 'alternar' }, ...escolhas),
     lados.tu,
     lados.ele,
-    el('p', { className: 'nota' }, 'Toca num grupo para veres as jogadas dele, uma a uma.'),
+    el('p', { className: 'nota' }, 'Toca num grupo para veres essas jogadas, uma a uma.'),
     ...(fases.length > 0 ? [el('h3', {}, 'Como estiveste'), asFases(resumo)] : []),
   );
 
@@ -127,7 +127,7 @@ function aGuardar({ quantas, guardar }: { quantas: number; guardar(): void }): H
     guardar();
     caixa.replaceChildren('Guardado. Vais voltar a ver isto em "Os meus erros".');
   };
-  caixa.append(quantas === 1 ? 'Ele errou uma vez e tu não aproveitaste. ' : `Ele errou e tu não aproveitaste ${quantas} vezes. `, botao);
+  caixa.append(quantas === 1 ? 'Há 1 oportunidade perdida que ainda não guardaste. ' : `Há ${quantas} oportunidades perdidas que ainda não guardaste. `, botao);
   return caixa;
 }
 
@@ -147,14 +147,16 @@ function medidor(nome: string, valor: number | null, classe: Quem): HTMLElement 
 
 function asFases({ fases }: Resumo): HTMLElement {
   const total = fases.reduce((soma, f) => soma + f.jogadas, 0);
+  /** Antes da primeira que jogaste, só pode estar a linha de onde a partida continuou. */
+  const primeira = FASES.indexOf(fases[0]!.fase);
   return el(
     'ul',
     { className: 'fases-da-partida' },
-    ...FASES.map((fase) => {
+    ...FASES.map((fase, i) => {
       const dela = fases.find((f) => f.fase === fase);
       const minha = dela?.precisao.tu;
       if (!dela || minha === undefined || minha === null) {
-        return el('li', { className: 'por-jogar' }, el('strong', {}, NOMES_DAS_FASES[fase]), el('small', {}, 'não chegaste cá'));
+        return el('li', { className: 'por-jogar' }, el('strong', {}, NOMES_DAS_FASES[fase]), el('small', {}, i < primeira ? 'já vinha feita da linha' : 'não chegaste cá'));
       }
       const item = el(
         'li',

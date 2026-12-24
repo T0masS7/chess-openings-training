@@ -1,6 +1,7 @@
 import { motivoDe, type Motivo } from '../explicar/motivo.ts';
 import type { ErroNovo } from '../progresso/erros.ts';
 import { Jogo } from '../regras/jogo.ts';
+import { notacaoPortuguesa } from '../regras/notacao.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { osPiores } from './analisar.ts';
 import type { Analise } from './partida-guardada.ts';
@@ -33,12 +34,26 @@ export function paraRever(pedido: PedidoDeResumo, erros: readonly JogadaAvaliada
   };
 }
 
-/** O que um erro permitiu ao adversário. Null sem um motivo claro, ou se a sequência não estiver guardada. */
-export function motivoDoErro(jogo: Jogo, { n, lance }: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null {
+/**
+ * O que uma jogada tua permitiu ou, se não permitiu nada, o que deixou fugir. Null sem um motivo claro, ou se as
+ * sequências não estiverem guardadas.
+ */
+export const motivoDoErro = (jogo: Jogo, erro: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null =>
+  doCastigo(jogo, erro, analise) ?? daMelhor(jogo, erro, analise);
+
+function daMelhor(jogo: Jogo, { n }: Pick<JogadaAvaliada, 'n'>, analise: Analise | undefined): Motivo | null {
+  const melhor = analise?.sequencias?.[n - 1]?.split(' ');
+  if (!melhor) return null;
+  const { fen } = jogo.vista(n - 1);
+  const motivo = motivoDe(fen, melhor, { tua: true, trocada: jogo.historico[n - 2]?.captura });
+  const san = new Jogo(fen).possiveis.find(({ uci }) => uci === melhor[0])?.san;
+  return motivo && san ? { ...motivo, frase: `Melhor era ${notacaoPortuguesa(san)}. ${motivo.frase}` } : null;
+}
+
+function doCastigo(jogo: Jogo, { n, lance }: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null {
   const castigo = analise?.sequencias?.[n]?.split(' ');
   if (!castigo) return null;
-  const trocada = new Jogo(jogo.vista(n - 1).fen).possiveis.find(({ uci }) => uci === lance.uci)?.captura;
-  return motivoDe(jogo.vista(n).fen, castigo, { trocada });
+  return motivoDe(jogo.vista(n).fen, castigo, { trocada: lance.captura });
 }
 
 /** O tipo de cada erro. "outra" se não houver um motivo claro. */

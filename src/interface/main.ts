@@ -402,7 +402,7 @@ try {
       aviso = novo;
       void refrescar();
     };
-    const comum = { minhas: minhasPartidas, contraOBot: contraOBot.todas, ligadas: asAtivas(aberturas) };
+    const comum = { minhas: minhasPartidas, contraOBot, ligadas: asAtivas(aberturas) };
     return ecraPartidas({ ...comum, aviso: lerAviso(), aoMudar, aoAbrir, aoVoltar });
   }
 
