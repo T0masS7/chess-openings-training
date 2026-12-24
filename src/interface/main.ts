@@ -10,10 +10,12 @@ import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { encontros } from '../partidas/o-que-te-jogam.ts';
 import { FINAIS } from '../praticar/finais.ts';
+import { ateLa, posicoesGanhas, recordeDe } from '../praticar/ganhos.ts';
 import { perigosDa } from '../praticar/perigos-da-abertura.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
 import { daquiA } from '../progresso/erros.ts';
 import { estadoDaLinha, porAprender } from '../progresso/resumo.ts';
+import { DIAS_DA_SEMANA, resumoDaSemana } from '../progresso/semana.ts';
 import { EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import {
   carregarCatalogo,
@@ -25,6 +27,7 @@ import {
 import { lerImportado } from '../repertorio/pgn.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { aberturasAtivas, outrasQueFaltam } from '../treino/ativas.ts';
+import { teoriaLivre } from '../treino/teoria.ts';
 import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
 import {
   descreverHoje,
@@ -40,6 +43,8 @@ import { el } from './dom.ts';
 import { ecraAbertura } from './ecra-abertura.ts';
 import { ecraAberturas, type VistaDasAberturas } from './ecra-aberturas.ts';
 import { ecraAprender } from './ecra-aprender.ts';
+import { ecraCastigar } from './ecra-castigar.ts';
+import { ecraComer } from './ecra-comer.ts';
 import { ecraCoordenadas } from './ecra-coordenadas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
@@ -47,11 +52,13 @@ import { ecraEscapar, ecraPerigos } from './ecra-escapar.ts';
 import { ecraEscolher } from './ecra-escolher.ts';
 import { ecraFinais } from './ecra-finais.ts';
 import { ecraFinal } from './ecra-final.ts';
+import { ecraGanhos } from './ecra-ganhos.ts';
 import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial } from './ecra-inicial.ts';
 import { ecraJogar } from './ecra-jogar.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraNivel } from './ecra-nivel.ts';
+import { ecraPartida } from './ecra-partida.ts';
 import { ecraPartidas } from './ecra-partidas.ts';
 import { ecraPerigo } from './ecra-perigo.ts';
 import { ecraPraticar } from './ecra-praticar.ts';
@@ -89,6 +96,8 @@ try {
   // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
   // Uma data no futuro só pode vir de um relógio trocado.
   if (preferencias.exportado === 0 || preferencias.exportado > Date.now()) preferencias.exportado = Date.now();
+  // O primeiro resumo da semana só vem quando já houver uma semana para resumir.
+  if (preferencias.semanaVista === 0 || preferencias.semanaVista > Date.now()) preferencias.semanaVista = Date.now();
   const sons = new Sons(preferencias);
   const escolhaDePuzzles = new EscolhaDePuzzles();
   const vista: VistaDasAberturas = { pesquisa: '', outras: false };
@@ -169,9 +178,13 @@ try {
     if (tipo === 'final') return umFinal(id);
     if (tipo === 'seguras') return jogadasSeguras(aberturas);
     if (tipo === 'perigo') return jogoRapido(ecraPerigo);
+    if (tipo === 'comer') return jogoRapido(ecraComer);
+    if (tipo === 'castigar') return castigar();
+    if (tipo === 'ganhos') return osGanhos();
+    if (tipo === 'ganho') return umGanho(id, todas);
     if (tipo === 'coordenadas') return jogoRapido(ecraCoordenadas);
     if (tipo === 'praticar') return praticar(todas);
-    if (tipo === 'progresso') return oMeuProgresso(aberturas);
+    if (tipo === 'progresso') return oMeuProgresso(aberturas, todas);
     if (tipo === 'definicoes') return definicoes();
     if (tipo === 'nivel') return escolherNivel(todas, aoVoltar, origem.nivel);
     if (tipo === 'aberturas') return asAberturas(aberturas, todas);
@@ -263,6 +276,7 @@ try {
       aviso: lerAviso(),
       lembrete: lembrar ? { exportar: () => void exportar(), agoraNao } : undefined,
       subir: para === null ? undefined : { para, agoraNao: naoSubir },
+      semana: Date.now() >= daquiA(DIAS_DA_SEMANA, preferencias.semanaVista) ? { ver: verASemana, fechar: fecharASemana } : undefined,
       aoAbrir,
     });
   }
@@ -283,15 +297,33 @@ try {
     void refrescar();
   }
 
+  function verASemana(): void {
+    preferencias.semanaVista = Date.now();
+    aoAbrir({ tipo: 'progresso' });
+  }
+
+  function fecharASemana(): void {
+    preferencias.semanaVista = Date.now();
+    void refrescar();
+  }
+
   /** O progresso é outro: o treino que estava a meio já não serve. */
   function aoImportar(texto: string): void {
     hoje = null;
     aoSair(texto);
   }
 
-  function oMeuProgresso(aberturas: readonly AberturaNoNivel[]): Ecra {
+  function oMeuProgresso(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
-    return ecraProgresso({ aberturas, ativas, progresso, preferencias, aoImportar, aoVoltar });
+    const repertorios = repertoriosPorAbertura(todas);
+    const teorias = { brancas: teoriaLivre(repertorios, 'brancas'), pretas: teoriaLivre(repertorios, 'pretas') };
+    const semana = resumoDaSemana({
+      partidas: minhasPartidas.todas,
+      diario: progresso.diario,
+      nivelDosPuzzles: progresso.puzzles.nivel,
+      doRepertorio: (cor, chave, uci) => teorias[cor].doRepertorio(chave, uci),
+    });
+    return ecraProgresso({ aberturas, ativas, semana, progresso, preferencias, aoImportar, aoAbrir, aoVoltar });
   }
 
   // ---------- As minhas aberturas ----------
@@ -459,6 +491,34 @@ try {
   function puzzles(emSequencia = false): Ecra {
     sons.acordar();
     return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, emSequencia, aoVoltar });
+  }
+
+  function castigar(): Ecra {
+    sons.acordar();
+    const { nivel } = progresso.puzzles;
+    return ecraCastigar({ partidas: minhasPartidas.todas, nivel, sons, aoVoltar, aoAcabar: aoSair });
+  }
+
+  const osGanhos = (): Ecra => ecraGanhos({ posicoes: posicoesGanhas(minhasPartidas.todas), progresso, aoAbrir, aoVoltar });
+
+  /** Uma posição ganha de uma partida tua, contra alguém do teu nível. */
+  function umGanho(id: string | undefined, todas: readonly Abertura[]): Ecra | null {
+    const partida = minhasPartidas.achar(id);
+    const [posicao] = partida ? posicoesGanhas([partida]) : [];
+    if (!partida || !posicao) return null;
+    sons.acordar();
+    return ecraPartida({
+      jogo: ateLa(partida, posicao.n),
+      teoria: teoriaLivre(repertoriosPorAbertura(todas), partida.cor),
+      ...{ progresso, preferencias, contraOBot, sons, aoVoltar },
+      realista: meuNivel(),
+      comeco: 'Estavas a ganhar aqui. Agora ganha mesmo!',
+      seguinte: { nome: 'Outra posição', abrir: aoVoltar },
+      aoAcabar: (ganhaste, comAjuda) => {
+        const qual = recordeDe(partida.id);
+        if (ganhaste && !comAjuda) progresso.baterRecorde(qual, progresso.recorde(qual) + 1);
+      },
+    });
   }
 
   function umFinal(id: string | undefined): Ecra | null {

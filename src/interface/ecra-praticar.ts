@@ -42,6 +42,10 @@ export function ecraPraticar({ progresso, partidas, ultimo, aviso, aoAbrir, aoVo
     const recorde = Math.max(...quais.map((qual) => progresso.recorde(qual)));
     return recorde > 0 ? `${nota} Recorde: ${recorde}.` : nota;
   };
+  const comVezes = (nota: string, qual: Recorde) => {
+    const vezes = progresso.recorde(qual);
+    return vezes > 0 ? `${nota} Já conseguiste ${vezes === 1 ? '1 vez' : `${vezes} vezes`}.` : nota;
+  };
   const grupo = (titulo: string, ...opcoes: (HTMLElement | null)[]) => [
     el('h2', { className: 'grupo' }, titulo),
     el('div', { className: 'itens' }, ...opcoes),
@@ -57,8 +61,19 @@ export function ecraPraticar({ progresso, partidas, ultimo, aviso, aoAbrir, aoVo
         'As tuas partidas',
         opcao('partidas', 'As minhas partidas', notaDasPartidas, { tipo: 'partidas' }),
         opcao('erro', 'Os meus erros', notaDosErros, { tipo: 'erros' }, porRever === 0),
+        opcao('castigar', 'Castiga o erro', 'Ele acabou de errar. Descobre como o aproveitas.', { tipo: 'castigar' }),
+        opcao('ganhos', 'Ganha o que estava ganho', 'As tuas partidas em que estavas a ganhar, e não ganhaste.', {
+          tipo: 'ganhos',
+        }),
+      ),
+      ...grupo(
+        'Jogar',
         opcao('treinador', 'Jogar com treinador', 'Uma partida contra o bot, com aviso antes das asneiras.', {
           tipo: 'jogar',
+        }),
+        opcao('realista', 'Adversário realista', 'Abre e erra como as pessoas do teu nível.', { tipo: 'jogar', id: 'realista' }),
+        opcao('seguras', '10 jogadas seguras', comVezes('Joga depois de uma linha, sem perder peças.', 'seguras'), {
+          tipo: 'seguras',
         }),
       ),
       ...grupo(
@@ -66,6 +81,7 @@ export function ecraPraticar({ progresso, partidas, ultimo, aviso, aoAbrir, aoVo
         opcao('perigo', 'O que está em perigo?', comRecorde('Encontra as peças que se podem perder.', 'perigo'), {
           tipo: 'perigo',
         }),
+        opcao('comer', 'Posso comer?', comRecorde('Vê se a troca compensa, antes de comeres.', 'comer'), { tipo: 'comer' }),
         opcao('sequencia', 'Sequência', comRecorde('Puzzles cada vez mais difíceis, até falhares.', 'sequencia'), {
           tipo: 'sequencia',
         }),

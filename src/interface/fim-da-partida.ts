@@ -2,6 +2,7 @@ import { motivoDoErro } from '../partidas/para-guardar.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { resumoDaPartida, type JogadaDoResumo } from '../partidas/resumo.ts';
 import type { Revisao } from '../partidas/revisao.ts';
+import { dizerOTempo, tempoNosErros } from '../partidas/tempo.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { el } from './dom.ts';
@@ -35,10 +36,12 @@ export function fimDaPartida() {
       const resumo = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio, desde });
       jogadas = resumo.jogadas;
       const quantas = revisao.oportunidadesPorGuardar;
+      const tempo = tempoNosErros(partida, revisao.erros.map(({ n }) => n));
       const painel = painelDoResumo({
         resumo,
         porque: (resumo.aPior && motivoDoErro(jogo, resumo.aPior, analise)?.frase) ?? '',
         rating: aQueNivel(partida, todas),
+        tempo: tempo && dizerOTempo(tempo),
         aoIr,
         porGuardar: quantas > 0 ? { quantas, guardar: () => revisao.guardarOportunidades() } : undefined,
       });

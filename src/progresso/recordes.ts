@@ -1,5 +1,5 @@
-/** Os teus melhores resultados nos jogos rápidos e, em cada final, quantas vezes já o conseguiste. */
-export type Recorde = 'perigo' | 'coordenadas-brancas' | 'coordenadas-pretas' | 'sequencia' | 'seguras' | 'comer' | `final-${string}`;
+/** Os teus melhores resultados nos jogos rápidos e, em cada final ou posição ganha, quantas vezes já o conseguiste. */
+export type Recorde = 'perigo' | 'coordenadas-brancas' | 'coordenadas-pretas' | 'sequencia' | 'seguras' | 'comer' | `final-${string}` | `ganho-${string}`;
 export type Recordes = Map<string, number>;
 
 const NOME = /^[a-z0-9-]{1,40}$/;

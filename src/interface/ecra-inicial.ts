@@ -23,6 +23,8 @@ export interface PedidoDoInicio {
   lembrete?: { exportar(): void; agoraNao(): void } | undefined;
   /** Já sabes quase tudo do teu nível. */
   subir?: { para: Nivel; agoraNao(): void } | undefined;
+  /** Uma vez por semana: o resumo dela está em "Progresso". */
+  semana?: { ver(): void; fechar(): void } | undefined;
   aoAbrir(pagina: Pagina): void;
 }
 
@@ -36,6 +38,7 @@ export function ecraInicial({
   aviso,
   lembrete,
   subir,
+  semana,
   aoAbrir,
 }: PedidoDoInicio): HTMLElement {
   const definicoes = el(
@@ -94,12 +97,19 @@ export function ecraInicial({
     // Um convite de cada vez: guardar o progresso é o mais importante.
     lembrete
       ? lembreteDeExportar(lembrete)
-      : subir &&
-          convite(
+      : subir
+        ? convite(
             `Já sabes quase tudo dos ${nivel}`,
             `Queres passar para os ${subir.para}? As linhas ficam mais compridas e aparecem novas. Podes voltar atrás.`,
             ['Agora não', subir.agoraNao],
             ['Ver os níveis', () => aoAbrir({ tipo: 'nivel', origem: { nivel: subir.para } })],
+          )
+        : semana &&
+          convite(
+            'A tua semana em três frases',
+            'O que melhorou, onde falhas mais e o que treinar.',
+            ['Fechar', semana.fechar],
+            ['Ver', semana.ver],
           ),
     el(
       'footer',

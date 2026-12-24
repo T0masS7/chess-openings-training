@@ -11,6 +11,8 @@ export interface PedidoDoResumo {
   porque: string;
   /** O que se diz do rating. Vazio se a partida não der para isso. */
   rating: readonly HTMLElement[];
+  /** Se os teus erros foram à pressa. Null se a partida não tiver relógio. */
+  tempo?: { frase: string; conselho: string } | null;
   /** Mostra uma jogada no tabuleiro. */
   aoIr(n: number): void;
   /** Uma partida analisada antes da 7.0: leva estas oportunidades para "Os meus erros". */
@@ -32,7 +34,7 @@ const comoFoi = (precisao: number): string =>
   precisao >= 80 ? 'muito bem' : precisao >= 65 ? 'bem' : precisao >= 50 ? 'mais ou menos' : 'difícil';
 
 /** O resumo no fim de uma partida: o que custou mais, a precisão, as jogadas de cada tipo e as fases. */
-export function painelDoResumo({ resumo, porque, rating, aoIr, porGuardar }: PedidoDoResumo): PainelDoResumo {
+export function painelDoResumo({ resumo, porque, rating, tempo, aoIr, porGuardar }: PedidoDoResumo): PainelDoResumo {
   const { aPior, precisao, fases, contas } = resumo;
   const grupos: { botao: HTMLButtonElement; onde: HTMLElement; jogadas: readonly number[] }[] = [];
   let aVer = -1;
@@ -93,6 +95,7 @@ export function painelDoResumo({ resumo, porque, rating, aoIr, porGuardar }: Ped
     lados.ele,
     el('p', { className: 'nota' }, 'Toca num grupo para veres essas jogadas, uma a uma.'),
     ...(fases.length > 0 ? [el('h3', {}, 'Como estiveste'), asFases(resumo)] : []),
+    ...(tempo ? [el('h3', {}, 'Tempo para pensar'), el('p', {}, tempo.frase), el('p', { className: 'nota' }, tempo.conselho)] : []),
   );
 
   return {

@@ -64,6 +64,8 @@ export interface PedidoDaPartida {
   realista?: Nivel;
   /** Até onde a partida seguiu o teu repertório, para dizer no fim. */
   ateOnde?(jogo: Jogo): SaidaExplicada;
+  /** Chama-se quando a partida acaba, com ou sem ajuda. */
+  aoAcabar?(ganhaste: boolean, comAjuda: boolean): void;
   /** A primeira mensagem, se fores tu a jogar. */
   comeco?: string;
   aoVoltar(): void;
@@ -82,6 +84,7 @@ export function ecraPartida({
   comTreinador = false,
   realista,
   ateOnde,
+  aoAcabar,
   comeco = 'A partida continua. É a tua vez.',
   aoVoltar,
 }: PedidoDaPartida): Ecra {
@@ -373,6 +376,7 @@ export function ecraPartida({
 
   function mostrarFim({ motivo, vencedor }: Omit<FimDeJogo, 'motivo'> & { motivo: FimDeJogo['motivo'] | 'desistencia' }): void {
     mostrarOndeSaiste();
+    aoAcabar?.(vencedor === partida.cor, comAjuda);
     void resumir(vencedor);
     botaoPorque.textContent = 'Porquê?';
     botaoPorque.disabled = false;

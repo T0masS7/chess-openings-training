@@ -9,12 +9,15 @@ import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
 import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { ligarTeclado } from './lista-jogadas.ts';
+import { esperar } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
 import { painelPorque } from './painel-porque.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import { somDoLance, type Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
+
+const ANTES_DA_JOGADA_DELE_MS = 700;
 
 /** Uma posição para resolver: vale qualquer jogada boa. No fim, explica-se a má jogada. */
 export interface Desafio extends PosicaoPorResolver {
@@ -36,6 +39,8 @@ export interface Desafio extends PosicaoPorResolver {
   trocada?: Peca | null;
   /** Mais uma frase, na explicação do fim. */
   noFim?: string;
+  /** O que se explica no fim é a jogada dele, em `antes`: foi ele que errou, e o castigo é teu. */
+  explicaADele?: boolean;
 }
 
 export interface PedidoDasPosicoes<D extends Desafio> {
@@ -55,7 +60,7 @@ export interface PedidoDasPosicoes<D extends Desafio> {
   aoAcabar(certos: number): void;
 }
 
-/** O ecrã de todas as posições soltas: os teus erros, escapar de uma armadilha e os perigos de uma abertura. */
+/** O ecrã de todas as posições soltas: os teus erros, castigar os dele, escapar de uma armadilha e os perigos. */
 export function ecraPosicoes<D extends Desafio>({
   titulo: nome,
   desafios,
@@ -149,12 +154,25 @@ export function ecraPosicoes<D extends Desafio>({
     titulo.textContent = passo || total === 1 ? nome : `${nome} (${vistos} de ${total})`;
     tabuleiro.virar(exercicio.cor);
     limparPista();
-    const { aviso, jogada } = exercicio.erro;
+    const { aviso, jogada, antes } = exercicio.erro;
+    if (antes) return void verAJogadaDele();
     if (!aviso || !jogada) return perguntar();
     dizer(aviso.texto, 'desvio', aviso.nota);
     mostrarBotoes(botaoAgoraTu);
     // Sem "melhor": isso é o que vais procurar.
     explicar(false);
+  }
+
+  /** Primeiro a posição de antes, e só depois a jogada dele: assim vês o que mudou. */
+  async function verAJogadaDele(): Promise<void> {
+    const sinal = novaTarefa();
+    porque.fechar();
+    tabuleiro.sinais({});
+    tabuleiro.mostrar(exercicio.jogo.vista(exercicio.dadas - 1));
+    dizer('Vê a jogada dele.');
+    mostrarBotoes();
+    await esperar(ANTES_DA_JOGADA_DELE_MS);
+    if (!sinal.aborted) perguntar();
   }
 
   function perguntar(): void {
@@ -274,9 +292,12 @@ export function ecraPosicoes<D extends Desafio>({
   }
 
   function explicar(comMelhor: boolean): void {
-    const { fen, jogada, classe, castigo = [], melhor = [], trocada, noFim } = exercicio.erro;
-    if (!jogada) return;
+    const { fen, jogada, classe, castigo = [], melhor = [], trocada, noFim, antes, explicaADele } = exercicio.erro;
     const nota = comMelhor ? noFim : undefined;
+    if (explicaADele && antes) {
+      return void porque.abrir({ ...antes, classe, castigo, nota, dele: true }, novaTarefa());
+    }
+    if (!jogada) return;
     void porque.abrir({ fen, jogada, classe, castigo, trocada, nota, ...(comMelhor && { melhor }) }, novaTarefa());
   }
 

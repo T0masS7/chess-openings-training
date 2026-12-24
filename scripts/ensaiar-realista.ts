@@ -1,7 +1,8 @@
 /**
  * Confirma que o adversário realista joga como os jogadores de cada faixa: põe-o a jogar contra si mesmo, analisa as
  * partidas como a app e compara com as do Lichess. Depois, cada faixa tem de ganhar à anterior.
- *   npm run realista -- /caminho/medidas.txt [partidas por faixa] [faixa,faixa]
+ * No Lichess quase todos desistem, e o bot não. Para comparar, cada partida dele para no tamanho de uma das deles.
+ *   npm run realista -- /caminho/medidas.txt [partidas por faixa] [faixa,faixa] [so-comparar]
  */
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -16,7 +17,7 @@ import { Avaliacoes } from '../src/vantagem/avaliacoes.ts';
 import { FAIXAS_DO_LICHESS } from './faixas.ts';
 import { ligacaoNode } from './ligacao-node.ts';
 
-const [medidas, quantas = '24', quais = NIVEIS.join()] = process.argv.slice(2);
+const [medidas, quantas = '24', quais = NIVEIS.join(), modo] = process.argv.slice(2);
 if (!medidas) throw new Error('Faltam as medidas (npm run calibrar).');
 const faixas = quais.split(',').map(Number) as Nivel[];
 const MAX_MEIAS_JOGADAS = 160;
@@ -35,15 +36,17 @@ const contas = (lados: Lado[]) => ({
 });
 
 const deles = readFileSync(medidas, 'utf8').trim().split('\n').map((l) => l.split(' '));
-const noLichess = (faixa: Nivel) => {
+const daFaixa = (faixa: Nivel) => {
   const [, de, ate] = FAIXAS_DO_LICHESS.find(([n]) => Number(n) === faixa)!;
-  return contas(deles.filter((c) => Number(c[1]) >= de && Number(c[1]) < ate && Number(c[4]) >= 15).map((c) => ({ jogadas: Number(c[4]), precisao: Number(c[5]), graves: Number(c[7]) })));
+  return deles.filter((c) => Number(c[1]) >= de && Number(c[1]) < ate && Number(c[4]) >= 15);
 };
+const noLichess = (faixa: Nivel) =>
+  contas(daFaixa(faixa).map((c) => ({ jogadas: Number(c[4]), precisao: Number(c[5]), graves: Number(c[7]) })));
 
-async function jogar(motor: Motor, brancas: Nivel, pretas: Nivel): Promise<Jogo> {
+async function jogar(motor: Motor, brancas: Nivel, pretas: Nivel, ate = MAX_MEIAS_JOGADAS): Promise<Jogo> {
   const jogo = new Jogo();
   const [a, b] = [brancas, pretas].map((n) => new Realista(motor, feitios.get(n)!));
-  while (!jogo.fim && jogo.historico.length < MAX_MEIAS_JOGADAS) jogo.jogarUci(await (jogo.vez === 'brancas' ? a : b)!.pensar(jogo));
+  while (!jogo.fim && jogo.historico.length < ate) jogo.jogarUci(await (jogo.vez === 'brancas' ? a : b)!.pensar(jogo));
   return jogo;
 }
 
@@ -64,8 +67,10 @@ const semTeoria = () => false;
 const tarefas: Tarefa[] = [];
 for (let i = 0; i < Number(quantas); i++) {
   for (const faixa of faixas) {
+    const tamanhos = daFaixa(faixa).map((c) => 2 * Number(c[4]));
+    const ate = tamanhos.toSorted((a, b) => a - b)[Math.floor(((i + 0.5) / Number(quantas)) * tamanhos.length)]!;
     tarefas.push(async (motor) => {
-      const jogo = await jogar(motor, faixa, faixa);
+      const jogo = await jogar(motor, faixa, faixa, ate);
       const avaliacoes = new Avaliacoes();
       await analisarPartida({ motor: () => motor, jogo, cor: 'brancas', doRepertorio: semTeoria, avaliacoes });
       const resumo = resumoDaPartida({ jogo, cor: 'brancas', doRepertorio: semTeoria, avaliacoes });
@@ -75,7 +80,7 @@ for (let i = 0; i < Number(quantas); i++) {
       }
     });
     const anterior = NIVEIS[NIVEIS.indexOf(faixa) - 1];
-    if (anterior === undefined) continue;
+    if (anterior === undefined || modo) continue;
     tarefas.push(async (motor) => {
       const jogo = i % 2 ? await jogar(motor, faixa, anterior) : await jogar(motor, anterior, faixa);
       const lado = i % 2 ? 1 : -1;

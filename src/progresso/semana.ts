@@ -1,0 +1,165 @@
+import { errosDe, jogoDe, reporAnalise } from '../partidas/analisar.ts';
+import type { Fase } from '../partidas/fases.ts';
+import { tiposDosErros } from '../partidas/para-guardar.ts';
+import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
+import { resumoDaPartida } from '../partidas/resumo.ts';
+import type { TipoDeMotivo } from '../explicar/motivo.ts';
+import { nivelDeAntes, ultimosDias, type Diario } from './diario.ts';
+import { daquiA } from './erros.ts';
+
+/** O resumo da semana, em três frases: o que melhorou, onde falhas mais e o que treinar. */
+
+export const DIAS_DA_SEMANA = 7;
+const DIAS = DIAS_DA_SEMANA;
+/** Com menos partidas analisadas do que isto, um número é só acaso. */
+export const PARTIDAS_PARA_COMPARAR = 3;
+/** Quantas jogadas tuas são precisas numa fase para dizer que falhas mais nela. */
+const JOGADAS_NUMA_FASE = 25;
+/** Quanto tem de mudar para contar como melhorar. */
+const [MENOS_ERROS, MAIS_PRECISAO, MAIS_NIVEL] = [0.85, 3, 15];
+
+/** Para onde leva o conselho. */
+export type OndeTreinar = 'hoje' | 'perigo' | 'castigar' | 'puzzles' | 'finais' | 'seguras' | 'partidas';
+
+export interface Semana {
+  melhorou: string;
+  falhas: string;
+  treinar: string;
+  onde: OndeTreinar;
+}
+
+export interface PedidoDaSemana {
+  /** As do Chess.com e as do bot. */
+  partidas: readonly PartidaGuardada[];
+  diario: Diario;
+  /** O teu nível nos puzzles, agora. */
+  nivelDosPuzzles: number;
+  doRepertorio(cor: PartidaGuardada['cor'], chave: string, uci: string): boolean;
+  agora?: number;
+}
+
+interface Contas {
+  partidas: number;
+  graves: number;
+  precisao: number;
+  /** Ele errou e tu não aproveitaste. */
+  oportunidades: number;
+  fases: Record<Fase, { jogadas: number; graves: number }>;
+  tipos: Map<string, number>;
+}
+
+/**
+ * Conta pelas partidas guardadas, e não pelo diário: apagar uma partida, voltar a trazê-la e revê-la outra vez
+ * contava os erros dela duas vezes.
+ */
+function contar(partidas: readonly PartidaGuardada[], doRepertorio: PedidoDaSemana['doRepertorio']): Contas {
+  const contas: Contas = {
+    ...{ partidas: partidas.length, graves: 0, precisao: 0, oportunidades: 0, tipos: new Map() },
+    fases: { abertura: { jogadas: 0, graves: 0 }, 'meio-jogo': { jogadas: 0, graves: 0 }, final: { jogadas: 0, graves: 0 } },
+  };
+  for (const partida of partidas) {
+    const { cor, desde, analise } = partida;
+    const jogo = jogoDe(partida);
+    const avaliacoes = reporAnalise(jogo, analise!);
+    const teoria = (chave: string, uci: string) => doRepertorio(cor, chave, uci);
+    const { jogadas, precisao } = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio: teoria, desde });
+    contas.precisao += (precisao.tu ?? 0) / partidas.length;
+    for (const j of jogadas) {
+      if (j.quem === 'ele') continue;
+      contas.fases[j.fase].jogadas++;
+      if (j.classe === 'oportunidade') contas.oportunidades++;
+      if (j.efeito !== 'erro-grave') continue;
+      contas.graves++;
+      contas.fases[j.fase].graves++;
+    }
+    for (const tipo of tiposDosErros(jogo, errosDe(jogo, cor, avaliacoes, teoria), analise!)) {
+      contas.tipos.set(tipo, (contas.tipos.get(tipo) ?? 0) + 1);
+    }
+  }
+  return contas;
+}
+
+const vezes = (n: number, um: string, varios: string): string => `${n} ${n === 1 ? um : varios}`;
+const porPartida = (n: number): string => n.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
+
+export function resumoDaSemana({ partidas, diario, nivelDosPuzzles, doRepertorio, agora = Date.now() }: PedidoDaSemana): Semana {
+  const analisadas = partidas.filter((p) => p.analise && p.quando > 0 && p.quando <= agora);
+  const entre = (de: number, ate: number) => analisadas.filter((p) => p.quando >= de && p.quando < ate);
+  const [comeco, anterior] = [daquiA(1 - DIAS, agora), daquiA(1 - 2 * DIAS, agora)];
+  const desta = entre(comeco, agora + 1);
+  const daOutra = entre(anterior, comeco);
+  const esta = contar(desta, doRepertorio);
+  const antes = contar(daOutra, doRepertorio);
+  const comparam = esta.partidas >= PARTIDAS_PARA_COMPARAR && antes.partidas >= PARTIDAS_PARA_COMPARAR;
+  return {
+    melhorou: oQueMelhorou(comparam ? [antes, esta] : null, diario, nivelDosPuzzles, agora),
+    ...ondeFalhas(esta),
+  };
+}
+
+function oQueMelhorou(contas: [Contas, Contas] | null, diario: Diario, nivel: number, agora: number): string {
+  if (contas) {
+    const [antes, esta] = contas;
+    const [a, b] = [antes, esta].map((c) => c.graves / c.partidas) as [number, number];
+    if (b <= a * MENOS_ERROS) return `Fizeste menos erros graves: ${porPartida(b)} por partida, em vez de ${porPartida(a)}.`;
+    if (esta.precisao - antes.precisao >= MAIS_PRECISAO) {
+      return `A tua precisão subiu de ${Math.round(antes.precisao)} para ${Math.round(esta.precisao)}.`;
+    }
+  }
+  const nivelAntes = nivelDeAntes(diario, DIAS, agora);
+  if (nivelAntes && nivel - nivelAntes.nivel >= MAIS_NIVEL) return `O teu nível nos puzzles subiu de ${nivelAntes.nivel} para ${nivel}.`;
+  const dias = ultimosDias(diario, 2 * DIAS, agora);
+  const treinou = (lista: typeof dias) => lista.filter((d) => d.linhas + d.puzzles + d.erros > 0).length;
+  const linhas = (lista: typeof dias) => lista.reduce((soma, d) => soma + d.linhas, 0);
+  const [passada, agoraDias] = [dias.slice(0, DIAS), dias.slice(DIAS)];
+  if (linhas(agoraDias) > linhas(passada) && treinou(passada) > 0) {
+    return `Treinaste mais: ${vezes(linhas(agoraDias), 'linha', 'linhas')}, em vez de ${linhas(passada)}.`;
+  }
+  const n = treinou(agoraDias);
+  if (n === 0) return 'Esta semana ainda não treinaste.';
+  const treino = `Treinaste em ${vezes(n, 'dia', 'dias')} dos últimos ${DIAS}.`;
+  return contas ? `Nas partidas, ficou tudo parecido com a semana passada. ${treino}` : treino;
+}
+
+const NOME_DA_FASE: Readonly<Record<Fase, string>> = { abertura: 'na abertura', 'meio-jogo': 'no meio-jogo', final: 'no final' };
+const NOME_DO_TIPO: Partial<Record<string, string>> = {
+  mate: 'deixar passar um mate',
+  'peca-solta': 'deixar uma peça sem defesa',
+  garfo: 'cair num garfo',
+  descoberta: 'cair num ataque à descoberta',
+  cravada: 'uma peça cravada',
+  material: 'perder material numa troca',
+} satisfies Partial<Record<TipoDeMotivo, string>>;
+
+function ondeFalhas({ partidas, fases, tipos, oportunidades }: Contas): Pick<Semana, 'falhas' | 'treinar' | 'onde'> {
+  if (partidas < PARTIDAS_PARA_COMPARAR) {
+    const tens = partidas === 0 ? 'Não há partidas analisadas nos últimos 7 dias' : `Só há ${vezes(partidas, 'partida analisada', 'partidas analisadas')} nos últimos 7 dias`;
+    return {
+      falhas: `${tens}: ainda não dá para ver onde falhas mais.`,
+      treinar: `Traz as tuas partidas e analisa pelo menos ${PARTIDAS_PARA_COMPARAR}.`,
+      onde: 'partidas',
+    };
+  }
+  const contam = (Object.entries(fases) as [Fase, { jogadas: number; graves: number }][])
+    .filter(([, f]) => f.jogadas >= JOGADAS_NUMA_FASE && f.graves > 0)
+    .sort(([, a], [, b]) => b.graves / b.jogadas - a.graves / a.jogadas);
+  const pior = contam[0];
+  const conhecidos = [...tipos].filter(([tipo]) => NOME_DO_TIPO[tipo]).sort((a, b) => b[1] - a[1]);
+  const tipo = conhecidos[0] && conhecidos[0][1] >= 2 ? conhecidos[0] : undefined;
+  const quase = tipo ? ` O erro mais comum foi ${NOME_DO_TIPO[tipo[0]]} (${vezes(tipo[1], 'vez', 'vezes')}).` : '';
+  if (!pior) {
+    return { falhas: `Fizeste poucos erros graves esta semana.${quase}`, treinar: 'Continua com o treino de hoje.', onde: 'hoje' };
+  }
+  const [fase, { jogadas, graves }] = pior;
+  const falhas = `Falhas mais ${NOME_DA_FASE[fase]}: 1 erro grave em cada ${Math.max(1, Math.round(jogadas / graves))} jogadas.${quase}`;
+  return { falhas, ...conselho(fase, tipo?.[0], oportunidades >= partidas) };
+}
+
+function conselho(fase: Fase, tipo: string | undefined, perdeOportunidades: boolean): Pick<Semana, 'treinar' | 'onde'> {
+  if (fase === 'final') return { treinar: 'Treina os mates e finais, até os ganhares sem pensar muito.', onde: 'finais' };
+  if (tipo === 'peca-solta' || tipo === 'material') return { treinar: 'Joga "O que está em perigo?" antes das tuas partidas.', onde: 'perigo' };
+  if (perdeOportunidades) return { treinar: 'Treina "Castiga o erro": ele erra muitas vezes, e tu não reparas.', onde: 'castigar' };
+  if (tipo) return { treinar: 'Faz puzzles: ensinam a ver esses ataques antes de acontecerem.', onde: 'puzzles' };
+  if (fase === 'abertura') return { treinar: 'Faz o treino de hoje: é lá que revês as tuas aberturas.', onde: 'hoje' };
+  return { treinar: 'Faz "10 jogadas seguras": obriga-te a olhar antes de jogar.', onde: 'seguras' };
+}

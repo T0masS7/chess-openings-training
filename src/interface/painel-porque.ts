@@ -24,6 +24,8 @@ export interface Caso {
    * não se sabe, e não se diz que a melhor jogada ganha material.
    */
   trocada?: Peca | null | undefined;
+  /** A má jogada foi dele: o castigo é teu. */
+  dele?: boolean | undefined;
   /** Dá para fechar a explicação? Serve quando ficas a andar pela partida. */
   fecha?: boolean;
   /** Mais uma frase, no fim. */
@@ -58,6 +60,7 @@ export interface PainelPorque {
 
 type Qual = keyof Sequencias;
 const NOMES: Readonly<Record<Qual, string>> = { castigo: 'O que podia acontecer', melhor: 'O que era melhor' };
+const nomeDa = (qual: Qual, { dele }: Pick<Caso, 'dele'>): string => (dele && qual === 'castigo' ? 'Como se castiga' : NOMES[qual]);
 
 /** A tua jogada acabou a partida empatada. A repetição não se vê a partir de uma só posição. */
 const EMPATOU: Partial<Record<FimDeJogo['motivo'], string>> = {
@@ -118,21 +121,21 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
   }
 
   function escrever(aberto: Caso): void {
-    const { fen, jogada, trocada, nota } = aberto;
+    const { fen, jogada, trocada, nota, dele } = aberto;
     const minha = new Jogo(fen).possiveis.find((l) => l.uci === jogada)!;
     const { castigo, melhor } = sequencias;
     if (afinalEraBoa(aberto)) {
       frases.replaceChildren(el('p', {}, `Vendo com mais calma, ${notacaoPortuguesa(minha.san)} era uma boa jogada.`));
       return botoes.replaceChildren();
     }
-    const doCastigo = castigo.length > 0 && motivoDe(fenDe(aberto, 'castigo'), castigo, { trocada: minha.captura });
+    const doCastigo = castigo.length > 0 && motivoDe(fenDe(aberto, 'castigo'), castigo, { trocada: minha.captura, tua: dele === true });
     const motivo = melhor.length > 0 ? motivoDe(fen, melhor, { tua: true, trocada: trocada ?? undefined }) : null;
     const daMelhor = motivo?.tipo === 'material' && trocada === undefined ? null : motivo;
     const empate = EMPATOU[jogoDaSequencia(fen, [jogada]).fim?.motivo ?? 'mate'];
     const nome = (qual: Qual) => notacaoPortuguesa(jogoDaSequencia(fenDe(aberto, qual), sequencias[qual]).historico[0]!.san);
     frases.replaceChildren(el('p', {}, el('strong', {}, `Porque é que ${notacaoPortuguesa(minha.san)} não era boa?`)));
     if (castigo.length > 0) {
-      frases.append(el('p', { className: 'castigo' }, doCastigo ? doCastigo.frase : `Ele podia responder ${nome('castigo')}.`));
+      frases.append(el('p', { className: 'castigo' }, doCastigo ? doCastigo.frase : `${dele ? 'Podes' : 'Ele podia'} responder ${nome('castigo')}.`));
     }
     if (empate) frases.append(el('p', { className: 'castigo' }, empate));
     if (melhor.length > 0) {
@@ -142,7 +145,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     botoes.replaceChildren(
       ...(['castigo', 'melhor'] as const)
         .filter((qual) => sequencias[qual].length > 1)
-        .map((qual) => el('button', { type: 'button', onclick: () => tocar(qual) }, NOMES[qual])),
+        .map((qual) => el('button', { type: 'button', onclick: () => tocar(qual) }, nomeDa(qual, aberto))),
     );
   }
 
@@ -159,7 +162,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     // A seta mostra a jogada seguinte de quem começou a sequência, com a cor dela.
     demonstrar({ vista, sinais: n % 2 === 0 ? { [qual]: historico[n]?.uci } : {} });
     // Durante a sequência, o texto sai: num telemóvel, as setas ficavam escondidas por baixo.
-    titulo.replaceChildren(el('strong', {}, NOMES[qual]));
+    titulo.replaceChildren(el('strong', {}, nomeDa(qual, caso!)));
     frases.hidden = botoes.hidden = true;
     titulo.hidden = false;
     const jogada = vista.ultimo ? notacaoPortuguesa(vista.ultimo.san) : '';

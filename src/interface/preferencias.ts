@@ -36,6 +36,8 @@ interface Dados {
   lembrarDepois: number;
   /** "Agora não" à sugestão de subir de nível: só volta depois deste dia. */
   subirDepois: number;
+  /** Quando viste ou fechaste o resumo da semana no início. Antes disso, quando começaste a usar esta versão. */
+  semanaVista: number;
 }
 
 const VOLUME_DE_ORIGEM = 70;
@@ -116,6 +118,14 @@ export class Preferencias {
     this.#mudar({ subirDepois });
   }
 
+  /** Zero se ainda não se sabe. */
+  get semanaVista(): number {
+    return this.#dados.semanaVista;
+  }
+  set semanaVista(semanaVista: number) {
+    this.#mudar({ semanaVista });
+  }
+
   get barra(): boolean {
     return this.#dados.barra;
   }
@@ -170,6 +180,7 @@ function ler(armazem: Armazem): Dados {
     exportado: acertarData(bruto['exportado']),
     lembrarDepois: acertarData(bruto['lembrarDepois']),
     subirDepois: acertarData(bruto['subirDepois']),
+    semanaVista: acertarData(bruto['semanaVista']),
   };
 }
 

@@ -36,6 +36,17 @@ const CAMINHOS = {
   progresso: 'M4 13h4v7.5H4zM10 8.5h4v12h-4zM16 3.5h4v17h-4z',
   // Duas setas que se cruzam.
   misturar: 'M3 6h4.2l9 10H18v-2.5l4 3.5-4 3.5V18h-2.7l-9-10H3zM18 3.5 22 7l-4 3.5V8h-1.8l-2.4 2.7-1.4-1.5L15.3 6H18zM3 16h3.3l2.5-2.8 1.3 1.5L7.2 18H3z',
+  // Um relâmpago.
+  castigar: 'M13.5 2 4 14h6.2L9 22l10.5-13h-6.7z',
+  // Uma taça.
+  ganhos:
+    'M7 3h10v2h3.5v3c0 2.6-1.8 4.3-4.1 4.6A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1a5 5 0 0 1-3.4-2.3C5.3 12.3 3.5 10.6 3.5 8V5H7zM5.5 7v1c0 1 .5 1.9 1.5 2.3V7zM17 7v3.3c1-.4 1.5-1.3 1.5-2.3V7z',
+  // Uma pessoa.
+  realista: 'M12 3a4.3 4.3 0 1 1 0 8.6A4.3 4.3 0 0 1 12 3zM12 13.2c4.7 0 8 2.6 8 6.3v1H4v-1c0-3.7 3.3-6.3 8-6.3z',
+  // Um escudo.
+  seguras: 'M12 2.3 4 5.2v6.3c0 4.9 3.3 8.6 8 10.2 4.7-1.6 8-5.3 8-10.2V5.2zM12 4.5l6 2.1v4.9c0 3.8-2.4 6.6-6 8z',
+  // Uma balança.
+  comer: 'M11 3h2v2l6 1.2 2.7 6.8h-6.2l2-5L13 7v12h4v2H7v-2h4V7L6.5 8l2 5H2.3L5 6.2 11 5z',
   inicio: 'M6 5h2.5v14H6zM19 5v14l-9.5-7z',
   anterior: 'M16.5 5v14L7 12z',
   seguinte: 'M7.5 5v14l9.5-7z',

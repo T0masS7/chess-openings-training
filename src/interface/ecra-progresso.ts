@@ -9,8 +9,10 @@ import { pontoFraco } from '../puzzles/ponto-fraco.ts';
 import { EXPLICACOES } from '../puzzles/temas.ts';
 import { el } from './dom.ts';
 import { barrasDosDias, lerDia, quadroDosDias } from './graficos-progresso.ts';
-import type { Ecra } from './navegacao.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
 import { painelDeCopias, type PedidoDeCopias } from './painel-copias.ts';
+import { frasesDaSemana } from './painel-semana.ts';
+import type { Semana } from '../progresso/semana.ts';
 
 const DIAS_DA_AGENDA = 14;
 const DIAS_DO_QUADRO = 35;
@@ -20,11 +22,13 @@ export interface PedidoDoProgresso extends PedidoDeCopias {
   aberturas: readonly AberturaNoNivel[];
   /** As que entram no treino de hoje: só essas têm agenda. */
   ativas: readonly AberturaNoNivel[];
+  semana: Semana;
+  aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
 
 /** Como estás: linhas por abertura, o que aí vem, o que fizeste e os puzzles. */
-export function ecraProgresso({ aberturas, ativas, aoVoltar, ...copias }: PedidoDoProgresso): Ecra {
+export function ecraProgresso({ aberturas, ativas, semana, aoAbrir, aoVoltar, ...copias }: PedidoDoProgresso): Ecra {
   const { progresso } = copias;
   const cartao = (titulo: string, ...dentro: (Node | string | false)[]) =>
     el('section', { className: 'cartao' }, el('h2', {}, titulo), ...dentro);
@@ -34,6 +38,7 @@ export function ecraProgresso({ aberturas, ativas, aoVoltar, ...copias }: Pedido
       'main',
       { className: 'inicio progresso-geral' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Progresso')),
+      cartao('A tua semana', ...frasesDaSemana(semana, aoAbrir)),
       cartao('As tuas linhas', ...asLinhas(aberturas, ativas, progresso)),
       cartao('Próximos 14 dias', ...oQueVem(ativas, progresso)),
       cartao('Últimas 5 semanas', ...quadroDosDias(ultimosDias(progresso.diario, DIAS_DO_QUADRO))),
