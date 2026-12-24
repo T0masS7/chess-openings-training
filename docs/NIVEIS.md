@@ -58,12 +58,41 @@ acima dele. Aos 400, são puzzles de 600. O ecrã "O teu nível" diz o que falta
 - O Elo do Lichess costuma ser mais alto do que o do Chess.com. As faixas da tabela já contam com isso, mas é uma
   estimativa.
 
+## O rating de uma partida
+
+No resumo de uma partida, a app diz "cerca de N". É uma estimativa, feita assim:
+
+1. Analisei 1000 partidas rápidas do Lichess, entre 460 e 2540 de rating, com a mesma análise da app. São 2000 jogadores.
+2. Em cada uma medi duas coisas: quanto se perde por jogada nas primeiras 12 jogadas, e quanto se perde com o jogo por
+   decidir. São as que mais mudam de nível para nível.
+3. A conta procura o nível em que uma partida como a tua é a mais normal. Depois passa-a para a escala do Chess.com.
+4. Guardei de fora 1 em cada 5 partidas para medir quanto falha.
+
+| | 2 em cada 3 vezes falha por menos de |
+|---|---|
+| Numa só partida | 538 pontos |
+| Em 10 partidas juntas | 212 pontos |
+
+Uma só partida falha demais. Por isso o que se destaca é o nível das últimas 10, e o da partida fica mais pequeno. Na
+app os números estão arredondados para cima: 550 e 250.
+
+A passagem do Lichess para o Chess.com segue estes pontos, tirados da tabela do início. Também é uma estimativa:
+
+| Lichess | 850 | 1125 | 1375 | 1700 | 2150 |
+|---|---|---|---|---|---|
+| Chess.com | 400 | 700 | 1000 | 1500 | 2000 |
+
+Não há rating com menos de 15 jogadas tuas, nem quando jogas com treinador, pistas ou jogadas mudadas.
+
 ## Voltar a fazer as contas
 
 ```bash
 npm run medir -- amostra.txt   # conta as respostas numa amostra de partidas
 npm run niveis                 # escreve [Nivel] nos ficheiros de aberturas/
 npm run niveis -- ver          # mostra o motivo de cada nível, sem mudar nada
+npm run amostra                # escolhe as partidas para o rating
+npm run calibrar               # analisa-as (cerca de uma hora)
+npm run ajustar-rating         # acha os números de src/partidas/rating.ts e mede quanto falham
 ```
 
 A amostra tem uma partida por linha: a faixa e as primeiras jogadas, por exemplo `400 e4 e5 Nf3 Nc6`.

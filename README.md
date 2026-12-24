@@ -9,7 +9,10 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
 - **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas, o teu nível nos puzzles e **o teu ponto fraco**: o tema onde falhas mais. Esse tema aparece mais vezes nos puzzles misturados.
 - **As minhas partidas**: traz as tuas partidas acabadas do Chess.com, só com o teu nome de utilizador, ou de um PGN (Lichess ou outro).
-  - **Rever**: a app diz onde a partida saiu do teu repertório e quem saiu. Depois para em cada erro teu até achares uma jogada melhor. No fim mostra o gráfico da partida toda.
+  - **Rever**: a app diz onde a partida saiu do teu repertório e quem saiu. Depois para em cada erro teu até achares uma jogada melhor.
+  - **Porquê?**: depois de tentares, uma seta vermelha mostra a resposta que castiga a tua jogada e uma verde mostra a melhor. Uma frase diz o motivo: mate, garfo, cravada, ataque à descoberta, peça sem defesa ou material. Só aparece quando a app tem a certeza. *O que podia acontecer* e *O que era melhor* jogam a sequência no tabuleiro. Também aparece nos teus erros, contra o bot e nas linhas.
+  - **Resumo**: no fim vês o que mais te custou, a precisão dos dois, quantas jogadas foram de cada tipo, como estiveste em cada fase, o gráfico e, se der, a que nível jogaste ("cerca de N"). A precisão usa a fórmula do Lichess e não se compara com a do Chess.com. As contas do nível estão em [docs/NIVEIS.md](docs/NIVEIS.md).
+  - **Oportunidade perdida**: ele errou e tu não aproveitaste. Até 2 por partida também vão para *Os meus erros*.
   - Os erros graves que mais custaram, no máximo 3 por partida, vão para *Os meus erros*.
   - **O que te jogam**: quantas vezes te aparece cada resposta. As linhas que te aparecem são as primeiras a entrar no treino de hoje.
   - Ficam as últimas 100, só no aparelho. O teu nome e as partidas não vão no ficheiro exportado, e o nome do adversário nunca se guarda. Podes apagar tudo com um botão.
