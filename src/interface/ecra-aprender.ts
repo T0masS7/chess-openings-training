@@ -34,6 +34,8 @@ export interface PedidoDeAprender {
   saltar?: OQueSeSegue;
   /** No fim, continuar a jogar contra o bot a partir da posição a que chegaste. */
   aoContinuar?(jogo: Jogo, avaliacoes: Avaliacoes): void;
+  /** "10 jogadas seguras", a partir do fim da linha. */
+  aoSeguras?(jogo: Jogo): void;
   /** Só quando faz parte do treino de hoje. */
   passo?: Passo | undefined;
   aoVoltar(): void;
@@ -49,6 +51,7 @@ export function ecraAprender({
   seguinte,
   saltar,
   aoContinuar,
+  aoSeguras,
   passo,
   aoVoltar,
 }: PedidoDeAprender): Ecra {
@@ -246,7 +249,7 @@ export function ecraAprender({
     const nota =
       enganos === 0 ? 'Sem ajuda nenhuma.' : `Precisaste de ajuda em ${enganos === 1 ? '1 jogada' : `${enganos} jogadas`}. É normal à primeira.`;
     mesa.dizer(jaTinha ? 'Feita outra vez!' : 'Linha aprendida!', 'fim', `${nota} ${quandoVolta(progresso.marcacao(linha.id), ficaEmPausa(linha, repertorio.linhas, progresso))}`);
-    detalhes.replaceChildren(...detalhesDoFim(linha));
+    detalhes.replaceChildren(...detalhesDoFim(linha, aoSeguras && !aprendizagem.jogo.fim ? () => aoSeguras(aprendizagem.jogo) : undefined));
     detalhes.hidden = false;
   }
 

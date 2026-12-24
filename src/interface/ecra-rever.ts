@@ -2,8 +2,6 @@ import { analisarPartida, jogoDe, reporAnalise } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { Revisao } from '../partidas/revisao.ts';
-import { ondeHaResposta, saidaDoRepertorio, type Saida } from '../partidas/saida.ts';
-import { NIVEL_DE_ORIGEM } from '../niveis/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -17,6 +15,7 @@ import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
 import { el } from './dom.ts';
+import { explicarSaida } from './explicar-saida.ts';
 import { fimDaPartida } from './fim-da-partida.ts';
 import { diaDaPartida, nomeDaPartida, RESULTADO } from './ecra-partidas.ts';
 import { botao, mesaDeJogo } from './mesa.ts';
@@ -41,9 +40,6 @@ export interface PedidoDeRever {
   aoVoltar(): void;
 }
 
-/** Com menos jogadas iguais, ainda não se pode dizer que abertura era. */
-const JOGADAS_PARA_RECONHECER = 3;
-
 /**
  * Rever uma partida tua: primeiro, onde saíste do repertório; depois, os teus erros, um a um, até
  * achares uma jogada melhor; no fim, o gráfico da partida inteira.
@@ -55,7 +51,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   const teoria = teoriaLivre(todas, cor);
   const { doRepertorio } = teoria;
   const avaliacoes = partida.analise ? reporAnalise(inteira, partida.analise) : new Avaliacoes();
-  const saida = saidaDoRepertorio(inteira, cor, ligadas);
+  const ateOnde = explicarSaida({ jogo: inteira, cor, ligadas, todas, progresso });
+  const { saida } = ateOnde;
   const ateASaida = saida ? jogoDe({ lances: primeiras(saida.n + (saida.lance ? 1 : 0)) }) : inteira;
 
   let onde: 'saida' | 'erros' | 'fim' = 'saida';
@@ -140,46 +137,9 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     onde = 'saida';
     mesa.limparPista();
     mostrar();
-    const { texto, nota, tom } = explicarSaida(saida);
+    const { texto, nota, tom } = ateOnde;
     mesa.dizer(texto, tom, nota);
     mostrarBotoes(botaoErros, ...(saida ? [botaoTreinar] : []));
-  }
-
-  function explicarSaida(saiu: Saida | null): { texto: string; nota: string; tom: 'normal' | 'certo' | 'desvio' } {
-    if (!saiu) {
-      const outra = saidaDoRepertorio(inteira, cor, todas);
-      const parecida = outra && outra.n >= JOGADAS_PARA_RECONHECER;
-      return {
-        texto: 'Nenhuma das tuas aberturas apareceu nesta partida.',
-        nota: parecida ? `Foi parecida com "${outra.abertura}". Está em Aberturas, se a quiseres ligar.` : '',
-        tom: 'normal',
-      };
-    }
-    const { quem, lance, n, esperadas, abertura } = saiu;
-    const jogada = lance && jogadaComNumero(n + 1, lance.san);
-    if (quem === 'tu') {
-      const certas = [...new Set(esperadas.map(({ san }) => jogadaComNumero(n + 1, san)))].slice(0, 2).join(' ou ');
-      return { texto: `Saíste do repertório com ${jogada}.`, nota: `Em "${abertura}", a tua linha era ${certas}.`, tom: 'desvio' };
-    }
-    if (quem === 'adversario') {
-      return {
-        texto: `Seguiste a tua linha até ele jogar ${jogada}.`,
-        nota: `Em "${abertura}", ${sobreAResposta(saiu)}.`,
-        tom: 'certo',
-      };
-    }
-    // Sem jogada a seguir, mas com a linha por acabar: foi a partida que acabou primeiro.
-    if (esperadas.length > 0) return { texto: 'Seguiste a tua linha até a partida acabar.', nota: `Em "${abertura}".`, tom: 'certo' };
-    return { texto: 'Seguiste a tua linha até ao fim!', nota: `Em "${abertura}". Daqui para a frente foi contigo.`, tom: 'certo' };
-  }
-
-  /** O que fazer para treinar a resposta dele. */
-  function sobreAResposta({ abertura, n, lance }: Saida): string {
-    const onde = ondeHaResposta(todas, cor, inteira.chaves[n]!, lance!.uci, abertura);
-    if (!onde) return 'a app não tem linhas para essa resposta. Daqui para a frente foi contigo';
-    if (ligadas.has(onde.abertura)) return `essa resposta só se treina a partir do nível ${onde.nivel}`;
-    const aPartirDe = onde.nivel > (progresso.nivelDasLinhas ?? NIVEL_DE_ORIGEM) ? ` a partir do nível ${onde.nivel}` : '';
-    return `essa resposta treina-se noutro grupo${aPartirDe}: "${onde.abertura}". Podes ligá-lo em Aberturas`;
   }
 
   /** O motor vê a partida toda enquanto lês onde saíste. */

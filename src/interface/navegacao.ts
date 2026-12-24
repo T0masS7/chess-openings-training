@@ -29,6 +29,11 @@ export interface Pagina {
     | 'sequencia'
     | 'coordenadas'
     | 'finais'
+    | 'seguras'
+    | 'castigar'
+    | 'comer'
+    | 'ganhos'
+    | 'ganho'
     | 'final'
     | 'jogar'
     | 'partidas'
@@ -37,7 +42,7 @@ export interface Pagina {
     | 'nivel'
     | 'definicoes';
   origem?: Origem;
-  /** Que final ou que partida. */
+  /** Que final ou que partida. Em "jogar", `realista` escolhe o adversário. */
   id?: string;
   /** Num treino, só as linhas em que chegou o dia de rever. */
   rever?: boolean;

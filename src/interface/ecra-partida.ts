@@ -1,5 +1,7 @@
 import { Bot } from '../bot/bot.ts';
 import { nivelDoElo } from '../bot/niveis.ts';
+import { carregarFeitio, Realista, type Feitio } from '../bot/realista.ts';
+import type { Nivel } from '../niveis/niveis.ts';
 import { analisarPartida } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { resumoCurto, type PartidaGuardada, type Resultado } from '../partidas/partida-guardada.ts';
@@ -20,6 +22,7 @@ import { eBoa, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
+import type { SaidaExplicada } from './explicar-saida.ts';
 import { fimDaPartida } from './fim-da-partida.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
@@ -57,6 +60,10 @@ export interface PedidoDaPartida {
   seguinte: OQueSeSegue;
   /** Avisa-te antes de uma asneira grave, e deixa-te mudar de jogada. */
   comTreinador?: boolean;
+  /** Joga como os jogadores deste nível, em vez de usar a força que escolheste. */
+  realista?: Nivel;
+  /** Até onde a partida seguiu o teu repertório, para dizer no fim. */
+  ateOnde?(jogo: Jogo): SaidaExplicada;
   /** A primeira mensagem, se fores tu a jogar. */
   comeco?: string;
   aoVoltar(): void;
@@ -73,6 +80,8 @@ export function ecraPartida({
   sons,
   seguinte,
   comTreinador = false,
+  realista,
+  ateOnde,
   comeco = 'A partida continua. É a tua vez.',
   aoVoltar,
 }: PedidoDaPartida): Ecra {
@@ -99,6 +108,8 @@ export function ecraPartida({
   /** Os erros guardam-se durante a partida, com contas mais fundas do que as do começo do resumo. */
   let aGuardarErros = true;
   const fim = fimDaPartida();
+  const repertorio = el('div', { className: 'pista', hidden: true });
+  let feitio: Feitio | null = null;
   const porFazer = new AbortController();
 
   const mesa = mesaDeJogo({
@@ -149,7 +160,7 @@ export function ecraPartida({
   const botaoDesistir = botao('Desistir e ver o resumo', desistir, 'discreto');
   const doTreinador = [botaoMudar, botaoPorque, botaoAssim];
   const elemento = mesa.montar({
-    resumo: fim.elemento,
+    resumo: el('div', {}, repertorio, fim.elemento),
     depoisDasJogadas: [botaoDesistir, nivel],
     botoes: [...doTreinador, botaoTentar, botaoPista, mesa.botaoDesenhar, botaoSeguinte],
   });
@@ -166,7 +177,7 @@ export function ecraPartida({
     for (const b of doTreinador) b.hidden = true;
     for (const b of [botaoPista, mesa.botaoDesenhar, botaoSeguinte]) b.hidden = b === botaoPista && acabou();
     botaoSeguinte.classList.toggle('principal', acabou());
-    nivel.hidden = acabou();
+    nivel.hidden = acabou() || realista !== undefined;
     botaoDesistir.hidden = acabou() || porDecidir || jogadasTuas() < JOGADAS_PARA_RESUMO;
   }
 
@@ -272,13 +283,18 @@ export function ecraPartida({
       ? `O treinador avisou-te ${avisos.dados === 1 ? '1 vez' : `${avisos.dados} vezes`} e mudaste ${avisos.ouvidos}. `
       : '';
 
+  async function escolherDoBot(sinal: AbortSignal): Promise<string> {
+    if (realista === undefined) return new Bot(motorDoBot.obter()).pensar(jogo, nivelDoElo(progresso.elo), sinal);
+    feitio ??= await carregarFeitio(realista);
+    return new Realista(motorDoBot.obter(), feitio).pensar(jogo, sinal);
+  }
+
   async function jogaOBot(): Promise<void> {
     const sinal = mesa.novaTarefa();
     atualizar();
     mesa.dizer('O bot está a pensar…');
     try {
-      const pensar = new Bot(motorDoBot.obter()).pensar(jogo, nivelDoElo(progresso.elo), sinal);
-      const [uci] = await Promise.all([pensar, esperar(ESPERA_DO_BOT_MS)]);
+      const [uci] = await Promise.all([escolherDoBot(sinal), esperar(ESPERA_DO_BOT_MS)]);
       if (sinal.aborted) return;
       const lance = partida.jogarBot(uci)!;
       mesa.soar(lance);
@@ -312,7 +328,7 @@ export function ecraPartida({
     const lances = jogo.historico.map(({ uci }) => uci).join(' ');
     const guardada: PartidaGuardada = {
       id: resumoCurto(`bot ${quando} ${lances}`),
-      ...{ quando, cor: partida.cor, resultado, eloDele: progresso.elo, lances },
+      ...{ quando, cor: partida.cor, resultado, eloDele: realista ?? progresso.elo, lances },
       ...(desde > 0 && { desde }),
       ...(comAjuda && { comAjuda }),
     };
@@ -346,7 +362,17 @@ export function ecraPartida({
     }
   }
 
+  /** "Seguiste o teu repertório até à jogada 6", e quem saiu dele. */
+  function mostrarOndeSaiste(): void {
+    if (!ateOnde) return;
+    const { saida, texto, nota } = ateOnde(jogo);
+    const titulo = saida ? `Seguiste o teu repertório até à jogada ${Math.ceil(saida.n / 2)}.` : 'O teu repertório';
+    repertorio.replaceChildren(el('p', {}, el('strong', {}, titulo)), el('p', {}, texto), nota && el('p', { className: 'nota' }, nota));
+    repertorio.hidden = false;
+  }
+
   function mostrarFim({ motivo, vencedor }: Omit<FimDeJogo, 'motivo'> & { motivo: FimDeJogo['motivo'] | 'desistencia' }): void {
+    mostrarOndeSaiste();
     void resumir(vencedor);
     botaoPorque.textContent = 'Porquê?';
     botaoPorque.disabled = false;

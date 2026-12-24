@@ -1,3 +1,4 @@
+import { JOGADAS_SEGURAS } from '../praticar/seguras.ts';
 import type { Confianca, Linha } from '../repertorio/tipos.ts';
 import { jogadaDaQueda, quantosCaem } from '../treino/queda.ts';
 import { jogadasDaLinha } from './cartoes.ts';
@@ -34,14 +35,25 @@ export function detalhesDaLinha(linha: Linha): HTMLElement {
 }
 
 /** O que mostrar quando a linha acaba: o que ganhaste em troca, o plano a seguir e de onde vem a teoria. */
-export const detalhesDoFim = (linha: Linha): HTMLElement[] =>
+export const detalhesDoFim = (linha: Linha, aoSeguras?: () => void): HTMLElement[] =>
   [
     emTroca(linha),
     aQueda(linha),
     eAgora(linha),
+    aoSeguras ? convite(aoSeguras) : null,
     linha.continua ? el('p', { className: 'nota' }, 'Esta linha continua. As jogadas seguintes aprendes mais tarde.') : null,
     detalhesDaLinha(linha),
   ].filter((caixa) => caixa !== null);
+
+/** Pôr em prática o que se acabou de ler: jogar daqui sem perder material. */
+const convite = (aoTocar: () => void): HTMLElement =>
+  el(
+    'div',
+    { className: 'pista' },
+    el('p', {}, el('strong', {}, 'Joga a partir daqui')),
+    el('p', {}, `Faz ${JOGADAS_SEGURAS} jogadas sem perder material.`),
+    el('div', { className: 'escolhas' }, el('button', { type: 'button', onclick: aoTocar }, `${JOGADAS_SEGURAS} jogadas seguras`)),
+  );
 
 /** Só nos gambitos: deste material de propósito, e isto é o que tens em troca. */
 export function emTroca({ emTroca: texto }: Linha): HTMLElement | null {

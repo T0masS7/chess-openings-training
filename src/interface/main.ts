@@ -1,4 +1,6 @@
 import './estilo.css';
+import { BotRepertorio } from '../bot/bot-repertorio.ts';
+import { comecosSeguros } from '../praticar/seguras.ts';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
 import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
@@ -57,6 +59,7 @@ import { ecraProgresso } from './ecra-progresso.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
 import { ecraLinhas } from './ecra-linhas.ts';
 import { ecraRever } from './ecra-rever.ts';
+import { ecraSeguras } from './ecra-seguras.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
@@ -159,11 +162,12 @@ try {
     if (tipo === 'erros') return osMeusErros(todas);
     if (tipo === 'puzzles') return puzzles();
     if (tipo === 'sequencia') return puzzles(true);
-    if (tipo === 'jogar') return jogar(todas);
+    if (tipo === 'jogar') return jogar(aberturas, todas, id === 'realista');
     if (tipo === 'partidas') return asMinhasPartidas(aberturas);
     if (tipo === 'partida') return reverPartida(id, aberturas, todas);
     if (tipo === 'finais') return ecraFinais({ progresso, nivel: meuNivel(), aoAbrir, aoVoltar });
     if (tipo === 'final') return umFinal(id);
+    if (tipo === 'seguras') return jogadasSeguras(aberturas);
     if (tipo === 'perigo') return jogoRapido(ecraPerigo);
     if (tipo === 'coordenadas') return jogoRapido(ecraCoordenadas);
     if (tipo === 'praticar') return praticar(todas);
@@ -384,7 +388,7 @@ try {
     preferencias.ultimo = { ...escolha.origem, ...(origem.nivel && { nivel: origem.nivel }) };
     sons.acordar();
     const repertorios = repertoriosPorAbertura(todas);
-    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, sons, aoVoltar });
+    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, nivel: meuNivel(), sons, aoVoltar });
   }
 
   function praticar(todas: readonly Abertura[]): Ecra {
@@ -464,9 +468,23 @@ try {
     return ecraFinal({ final, progresso, sons, aoVoltar });
   }
 
-  function jogar(todas: readonly Abertura[]): Ecra {
+  function jogar(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[], realista: boolean): Ecra {
     sons.acordar();
-    return ecraJogar({ repertorios: repertoriosPorAbertura(todas), progresso, preferencias, contraOBot, sons, aoVoltar });
+    const comum = { repertorios: repertoriosPorAbertura(todas), ligadas: repertoriosPorAbertura(asAtivas(aberturas)) };
+    return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, contraOBot, sons, aoVoltar });
+  }
+
+  /** Do fim das linhas que já treinaste ou, se ainda não treinaste nenhuma, das mais comuns das tuas aberturas. */
+  function jogadasSeguras(aberturas: readonly AberturaNoNivel[]): Ecra | null {
+    const linhas = comecosSeguros(asAtivas(aberturas).flatMap((a) => a.linhas), progresso);
+    if (linhas.length === 0) return null;
+    sons.acordar();
+    const bot = new BotRepertorio(() => linhas);
+    const comeco = () => {
+      const { final, cor, abertura } = bot.proximaLinha();
+      return { fen: `${final} 0 1`, cor, nome: abertura };
+    };
+    return ecraSeguras({ comeco, nivel: meuNivel(), progresso, sons, aoVoltar });
   }
 
   function jogoRapido(criar: typeof ecraCoordenadas): Ecra {

@@ -1,5 +1,6 @@
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Progresso } from '../progresso/progresso.ts';
+import { NIVEIS, type Nivel } from '../niveis/niveis.ts';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import { teoriaLivre } from '../treino/teoria.ts';
@@ -7,6 +8,7 @@ import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
 import { ecraPartida } from './ecra-partida.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
+import { explicarSaida } from './explicar-saida.ts';
 import { icone } from './icones.ts';
 import type { Ecra } from './navegacao.ts';
 import { palco } from './palco.ts';
@@ -15,6 +17,10 @@ import type { Sons } from './sons.ts';
 
 export interface PedidoDeJogar {
   repertorios: ReadonlyMap<string, Repertorio>;
+  /** As aberturas ligadas, no teu nível. */
+  ligadas: ReadonlyMap<string, Repertorio>;
+  /** O teu nível, se o adversário jogar como as pessoas. Sem isto, jogas com treinador. */
+  realista?: Nivel | undefined;
   progresso: Progresso;
   preferencias: Preferencias;
   contraOBot: MinhasPartidas;
@@ -22,9 +28,13 @@ export interface PedidoDeJogar {
   aoVoltar(): void;
 }
 
-/** "Jogar com treinador": uma partida inteira contra o bot, com um aviso antes de cada asneira grave. */
+/**
+ * Uma partida inteira contra o bot. "Jogar com treinador" avisa-te antes de cada asneira grave. O "Adversário realista"
+ * abre e erra como os jogadores do teu nível, e não te avisa de nada.
+ */
 export function ecraJogar(comum: PedidoDeJogar): Ecra {
-  const { repertorios, progresso, aoVoltar } = comum;
+  const { repertorios, ligadas, progresso, aoVoltar } = comum;
+  let { realista } = comum;
   const { elemento, trocar, fechar } = palco();
   const escolher = () => void trocar(preparar);
 
@@ -40,11 +50,13 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
       elemento: el(
         'main',
         { className: 'inicio' },
-        el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Jogar com treinador')),
+        el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, realista ? 'Adversário realista' : 'Jogar com treinador')),
         el(
           'p',
           { className: 'lado' },
-          'Uma partida contra o bot. Se fores perder uma peça ou levar mate, o treinador avisa-te antes, e podes mudar.',
+          realista
+            ? 'Abre com as jogadas mais comuns no nível que escolheres, e erra como as pessoas desse nível. Aqui ninguém te avisa.'
+            : 'Uma partida contra o bot. Se fores perder uma peça ou levar mate, o treinador avisa-te antes, e podes mudar.',
         ),
         el(
           'div',
@@ -53,7 +65,7 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
           deLado('De pretas', 'O bot joga primeiro.', () => 'pretas'),
           deLado('Tanto faz', 'Escolhe a app.', () => (Math.random() < 0.5 ? 'brancas' : 'pretas')),
         ),
-        escolhaDeElo(progresso),
+        realista ? escolhaDeNivel(realista, (nivel) => (realista = nivel)) : escolhaDeElo(progresso),
       ),
     };
   }
@@ -64,9 +76,31 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
       jogo: new Jogo(),
       teoria: teoriaLivre(repertorios, cor),
       seguinte: { nome: 'Nova partida', abrir: escolher },
-      comTreinador: true,
+      ...(realista ? { realista } : { comTreinador: true }),
+      ateOnde: (jogo) => explicarSaida({ jogo, cor, ligadas, todas: repertorios, progresso }),
       comeco: 'Jogas tu. Boa sorte!',
     });
 
   return { elemento, iniciar: escolher, fechar };
+}
+
+/** De que nível são os jogadores que ele imita. Começa no teu, e só vale para esta partida. */
+function escolhaDeNivel(escolhido: Nivel, aoEscolher: (nivel: Nivel) => void): HTMLElement {
+  const botoes = NIVEIS.map((nivel) => {
+    const botao = el('button', { type: 'button' }, String(nivel));
+    botao.onclick = () => {
+      aoEscolher(nivel);
+      marcar(nivel);
+    };
+    return botao;
+  });
+  const marcar = (nivel: Nivel) => botoes.forEach((b, i) => b.setAttribute('aria-pressed', String(NIVEIS[i] === nivel)));
+  marcar(escolhido);
+  return el(
+    'div',
+    { className: 'nivel' },
+    el('p', {}, 'Joga como alguém de cerca de:'),
+    el('div', { className: 'alternar niveis' }, ...botoes),
+    el('small', {}, 'Medido em partidas do Lichess. É uma estimativa, na escala do Chess.com.'),
+  );
 }

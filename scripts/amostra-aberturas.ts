@@ -5,19 +5,12 @@
  * O ficheiro fica fora do repositório. Cada linha é uma partida: "400 e4 e5 Nf3 Nc6". Sem nomes.
  */
 import { createWriteStream } from 'node:fs';
+import { FAIXAS_DO_LICHESS } from './faixas.ts';
 import { duracao, lerMes } from './lichess.ts';
 
 const [destino, milhoes = '3', mes = '2026-11'] = process.argv.slice(2);
 if (!destino) throw new Error('Falta dizer onde guardar a amostra.');
 
-/** O nível da app e os Elos do Lichess que lhe correspondem (docs/NIVEIS.md). O que fica entre faixas não conta. */
-const FAIXAS = [
-  ['400', 0, 1000],
-  ['700', 1000, 1250],
-  ['1000', 1250, 1500],
-  ['1500', 1550, 1850],
-  ['2000', 2000, 4000],
-] as const;
 const [MAX_DIFERENCA, MIN_SEGUNDOS, MEIAS_JOGADAS] = [200, 180, 24];
 
 const saida = createWriteStream(destino);
@@ -28,7 +21,7 @@ await lerMes(mes, 6, ({ elos: [a, b], ritmo, texto }) => {
   lidas++;
   if (Math.abs(a - b) <= MAX_DIFERENCA && duracao(ritmo) >= MIN_SEGUNDOS) {
     const meio = (a + b) / 2;
-    const faixa = FAIXAS.find(([, de, ate]) => meio >= de && meio < ate)?.[0];
+    const faixa = FAIXAS_DO_LICHESS.find(([, de, ate]) => meio >= de && meio < ate)?.[0];
     if (faixa) {
       // Só o começo do texto: com relógio e avaliações, 24 meias-jogadas cabem em 2000 letras.
       const jogadas = texto.slice(0, 2000).replace(/\{[^}]*(\}|$)/g, '').replace(/\d+\.+|[!?]+/g, '').trim().split(/\s+/);

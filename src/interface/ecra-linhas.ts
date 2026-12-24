@@ -1,4 +1,5 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
+import type { Nivel } from '../niveis/niveis.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Linha } from '../repertorio/tipos.ts';
@@ -9,6 +10,7 @@ import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { ecraAprender } from './ecra-aprender.ts';
 import { ecraPartida } from './ecra-partida.ts';
 import { ecraTreino, type PedidoDeTreino } from './ecra-treino.ts';
+import { ecraSeguras } from './ecra-seguras.ts';
 import type { Ecra } from './navegacao.ts';
 import { palco } from './palco.ts';
 
@@ -16,6 +18,8 @@ export interface PedidoDasLinhas
   extends Pick<PedidoDeTreino, 'repertorios' | 'progresso' | 'preferencias' | 'sons' | 'aoVoltar'> {
   escolha: Escolha;
   contraOBot: MinhasPartidas;
+  /** O teu nível, para o adversário das jogadas seguras. */
+  nivel: Nivel;
 }
 
 /** Treinar à vontade: uma linha atrás da outra, e as novas primeiro aprendem-se. */
@@ -36,8 +40,12 @@ export function ecraLinhas({ escolha: { linhas }, ...comum }: PedidoDasLinhas): 
       const teoria = teoriaDaLinha(repertorios, linha);
       void trocar(() => ecraPartida({ ...comum, jogo, teoria, avaliacoes, seguinte }));
     };
+    const aoSeguras = ({ fen }: Jogo) => {
+      const comeco = () => ({ fen, cor: linha.cor, nome: linha.abertura });
+      void trocar(() => ecraSeguras({ ...comum, comeco, outra: seguinte }));
+    };
     if (!porAprender(linha, progresso)) {
-      return ecraTreino({ ...comum, linha, seguinte, saltar, aoContinuar });
+      return ecraTreino({ ...comum, linha, seguinte, saltar, aoContinuar, aoSeguras });
     }
     return ecraAprender({
       ...comum,
@@ -45,6 +53,7 @@ export function ecraLinhas({ escolha: { linhas }, ...comum }: PedidoDasLinhas): 
       seguinte: depoisDe('Treinar a linha'),
       ...(!soUma && { saltar }),
       aoContinuar,
+      aoSeguras,
     });
   }
 

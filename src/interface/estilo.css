@@ -698,6 +698,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .medidor .cheio { display: block; height: 100%; border-radius: 7px; background: var(--tom-3); }
 .medidor.ele .cheio { background: var(--suave); }
 .alternar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.alternar.niveis { grid-template-columns: repeat(5, 1fr); }
+.alternar.niveis button { padding-inline: 0.2rem; }
 .alternar [aria-pressed='true'] { background: var(--principal); color: var(--sobre-principal); }
 .de-quem, .de-quem .fila { display: grid; gap: 0.4rem; }
 .de-quem .fila + .fila { margin-top: 0.3rem; }

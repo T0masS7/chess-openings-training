@@ -51,6 +51,8 @@ export interface PedidoDeTreino {
   saltar?: OQueSeSegue;
   /** Continuar a jogar contra o bot, a partir da posição a que chegaste. */
   aoContinuar?(jogo: Jogo, avaliacoes: Avaliacoes): void;
+  /** "10 jogadas seguras", a partir da posição a que chegaste. */
+  aoSeguras?(jogo: Jogo): void;
   /** Só quando faz parte do treino de hoje. */
   passo?: Passo | undefined;
   aoVoltar(): void;
@@ -72,6 +74,7 @@ export function ecraTreino({
   seguinte,
   saltar,
   aoContinuar,
+  aoSeguras,
   passo,
   aoVoltar,
 }: PedidoDeTreino): Ecra {
@@ -297,7 +300,7 @@ export function ecraTreino({
     sons.tocar('fim');
     mesa.dizer('Linha completa!', 'fim', resultado);
     const erros = revisaoDosErros();
-    detalhes.replaceChildren(...(erros ? [erros] : []), ...detalhesDoFim(linhaFeita));
+    detalhes.replaceChildren(...(erros ? [erros] : []), ...detalhesDoFim(linhaFeita, aoSeguras && !jogo.fim ? seguras : undefined));
   }
 
   const comoCorreu = ({ erros, comAjuda, foraDaLinha }: Passagem): string => {
@@ -318,6 +321,11 @@ export function ecraTreino({
   function repetir(): void {
     treino.repetir();
     avancar('Tenta outra vez.');
+  }
+
+  function seguras(): void {
+    void guardarPassagem(false);
+    aoSeguras?.(jogo);
   }
 
   function continuar(): void {
