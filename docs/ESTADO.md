@@ -20,7 +20,7 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 |---|---|---|
 | 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
 | 6.0.0 | 2 929 657 bytes | 1 722 662 bytes |
-| 6.1.0 | 3 573 300 bytes | 1 935 261 bytes |
+| 6.1.0 | 3 574 600 bytes | 1 936 971 bytes |
 
 ## 6.0
 
@@ -35,11 +35,11 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 ## 6.1
 
 - [x] E. Níveis (`src/niveis/`, `docs/NIVEIS.md`): escolha do nível, linhas cortadas que crescem, pausa e "Mantê-las ativas", sugestão de subir. As 152 linhas estão classificadas (`npm run niveis`)
-- [x] F. 131 linhas novas (13 aberturas ou grupos) e 12 alongadas com `[Origem]`; ao todo 283. Fontes, níveis, avaliações e nomes feitos; `docs/LINHAS-V6.md` escrito. Ligar uma abertura de 1.e4 sugere os grupos que faltam
+- [x] F. 130 linhas novas (13 aberturas ou grupos) e 12 alongadas com `[Origem]`; ao todo 282. Fontes, níveis, avaliações e nomes feitos; `docs/LINHAS-V6.md` escrito. Ligar uma abertura de 1.e4 sugere os grupos que faltam
 - [x] G. 6000 puzzles em 7 faixas (`src/puzzles/faixas/`), 6 temas novos, tema à escolha ou misturados, nível até 2400. Os 2040 antigos ficaram
-- [ ] Revisor, ensaio, publicação
+- [x] Revisor independente (nada grave; 5 problemas médios, cerca de 20 textos e 7 pequenos, corrigidos quase todos) e ensaio da 5 e da 6.0 para a 6.1
+- [ ] Publicação (push normal na `main`)
 
 ## Próximo passo
 
-6.1, fim: correções do revisor independente, ensaio (da 5 e da 6.0 para a 6.1, sem internet, telemóvel e PC, claro e escuro),
-publicação com push normal na `main`. Depois a 6.2.
+Publicar a 6.1 com push normal na `main`. Depois a 6.2, que já está começada no branch `claude/v6-2-jogos`.

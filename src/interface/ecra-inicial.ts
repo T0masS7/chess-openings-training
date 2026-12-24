@@ -1,8 +1,8 @@
 import type { Nivel } from '../niveis/niveis.ts';
-import type { Progresso } from '../progresso/progresso.ts';
+import type { EstadoDaLinha, Progresso } from '../progresso/progresso.ts';
 import { estadoDaLinha } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
-import { avisoBom, plural } from './cartoes.ts';
+import { avisoBom } from './cartoes.ts';
 import { el } from './dom.ts';
 import { icone, type NomeDoIcone } from './icones.ts';
 import type { Pagina } from './navegacao.ts';
@@ -54,7 +54,13 @@ export function ecraInicial({
       el('small', {}, nota),
     );
 
-  const sabidas = aberturas.flatMap((a) => a.linhas).filter((l) => estadoDaLinha(l, progresso) === 'sabida').length;
+  const comEstado = (estado: EstadoDaLinha) =>
+    aberturas.flatMap((a) => a.linhas).filter((l) => estadoDaLinha(l, progresso) === estado).length;
+  const [sabidas, aAprender] = [comEstado('sabida'), comEstado('a-treinar')];
+  const comoEstas = [
+    sabidas > 0 && `${sabidas} ${sabidas === 1 ? 'sabida' : 'sabidas'}`,
+    aAprender > 0 && `${aAprender} a aprender`,
+  ].filter(Boolean);
   const errosPorRever = progresso.errosPorRever().length;
   const offline = el('p', {});
   // Só fica pronto depois de tudo estar guardado no aparelho.
@@ -83,7 +89,7 @@ export function ecraInicial({
         errosPorRever > 0 ? `${errosPorRever} ${errosPorRever === 1 ? 'erro' : 'erros'} para rever` : 'Os teus erros e treino livre',
         'praticar',
       ),
-      pequeno('progresso', 'Progresso', sabidas > 0 ? `Sabes ${plural(sabidas)}` : 'Como estás', 'progresso'),
+      pequeno('progresso', 'Progresso', comoEstas.join(', ') || 'Como estás', 'progresso'),
     ),
     // Um convite de cada vez: guardar o progresso é o mais importante.
     lembrete
@@ -93,7 +99,7 @@ export function ecraInicial({
             `Já sabes quase tudo dos ${nivel}`,
             `Queres passar para os ${subir.para}? As linhas ficam mais compridas e aparecem novas. Podes voltar atrás.`,
             ['Agora não', subir.agoraNao],
-            ['Ver os níveis', () => aoAbrir({ tipo: 'nivel' })],
+            ['Ver os níveis', () => aoAbrir({ tipo: 'nivel', origem: { nivel: subir.para } })],
           ),
     el(
       'footer',

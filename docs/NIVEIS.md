@@ -21,7 +21,9 @@ Uma linha entra no primeiro nível em que passa em todos.
   todas. Se nem assim chegar, a posição é rara e a linha só entra a partir dos 1000.
 - **Jogada única:** a segunda melhor jogada perde 1 peão ou mais (Stockfish 19 Lite, profundidade 16). Retomar uma peça,
   sair de xeque ou tirar uma peça atacada não conta, porque é fácil de ver.
-- **Trocas:** se o corte calhar a meio de uma troca, a linha tem mais uma jogada.
+- **Trocas:** se o corte calhar a meio de uma troca, a linha segue até a troca acabar.
+- **"Castigar erros":** estas linhas nunca se cortam, porque o que ensinam está no fim. Entram no nível em que cabem
+  inteiras, com até 2 jogadas tuas a mais do que as outras.
 - **Linhas repetidas:** cortadas, há linhas que ficam iguais. Mostra-se uma, e as outras aparecem quando se separam.
 
 ### Aberturas que começam mais acima
@@ -31,8 +33,8 @@ Por isso há um nível mínimo por abertura, escolhido à mão:
 
 | A partir de | Aberturas |
 |---|---|
-| 400 | Caro-Kann, London, Slav, French, King's Gambit, Danish, Smith-Morra, Italian, Scandinavian, "2.Cf3: outras respostas" |
-| 700 | Four Knights, 1.e4 c5 com 2.c3 |
+| 400 | Caro-Kann, London, Slav, French, King's Gambit, Danish, Italian, Scandinavian, "2.Cf3: outras respostas" |
+| 700 | Four Knights, Smith-Morra (pelas contas de cima), 1.e4 c5 com 2.c3 |
 | 1000 | Scotch, Vienna, Queen's Gambit |
 | 1500 | Ruy Lopez, Sicilian, King's Indian |
 | 2000 | Najdorf (dentro da Sicilian), Grünfeld, Catalan |
@@ -43,6 +45,11 @@ Se ligares uma abertura acima do teu nível, treinas as primeiras linhas dela.
 
 Aos 400 aprendes as primeiras 4 jogadas. Quando sobes, a app ensina só as novas. O que já sabias por inteiro continua a
 ser revisto por inteiro.
+
+## Quando a app sugere subir
+
+Quando sabes 80% das linhas do teu nível, nas aberturas que tens ligadas, e o teu nível nos puzzles está 200 pontos
+acima dele. Aos 400, são puzzles de 600. O ecrã "O teu nível" diz o que falta. Podes subir antes disso.
 
 ## De onde vêm os números
 

@@ -82,7 +82,7 @@
 1. e4 d5 2. exd5 Qxd5 3. Nf3 Bg4 { A tua dama não está atacada. Usa a jogada para pôr um bispo fora e prender o cavalo. }
 4. Be2 Nc6 { Põe um cavalo a jogar e abre caminho ao roque desse lado. }
 5. O-O O-O-O { Põe o rei em segurança e traz uma torre para a coluna da dama. }
-6. h3 Bh5 { O teu bispo está atacado. Recua-o, mas mantém o cavalo branco preso. }
+6. h3 Bh5 { O teu bispo está atacado. Recua-o, mas continua a apontar ao cavalo branco. }
 7. d3 e5 { Ocupa o centro com um peão. A dama e o cavalo já o defendem. } *
 
 [Event "Scandinavian Defense"]
@@ -125,7 +125,7 @@
 [Orientation "black"]
 [Variante "Não tomam em d5"]
 [Linha "2.e5: troca de bispos (4.Bd3)"]
-[Nivel "400"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5"]
@@ -207,4 +207,4 @@
 4. Nxe4 f5 { Ataca o cavalo com um peão. Ganhas tempo e espaço. }
 5. Nec3 Nf6 { Põe um cavalo a jogar e controla o centro. }
 6. Bc4 Bc5 { O bispo branco impede o teu roque, por agora. Põe o teu bispo a apontar a f2. }
-7. d3 Nc6 { Põe outra peça a jogar. As brancas só mexeram o mesmo cavalo. } *
+7. d3 Nc6 { Põe outra peça a jogar. As brancas gastaram quatro jogadas com o mesmo cavalo. } *

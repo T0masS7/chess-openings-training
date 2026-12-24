@@ -98,20 +98,23 @@ export function ecraPuzzles(pedido: PedidoDosPuzzles): Ecra {
   // ---------- Escolher ----------
 
   /** Primeiro os que falhaste e já podem voltar. Com um tema escolhido, só vêm os novos desse tema. */
-  async function proximo(): Promise<Puzzle | undefined> {
+  async function proximo(): Promise<{ puzzle: Puzzle | undefined; falhado: boolean }> {
     const { puzzles } = progresso;
-    if (sequencia) return escolha.proximo({ ...sequencia.onde, vistos: puzzles.vistos });
+    if (sequencia) {
+      return { puzzle: await escolha.proximo({ ...sequencia.onde, vistos: puzzles.vistos }), falhado: false };
+    }
     const falhados = rever && !tema() ? progresso.puzzlesPorRever().map(({ id }) => id) : [];
     const falhado = await procurarPuzzle(falhados, puzzles.nivel);
-    aRever = falhado !== undefined;
-    return falhado ?? escolha.proximo({ ...puzzles, fraco: pontoFraco(puzzles.temas)?.tema }, tema());
+    const novo = () => escolha.proximo({ ...puzzles, fraco: pontoFraco(puzzles.temas)?.tema }, tema());
+    return { puzzle: falhado ?? (await novo()), falhado: falhado !== undefined };
   }
 
   async function abrir(): Promise<void> {
     const esta = ++vez;
     try {
-      const puzzle = await proximo();
+      const { puzzle, falhado } = await proximo();
       if (saiu || esta !== vez || !puzzle) return;
+      aRever = falhado;
       comecar(puzzle);
     } catch {
       if (saiu || esta !== vez) return;

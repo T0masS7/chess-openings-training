@@ -1,6 +1,6 @@
 # Linhas novas e alongadas da versão 6.1
 
-- **131 linhas novas** em 13 aberturas e **12 linhas antigas mais compridas**. Com as 152 que já havia, são 283.
+- **130 linhas novas** em 13 aberturas e **12 linhas antigas mais compridas**. Com as 152 que já havia, são 282.
 - **Nível** é o primeiro em que a linha aparece. Nos níveis mais baixos treina-se só o começo dela (ver `NIVEIS.md`).
 - **Avaliação** é a do Stockfish 19 Lite no fim da linha, em peões e do teu lado: +0,5 quer dizer que estás meio peão melhor.
 - **Fonte**: "até 5...Cc6" quer dizer que a página lida acompanha a linha até essa jogada. Daí para a frente as jogadas são do Stockfish e a app diz *Por confirmar*. Das novas, 16 estão inteiras na fonte.
@@ -13,12 +13,12 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 
 | Abertura | Jogas | 400 | 700 | 1000 | 1500 | 2000 |
 |---|---|---|---|---|---|---|
-| Italian Game | brancas | 8 | 9 | 12 | 12 | 12 |
-| 2.Cf3: outras respostas | brancas | 8 | 8 | 9 | 11 | 11 |
+| Italian Game | brancas | 7 | 8 | 12 | 12 | 12 |
+| 2.Cf3: outras respostas | brancas | 6 | 7 | 9 | 11 | 11 |
 | 1.e4: outras respostas (só as novas) | brancas | 0 | 2 | 4 | 4 | 4 |
-| Scandinavian Defense | pretas | 5 | 7 | 12 | 12 | 12 |
-| Four Knights Game | brancas | 0 | 5 | 8 | 8 | 8 |
-| Scotch Game | brancas | 0 | 0 | 10 | 10 | 11 |
+| Scandinavian Defense | pretas | 4 | 6 | 12 | 12 | 12 |
+| Four Knights Game | brancas | 0 | 4 | 8 | 8 | 8 |
+| Scotch Game | brancas | 0 | 0 | 10 | 10 | 10 |
 | Vienna Game | brancas | 0 | 0 | 12 | 12 | 12 |
 | Queen's Gambit | brancas | 0 | 0 | 17 | 18 | 18 |
 | Ruy Lopez | brancas | 0 | 0 | 0 | 9 | 9 |
@@ -26,7 +26,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | King's Indian Defense | pretas | 0 | 0 | 0 | 10 | 10 |
 | Grünfeld Defense | pretas | 0 | 0 | 0 | 0 | 4 |
 | Catalan Opening | brancas | 0 | 0 | 0 | 0 | 5 |
-| **Todas as novas** | | **21** | **31** | **84** | **116** | **131** |
+| **Todas as novas** | | **17** | **27** | **84** | **116** | **130** |
 
 ## Linhas novas
 
@@ -44,7 +44,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Outras terceiras jogadas: Anti-Fried Liver Defense: 3...h6 | C54 | 700 | +0,2 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 h6 4.c3 Cf6 5.d3 Bc5 6.O-O O-O 7.Te1 d6 8.Cbd2 | [Wikibooks, Chess Opening Theory: página de 5.d3, até 5...Bc5 (por outra ordem); o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5/4._c3/4...Nf6/5._d3) |
 | Outras terceiras jogadas: Semi-Italian Opening: 3...d6 e 4...Bg4 | C50 | 1000 | +1,1 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 d6 4.c3 Bg4 5.Db3 Dd7 6.Dxb7 Tb8 7.Da6 Cf6 8.d3 | [Wikipedia, Semi-Italian Opening, até 5...Dd7; o resto é do Stockfish](https://en.wikipedia.org/wiki/Semi-Italian_Opening) |
 | Outras terceiras jogadas: Blackburne Shilling Gambit: 3...Cd4 sem cair na armadilha | C50 | 1000 | +1,4 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cd4 4.Cxd4 exd4 5.O-O d6 6.c3 Cf6 7.cxd4 Be7 8.d3 | [Wikipedia, Blackburne Shilling Gambit, até 6.c3 (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Blackburne_Shilling_Gambit) |
-| Castigar erros: 5...Bg4 e 8...f6 perde o bispo | C55 | 400 | +4,7 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cf6 4.d3 d5 5.exd5 Cxd5 6.O-O Bg4 7.h3 Bh5 8.Te1 f6 9.Cxe5 Cxe5 10.Dxh5+ | [Wikipedia, Two Knights Defense, até 4...d5 (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Two_Knights_Defense) |
+| Castigar erros: 6...Bg4 e 8...f6 perde o bispo | C55 | 1000 | +4,7 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cf6 4.d3 d5 5.exd5 Cxd5 6.O-O Bg4 7.h3 Bh5 8.Te1 f6 9.Cxe5 Cxe5 10.Dxh5+ | [Wikipedia, Two Knights Defense, até 4...d5 (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Two_Knights_Defense) |
 | Castigar erros: 3...Cd4 e 5...Bc5 perde o bispo | C50 | 1000 | +5,6 | 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cd4 4.Cxd4 exd4 5.O-O Bc5 6.Bxf7+ Rxf7 7.Dh5+ g6 8.Dxc5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Bc4 Cd4, até 7.Dh5+; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Nd4) |
 
 ### 2.Cf3: outras respostas (11, de brancas)
@@ -53,12 +53,12 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 |---|---|---|---|---|---|
 | Philidor Defense (2...d6): Exchange Variation: 3...exd4 | C41 | 400 | +0,8 | 1.e4 e5 2.Cf3 d6 3.d4 exd4 4.Cxd4 Cf6 5.Cc3 Be7 6.Bf4 O-O 7.Dd2 a6 8.O-O-O | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 d6 3.d4, até 7.Dd2; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...d6/3._d4) |
 | Philidor Defense (2...d6): 3...Bg4 e a partida da Ópera (Morphy, 1858) | C41 | 400 | +2,6 | 1.e4 e5 2.Cf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Dxf3 dxe5 6.Bc4 Cf6 7.Db3 De7 8.Cc3 c6 9.Bg5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 d6 3.d4, até 6.Bc4; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...d6/3._d4) |
-| Philidor Defense (2...d6): 3...Cc6 e o peão de e5 fica solto | C41 | 400 | +2,4 | 1.e4 e5 2.Cf3 d6 3.d4 Cc6 4.dxe5 dxe5 5.Dxd8+ Cxd8 6.Cxe5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 d6, até 3...Cc6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...d6) |
+| Philidor Defense (2...d6): 3...Cc6 e o peão de e5 fica solto | C41 | 700 | +2,4 | 1.e4 e5 2.Cf3 d6 3.d4 Cc6 4.dxe5 dxe5 5.Dxd8+ Cxd8 6.Cxe5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 d6, até 3...Cc6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...d6) |
 | Philidor Defense (2...d6): 3...Cc6 e 4...Cxe5 | C41 | 400 | +0,2 | 1.e4 e5 2.Cf3 d6 3.d4 Cc6 4.dxe5 Cxe5 5.Cxe5 dxe5 6.Dxd8+ Rxd8 7.Bc4 Re8 8.Be3 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.d4 d6, até 3...Cc6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._d4/3...d6) |
 | Petrov's Defense (2...Cf6): Classical Attack: Nimzowitsch Attack (5.Cc3) | C42 | 400 | +0,3 | 1.e4 e5 2.Cf3 Cf6 3.Cxe5 d6 4.Cf3 Cxe4 5.Cc3 Cxc3 6.dxc3 Be7 7.Be3 O-O 8.Dd2 Cc6 9.O-O-O | [Wikipedia, Petrov's Defence, até 8.Dd2; o resto é do Stockfish](https://en.wikipedia.org/wiki/Petrov%27s_Defence) |
 | Petrov's Defense (2...Cf6): 3...De7 e a dama sai cedo | C42 | 400 | +0,7 | 1.e4 e5 2.Cf3 Cf6 3.Cxe5 De7 4.Cf3 Dxe4+ 5.Be2 Be7 6.O-O O-O 7.d4 | [Wikipedia, Petrov's Defence, até 3...De7; o resto é do Stockfish](https://en.wikipedia.org/wiki/Petrov%27s_Defence) |
 | Petrov's Defense (2...Cf6): Stafford Gambit: 3...Cc6 | C42 | 400 | +2,9 | 1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cc6 4.Cxc6 dxc6 5.d3 Bc5 6.Be2 h5 7.c3 Cg4 8.d4 | **Lida.** [Wikibooks, Chess Opening Theory: página de 5.d3](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6/3._Nxe5/3...Nc6/4._Nxc6/4...dxc6/5._d3) |
-| Castigar erros: Petrov: 3...Cxe4 e 4...Cf6 perde a dama | C42 | 400 | +6,8 | 1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cxe4 4.De2 Cf6 5.Cc6+ Be7 6.Cxd8 | **Lida.** [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cf6: 5.Cc6+ ganha a dama](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6) |
+| Castigar erros: Petrov: 3...Cxe4 e 4...Cf6 perde a dama | C42 | 1000 | +6,8 | 1.e4 e5 2.Cf3 Cf6 3.Cxe5 Cxe4 4.De2 Cf6 5.Cc6+ Be7 6.Cxd8 | **Lida.** [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cf6: 5.Cc6+ ganha a dama](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nf6) |
 | Castigar erros: 2...Bc5 deixa o peão de e5 | C40 | 1000 | +1,7 | 1.e4 e5 2.Cf3 Bc5 3.Cxe5 d6 4.Cf3 Cf6 5.d4 Bb6 6.Bd3 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Bc5 3.Cxe5, até 3...d6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Bc5/3._Nxe5) |
 | Castigar erros: Damiano Defense: 2...f6 | C40 | 1500 | +4,4 | 1.e4 e5 2.Cf3 f6 3.Cxe5 fxe5 4.Dh5+ Re7 5.Dxe5+ Rf7 6.Bc4+ d5 7.Bxd5+ Rg6 8.h4 h5 9.Bxb7 | **Lida.** [Wikipedia, Damiano Defence](https://en.wikipedia.org/wiki/Damiano_Defence) |
 | Castigar erros: 2...Df6 e a dama atrapalha o cavalo | C40 | 1500 | +3,3 | 1.e4 e5 2.Cf3 Df6 3.Cc3 c6 4.d4 exd4 5.Bg5 Dg6 6.Dxd4 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Df6, até 3.Cc3; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Qf6) |
@@ -83,7 +83,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Outras terceiras jogadas: 3.Cf3 e o bispo em g4 | B01 | 700 | -0,4 | 1.e4 d5 2.exd5 Dxd5 3.Cf3 Bg4 4.Be2 Cc6 5.O-O O-O-O 6.h3 Bh5 7.d3 e5 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5, até 4...Cc6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5) |
 | Outras terceiras jogadas: 3.d4 e o ataque a d4 | B00 | 1000 | -0,4 | 1.e4 d5 2.exd5 Dxd5 3.d4 Cc6 4.Cf3 Bg4 5.Be2 O-O-O 6.c4 Df5 7.Be3 Cf6 8.O-O e5 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.exd5 Dxd5, até 7.Be3 (por outra ordem); o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._exd5/2...Qxd5) |
 | Não tomam em d5: 2.e5: Bf5 e o ataque a d4 | B01 | 400 | +0,1 | 1.e4 d5 2.e5 Bf5 3.d4 e6 4.Cf3 c5 5.c3 Cc6 6.Be2 cxd4 7.cxd4 Cge7 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5) |
-| Não tomam em d5: 2.e5: troca de bispos (4.Bd3) | B01 | 400 | -0,3 | 1.e4 d5 2.e5 Bf5 3.d4 e6 4.Bd3 Bxd3 5.Dxd3 c5 6.c3 Cc6 7.Cf3 Db6 8.O-O Cge7 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5) |
+| Não tomam em d5: 2.e5: troca de bispos (4.Bd3) | B01 | 1000 | -0,3 | 1.e4 d5 2.e5 Bf5 3.d4 e6 4.Bd3 Bxd3 5.Dxd3 c5 6.c3 Cc6 7.Cf3 Db6 8.O-O Cge7 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.e5, até 2...Bf5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._e5) |
 | Não tomam em d5: 2.Cc3 e a troca de cavalos | B01 | 400 | -0,2 | 1.e4 d5 2.Cc3 dxe4 3.Cxe4 Cf6 4.Cxf6+ exf6 5.Cf3 Bd6 6.d4 O-O 7.Be2 Te8 8.O-O c6 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.Cc3, até 3.Cxe4 (por outra ordem); o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._Nc3) |
 | Não tomam em d5: 2.d3 e o rei branco sem roque | B01 | 1000 | +0,2 | 1.e4 d5 2.d3 dxe4 3.dxe4 Dxd1+ 4.Rxd1 Cf6 5.Cc3 e5 6.Cf3 Cc6 7.Bb5 Bd7 | [Wikibooks, Chess Opening Theory: 1.e4 d5, até 4.Rxd1; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5) |
 | Tennison Gambit (2.Cf3): 3.Ce5 e o cavalo trocado | A06 | 1000 | +1,8 | 1.e4 d5 2.Cf3 dxe4 3.Ce5 Cd7 4.Cxd7 Bxd7 5.Cc3 Bc6 6.De2 Cf6 | [Wikibooks, Chess Opening Theory: 1.e4 d5 2.Cf3, até 2...dxe4; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...d5/2._Nf3) |
@@ -94,7 +94,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Linha | ECO | Nível | Avaliação | Jogadas | Fonte |
 |---|---|---|---|---|---|
 | Spanish Variation (4.Bb5): Double Spanish: 4...Bb4 | C49 | 700 | +0,3 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bb4 5.O-O O-O 6.d3 d6 7.Bg5 Bxc3 8.bxc3 De7 9.Te1 Cd8 10.d4 | **Lida.** [Wikipedia, Four Knights Game (por outra ordem)](https://en.wikipedia.org/wiki/Four_Knights_Game) |
-| Spanish Variation (4.Bb5): Classical Variation: 4...Bc5 | C48 | 700 | +0,3 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5 5.O-O O-O 6.Cxe5 Cxe5 7.d4 Bd6 8.f4 Cc6 9.e5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5, até 4...Bc5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3/3...Nf6/4._Bb5/4...Bc5) |
+| Spanish Variation (4.Bb5): Classical Variation: 4...Bc5 | C48 | 1000 | +0,3 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5 5.O-O O-O 6.Cxe5 Cxe5 7.d4 Bd6 8.f4 Cc6 9.e5 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5, até 4...Bc5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3/3...Nf6/4._Bb5/4...Bc5) |
 | Spanish Variation (4.Bb5): Ranken Variation: 4...a6 | C48 | 700 | +0,4 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 a6 5.Bxc6 dxc6 6.Cxe5 Cxe4 7.Cxe4 Dd4 8.O-O Dxe5 9.Te1 Be6 10.d4 | [Wikipedia, Four Knights Game, até 8...Dxe5 (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Four_Knights_Game) |
 | Spanish Variation (4.Bb5): Rubinstein Variation: 4...Cd4 | C48 | 1000 | +0,1 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Cd4 5.Cxd4 exd4 6.e5 dxc3 7.exf6 Dxf6 8.dxc3 De5+ 9.Be2 | [Wikipedia, Four Knights Game, até 8...De5+ (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Four_Knights_Game) |
 | Outras quartas jogadas das pretas: Tarrasch Trap: 4...d6 e o roque que perde um peão | C66 | 700 | +1,9 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 d6 5.d4 Bd7 6.O-O Be7 7.Te1 O-O 8.Bxc6 Bxc6 9.dxe5 dxe5 10.Dxd8 Taxd8 11.Cxe5 | **Lida.** [Wikipedia, Ruy Lopez, Tarrasch Trap (por outra ordem)](https://en.wikipedia.org/wiki/Ruy_Lopez,_Tarrasch_Trap) |
@@ -102,7 +102,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Outras terceiras jogadas: 3...Bc5: tomas em e5 e ganhas o centro | C46 | 1000 | +0,5 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Bc5 4.Cxe5 Cxe5 5.d4 Bd6 6.dxe5 Bxe5 7.Bd3 d6 8.O-O Cf6 9.f4 Bd4+ 10.Rh1 | [Wikipedia, Vienna Game, até 7.Bd3 (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Vienna_Game) |
 | Outras terceiras jogadas: 3...Bb4: o cavalo salta para d5 | C46 | 1000 | +0,5 | 1.e4 e5 2.Cf3 Cc6 3.Cc3 Bb4 4.Cd5 Ba5 5.Bc4 d6 6.O-O Cf6 7.d3 | [Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3, até 4.Cd5; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3) |
 
-### Scotch Game (11, de brancas)
+### Scotch Game (10, de brancas)
 
 | Linha | ECO | Nível | Avaliação | Jogadas | Fonte |
 |---|---|---|---|---|---|
@@ -116,7 +116,6 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Não trocam ou trocam mal: 4...d6: Steinitz Defense por outra ordem | C45 | 1000 | +0,2 | 1.e4 e5 2.Cf3 Cc6 3.d4 exd4 4.Cxd4 d6 5.Cc3 Cf6 6.Bb5 Bd7 7.O-O Be7 8.Te1 | [Wikipedia, Scotch Game, até 4.Cxd4; o resto é do Stockfish](https://en.wikipedia.org/wiki/Scotch_Game) |
 | Não trocam ou trocam mal: 3...d6 e o rei preto sem roque | C44 | 1000 | +0,3 | 1.e4 e5 2.Cf3 Cc6 3.d4 d6 4.dxe5 dxe5 5.Dxd8+ Rxd8 6.Bc4 f6 7.Be3 | [Wikipedia, Scotch Game, até 3...d6; o resto é do Stockfish](https://en.wikipedia.org/wiki/Scotch_Game) |
 | Não trocam ou trocam mal: 3...Cf6 e o cavalo em d5 | C44 | 1000 | +0,8 | 1.e4 e5 2.Cf3 Cc6 3.d4 Cf6 4.dxe5 Cg4 5.Bg5 Be7 6.Bxe7 Dxe7 7.Cc3 Cgxe5 8.Cd5 | [Wikipedia, Scotch Game, até 3.d4; o resto é do Stockfish](https://en.wikipedia.org/wiki/Scotch_Game) |
-| Castigar erros: 5...Cf6 e 6...Cd5 perde o cavalo | C44 | 2000 | +5,7 | 1.e4 e5 2.Cf3 Cc6 3.d4 exd4 4.Cxd4 Cxd4 5.Dxd4 Cf6 6.e5 Cd5 7.Dxd5 | [Wikipedia, Scotch Game, até 5.Dxd4; o resto é do Stockfish](https://en.wikipedia.org/wiki/Scotch_Game) |
 
 ### Vienna Game (12, de brancas)
 
@@ -205,7 +204,7 @@ As contas são somadas: a coluna 1000 já inclui as de 400 e 700.
 | Sem c4 e e4 juntos: Fianchetto Variation: 3.g3 | E68 | 1500 | -0,6 | 1.d4 Cf6 2.Cf3 g6 3.g3 Bg7 4.Bg2 O-O 5.O-O d6 6.c4 Cbd7 7.Cc3 e5 8.e4 exd4 9.Cxd4 Te8 | **Lida.** [Wikipedia, King's Indian Defence (por outra ordem)](https://en.wikipedia.org/wiki/King%27s_Indian_Defence) |
 | Sem c4 e e4 juntos: London System: 2.Bf4 e o avanço em e5 | A48 | 1500 | -0,1 | 1.d4 Cf6 2.Bf4 g6 3.e3 Bg7 4.Cf3 d6 5.Be2 O-O 6.O-O Cbd7 7.h3 De8 8.c3 e5 | [Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4) |
 | Sem c4 e e4 juntos: Pirc Defense: contra 2.Cc3 e 3.e4 | B08 | 1500 | -0,6 | 1.d4 Cf6 2.Cc3 g6 3.e4 d6 4.Cf3 Bg7 5.Be2 O-O 6.O-O c6 7.a4 Dc7 | [Wikipedia, Pirc Defence, até 6.O-O (por outra ordem); o resto é do Stockfish](https://en.wikipedia.org/wiki/Pirc_Defence) |
-| Castigar erros: London System: 6.Bd3 e a forquilha em e4 | A48 | 1500 | +4,1 | 1.d4 Cf6 2.Bf4 g6 3.e3 Bg7 4.Cf3 d6 5.Bd3 O-O 6.O-O Cbd7 7.c3 De8 8.Cbd2 e5 9.dxe5 dxe5 10.Bg3 e4 | [Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4) |
+| Castigar erros: London System: 5.Bd3 e a forquilha em e4 | A48 | 1500 | +4,1 | 1.d4 Cf6 2.Bf4 g6 3.e3 Bg7 4.Cf3 d6 5.Bd3 O-O 6.O-O Cbd7 7.c3 De8 8.Cbd2 e5 9.dxe5 dxe5 10.Bg3 e4 | [Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish](https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...Nf6/2._Bf4) |
 
 ### Grünfeld Defense (4, de pretas)
 

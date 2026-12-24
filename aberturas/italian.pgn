@@ -67,7 +67,7 @@
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. d3 d5 5. exd5 { As pretas abriram o centro. Toma o peão: o de e5 fica sozinho. } Nxd5
 6. O-O { Antes de atacares e5, tira o rei da coluna do meio. } Be7
 7. Re1 { Ataca o peão de e5 pela segunda vez. } f6
-8. d4 { O rei preto ainda está no meio e o teu bispo aponta para ele. Abre o centro. } *
+8. d4 { O rei preto ainda está no meio. Abre o centro, para as tuas peças lhe chegarem. } *
 
 [Event "Italian Game"]
 [Orientation "white"]
@@ -113,12 +113,12 @@
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Bc4 Bc5 4.c3, até 6.cxd4; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Bc4/3...Bc5/4._c3"]
-[EmTroca "O rei preto está no meio e o cavalo de e4 está preso à frente dele. Recuperas a peça ou ficas com um ataque forte."]
+[EmTroca "O rei preto está no meio e o cavalo de e4 está preso à frente dele. Ganhas esse cavalo ou ficas com um ataque forte."]
 [Agora "O cavalo preto de e4 está preso: atrás dele está o rei. Se as pretas o defenderem com ...d5, toma-o na mesma com a torre. Depois do peão tomar a torre, joga o cavalo para g5 e ataca f7. Se elas o defenderem com ...f5, joga logo o cavalo para g5."]
 [Result "*"]
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 d6 5. d4 exd4 6. cxd4 Bb4+ 7. Nc3 { É xeque. Tapa-o com uma peça que ainda não saiu. } Nf6
-8. O-O { O teu peão de e4 parece perdido, mas quem o tomar fica com o rei no meio. Faz roque. } Bxc3
+8. O-O { O teu peão de e4 parece perdido, mas quem o tomar fica com o rei no meio. Põe o teu em segurança. } Bxc3
 9. bxc3 { Retoma com o peão: o teu centro fica ainda mais forte. } Nxe4
 10. Re1 { O cavalo preto está na mesma coluna que o rei dele. Aponta-lhe uma torre. } *
 
@@ -152,7 +152,7 @@
 
 1. e4 e5 2. Nf3 Nc6 3. Bc4 d6 4. c3 { As pretas não te atacam. Prepara o segundo peão no centro e abre caminho à dama. } Bg4
 5. Qb3 { O bispo preto saiu e deixou b7 sem defesa. Encontra uma casa de onde ataques b7 e f7 ao mesmo tempo. } Qd7
-6. Qxb7 { As pretas defenderam f7, mas não b7. Toma o peão. } Rb8
+6. Qxb7 { As pretas defenderam f7, mas deixaram outro peão sem defesa. A tua dama já olha para lá. } Rb8
 7. Qa6 { A tua dama está atacada. Tira-a daí, para uma casa de onde ainda olhe para o cavalo de c6. } Nf6
 8. d3 { Tens um peão a mais. Defende e4 e abre caminho ao bispo. } *
 
@@ -176,8 +176,8 @@
 [Event "Italian Game"]
 [Orientation "white"]
 [Variante "Castigar erros"]
-[Linha "5...Bg4 e 8...f6 perde o bispo"]
-[Nivel "400"]
+[Linha "6...Bg4 e 8...f6 perde o bispo"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "Wikipedia, Two Knights Defense, até 4...d5 (por outra ordem); o resto é do Stockfish"]
 [FonteUrl "https://en.wikipedia.org/wiki/Two_Knights_Defense"]

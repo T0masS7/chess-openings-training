@@ -201,7 +201,7 @@
 [Orientation "white"]
 [Variante "Castigar erros"]
 [Linha "2...Cc6 e 3...Cd4 perde o cavalo"]
-[Nivel "400"]
+[Nivel "700"]
 [Frequencia "20% 2...Cc6"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]

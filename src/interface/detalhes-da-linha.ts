@@ -37,7 +37,7 @@ export const detalhesDoFim = (linha: Linha): HTMLElement[] =>
   [
     emTroca(linha),
     eAgora(linha),
-    linha.continua ? el('p', { className: 'nota' }, 'Esta linha continua nos níveis acima.') : null,
+    linha.continua ? el('p', { className: 'nota' }, 'Esta linha continua. As jogadas seguintes aprendes mais tarde.') : null,
     detalhesDaLinha(linha),
   ].filter((caixa) => caixa !== null);
 

@@ -1,4 +1,5 @@
 import { JOGADAS_TUAS, NIVEIS, type Nivel } from '../niveis/niveis.ts';
+import { paraSubir, podesSubir, type ParaSubir } from '../niveis/subir.ts';
 import { noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
@@ -23,16 +24,17 @@ export interface PedidoDoNivel {
   /** As que entram no treino de hoje. */
   ligadas: ReadonlySet<string>;
   progresso: Progresso;
-  /** O que vem marcado. */
   nivel: Nivel;
+  /** O que vem escolhido: o teu ou, se a app te sugeriu subir, o seguinte. */
+  marcado?: Nivel;
   aoEscolher(nivel: Nivel, manter: boolean): void;
   /** Da primeira vez não há para onde voltar. */
   aoVoltar?: (() => void) | undefined;
 }
 
 /** Escolher o nível de Elo das aberturas. */
-export function ecraNivel({ aberturas, ligadas, progresso, nivel, aoEscolher, aoVoltar }: PedidoDoNivel): Ecra {
-  let escolhido = nivel;
+export function ecraNivel({ aberturas, ligadas, progresso, nivel, marcado = nivel, aoEscolher, aoVoltar }: PedidoDoNivel): Ecra {
+  let escolhido = marcado;
   let manter = progresso.manterTreinadas;
   const minhas = aberturas.filter((a) => ligadas.has(a.nome));
   const vistas = new Map<Nivel, AberturaNoNivel[]>(NIVEIS.map((n) => [n, noNivel(minhas, progresso, { nivel: n })]));
@@ -79,7 +81,10 @@ export function ecraNivel({ aberturas, ligadas, progresso, nivel, aoEscolher, ao
       }),
     );
 
-  escolher(nivel);
+  // Da primeira vez, ou se já podes subir, não há nada em falta.
+  const noTeu = noNivel(minhas, progresso, { nivel, manter });
+  const falta = aoVoltar && !podesSubir(noTeu, progresso, nivel) ? paraSubir(noTeu, progresso, nivel) : null;
+  escolher(marcado);
   return {
     elemento: el(
       'main',
@@ -93,7 +98,22 @@ export function ecraNivel({ aberturas, ligadas, progresso, nivel, aoEscolher, ao
       grupo,
       pausa,
       confirmar,
+      falta && quandoSubir(falta),
       el('p', { className: 'nota' }, 'As contas são para as aberturas que tens ligadas.'),
     ),
   };
 }
+
+/** O que a app espera antes de sugerir o nível seguinte. */
+const quandoSubir = ({ para, linhas, puzzles }: ParaSubir): HTMLElement =>
+  el(
+    'section',
+    { className: 'cartao baixo' },
+    el('p', {}, el('strong', {}, `Quando subir para os ${para}?`)),
+    el(
+      'p',
+      { className: 'lado' },
+      `Quando souberes ${plural(linhas.precisas)} do teu nível (sabes ${linhas.sabes}) e os puzzles chegarem aos ` +
+        `${puzzles.precisas} (estás nos ${puzzles.nivel}). A app avisa-te, mas podes subir antes.`,
+    ),
+  );

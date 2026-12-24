@@ -86,7 +86,7 @@
 6. Nf3 c5 { Ataca já o centro, antes que as brancas o segurem. }
 7. d5 e6 { Ataca o centro outra vez, com outro peão. }
 8. Be2 exd5 { Troca e abre a coluna e para a tua torre. }
-9. cxd5 Bg4 { Põe o bispo a jogar e prende o cavalo que apoia o avanço em e5. }
+9. cxd5 Bg4 { Põe o bispo a jogar e ataca o cavalo que apoia o avanço em e5. }
 10. O-O Nbd7 { Controla e5 com mais uma peça. } *
 
 [Event "King's Indian Defense"]
@@ -165,7 +165,7 @@
 [Event "King's Indian Defense"]
 [Orientation "black"]
 [Variante "Castigar erros"]
-[Linha "London System: 6.Bd3 e a forquilha em e4"]
+[Linha "London System: 5.Bd3 e a forquilha em e4"]
 [Nivel "1500"]
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: 1.d4 Cf6 2.Bf4, até 2...g6; o resto é do Stockfish"]

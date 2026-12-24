@@ -9,7 +9,7 @@
   --desvio: #f0a878;
   --principal: #d9b26f;
   --sobre-principal: #241c0c;
-  --sombra: none;
+  --sombra: 0 0 transparent;
   --margem: 1rem;
   /* Uma cor, do mais fraco ao mais forte, para os desenhos do progresso. */
   --tom-1: #7d6a42;

@@ -24,7 +24,7 @@
 [Orientation "white"]
 [Variante "Spanish Variation (4.Bb5)"]
 [Linha "Classical Variation: 4...Bc5"]
-[Nivel "700"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: 1.e4 e5 2.Cf3 Cc6 3.Cc3 Cf6 4.Bb5 Bc5, até 4...Bc5; o resto é do Stockfish"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...e5/2._Nf3/2...Nc6/3._Nc3/3...Nf6/4._Bb5/4...Bc5"]
@@ -50,7 +50,7 @@
 [Result "*"]
 
 1. e4 e5 2. Nf3 Nc6 3. Nc3 Nf6 4. Bb5 a6 5. Bxc6 { Troca o bispo pelo cavalo que defende e5. } dxc6
-6. Nxe5 { O peão de e5 ficou sem defesa. Toma-o. } Nxe4
+6. Nxe5 { As pretas deixaram um peão do centro sem defesa. } Nxe4
 7. Nxe4 { As pretas querem recuperar o peão. Toma o cavalo. } Qd4
 8. O-O { A dama ataca os teus dois cavalos. Não os defendas aos dois: aproveita o rei preto na coluna e. } Qxe5
 9. Re1 { Aponta a torre à dama e ao rei. O teu cavalo pode sair com muita força. } Be6
@@ -139,7 +139,7 @@
 [Agora "O teu cavalo de d5 está muito bem. Joga o peão para c3 e depois para b4: o bispo de a5 tem de fugir. Leva o bispo de c1 a g5 e prende o cavalo de f6. Se trocarem em d5, retoma com o peão."]
 [Result "*"]
 
-1. e4 e5 2. Nf3 Nc6 3. Nc3 Bb4 4. Nd5 { O bispo preto não tem quem o defenda. Salta para o centro com o cavalo e ataca-o. } Ba5
+1. e4 e5 2. Nf3 Nc6 3. Nc3 Bb4 4. Nd5 { O teu cavalo está atacado e pode atacar também. Salta para o centro e aponta ao bispo. } Ba5
 5. Bc4 { Põe o bispo a jogar, apontado a f7. } d6
 6. O-O { Põe o rei em segurança. } Nf6
 7. d3 { Defende e4 e abre caminho ao outro bispo. } *
