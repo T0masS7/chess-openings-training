@@ -8,8 +8,7 @@ import {
 } from '../praticar/posso-comer.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { Jogo } from '../regras/jogo.ts';
-import { comMaiuscula } from '../regras/nomes-das-pecas.ts';
-import { el, revelar } from './dom.ts';
+import { el } from './dom.ts';
 import { mesaSimples } from './mesa-simples.ts';
 import { esperar } from './mesa.ts';
 import type { Ecra } from './navegacao.ts';
@@ -41,10 +40,9 @@ export function ecraComer({ progresso, sons, aoVoltar }: PedidoDeComer): Ecra {
   let vez = 0;
 
   const pontos = el('p', { className: 'efeito' });
-  const pista = el('div', { className: 'pista', hidden: true });
   const mesa = mesaSimples({
     titulo: 'Posso comer?',
-    painel: [el('div', { className: 'faixa' }, pontos), pista],
+    painel: [el('div', { className: 'faixa' }, pontos)],
     aoVoltar,
   });
 
@@ -60,7 +58,6 @@ export function ecraComer({ progresso, sons, aoVoltar }: PedidoDeComer): Ecra {
 
   async function seguinte(): Promise<void> {
     vez++;
-    pista.hidden = true;
     mesa.mostrarBotoes();
     try {
       captura = await proxima;
@@ -92,9 +89,8 @@ export function ecraComer({ progresso, sons, aoVoltar }: PedidoDeComer): Ecra {
     mostrarPontos();
     sons.tocar(certo ? 'captura' : 'erro');
     const resposta = captura.compensa ? 'compensa' : 'não compensa';
-    mesa.dizer(`${certo ? 'Certo' : 'Não é isso'}: ${resposta}.`, certo ? 'certo' : 'desvio');
-    pista.replaceChildren(el('p', {}, comMaiuscula(explicarCaptura(captura))));
-    revelar(pista);
+    // Por cima do tabuleiro, para se ler enquanto a troca se joga.
+    mesa.dizer(`${certo ? 'Certo' : 'Não é isso'}: ${resposta}.`, certo ? 'certo' : 'desvio', explicarCaptura(captura));
     if (feitas < POSICOES_POR_RONDA) mesa.mostrarBotoes(['Seguinte', () => void seguinte()], ['Ver a troca', () => void verATroca()]);
     else mesa.mostrarBotoes(['Ver o resultado', acabou], ['Ver a troca', () => void verATroca()]);
     void verATroca();
@@ -118,7 +114,6 @@ export function ecraComer({ progresso, sons, aoVoltar }: PedidoDeComer): Ecra {
     vez++;
     const recorde = certas > 0 && progresso.baterRecorde('comer', certas);
     mostrarPontos();
-    pista.hidden = true;
     sons.tocar('fim');
     mesa.dizer(
       `Acertaste ${certas} de ${POSICOES_POR_RONDA}.`,

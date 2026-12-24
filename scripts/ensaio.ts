@@ -50,6 +50,16 @@ export const PARTIDA_DE_ENSAIO = {
 };
 /** A mesma, já revista: abre logo no resumo. */
 export const PARTIDA_REVISTA = { ...PARTIDA_DE_ENSAIO, id: 'ensaio2', vistos: 1 };
+/** Também inventada: ele erra à 2.ª jogada, ficas a ganhar, e à 4.ª dás a dama. Traz o relógio, e os teus erros foram à pressa. */
+export const PARTIDA_QUE_FUGIU = {
+  id: 'ensaio3', quando: Date.UTC(2026, 11, 2), cor: 'brancas', resultado: 'perdi', lances: 'e2e4 e7e5 d1h5 g8f6 h5e5 f8e7 e5e7 d8e7',
+  analise: {
+    pontos: [20, 20, 20, -200, 600, 600, 600, -700, -700],
+    melhores: 'e2e4 e7e5 g1f3 b8c6 h5e5 f8e7 b1c3 d8e7 b1c3',
+    sequencias: { 4: 'h5e5 f8e7 b1c3 e8g8', 7: 'd8e7 b1c3 e7e4' },
+  },
+  ritmo: '600', relogio: [5970, 5900, 5940, 5800, 5910, 5700, 5890, 5600], erros: 2, vistos: 2, oportunidades: 0,
+};
 export const CHAVE_DAS_PARTIDAS = 'treino-de-aberturas.partidas';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */

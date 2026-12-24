@@ -9,7 +9,7 @@ import { Progresso } from '../src/progresso/progresso.ts';
 const CHAVE = 'treino-de-aberturas';
 const partidasEm = (texto: string) => JSON.parse(texto).partidas;
 
-describe.each(['7.0'])('quem vem da versão %s', (versao) => {
+describe.each(['7.0', '7.1'])('quem vem da versão %s', (versao) => {
   const guardado: Record<string, string> = JSON.parse(readFileSync(new URL(`./dados/aparelho-v${versao}.json`, import.meta.url), 'utf8'));
   function aparelho() {
     const textos = new Map(Object.entries(guardado));
@@ -51,7 +51,8 @@ describe.each(['7.0'])('quem vem da versão %s', (versao) => {
       const jogo = jogoDe(partida);
       const { jogadas } = resumoDaPartida({ jogo, cor: partida.cor, avaliacoes: reporAnalise(jogo, partida.analise!), doRepertorio: () => false });
       expect(jogadas).toHaveLength(partida.lances.split(' ').length);
-      expect(Object.keys(partida.analise!.sequencias!).length).toBeGreaterThan(0);
+      // Uma partida sem erros não tem sequências: basta que uma as tenha.
+      expect(minhas.todas.some((p) => Object.keys(p.analise?.sequencias ?? {}).length > 0)).toBe(true);
     }
     expect(new MinhasPartidas(armazem).todas[0]!.relogio).toHaveLength(37);
   });

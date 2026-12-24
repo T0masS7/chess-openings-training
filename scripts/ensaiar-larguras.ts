@@ -3,7 +3,7 @@
  * Uso: npm run build && npm run larguras
  */
 import { fileURLToPath } from 'node:url';
-import { CHAVE_DAS_PARTIDAS, chromium, escolherNivel, irPara, PARTIDA_DE_ENSAIO, PARTIDA_REVISTA, servir } from './ensaio.ts';
+import { CHAVE_DAS_PARTIDAS, chromium, escolherNivel, irPara, PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU, PARTIDA_REVISTA, servir } from './ensaio.ts';
 
 const LARGURAS = [360, 768, 860, 1040, 1280, 1600];
 const PAGINAS: Record<string, unknown>[] = [
@@ -12,6 +12,8 @@ const PAGINAS: Record<string, unknown>[] = [
   { tipo: 'finais' }, { tipo: 'partida', id: PARTIDA_REVISTA.id }, { tipo: 'jogar' }, { tipo: 'partidas' }, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id },
   { tipo: 'treino', origem: { abertura: 'Caro-Kann' } }, { tipo: 'variante', origem: { abertura: 'Caro-Kann', variante: 'Armadilhas' } },
   { tipo: 'perigos', origem: { abertura: 'Caro-Kann' } }, { tipo: 'progresso' }, { tipo: 'nivel' }, { tipo: 'definicoes' },
+  { tipo: 'castigar' }, { tipo: 'comer' }, { tipo: 'seguras' }, { tipo: 'jogar', id: 'realista' }, { tipo: 'ganhos' },
+  { tipo: 'ganho', id: PARTIDA_QUE_FUGIU.id }, { tipo: 'partida', id: PARTIDA_QUE_FUGIU.id },
 ];
 const PASTA = process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url));
 
@@ -26,7 +28,7 @@ async function ensaiar(largura: number): Promise<string[]> {
   pagina.on('pageerror', (e: Error) => problemas.push(`${largura}: ${e.message}`));
   await pagina.addInitScript(
     ([chave, partidas]: string[]) => localStorage.setItem(chave!, partidas!),
-    [CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO, PARTIDA_REVISTA] })],
+    [CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO, PARTIDA_REVISTA, PARTIDA_QUE_FUGIU] })],
   );
   await pagina.goto(site.url);
   await escolherNivel(pagina);

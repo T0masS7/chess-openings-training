@@ -90,7 +90,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
 
   // 3. Todos os ecrãs abrem com os dados antigos.
   const verTudo = async () => {
-    for (const tipo of ['inicio', 'aberturas', 'praticar', 'erros', 'puzzles', 'perigo', 'finais', 'jogar', 'partidas', 'progresso', 'nivel', 'definicoes']) {
+    for (const tipo of ['inicio', 'aberturas', 'praticar', 'erros', 'puzzles', 'perigo', 'finais', 'jogar', 'partidas', 'progresso', 'nivel', 'definicoes', 'castigar', 'comer', 'seguras', 'ganhos']) {
       await irPara(pagina, { tipo });
       assert.ok((await pagina.locator('main, body > *').first().innerText()).trim().length > 0, `${tipo} abriu vazio`);
     }

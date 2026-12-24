@@ -172,6 +172,8 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 
 /* Progresso */
 .progresso-geral .cartao h2 { margin-bottom: 0.4rem; }
+.semana { display: grid; gap: 0.7rem; }
+.semana p { margin: 0; }
 .progresso-geral ul { margin: 0; padding: 0; list-style: none; }
 .chave { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; color: var(--suave); font-size: 0.85rem; }
 .cartao p.chave { margin-top: 0.6rem; }
