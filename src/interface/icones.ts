@@ -20,6 +20,12 @@ const CAMINHOS = {
   perigo: 'M12 3 22.5 21h-21zM12 7 5 19h14zM11 10.5h2v4.5h-2zM11 16.2h2v1.8h-2z',
   // Uma escada a subir.
   sequencia: 'M3 20.5v-5h5v-5h5v-5h8v3h-5v5h-5v5H6v2z',
+  // Um visto.
+  certo: 'M9.2 16.6 4.6 12l-2 2 6.6 6.6L22 7.8l-2-2z',
+  // Uma torre.
+  final: 'M5 3h3v2.5h2.5V3h3v2.5H16V3h3v6l-2.5 2v6H19v4H5v-4h2.5v-6L5 9zM9.5 11v6h5v-6z',
+  // Um apito de treinador.
+  treinador: 'M12 3a9 9 0 0 0-9 9v7h5v-7H5a7 7 0 0 1 14 0h-3v7h5v-7a9 9 0 0 0-9-9z',
   // Uma casa marcada numa grelha.
   coordenadas: 'M3.5 3.5h17v17h-17zM5.5 5.5v3.7h3.7V5.5zM10.7 5.5v3.7h7.8V5.5zM5.5 10.7v7.8h3.7v-7.8z',
   // Três barras a crescer.

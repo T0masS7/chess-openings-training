@@ -5,6 +5,7 @@ import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
 import { NIVEL_DE_ORIGEM, type Nivel } from '../niveis/niveis.ts';
 import { podesSubir } from '../niveis/subir.ts';
 import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
+import { FINAIS } from '../praticar/finais.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
 import { daquiA } from '../progresso/erros.ts';
 import { estadoDaLinha, porAprender } from '../progresso/resumo.ts';
@@ -38,8 +39,11 @@ import { ecraCoordenadas } from './ecra-coordenadas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
 import { ecraEscolher } from './ecra-escolher.ts';
+import { ecraFinais } from './ecra-finais.ts';
+import { ecraFinal } from './ecra-final.ts';
 import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial } from './ecra-inicial.ts';
+import { ecraJogar } from './ecra-jogar.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraNivel } from './ecra-nivel.ts';
 import { ecraPerigo } from './ecra-perigo.ts';
@@ -138,7 +142,7 @@ try {
 
   /** `todas` tem as linhas por inteiro, para julgar as jogadas; `aberturas`, só o que se treina no nível. */
   function paginaPedida(
-    { tipo, origem = {}, rever }: Pagina,
+    { tipo, origem = {}, rever, id }: Pagina,
     todas: readonly Abertura[],
     aberturas: readonly AberturaNoNivel[],
   ): Ecra | null {
@@ -147,6 +151,9 @@ try {
     if (tipo === 'erros') return osMeusErros(todas);
     if (tipo === 'puzzles') return puzzles();
     if (tipo === 'sequencia') return puzzles(true);
+    if (tipo === 'jogar') return jogar(todas);
+    if (tipo === 'finais') return ecraFinais({ progresso, nivel: meuNivel(), aoAbrir, aoVoltar });
+    if (tipo === 'final') return umFinal(id);
     if (tipo === 'perigo') return jogoRapido(ecraPerigo);
     if (tipo === 'coordenadas') return jogoRapido(ecraCoordenadas);
     if (tipo === 'praticar') return praticar(todas);
@@ -393,6 +400,18 @@ try {
   function puzzles(emSequencia = false): Ecra {
     sons.acordar();
     return ecraPuzzles({ progresso, sons, escolha: escolhaDePuzzles, emSequencia, aoVoltar });
+  }
+
+  function umFinal(id: string | undefined): Ecra | null {
+    const final = FINAIS.find((f) => f.id === id);
+    if (!final) return null;
+    sons.acordar();
+    return ecraFinal({ final, progresso, sons, aoVoltar });
+  }
+
+  function jogar(todas: readonly Abertura[]): Ecra {
+    sons.acordar();
+    return ecraJogar({ repertorios: repertoriosPorAbertura(todas), progresso, preferencias, sons, aoVoltar });
   }
 
   function jogoRapido(criar: typeof ecraCoordenadas): Ecra {

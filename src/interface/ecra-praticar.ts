@@ -51,9 +51,12 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
       ...grupo(
         'As tuas partidas',
         opcao('erro', 'Os meus erros', notaDosErros, { tipo: 'erros' }, porRever === 0),
+        opcao('treinador', 'Jogar com treinador', 'Uma partida contra o bot, com aviso antes das asneiras.', {
+          tipo: 'jogar',
+        }),
       ),
       ...grupo(
-        'Um minuto',
+        'Jogos rápidos',
         opcao('perigo', 'O que está em perigo?', comRecorde('Encontra as peças que se podem perder.', 'perigo'), {
           tipo: 'perigo',
         }),
@@ -67,6 +70,7 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
           { tipo: 'coordenadas' },
         ),
       ),
+      ...grupo('Finais', opcao('final', 'Mates e finais', 'Ganhar o que já está ganho, contra o motor.', { tipo: 'finais' })),
       ...grupo(
         'Aberturas',
         continuar && opcao('jogar', 'Continuar treino', continuar.titulo, { tipo: 'treino', origem: continuar.origem }),

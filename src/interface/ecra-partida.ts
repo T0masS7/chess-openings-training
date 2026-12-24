@@ -176,11 +176,11 @@ export function ecraPartida({
     const resposta = jogo.possiveis.find((l) => l.uci === melhor);
     if (!resposta) return;
     const perdida = vigiar(jogo.fen)?.find((p) => p.emPerigo && p.cor === partida.cor && p.casa === resposta.para);
-    const levasMate = jogadasParaMate(pontos) !== null;
-    mesa.mostrarPista(
-      levasMate ? 'O adversário passa a ter xeque-mate.' : perdida ? explicarPerigo(perdida) : 'O adversário tem uma boa resposta.',
-      resposta,
-    );
+    let porque = 'O adversário tem uma boa resposta.';
+    if (jogadasParaMate(pontos) !== null) porque = 'O adversário passa a ter xeque-mate.';
+    // A frase tem de falar da mesma peça que a seta.
+    else if (perdida) porque = explicarPerigo({ ...perdida, atacantes: [resposta] });
+    mesa.mostrarPista(porque, resposta);
   }
 
   function mudarDeJogada(): void {
@@ -189,6 +189,7 @@ export function ecraPartida({
     pistaDada = null;
     mesa.limparPista();
     atualizar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     mesa.dizer('Boa decisão. Escolhe outra jogada.', 'normal', 'Vê primeiro que peças tuas podem ser comidas.');
   }
 

@@ -7,7 +7,7 @@ export const EM_TROCA = 'O que tens em troca';
 const nivelDeConfianca = ({ texto, classe }: { texto: string; classe: string }) =>
   el('p', { className: `confianca ${classe}` }, texto);
 
-const linhaDaFonte = (fonte: string, url: string | undefined) =>
+export const linhaDaFonte = (fonte: string, url: string | undefined) =>
   el('p', { className: 'nota' }, 'Fonte: ', comLigacao(fonte, url));
 
 const CONFIANCA: Record<Confianca, { texto: string; classe: string }> = {

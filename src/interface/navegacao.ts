@@ -26,10 +26,15 @@ export interface Pagina {
     | 'perigo'
     | 'sequencia'
     | 'coordenadas'
+    | 'finais'
+    | 'final'
+    | 'jogar'
     | 'progresso'
     | 'nivel'
     | 'definicoes';
   origem?: Origem;
+  /** Que final ou que partida. */
+  id?: string;
   /** Num treino, só as linhas em que chegou o dia de rever. */
   rever?: boolean;
 }

@@ -29,6 +29,10 @@ export class TreinoDeFinal {
     return this.#estado ?? (this.jogo.vez === this.final.cor ? 'vez-do-utilizador' : 'vez-do-motor');
   }
 
+  get acabou(): boolean {
+    return this.#estado !== null;
+  }
+
   /** Quantas jogadas tuas já fizeste. */
   get tuas(): number {
     return this.jogo.historico.filter((l) => l.cor === this.final.cor).length;

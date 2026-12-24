@@ -21,6 +21,8 @@ export interface PartidasLidas {
   ignoradas: number;
 }
 
+const DIA = 24 * 60 * 60 * 1000;
+
 /** O PGN não diz de que lado jogaste. */
 export class FaltaSaberQuemEs extends Error {}
 
@@ -69,7 +71,8 @@ function lerUma({ headers }: Pgn, sans: readonly string[], { nome, cor }: QuemEs
   const [elo, outro] = minha === 'brancas' ? ['WhiteElo', 'BlackElo'] : ['BlackElo', 'WhiteElo'];
   const [meuElo, eloDele] = [lerElo(headers.get(elo!)), lerElo(headers.get(outro!))];
   return {
-    id: resumoCurto(`${minha} ${quando} ${lances}`),
+    // Só o dia: a hora muda conforme o sítio de onde veio o PGN.
+    id: resumoCurto(`${minha} ${Math.floor(quando / DIA)} ${lances}`),
     quando,
     cor: minha,
     resultado: resultadoDe(GANHOU[headers.get('Result')!]!, minha),
