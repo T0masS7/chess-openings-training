@@ -10,7 +10,7 @@ em [PLANO-V7.md](PLANO-V7.md). As 13 armadilhas, tal como chegaram, estão em `d
 - **7.2** (`claude/v7-2-treino`): treino mais real.
 
 Cada parte tem um branch. Publica-se com push normal na `main`, só com tudo verde e depois de um revisor independente.
-Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apaga-se no fim.
+Houve uma tarefa agendada, de hora a hora, para retomar o trabalho se ele parasse. Apaga-se no fim.
 
 ## Peso e tempo de análise
 
@@ -88,7 +88,8 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
     `src/praticar/capturas.json`, confirmadas no Stockfish por `npm run capturas`). Frases falsas na semana e no "Tempo para
     pensar". A semana prendia o ecrã com 100 partidas. "Seguras" aceitava peças dadas quando estavas muito à frente
   - Por corrigir: um separador antigo da 7.1 que grave as preferências apaga a data do aviso da semana. Só atrasa o aviso 7 dias
-- [ ] Verificações finais (testes, `validar`, ensaios no navegador, migração da 6.2, 7.0 e 7.1) e publicação
+- [x] Verificações finais (testes, ensaios no navegador, migração da 6.2, 7.0 e 7.1) e publicação. O `validar` não foi preciso:
+  as linhas são as mesmas da 7.1
 
 ### O adversário realista
 
@@ -106,5 +107,5 @@ jogada, e o 1000 não ganhava ao 700 (63,5 em 120): por isso o 400 e o 700 erram
 
 ## Próximo passo
 
-7.2, no branch `claude/v7-2-treino`: revisor independente, verificações finais e publicar. Depois, `docs/RELATORIO.md`,
-capturas novas, e apagar a tarefa agendada e os worktrees.
+A versão 7 está completa e publicada. O resumo está em [RELATORIO.md](RELATORIO.md). Falta só o que não dá para testar daqui:
+um iPhone a sério e as partidas de uma conta a sério.
