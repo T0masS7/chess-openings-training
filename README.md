@@ -7,16 +7,23 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, um minuto de *O que está em perigo?*, alguns dos teus erros e puzzles. Normalmente as linhas gastam até 60% do tempo. Com muitas em atraso gastam mais, e o treino pode esticar. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando, depois de a aprenderes, acertas em duas revisões seguidas, sem pistas. Com mais de 8 atrasadas, não entram novas.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
+- **A tua semana**, na página *Progresso*: três frases com o que melhorou, onde falhas mais e o que treinar. Compara os últimos 7 dias com os 7 anteriores. Com menos de 3 partidas analisadas, diz que ainda não dá para saber. Uma vez por semana, o início lembra-te dela.
 - **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas, o teu nível nos puzzles e **o teu ponto fraco**: o tema onde falhas mais. Esse tema aparece mais vezes nos puzzles misturados.
 - **As minhas partidas**: traz as tuas partidas acabadas do Chess.com, só com o teu nome de utilizador, ou de um PGN (Lichess ou outro).
   - **Rever**: a app diz onde a partida saiu do teu repertório e quem saiu. Depois para em cada erro teu até achares uma jogada melhor.
   - **Porquê?**: depois de tentares, uma seta vermelha mostra a resposta que castiga a tua jogada e uma verde mostra a melhor. Uma frase diz o motivo: mate, garfo, cravada, ataque à descoberta, peça sem defesa ou material. Só aparece quando a app tem a certeza. *O que podia acontecer* e *O que era melhor* jogam a sequência no tabuleiro. Também aparece nos teus erros, contra o bot e nas linhas.
   - **Resumo**: no fim vês o que mais te custou, a precisão dos dois, quantas jogadas foram de cada tipo, como estiveste em cada fase, o gráfico e, se der, a que nível jogaste ("cerca de N"). A precisão usa a fórmula do Lichess e não se compara com a do Chess.com. As contas do nível estão em [docs/NIVEIS.md](docs/NIVEIS.md).
+  - **Tempo para pensar**: se a partida trouxer o relógio (as do Chess.com trazem), diz se fizeste os erros à pressa, sem tempo, ou se pensaste e não viste a ameaça.
   - **Oportunidade perdida**: ele errou e tu não aproveitaste. Até 2 por partida também vão para *Os meus erros*.
   - Os erros graves que mais custaram, no máximo 3 por partida, vão para *Os meus erros*.
   - **O que te jogam**: quantas vezes te aparece cada resposta. As linhas que te aparecem são as primeiras a entrar no treino de hoje.
   - Ficam as últimas 100, só no aparelho. O teu nome e as partidas não vão no ficheiro exportado, e o nome do adversário nunca se guarda. Podes apagar tudo com um botão.
 - **Jogar com treinador**: uma partida inteira contra o bot. Antes de uma asneira grave, a app avisa-te e deixa-te mudar de jogada. Se quiseres, mostra porquê.
+- **Adversário realista**: uma partida contra alguém que abre com as jogadas mais comuns no nível que escolheres e erra tanto como as pessoas desse nível. Vem de partidas do Lichess (só as contas, sem nomes). No fim, diz até que jogada seguiste o teu repertório e quem saiu dele.
+- **10 jogadas seguras**: depois de uma linha, joga 10 vezes sem perder material nem levar mate. Se falhares, vês porquê e podes voltar atrás.
+- **Castiga o erro**: ele acabou de errar, e tens de o aproveitar. Séries de 5: até 3 vêm das tuas partidas e as outras dos puzzles.
+- **Ganha o que estava ganho**: as posições das tuas partidas em que estavas a ganhar por muito, e não ganhaste. Joga-as outra vez, contra o adversário realista.
+- **Posso comer?**: dez capturas. Dizes se a troca compensa, e depois vês a troca toda no tabuleiro.
 - **O que está em perigo?**: 60 segundos a tocar nas peças que se podem perder, tuas e dele.
 - **Sequência**: puzzles cada vez mais difíceis, até falhares. Não mexe no teu nível.
 - **Coordenadas**: 30 segundos a encontrar a casa pedida, de brancas ou de pretas.
@@ -161,6 +168,9 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run niveis` | Dá um nível a cada linha (`[Nivel]`), com os critérios de [docs/NIVEIS.md](docs/NIVEIS.md) |
 | `npm run nomes` | Volta a criar a lista de nomes técnicos (`nomes.json`). Precisa de internet |
 | `npm run puzzles` | Junta puzzles da base do Lichess até haver os do plano (`src/puzzles/faixas/`). Precisa de internet e lê uns 300 MB |
+| `npm run livro -- aberturas.txt` | Faz o livro de aberturas do adversário realista (`src/bot/livro/`) a partir de uma amostra do Lichess |
+| `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
+| `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |
 | `npm run build` | Cria a versão final em `dist/` |
 | `npm run preview` | Mostra a versão final. É aqui que se testa o modo sem internet |
@@ -180,14 +190,14 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `aberturas/` | Um ficheiro PGN por abertura |
 | `src/regras/` | Regras do xadrez (chess.js) |
 | `src/repertorio/` | Lê os PGN, diz se uma jogada está na linha, dá os nomes técnicos e faz a pesquisa |
-| `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` diz como ele joga em cada Elo) |
+| `src/bot/` | Escolhe a linha e as respostas, e joga a partida livre (`niveis.ts` diz como ele joga em cada Elo; `realista.ts` imita as pessoas de cada nível) |
 | `src/motor/` | Fala com o Stockfish |
 | `src/vantagem/` | Quanto vale cada posição: valores já feitos das linhas e contas em direto nas partidas |
 | `src/niveis/` | Os níveis 400 a 2000: que linhas aparecem em cada um e até que jogada |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/puzzles/` | Os puzzles, o teu nível, a escolha do seguinte e a resolução |
 | `src/partidas/` | As tuas partidas: buscar, ler, analisar, rever e contar o que te jogam |
-| `src/praticar/` | Os jogos rápidos e os finais |
+| `src/praticar/` | Os jogos rápidos, os finais, as jogadas seguras, castigar erros e ganhar o que estava ganho |
 | `src/progresso/` | Guarda, exporta e importa o progresso, os teus erros e os puzzles feitos |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
@@ -246,6 +256,8 @@ Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/l
 Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 6000 de 400 a 2200 de rating, bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. A fasquia sobe com a dificuldade: pelo menos 100 tentativas abaixo de 600, 200 até 800, 500 até 1000 e 1000 daí para cima. Abaixo de 600 a base quase só tem mates, por isso aí aceitei peças soltas e cravadas com 50 tentativas ou mais. Muitas das peças soltas fáceis não vêm marcadas na base: encontrei-as no tabuleiro (a jogada toma uma peça que ninguém pode retomar). Mesmo assim, só há 17 cravadas abaixo de 500.
 
 As tuas partidas chegam pela [API pública do Chess.com](https://www.chess.com/news/view/published-data-api), pedidas pelo teu próprio aparelho. A app não traz partidas, sons nem imagens do Chess.com.
+
+As aberturas e os erros do adversário realista são contas feitas com partidas da [base do Lichess](https://database.lichess.org) (CC0, sem restrições). Não há partidas inteiras nem nomes no repositório.
 
 As explicações dos finais são minhas, com a fonte escrita por baixo de cada uma.
 

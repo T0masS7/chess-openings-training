@@ -121,11 +121,25 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
   await espera(/O bot jogou .* É a tua vez/);
   await capturar('realista-partida');
 
-  // 8. 10 jogadas seguras: arranca do fim de uma linha.
+  // 8. 10 jogadas seguras: arranca do fim da única linha treinada. Dar a dama acaba a ronda, e dá para voltar atrás.
+  await pagina.evaluate(([chave, linha]: string[]) => {
+    const progresso = JSON.parse(localStorage.getItem(chave!)!);
+    localStorage.setItem(chave!, JSON.stringify({ ...progresso, linhas: { [linha!]: { vezes: 1, erros: 0, ajudas: 0, seguidas: 1, dificuldade: 0.5 } } }));
+  }, ['treino-de-aberturas', 'Caro-Kann/e2e4 c7c6 f2f4 d7d5 e4e5 c8f5']);
+  await pagina.reload();
   await abrir('seguras');
   await espera('Joga 10 vezes sem perder material.');
   await botao(/^Pista$/).waitFor();
+  await jogar(pagina, 'd8d6');
+  await espera('Dd6 perde material.');
+  await ver('Fizeste 0 jogadas seguras.');
+  await botao('O que podia acontecer').waitFor();
   await capturar('seguras');
+  await tocar(/^Voltar atrás$/);
+  await espera('Tenta outra jogada.');
+  await jogar(pagina, 'e7e6');
+  await espera(/Ele jogou .* É a tua vez/);
+  await ver('Seguras: 1 de 10');
 
   assert.deepEqual(falhas, []);
   await contexto.close();

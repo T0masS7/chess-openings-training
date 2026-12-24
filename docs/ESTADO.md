@@ -72,13 +72,22 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## 7.2
 
-- [ ] F. Adversário realista
-- [ ] G. 10 jogadas seguras
-- [ ] H. Castiga o erro
-- [ ] I. Resumo da semana
-- [ ] J. As três ideias
+- [x] F. Adversário realista: livro de aberturas e perfil de erros por faixa (`src/bot/livro/`, `livro.ts`, `perfil.ts`,
+  `realista.ts`). No fim diz até onde seguiste o repertório (`src/interface/explicar-saida.ts`). Ver "O adversário realista"
+- [x] G. 10 jogadas seguras (`src/praticar/seguras.ts`, `ecra-seguras.ts`): no fim de uma linha e em Praticar
+- [x] H. Castiga o erro (`src/praticar/castigar.ts`, `ecra-castigar.ts`): séries de 5
+- [x] I. Resumo da semana (`src/progresso/semana.ts`, `painel-semana.ts`), em Progresso, e um aviso por semana no início
+- [x] J. "Ganha o que estava ganho" (`ganhos.ts`), "Tempo para pensar" (`src/partidas/tempo.ts`) e "Posso comer?"
+  (`posso-comer.ts`)
+- [x] `npm run praticar` experimenta tudo no navegador
+- [ ] Revisor independente
+- [ ] Verificações finais (testes, `validar`, ensaios no navegador, migração da 6.2, 7.0 e 7.1) e publicação
+
+### O adversário realista
+
+@@REAL@@
 
 ## Próximo passo
 
-7.1: juntar a `main` ao branch `claude/v7-1-armadilhas`, passar o revisor independente, ensaiar a migração da 6.2 e da
-7.0 e publicar.
+7.2, no branch `claude/v7-2-treino`: revisor independente, verificações finais e publicar. Depois, `docs/RELATORIO.md`,
+capturas novas, e apagar a tarefa agendada e os worktrees.
