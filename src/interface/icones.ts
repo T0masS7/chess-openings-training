@@ -11,6 +11,15 @@ const CAMINHOS = {
   // Uma peça de puzzle.
   puzzle:
     'M9.6 4.6a2.4 2.4 0 1 1 4.8 0c0 .5-.1.9-.4 1.4h5V11c.5-.3.9-.4 1.4-.4a2.4 2.4 0 1 1 0 4.8c-.5 0-.9-.1-1.4-.4v5.5h-5.5c.3-.5.4-.9.4-1.4a2.4 2.4 0 1 0-4.8 0c0 .5.1.9.4 1.4H4V15c.5.3.9.4 1.4.4a2.4 2.4 0 1 0 0-4.8c-.5 0-.9.1-1.4.4V6h6c-.3-.5-.4-.9-.4-1.4z',
+  // Um tabuleiro de quatro casas.
+  aberturas: 'M3.5 3.5h17v17h-17zM5.5 5.5V12H12V5.5zM12 12v6.5h6.5V12z',
+  // Um alvo.
+  praticar:
+    'M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  // Três barras a crescer.
+  progresso: 'M4 13h4v7.5H4zM10 8.5h4v12h-4zM16 3.5h4v17h-4z',
+  // Duas setas que se cruzam.
+  misturar: 'M3 6h4.2l9 10H18v-2.5l4 3.5-4 3.5V18h-2.7l-9-10H3zM18 3.5 22 7l-4 3.5V8h-1.8l-2.4 2.7-1.4-1.5L15.3 6H18zM3 16h3.3l2.5-2.8 1.3 1.5L7.2 18H3z',
   inicio: 'M6 5h2.5v14H6zM19 5v14l-9.5-7z',
   anterior: 'M16.5 5v14L7 12z',
   seguinte: 'M7.5 5v14l9.5-7z',

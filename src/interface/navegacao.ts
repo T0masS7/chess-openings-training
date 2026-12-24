@@ -11,9 +11,22 @@ export interface Ecra {
 
 /** O que abrir. Fica guardado no histórico do navegador, por isso só leva dados simples. */
 export interface Pagina {
-  tipo: 'inicio' | 'aberturas' | 'abertura' | 'variante' | 'linha' | 'treino' | 'hoje' | 'erros' | 'puzzles' | 'definicoes';
+  tipo:
+    | 'inicio'
+    | 'aberturas'
+    | 'escolher'
+    | 'abertura'
+    | 'variante'
+    | 'linha'
+    | 'treino'
+    | 'hoje'
+    | 'praticar'
+    | 'erros'
+    | 'puzzles'
+    | 'progresso'
+    | 'definicoes';
   origem?: Origem;
-  /** Num treino, só as linhas que já treinaste e ainda não sabes. */
+  /** Num treino, só as linhas em que chegou o dia de rever. */
   rever?: boolean;
 }
 

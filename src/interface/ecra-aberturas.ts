@@ -1,70 +1,164 @@
-import type { Cor } from '../regras/jogo.ts';
+import type { Progresso } from '../progresso/progresso.ts';
+import { resumir } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
-import { OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
+import { pesquisar } from '../repertorio/pesquisa.ts';
+import type { Linha } from '../repertorio/tipos.ts';
+import { origemDaLinha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { plural } from './cartoes.ts';
+import { avisoBom, barraDeProgresso, jogadasDaLinha, plural } from './cartoes.ts';
 import { el } from './dom.ts';
-import { interruptor } from './interruptor.ts';
-import type { Ecra } from './navegacao.ts';
+import { miniTabuleiro } from './mini-tabuleiro.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
 
-/** Para que serve cada uma, em poucas palavras. */
-const PARA_QUE: ReadonlyMap<string, string> = new Map([
-  ['Caro-Kann', 'Contra 1.e4. Respondes 1...c6.'],
-  ['Sistema London', 'Abres com 1.d4 e pões o bispo em f4.'],
-  ['Slav Defense', 'Contra 1.d4. Respondes com ...d5 e ...c6.'],
-  ['Danish Gambit', 'Depois de 1.e4 e5. Dás dois peões para atacar.'],
-  ["King's Gambit", 'Depois de 1.e4 e5. Dás o peão de f4 para atacar.'],
-  ['Smith-Morra Gambit', 'Depois de 1.e4 c5. Dás um peão para atacar.'],
-  ['French Defense', 'Contra 1.e4. Respondes 1...e6.'],
-  [OUTRAS_RESPOSTAS, 'Contra 1...d5, 1...e6, 1...c6, 1...d6 e 1...Cc6.'],
-]);
+const MAX_RESULTADOS = 30;
+
+/** O que estava aberto nesta página, para ficar igual quando voltas. */
+export interface VistaDasAberturas {
+  /** A lista das aberturas desligadas está aberta. */
+  outras: boolean;
+  pesquisa: string;
+}
 
 export interface PedidoDasAberturas {
   aberturas: readonly Abertura[];
+  /** As que entram no treino de hoje e em "tudo misturado". */
   ativas: readonly Abertura[];
-  aoLigar(nome: string, ligada: boolean): void;
+  progresso: Progresso;
+  /** Vai sendo atualizada à medida que mexes. */
+  vista: VistaDasAberturas;
+  aviso?: string | undefined;
+  aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;
 }
 
-/** Escolher que aberturas entram no treino de hoje e em "tudo misturado". */
-export function ecraAberturas({ aberturas, ativas, aoLigar, aoVoltar }: PedidoDasAberturas): Ecra {
-  const ligadas = new Set(ativas.map((a) => a.nome));
+/** As tuas aberturas, com a pesquisa de linhas. */
+export function ecraAberturas({
+  aberturas,
+  ativas,
+  progresso,
+  vista,
+  aviso,
+  aoAbrir,
+  aoVoltar,
+}: PedidoDasAberturas): Ecra {
+  // ---------- Pesquisa ----------
 
-  const grupo = (titulo: string, cor: Cor) => {
-    const deste = aberturas.filter((a) => a.linhas[0]!.cor === cor);
-    if (deste.length === 0) return [];
-    return [
-      el('h2', { className: 'grupo' }, titulo),
+  const todas = aberturas.flatMap((a) => a.linhas);
+  const caixa = el('input', {
+    type: 'search',
+    className: 'pesquisa',
+    placeholder: 'Nome, ECO ou jogada (ex.: 2.Cf3)',
+    value: vista.pesquisa,
+    autocomplete: 'off',
+    spellcheck: false,
+    oninput: () => {
+      vista.pesquisa = caixa.value;
+      mostrarCorpo();
+    },
+  });
+  caixa.setAttribute('aria-label', 'Pesquisar linhas por nome, código ECO ou jogada');
+  caixa.setAttribute('enterkeyhint', 'search');
+  const contagem = el('p', { className: 'lado' });
+  contagem.setAttribute('role', 'status');
+
+  function resultados(): HTMLElement {
+    const achadas = pesquisar(todas, vista.pesquisa);
+    contagem.textContent =
+      achadas.length === 0
+        ? 'Não encontrei nenhuma linha. Experimenta um nome (Tal), um código (B12) ou uma jogada (2.Cf3).'
+        : achadas.length > MAX_RESULTADOS
+          ? `${plural(achadas.length)}. Mostro as primeiras ${MAX_RESULTADOS}.`
+          : plural(achadas.length);
+    return el('div', { className: 'itens' }, ...achadas.slice(0, MAX_RESULTADOS).map(resultado));
+  }
+
+  function resultado(linha: Linha): HTMLElement {
+    const { abertura, variante, nome, cor, final } = linha;
+    const abrir = () => aoAbrir({ tipo: 'linha', origem: origemDaLinha(linha) });
+    return el(
+      'button',
+      { type: 'button', className: 'item', onclick: abrir },
+      miniTabuleiro(final, cor),
       el(
-        'div',
-        { className: 'itens' },
-        ...deste.map(({ nome, linhas, importada }) =>
-          interruptor({
-            nome,
-            nota: `${PARA_QUE.get(nome) ?? (importada === undefined ? '' : 'Foste tu que a importaste.')} ${plural(linhas.length)}.`,
-            desenho: el('span', { className: `peao ${cor}` }),
-            ligado: ligadas.has(nome),
-            preso: ligadas.has(nome) && ligadas.size === 1,
-            aoMudar: (ligada) => aoLigar(nome, ligada),
-          }),
+        'span',
+        { className: 'texto' },
+        el('strong', {}, nome),
+        el('small', {}, `${abertura}: ${variante}`),
+        el('small', {}, jogadasDaLinha(linha)),
+      ),
+    );
+  }
+
+  // ---------- Aberturas ----------
+
+  const abertura = ({ nome, linhas }: Abertura) => {
+    const { total, sabidas } = resumir(linhas, progresso);
+    return el(
+      'button',
+      {
+        type: 'button',
+        className: 'item abertura',
+        onclick: () => aoAbrir({ tipo: 'abertura', origem: { abertura: nome } }),
+      },
+      el('span', { className: `peao ${linhas[0]!.cor}` }),
+      el(
+        'span',
+        { className: 'texto' },
+        el('strong', {}, nome),
+        el(
+          'span',
+          { className: 'progresso' },
+          barraDeProgresso(sabidas, total),
+          el('small', {}, `${sabidas} de ${total}`),
         ),
       ),
-    ];
+    );
   };
+
+  /** As ligadas à vista; as outras guardadas por baixo, para a página continuar arrumada. */
+  function asAberturas(): HTMLElement {
+    const outras = aberturas.filter((a) => !ativas.includes(a));
+    const guardadas = el(
+      'details',
+      { className: 'outras', open: vista.outras, ontoggle: () => (vista.outras = guardadas.open) },
+      el('summary', {}, `Outras aberturas (${outras.length})`),
+      el('div', { className: 'itens de-aberturas' }, ...outras.map(abertura)),
+    );
+    return el(
+      'section',
+      {},
+      el(
+        'div',
+        { className: 'titulo-com-botao' },
+        el('h2', { className: 'grupo' }, 'As minhas aberturas'),
+        el('button', { type: 'button', onclick: () => aoAbrir({ tipo: 'escolher' }) }, 'Escolher'),
+      ),
+      el('div', { className: 'itens de-aberturas' }, ...ativas.map(abertura)),
+      outras.length > 0 && guardadas,
+    );
+  }
+
+  // ---------- Página ----------
+
+  const corpo = el('div', {});
+
+  /** Enquanto pesquisas, os resultados tomam o lugar das aberturas. */
+  function mostrarCorpo(): void {
+    const aPesquisar = vista.pesquisa.trim() !== '';
+    contagem.hidden = !aPesquisar;
+    corpo.replaceChildren(aPesquisar ? resultados() : asAberturas());
+  }
+  mostrarCorpo();
 
   return {
     elemento: el(
       'main',
       { className: 'inicio largo' },
-      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'As minhas aberturas')),
-      el(
-        'p',
-        { className: 'lado' },
-        'As ligadas entram no treino de hoje e em "tudo misturado". Desligar não apaga o teu progresso.',
-      ),
-      ...grupo('De brancas', 'brancas'),
-      ...grupo('De pretas', 'pretas'),
-      ligadas.size === 1 && el('p', { className: 'nota' }, 'Tem de ficar pelo menos uma ligada.'),
+      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Aberturas')),
+      aviso && avisoBom(aviso),
+      caixa,
+      contagem,
+      corpo,
     ),
   };
 }

@@ -119,7 +119,7 @@ describe('quem vem da versão 5', () => {
     const novo = new Progresso({ ler: () => null, gravar: () => {} });
     novo.importar(p.exportar());
     expect(novo.exportar()).toBe(p.exportar());
-    expect(novo.diario.get('2026-12-24')).toEqual({ linhas: 1, puzzles: 1, erros: 0 });
+    expect(novo.diario.get('2026-12-24')).toEqual({ linhas: 1, puzzles: 1, erros: 0, nivel: p.puzzles.nivel });
   });
 });
 

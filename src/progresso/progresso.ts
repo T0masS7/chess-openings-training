@@ -242,7 +242,7 @@ export class Progresso {
   responderAoPuzzle(puzzle: { id: string; rating: number; tema?: string }, acertou: boolean, agora = Date.now()): void {
     this.#mudar((dados) => {
       dados.puzzles = responderAoPuzzle(dados.puzzles, puzzle, acertou, agora);
-      anotar(dados.diario, 'puzzles', agora);
+      anotar(dados.diario, 'puzzles', agora, dados.puzzles.nivel);
     });
   }
 

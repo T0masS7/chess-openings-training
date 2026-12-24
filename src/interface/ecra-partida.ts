@@ -140,7 +140,7 @@ export function ecraPartida({
 
   function mostrarFim({ motivo, vencedor }: FimDeJogo): void {
     if (vencedor) sons.tocar(vencedor === partida.cor ? 'fim' : 'erro');
-    const nota = erros.quantos > 0 ? 'Guardei os teus erros em "Os meus erros", no início.' : '';
+    const nota = erros.quantos > 0 ? 'Guardei os teus erros. Estão em Praticar, "Os meus erros".' : '';
     if (motivo !== 'mate') mesa.dizer(EMPATES[motivo], 'fim', nota);
     else if (vencedor === partida.cor) mesa.dizer('Xeque-mate! Ganhaste.', 'fim', nota);
     else mesa.dizer('Xeque-mate. Desta vez ganhou o bot.', 'desvio', nota);

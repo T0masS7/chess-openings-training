@@ -1,0 +1,114 @@
+import { agenda } from '../progresso/agenda.ts';
+import { nivelDeAntes, ultimosDias } from '../progresso/diario.ts';
+import type { Progresso } from '../progresso/progresso.ts';
+import type { Abertura } from '../repertorio/catalogo.ts';
+import { botaoVoltar } from './botao-voltar.ts';
+import { COMO_SE_SABE } from './cartoes.ts';
+import { el } from './dom.ts';
+import { barrasDosDias, lerDia, quadroDosDias } from './graficos-progresso.ts';
+import type { Ecra } from './navegacao.ts';
+import { painelDeCopias, type PedidoDeCopias } from './painel-copias.ts';
+
+const DIAS_DA_AGENDA = 14;
+const DIAS_DO_QUADRO = 35;
+const DIAS_DO_NIVEL = 28;
+
+export interface PedidoDoProgresso extends PedidoDeCopias {
+  aberturas: readonly Abertura[];
+  /** As que entram no treino de hoje: só essas têm agenda. */
+  ativas: readonly Abertura[];
+  aoVoltar(): void;
+}
+
+/** Como estás: linhas por abertura, o que aí vem, o que fizeste e os puzzles. */
+export function ecraProgresso({ aberturas, ativas, aoVoltar, ...copias }: PedidoDoProgresso): Ecra {
+  const { progresso } = copias;
+  const cartao = (titulo: string, ...dentro: (Node | string | false)[]) =>
+    el('section', { className: 'cartao' }, el('h2', {}, titulo), ...dentro);
+
+  return {
+    elemento: el(
+      'main',
+      { className: 'inicio progresso-geral' },
+      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, 'Progresso')),
+      cartao('As tuas linhas', ...asLinhas(aberturas, ativas, progresso)),
+      cartao('Próximos 14 dias', ...oQueVem(ativas, progresso)),
+      cartao('Últimas 5 semanas', ...quadroDosDias(ultimosDias(progresso.diario, DIAS_DO_QUADRO))),
+      cartao('Puzzles', ...osPuzzles(progresso)),
+      painelDeCopias(copias),
+    ),
+  };
+}
+
+function asLinhas(aberturas: readonly Abertura[], ativas: readonly Abertura[], progresso: Progresso): HTMLElement[] {
+  const contas = aberturas.map((abertura) => {
+    const estados = abertura.linhas.map((l) => progresso.estado(l.id));
+    const quantas = (estado: string) => estados.filter((e) => e === estado).length;
+    return { abertura, total: estados.length, sabidas: quantas('sabida'), aAprender: quantas('a-treinar') };
+  });
+  // As desligadas só aparecem se já lá treinaste alguma coisa.
+  const aMostrar = contas.filter((c) => ativas.includes(c.abertura) || c.sabidas + c.aAprender > 0);
+  const soma = (qual: 'sabidas' | 'aAprender') => contas.reduce((n, c) => n + c[qual], 0);
+
+  const linha = ({ abertura: { nome }, total, sabidas, aAprender }: (typeof contas)[number]) => {
+    const parte = (classe: string, quantas: number) => {
+      const p = el('span', { className: classe });
+      p.style.flexGrow = String(quantas);
+      return quantas > 0 && p;
+    };
+    const barra = el(
+      'span',
+      { className: 'partes' },
+      parte('sabida', sabidas),
+      parte('aprender', aAprender),
+      parte('nova', total - sabidas - aAprender),
+    );
+    barra.setAttribute('aria-hidden', 'true');
+    return el(
+      'li',
+      {},
+      el('strong', {}, nome),
+      el('small', {}, `${sabidas} de ${total}`),
+      barra,
+      el('small', { className: 'so-leitor' }, `Sabidas ${sabidas}, a aprender ${aAprender}, de ${total}.`),
+    );
+  };
+  return [
+    el('p', { className: 'lado' }, `Sabes ${soma('sabidas')} e estás a aprender ${soma('aAprender')}.`),
+    el(
+      'p',
+      { className: 'chave' },
+      el('span', { className: 'sabida' }, 'Sabidas'),
+      el('span', { className: 'aprender' }, 'A aprender'),
+      el('span', { className: 'nova' }, 'Novas'),
+    ),
+    el('ul', { className: 'por-abertura' }, ...aMostrar.map(linha)),
+    el('p', { className: 'nota' }, COMO_SE_SABE),
+  ];
+}
+
+function oQueVem(ativas: readonly Abertura[], progresso: Progresso): HTMLElement[] {
+  const quantas = agenda(ativas.flatMap((a) => a.linhas), progresso, DIAS_DA_AGENDA);
+  if (quantas.every((n) => n === 0)) {
+    return [el('p', { className: 'lado' }, 'Ainda não há linhas marcadas. Aprende a primeira no treino de hoje.')];
+  }
+  return [el('p', { className: 'lado' }, 'Quantas linhas voltam em cada dia.'), ...barrasDosDias(quantas)];
+}
+
+function osPuzzles({ puzzles, diario }: Progresso): HTMLElement[] {
+  const { nivel, feitos, certos } = puzzles;
+  if (feitos === 0) return [el('p', { className: 'lado' }, 'Ainda não fizeste nenhum.')];
+  const antes = nivelDeAntes(diario, DIAS_DO_NIVEL);
+  const diferenca = nivel - (antes?.nivel ?? nivel);
+  const desde = antes && lerDia(antes.dia).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+  return [
+    el(
+      'p',
+      { className: 'numero' },
+      el('small', {}, 'O teu nível'),
+      el('strong', {}, String(nivel)),
+      desde && el('small', {}, `${diferenca < 0 ? '−' : '+'}${Math.abs(diferenca)} desde ${desde}`),
+    ),
+    el('p', { className: 'lado' }, `Fizeste ${feitos} e acertaste ${certos} à primeira.`),
+  ];
+}

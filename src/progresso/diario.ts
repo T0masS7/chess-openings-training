@@ -5,6 +5,8 @@ export interface DiaDeTreino {
   linhas: number;
   puzzles: number;
   erros: number;
+  /** O teu nível nos puzzles, no fim desse dia. */
+  nivel?: number;
 }
 
 export type Diario = Map<string, DiaDeTreino>;
@@ -20,10 +22,10 @@ export function nomeDoDia(agora: number | Date = Date.now()): string {
 }
 
 /** Junta uma coisa feita agora. Os dias mais antigos saem, para o ficheiro não crescer sempre. */
-export function anotar(diario: Diario, oQue: keyof DiaDeTreino, agora: number): void {
+export function anotar(diario: Diario, oQue: 'linhas' | 'puzzles' | 'erros', agora: number, nivel?: number): void {
   const dia = nomeDoDia(agora);
   const antes = diario.get(dia) ?? { linhas: 0, puzzles: 0, erros: 0 };
-  diario.set(dia, { ...antes, [oQue]: antes[oQue] + 1 });
+  diario.set(dia, { ...antes, [oQue]: antes[oQue] + 1, ...(nivel !== undefined && { nivel }) });
   for (const velho of [...diario.keys()].sort().slice(0, -MAX_DIAS)) diario.delete(velho);
 }
 
@@ -35,11 +37,20 @@ export function ultimosDias(diario: Diario, quantos: number, agora = Date.now())
   });
 }
 
+/** O teu nível nos puzzles no dia mais antigo em que se sabe, dentro destes últimos dias. Hoje não conta. */
+export function nivelDeAntes(diario: Diario, dias: number, agora = Date.now()): { dia: string; nivel: number } | null {
+  const [de, ate] = [nomeDoDia(daquiA(-dias, agora)), nomeDoDia(agora)];
+  const sabidos = [...diario].flatMap(([dia, { nivel }]) => (nivel && dia >= de && dia < ate ? [{ dia, nivel }] : []));
+  return sabidos.sort((a, b) => a.dia.localeCompare(b.dia))[0] ?? null;
+}
+
 // ---------- Ficheiro ----------
 
-/** Cada dia ocupa pouco: [linhas, puzzles, erros]. */
+/** Cada dia ocupa pouco: [linhas, puzzles, erros] e, se fizeste puzzles, o nível. */
 export const escreverDiario = (diario: Diario): Record<string, number[]> =>
-  Object.fromEntries([...diario].map(([dia, d]) => [dia, [d.linhas, d.puzzles, d.erros]]));
+  Object.fromEntries(
+    [...diario].map(([dia, d]) => [dia, [d.linhas, d.puzzles, d.erros, ...(d.nivel === undefined ? [] : [d.nivel])]]),
+  );
 
 /** É um extra: um dia estragado fica de fora. */
 export function lerDiario(bruto: unknown): Diario {
@@ -47,8 +58,8 @@ export function lerDiario(bruto: unknown): Diario {
   const conta = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 1e5;
   const dias = Object.entries(bruto).flatMap(([dia, valores]: [string, unknown]): [string, DiaDeTreino][] => {
     if (!DIA.test(dia) || !Array.isArray(valores) || !valores.slice(0, 3).every(conta) || valores.length < 3) return [];
-    const [linhas, puzzles, erros] = valores as [number, number, number];
-    return [[dia, { linhas, puzzles, erros }]];
+    const [linhas, puzzles, erros, nivel] = valores as [number, number, number, unknown];
+    return [[dia, { linhas, puzzles, erros, ...(conta(nivel) && { nivel }) }]];
   });
   return new Map(dias.sort(([a], [b]) => a.localeCompare(b)).slice(-MAX_DIAS));
 }

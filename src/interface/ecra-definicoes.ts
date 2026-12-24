@@ -1,5 +1,5 @@
 import type { Progresso } from '../progresso/progresso.ts';
-import type { Linha } from '../repertorio/tipos.ts';
+import { DURACOES, type Duracao } from '../treino/hoje.ts';
 import { VERSAO } from '../versao.ts';
 import { aplicarAspeto } from './aspeto.ts';
 import { botaoVoltar } from './botao-voltar.ts';
@@ -7,7 +7,6 @@ import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { icone } from './icones.ts';
 import { importarPgn, type PedidoDeImportacao } from './importar-pgn.ts';
-import { painelProgresso } from './painel-progresso.ts';
 import { VOLUME_MINIMO, type CoresDoTabuleiro, type Preferencias, type Tema } from './preferencias.ts';
 import { SONS, type Som, type Sons } from './sons.ts';
 
@@ -23,6 +22,8 @@ const TABULEIROS: readonly Opcao<CoresDoTabuleiro>[] = [
   { valor: 'azul', nome: 'Azul' },
   { valor: 'cinzento', nome: 'Cinzento' },
 ];
+
+const MINUTOS: readonly Opcao<Duracao>[] = DURACOES.map((valor) => ({ valor, nome: `${valor} min` }));
 
 const SOM: readonly Opcao<boolean>[] = [
   { valor: false, nome: 'Desligados' },
@@ -50,7 +51,6 @@ interface Opcao<T> {
 }
 
 export interface PedidoDeDefinicoes {
-  linhas: readonly Linha[];
   progresso: Progresso;
   preferencias: Preferencias;
   sons: Sons;
@@ -59,7 +59,6 @@ export interface PedidoDeDefinicoes {
 }
 
 export function ecraDefinicoes({
-  linhas,
   progresso,
   preferencias,
   sons,
@@ -70,6 +69,13 @@ export function ecraDefinicoes({
     'main',
     { className: 'inicio' },
     el('header', {}, botaoVoltar(() => aoSair()), el('h1', {}, 'Definições')),
+    el(
+      'section',
+      { className: 'cartao' },
+      el('h2', {}, 'Treino de hoje'),
+      escolha('Quanto tempo por dia', MINUTOS, preferencias.minutos, (minutos) => (preferencias.minutos = minutos)),
+      el('p', { className: 'nota' }, 'Uns 10 minutos todos os dias ensinam mais do que uma hora ao domingo.'),
+    ),
     el(
       'section',
       { className: 'cartao' },
@@ -134,7 +140,6 @@ export function ecraDefinicoes({
         ),
       ),
     ),
-    painelProgresso(progresso, linhas, aoSair),
     el('footer', {}, `Versão ${VERSAO}`),
   );
 }

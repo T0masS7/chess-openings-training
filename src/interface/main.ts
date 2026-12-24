@@ -1,7 +1,9 @@
 import './estilo.css';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
+import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
+import { daquiA } from '../progresso/erros.ts';
 import { EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import {
   carregarCatalogo,
@@ -13,23 +15,35 @@ import {
 import { lerImportado } from '../repertorio/pgn.ts';
 import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
-import { descreverHoje, linhasPorDia, minutosDeHoje, SessaoDeHoje, treinoDeHoje } from '../treino/hoje.ts';
+import {
+  descreverHoje,
+  linhasPorDia,
+  minutosDeHoje,
+  MUITAS_ATRASADAS,
+  quantasAtrasadas,
+  SessaoDeHoje,
+  treinoDeHoje,
+} from '../treino/hoje.ts';
 import { acompanharOAparelho, aplicarAspeto } from './aspeto.ts';
 import { el } from './dom.ts';
 import { ecraAbertura } from './ecra-abertura.ts';
-import { ecraAberturas } from './ecra-aberturas.ts';
+import { ecraAberturas, type VistaDasAberturas } from './ecra-aberturas.ts';
 import { ecraAprender } from './ecra-aprender.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
+import { ecraEscolher } from './ecra-escolher.ts';
 import { ecraHoje } from './ecra-hoje.ts';
-import { ecraInicial, type VistaDoInicio } from './ecra-inicial.ts';
+import { ecraInicial } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
+import { ecraPraticar } from './ecra-praticar.ts';
+import { ecraProgresso } from './ecra-progresso.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
 import { ecraLinhas } from './ecra-linhas.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
 import { navegacao, type Ecra, type Pagina } from './navegacao.ts';
+import { exportarProgresso } from './painel-copias.ts';
 import { perguntar } from './pergunta.ts';
 import { Preferencias } from './preferencias.ts';
 import { Sons } from './sons.ts';
@@ -47,11 +61,18 @@ try {
   const progresso = new Progresso(armazemDoNavegador);
   progresso.guardarCopiaDaVersao5();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
+  // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
+  if (preferencias.exportado === 0) preferencias.exportado = Date.now();
   const sons = new Sons(preferencias);
   const escolhaDePuzzles = new EscolhaDePuzzles();
-  const vista: VistaDoInicio = { pesquisa: '', outras: false };
-  /** Para mostrar da próxima vez que o início aparecer. */
+  const vista: VistaDasAberturas = { pesquisa: '', outras: false };
+  /** Para mostrar na página a que voltares. */
   let aviso: string | undefined;
+  const lerAviso = () => {
+    const agora = aviso;
+    aviso = undefined;
+    return agora;
+  };
   /** O treino de hoje, enquanto a app estiver aberta: se saíres a meio, continuas onde ias. */
   let hoje: SessaoDeHoje | null = null;
 
@@ -100,8 +121,11 @@ try {
     if (tipo === 'hoje') return treinarHoje(aberturas);
     if (tipo === 'erros') return osMeusErros(aberturas);
     if (tipo === 'puzzles') return puzzles();
-    if (tipo === 'definicoes') return definicoes(aberturas);
-    if (tipo === 'aberturas') return escolherAberturas(aberturas);
+    if (tipo === 'praticar') return praticar(aberturas);
+    if (tipo === 'progresso') return oMeuProgresso(aberturas);
+    if (tipo === 'definicoes') return definicoes();
+    if (tipo === 'aberturas') return asAberturas(aberturas);
+    if (tipo === 'escolher') return escolherAberturas(aberturas);
     if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas);
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
@@ -114,25 +138,43 @@ try {
 
   function inicio(aberturas: readonly Abertura[]): HTMLElement {
     const ativas = asAtivas(aberturas);
-    const ecra = ecraInicial({
+    const lembrar = progresso.linhasTreinadas > 0 && horaDeExportar(preferencias);
+    return ecraInicial({
       aberturas,
       ativas,
       progresso,
-      ultimo: preferencias.ultimo,
       hoje: oQueHaHoje(ativas),
-      vista,
-      aviso,
+      aviso: lerAviso(),
+      lembrete: lembrar ? { exportar: () => void exportar(), agoraNao } : undefined,
       aoAbrir,
     });
-    aviso = undefined;
-    return ecra;
+  }
+
+  async function exportar(): Promise<void> {
+    if (!(await exportarProgresso({ progresso, preferencias }))) return;
+    aviso = 'Progresso exportado. Guarda o ficheiro num sítio seguro.';
+    await refrescar();
+  }
+
+  function agoraNao(): void {
+    preferencias.lembrarDepois = daquiA(DIAS_DE_DESCANSO, Date.now());
+    void refrescar();
+  }
+
+  function oMeuProgresso(aberturas: readonly Abertura[]): Ecra {
+    const ativas = asAtivas(aberturas);
+    return ecraProgresso({ aberturas, ativas, progresso, preferencias, aoImportar: aoSair, aoVoltar });
   }
 
   // ---------- As minhas aberturas ----------
 
+  function asAberturas(aberturas: readonly Abertura[]): Ecra {
+    return ecraAberturas({ aberturas, ativas: asAtivas(aberturas), progresso, vista, aviso: lerAviso(), aoAbrir, aoVoltar });
+  }
+
   function escolherAberturas(aberturas: readonly Abertura[]): Ecra {
     const aoLigar = (nome: string, ligada: boolean) => void ligar(nome, ligada);
-    return ecraAberturas({ aberturas, ativas: asAtivas(aberturas), aoLigar, aoVoltar });
+    return ecraEscolher({ aberturas, ativas: asAtivas(aberturas), aoLigar, aoVoltar });
   }
 
   function paginaDaAbertura(origem: Origem, aberturas: readonly Abertura[]): Ecra | null {
@@ -153,8 +195,15 @@ try {
   }
 
   async function ligar(nome: string, ligada: boolean): Promise<void> {
-    progresso.ligarAbertura(nome, ligada);
     const aberturas = todasAsAberturas();
+    const ligarUma = (qual: string) => {
+      progresso.ligarAbertura(qual, true);
+      // Se esteve desligada muito tempo, as linhas atrasadas não voltam todas no mesmo dia.
+      const ids = aberturas.find((a) => a.nome === qual)?.linhas.map((l) => l.id) ?? [];
+      progresso.retomar(ids, linhasPorDia(preferencias.minutos));
+    };
+    if (ligada) ligarUma(nome);
+    else progresso.ligarAbertura(nome, false);
     if (ligada && faltamOutrasRespostas(nome, aberturas, asAtivas(aberturas))) {
       const sim = await perguntar(
         'Ligar também as outras respostas a 1.e4?\n\n' +
@@ -162,7 +211,7 @@ try {
         'Ligar também',
         'Agora não',
       );
-      if (sim) progresso.ligarAbertura(OUTRAS_RESPOSTAS, true);
+      if (sim) ligarUma(OUTRAS_RESPOSTAS);
     }
     await refrescar();
   }
@@ -181,12 +230,15 @@ try {
     return ecraLinhas({ escolha, repertorios, progresso, preferencias, sons, aoVoltar });
   }
 
-  function definicoes(aberturas: readonly Abertura[]): Ecra {
-    const linhas = aberturas.flatMap((a) => a.linhas);
-    return { elemento: ecraDefinicoes({ linhas, progresso, preferencias, sons, importar, aoSair }) };
+  function praticar(aberturas: readonly Abertura[]): Ecra {
+    // Se a abertura tiver sido apagada entretanto, não há nada para continuar.
+    const ultimo = preferencias.ultimo && escolher(preferencias.ultimo, aberturas, progresso);
+    return ecraPraticar({ progresso, ultimo, aviso: lerAviso(), aoAbrir, aoVoltar });
   }
 
-  /** Volta ao início com um aviso para mostrar lá. */
+  const definicoes = (): Ecra => ({ elemento: ecraDefinicoes({ progresso, preferencias, sons, importar, aoSair }) });
+
+  /** Volta à página anterior, com um aviso para mostrar lá. */
   function aoSair(novo?: string): void {
     aviso = novo;
     aoVoltar();
@@ -223,12 +275,20 @@ try {
       return { titulo: 'Treino de hoje feito', nota: 'Se quiseres, podes fazer outro.' };
     }
     const passos = treinoDeHoje(ativas, progresso, { minutos: preferencias.minutos });
-    return { titulo: 'Treino de hoje', nota: `Cerca de ${minutosDeHoje(passos)} minutos: ${descreverHoje(passos)}.` };
+    const atrasadas = quantasAtrasadas(ativas, progresso);
+    const semNovas =
+      atrasadas > MUITAS_ATRASADAS ? ` Hoje não há linhas novas: tens ${atrasadas} à espera de revisão.` : '';
+    return {
+      titulo: 'Treino de hoje',
+      nota: `Cerca de ${minutosDeHoje(passos)} minutos: ${descreverHoje(passos)}.${semNovas}`,
+    };
   }
 
   function treinarHoje(aberturas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
-    const sessao = (hoje = aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso, { minutos: preferencias.minutos }), progresso));
+    const { minutos } = preferencias;
+    const sessao = (hoje =
+      aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso, { minutos }), progresso));
     const repertorios = repertoriosPorAbertura(aberturas);
     const comum = { repertorios, progresso, sons, aoVoltar };
     sons.acordar();

@@ -12,6 +12,13 @@ export const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas
 
 export const COMO_SE_SABE = 'Uma linha fica sabida quando acertas, sem pistas, em 3 dias diferentes.';
 
+/** Uma boa notícia no cimo da página. */
+export function avisoBom(texto: string): HTMLElement {
+  const aviso = el('p', { className: 'aviso bom' }, texto);
+  aviso.setAttribute('role', 'status');
+  return aviso;
+}
+
 /** Junta o que houver, ex.: "B12 · 1.e4 c6". */
 export const juntar = (...partes: (string | undefined)[]): string => partes.filter(Boolean).join(' · ');
 
