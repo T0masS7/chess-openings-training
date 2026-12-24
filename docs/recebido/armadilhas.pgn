@@ -1,0 +1,168 @@
+[Event "Sistema London"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "3...Db6: o peão envenenado de b2"]
+[Queda "69% caem em 4...Dxb2 (menos de 1200)"]
+[Confianca "por confirmar"]
+[Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]
+[FonteUrl "https://www.trychessmate.com/blog/chess-opening-traps-lichess-data"]
+[Agora "Tens duas ameaças: o cavalo em c7, com xeque e ataque à torre, e a torre em b1, que ataca a dama. Se a dama der xeque em b4, toma-a com o cavalo. Depois desenvolve e faz roque."]
+[Result "*"]
+
+1. d4 d5 2. Bf4 c5 3. e3 Qb6 4. Nc3 { A dama ataca b2. Em vez de defenderes, desenvolve e ataca o peão de d5.  } Qxb2 5. Nxd5 { A dama saiu de perto do rei. Que peão ficou sem defesa, e que casa ataca o teu cavalo a partir daí? } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "5...d6 e 6...Bg4: a cravada falsa"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Recuperaste a peça e o rei preto já não pode fazer roque. Tens um peão a menos, mas muito mais peças em jogo. Põe a dama em b3 e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 d6 6. Nf3 { Desenvolve e prepara o roque. } Bg4 7. Bxf7+ { O cavalo de f3 parece cravado. Obriga o rei a sair primeiro. } Kxf7 8. Ne5+ { Agora o cavalo pode sair, porque dá xeque. Que mais ataca ele? } Ke8 9. Nxg4 { Toma a peça que ficou sem defesa. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "5...Dg5: a dama gulosa"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Ganhas a dama: o cavalo dá xeque e ataca-a em h3. Depois joga com calma. Com uma dama a mais, trocar peças ajuda-te."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 cxb2 5. Bxb2 Qg5 6. Nf3 { Desenvolve com ataque à dama. O peão de g2 é um isco. } Qxg2 7. Rg1 { Ataca a dama outra vez. } Qh3 8. Bxf7+ { Atrai o rei para uma casa onde o teu cavalo lhe possa dar xeque. } Kxf7 9. Ng5+ { Procura um garfo: um ataque ao rei e à dama ao mesmo tempo. } *
+
+[Event "Danish Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "4...Cf6 e 5...Cxe4: o garfo que não funciona"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais por um peão. Se vier xeque em b4, tapa-o com o cavalo em c3. Depois desenvolve e faz roque."]
+[Result "*"]
+
+1. e4 e5 2. d4 exd4 3. c3 dxc3 4. Bc4 Nf6 5. Nxc3 { Desenvolve e defende e4.  } Nxe4 6. Nxe4 { Toma o cavalo. O garfo que aí vem não chega. } d5 7. Qxd5 { O peão ataca duas peças tuas. Tens uma terceira peça que o pode tomar. } *
+
+[Event "King's Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "2...f6: xeque em h5"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "A dama dá xeque e ataca a torre de h8 ao mesmo tempo. Depois do xeque, toma a torre. A seguir traz a dama de volta para não ficar presa."]
+[Result "*"]
+
+1. e4 e5 2. f4 f6 3. fxe5 { O peão de f6 abriu o caminho até ao rei preto. Troca para o abrir de vez. } fxe5 4. Qh5+ { O rei preto está sozinho na diagonal. Quem lhe chega? } g6 5. Qxe5+ { Dá xeque outra vez. O que está na mesma diagonal, no canto? } *
+
+[Event "Smith-Morra Gambit"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "2...Cc6 e 3...Cd4: o cavalo sem saída"]
+[Queda "20% jogam 3...Cd4 (1000 a 1400)"]
+[Confianca "por confirmar"]
+[Fonte "lwsed, partidas do Lichess de 1000 a 1400"]
+[FonteUrl "https://lwsed.com/tools/sicilian-alapin-smith-morra-traps/"]
+[Agora "Tens uma peça a mais. Põe o cavalo em f3, faz roque e troca peças quando puderes."]
+[Result "*"]
+
+1. e4 c5 2. d4 Nc6 3. d5 { Ganha espaço e ataca o cavalo. } Nd4 4. c3 { O cavalo está no teu lado do tabuleiro. Ataca-o com um peão e conta as casas de fuga. } Nb5 5. Bxb5 { Não tinha nenhuma casa segura. } *
+
+[Event "1.e4: outras respostas"]
+[Orientation "white"]
+[Variante "Armadilhas"]
+[Linha "Scandinavian 3...Dc6: a dama cravada"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Ganhaste a dama por um bispo. O teu cavalo em b5 ainda ataca c7. Desenvolve o cavalo de g1 para f3, faz roque e não tenhas pressa."]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 { Desenvolve com ataque à dama. } Qc6 4. Bb5 { A dama está na mesma diagonal do rei. Quem a pode atacar por aí? } Qxb5 5. Nxb5 { O bispo estava defendido. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "2.Cc3 e 3.e5: o cavalo de e4 fica no ar"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um cavalo a mais. As brancas vão atacar a tua dama, por isso recua-a logo que preciso. Depois tira o bispo de c8 e joga o peão para e6."]
+[Result "*"]
+
+1. e4 c6 2. Nc3 d5 { Ocupa o centro. } 3. e5 d4 { O cavalo branco só tem casas más. Ataca-o. } 4. Ne4 Qd5 { Uma só jogada pode atacar o cavalo e o peão de e5.  } 5. Nf3 Qxe4+ { As brancas defenderam o peão e esqueceram-se da outra peça. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Classical 5.Df3: o bispo solto em g5"]
+[Queda "por medir"]
+[Confianca "por confirmar"]
+[Fonte "carokannchess.com"]
+[FonteUrl "https://carokannchess.com/caro-kann"]
+[Agora "Tens um bispo a mais. Desenvolve o cavalo de g8 para f6, com ataque à dama, e o de b8 para d7."]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { Tira o bispo antes de jogares e6.  } 5. Qf3 e6 { Defende o bispo com calma. } 6. Bg5 Bxe4 { A dama branca tem de escolher. Que peça dela fica sem defesa se tomar? } 7. Qxe4 Qxg5 { Agora já ninguém defende o bispo. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Classical 5.Cg5: o sacrifício que falha"]
+[Queda "97% sacrificam em f7, mas só em 35 partidas (1000 a 1400)"]
+[Confianca "por confirmar"]
+[Fonte "lwsed, partidas do Lichess de 1000 a 1400"]
+[FonteUrl "https://lwsed.com/tools/caro-kann-defense-traps/"]
+[Agora "Tens um cavalo por um peão, e a tua torre está segura. Põe o cavalo em f6, o peão em e6 e o rei volta para g8 quando puderes."]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5 { Tira o bispo antes de jogares e6.  } 5. Ng5 h6 { Pergunta ao cavalo o que quer. } 6. Nxf7 Kxf7 { Não tenhas medo: conta as peças brancas que podem dar xeque. } *
+
+[Event "Caro-Kann"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Exchange 6.O-O: o peão de d4 de graça"]
+[Queda "por medir"]
+[Confianca "só Stockfish"]
+[Fonte "Stockfish 17.1 Lite, profundidade 20 (não é teoria de livro)"]
+[FonteUrl "https://github.com/official-stockfish/Stockfish"]
+[Agora "Tens um peão a mais, mas as brancas têm mais peças em jogo. Se atacarem o cavalo, volta com ele para c6. Joga e6 ou g6, tira o bispo e faz roque."]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 3. exd5 cxd5 4. Bd3 Nc6 { Desenvolve e olha para d4.  } 5. Nf3 Bg4 { Ataca quem defende d4.  } 6. O-O Bxf3 { Tira primeiro o defensor. } 7. Qxf3 Nxd4 { Agora toma o peão, e a dama branca também fica atacada. } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Advance 6.Be3: b2 sem defesa"]
+[Queda "17% jogam 6.Be3 (1000 a 1400)"]
+[Confianca "por confirmar"]
+[Fonte "lwsed, partidas do Lichess de 1000 a 1400"]
+[FonteUrl "https://lwsed.com/tools/french-defense-traps/"]
+[Agora "Tens um peão a mais e atacas a torre de a1 e o peão de c3. Não te demores lá: tira a dama antes que a prendam e depois desenvolve."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. e5 c5 { Ataca a base do centro. } 4. c3 Nc6 5. Nf3 Qb6 { Põe pressão em d4 e em b2.  } 6. Be3 Qxb2 { O bispo saiu de c1. O que deixou de defender? } *
+
+[Event "French Defense"]
+[Orientation "black"]
+[Variante "Armadilhas"]
+[Linha "Steinitz 7.Be2: o golpe em e5"]
+[Queda "92% caem em 8.Cxd4, mas só 4% dos adversários o castigam"]
+[Confianca "por confirmar"]
+[Fonte "trychessmate, 26 armadilhas em partidas do Lichess"]
+[FonteUrl "https://www.trychessmate.com/blog/chess-opening-traps-lichess-data"]
+[Agora "Recuperas a peça e ficas com um peão a mais. O rei branco perdeu a proteção. Desenvolve o bispo de f8 e faz roque."]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 3. Nc3 Nf6 4. e5 Nfd7 5. f4 c5 { Ataca a base do centro. } 6. Nf3 Nc6 7. Be2 cxd4 { Abre o centro e atrai o cavalo. } 8. Nxd4 Ndxe5 { Sacrifica por um momento. O cavalo de d4 só tem a dama a defendê-lo, e o rei branco tem uma diagonal aberta. } 9. fxe5 Qh4+ { Um xeque que também olha para d4.  } 10. g3 Qxd4 { Recupera a peça. } *
