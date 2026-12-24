@@ -12,13 +12,13 @@ import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { teoriaLivre } from '../treino/teoria.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
-import { classeDe } from '../vantagem/classe.ts';
+import { classeDe, NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
 import { el } from './dom.ts';
+import { fimDaPartida } from './fim-da-partida.ts';
 import { diaDaPartida, nomeDaPartida, RESULTADO } from './ecra-partidas.ts';
-import { NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { botao, mesaDeJogo } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
@@ -64,6 +64,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   let aProcurar = false;
   /** A posição que está à vista. */
   let aVer = 0;
+  const fim = fimDaPartida();
 
   const mesa = mesaDeJogo({
     teoria,
@@ -87,6 +88,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     aoVer: (n) => {
       aVer = n;
       botaoPorque.hidden = onde !== 'fim' || !erroEm(n);
+      fim.marcar(n);
     },
     porque: { motor: motorDoBot.obter, aoCalcular: guardarSequencias },
   });
@@ -121,7 +123,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   barra.setAttribute('aria-label', 'Análise da partida');
   const analise = el('div', { className: 'passo', hidden: true }, el('small', {}, 'A procurar os teus erros. Demora até 1 minuto: não saias desta página.'), barra);
 
-  const elemento = mesa.montar({ topo: [analise], botoes });
+  const elemento = mesa.montar({ topo: [analise], resumo: fim.elemento, botoes });
 
   function primeiras(n: number): string {
     return partida.lances.split(' ').slice(0, n).join(' ');
@@ -227,6 +229,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   function abrirErro(): void {
     onde = 'erros';
+    fim.esconder();
     mesa.limparPista();
     perguntar();
   }
@@ -352,6 +355,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       const { erro, tentativa } = revisao!;
       return erro && !tentativa && n === erro.n - 1 ? { casa: erro.lance.para, classe: erro.efeito } : null;
     }
+    if (onde === 'fim') return fim.sinal(n);
     const minha = minhas.find((m) => m.n === n);
     if (!minha) return null;
     const { lance, efeito } = minha;
@@ -393,6 +397,13 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   function abrirFim(): void {
     onde = 'fim';
     aProcurar = false;
+    fim.mostrar({
+      ...{ partida, jogo: inteira, avaliacoes, doRepertorio, revisao: revisao! },
+      aoIr: (n) => {
+        mesa.irPara(n);
+        mesa.mostrarOTabuleiro('start');
+      },
+    });
     mesa.limparPista();
     mostrar();
     const { erros, aPrimeira, piores } = revisao!;
@@ -413,11 +424,15 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     if (!lance) return { texto: 'A ver a posição inicial.', nota: 'Usa as setas para andares para a frente.' };
     const jogada = jogadaComNumero(n, lance.san);
     const erro = onde === 'fim' ? revisao!.erros.find((e) => e.n === n) : undefined;
-    if (!erro) return { texto: `A ver ${jogada}.`, nota: lance.cor === cor ? 'Jogaste tu.' : 'Jogou ele.' };
+    const vista = onde === 'fim' ? fim.jogada(n) : undefined;
+    if (!erro) {
+      const quem = lance.cor === cor ? 'Jogaste tu.' : 'Jogou ele.';
+      return vista ? { texto: `${NOMES_DAS_CLASSES[vista.classe][0]}: ${jogada}.`, nota: quem } : { texto: `A ver ${jogada}.`, nota: quem };
+    }
     const melhor = avaliacoes.ler(inteira.chaves[n - 1]!)?.melhor;
     const boa = melhor && jogoDe({ lances: `${primeiras(n - 1)} ${melhor}`.trim() }).historico[n - 1];
     return {
-      texto: `${NOMES_DOS_EFEITOS[erro.efeito]}: ${jogada}.`,
+      texto: `${NOMES_DAS_CLASSES[vista?.classe ?? erro.efeito][0]}: ${jogada}.`,
       nota: boa ? `Melhor era ${notacaoPortuguesa(boa.san)}.` : '',
     };
   }

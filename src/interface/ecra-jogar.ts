@@ -1,3 +1,4 @@
+import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -16,6 +17,7 @@ export interface PedidoDeJogar {
   repertorios: ReadonlyMap<string, Repertorio>;
   progresso: Progresso;
   preferencias: Preferencias;
+  contraOBot: MinhasPartidas;
   sons: Sons;
   aoVoltar(): void;
 }

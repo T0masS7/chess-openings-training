@@ -44,11 +44,11 @@ export function painelDaVantagem(
   /** O que está escrito, para só mexer na página quando muda. */
   let [escrito, desenhado] = ['', ''];
 
-  function mostrarEfeito(jogada: JogadaAvaliada | undefined): void {
-    const novo = jogada ? JSON.stringify(jogada) : '';
+  function mostrarEfeito(jogada: JogadaAvaliada | undefined, eAMelhor: boolean): void {
+    const novo = jogada ? JSON.stringify([jogada, eAMelhor]) : '';
     if (novo === escrito) return;
     escrito = novo;
-    efeito.replaceChildren(...(jogada ? etiquetaDoEfeito(jogada) : []));
+    efeito.replaceChildren(...(jogada ? etiquetaDoEfeito(jogada, eAMelhor) : []));
   }
 
   function mostrarGrafico(pontos: (number | undefined)[], minhas: JogadaAvaliada[], n: number): void {
@@ -72,7 +72,8 @@ export function painelDaVantagem(
       barra.mostrar(todas[n], explicar);
       // No jogo, a tua última jogada fica à vista enquanto o bot responde.
       const noJogo = n === jogo.historico.length;
-      mostrarEfeito(minhas.find((m) => m.n === n || (noJogo && m.n === n - 1)));
+      const aVista = minhas.find((m) => m.n === n || (noJogo && m.n === n - 1));
+      mostrarEfeito(aVista, aVista !== undefined && todas[aVista.n - 1]?.melhor === aVista.lance.uci);
       caixaDoGrafico.hidden = !acabou;
       if (acabou) mostrarGrafico(todas.map((v) => v && doLado(v.pontos, cor)), minhas, n);
       return minhas;

@@ -24,7 +24,11 @@
     "motivos": "node scripts/provar-motivos.ts",
     "confirmar-motivos": "node scripts/confirmar-motivos.ts",
     "porque": "node scripts/ensaiar-porque.ts",
-    "larguras": "node scripts/ensaiar-larguras.ts"
+    "larguras": "node scripts/ensaiar-larguras.ts",
+    "resumo": "node scripts/ensaiar-resumo.ts",
+    "amostra": "node scripts/amostra.ts",
+    "calibrar": "node scripts/calibrar.ts",
+    "tempo": "node scripts/tempo-analise.ts"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",

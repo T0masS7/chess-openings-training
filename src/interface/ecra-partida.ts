@@ -1,9 +1,13 @@
 import { Bot } from '../bot/bot.ts';
 import { nivelDoElo } from '../bot/niveis.ts';
+import { analisarPartida } from '../partidas/analisar.ts';
+import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
+import { resumoCurto, type PartidaGuardada, type Resultado } from '../partidas/partida-guardada.ts';
+import { Revisao } from '../partidas/revisao.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { avisoPara } from '../praticar/treinador.ts';
 import type { FimDeJogo, Jogo, Lance } from '../regras/jogo.ts';
-import { notacaoPortuguesa } from '../regras/notacao.ts';
+import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import { ErrosDaPartida } from '../treino/erros-da-partida.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
@@ -11,9 +15,12 @@ import type { Teoria } from '../treino/teoria.ts';
 import type { Pista } from '../treino/treino.ts';
 import type { Avaliacoes, Avaliada } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
+import { NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
 import { eBoa, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
+import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
+import { fimDaPartida } from './fim-da-partida.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
@@ -21,6 +28,8 @@ import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 
 const ESPERA_DO_BOT_MS = 450;
+/** Com menos jogadas tuas do que estas, ainda não há partida para resumir. */
+const JOGADAS_PARA_RESUMO = 5;
 
 const EMPATES: Record<Exclude<FimDeJogo['motivo'], 'mate'>, string> = {
   afogado: 'Empate por afogamento: não há jogadas legais.',
@@ -42,6 +51,8 @@ export interface PedidoDaPartida {
   avaliacoes?: Avaliacoes;
   progresso: Progresso;
   preferencias: Preferencias;
+  /** Onde ficam as partidas contra o bot, para as poderes rever. */
+  contraOBot: MinhasPartidas;
   sons: Sons;
   seguinte: OQueSeSegue;
   /** Avisa-te antes de uma asneira grave, e deixa-te mudar de jogada. */
@@ -58,6 +69,7 @@ export function ecraPartida({
   avaliacoes,
   progresso,
   preferencias,
+  contraOBot,
   sons,
   seguinte,
   comTreinador = false,
@@ -77,16 +89,25 @@ export function ecraPartida({
   /** As tuas jogadas já avaliadas, e a posição que está à vista. */
   let feitas: readonly JogadaAvaliada[] = [];
   let aVer = 0;
+  /** As jogadas da linha já vinham feitas: não foste tu que as pensaste. */
+  const desde = jogo.historico.length;
+  /** Pistas, treinador ou voltar atrás: a partida não diz bem o que jogas sozinho. */
+  let comAjuda = comTreinador;
+  let desististe = false;
+  /** Os erros guardam-se durante a partida, com contas mais fundas do que as do começo do resumo. */
+  let aGuardarErros = true;
+  const fim = fimDaPartida();
+  const porFazer = new AbortController();
 
   const mesa = mesaDeJogo({
     teoria,
     preferencias,
     sons,
     avaliacoes,
-    agora: () => ({ jogo, podeMover: partida.estado === 'vez-do-utilizador', acabou: acabou() }),
+    agora: () => ({ jogo, podeMover: partida.estado === 'vez-do-utilizador' && !desististe, acabou: acabou() }),
     aoAvaliar: (minhas) => {
       feitas = minhas;
-      if (!porDecidir) erros.guardar(jogo, minhas);
+      if (!porDecidir && aGuardarErros) erros.guardar(jogo, minhas);
     },
     aoMover: (de, para, promocao) => {
       const sinal = mesa.novaTarefa();
@@ -101,6 +122,16 @@ export function ecraPartida({
     aoVer: (n) => {
       aVer = n;
       botaoPorque.hidden = !porDecidir && !(acabou() && erroEm(n));
+      fim.marcar(n);
+    },
+    sinal: (n, minhas) => (fim.jogada(n) ? fim.sinal(n) : mesa.sinalDaMinha(n, minhas)),
+    explicar: (n) => {
+      const lance = jogo.historico[n - 1];
+      const jogada = fim.jogada(n);
+      if (!lance) return { texto: 'A ver a posição inicial.', nota: 'Usa as setas para andares para a frente.' };
+      const qual = jogadaComNumero(n, lance.san);
+      const nota = acabou() ? (lance.cor === partida.cor ? 'Jogaste tu.' : 'Jogou o bot.') : 'É só para ver. Volta à última jogada para continuares.';
+      return { texto: jogada ? `${NOMES_DAS_CLASSES[jogada.classe][0]}: ${qual}.` : `A ver ${qual}.`, nota };
     },
     porque: { motor: motorDoBot.obter },
   });
@@ -113,13 +144,16 @@ export function ecraPartida({
   const botaoMudar = botao('Mudar de jogada', mudarDeJogada, 'principal');
   const botaoPorque = botao('Mostrar', () => {});
   const botaoAssim = botao('Jogar assim', () => avancar('É a tua vez.'));
+  const botaoDesistir = botao('Desistir e ver o resumo', desistir, 'discreto');
   const doTreinador = [botaoMudar, botaoPorque, botaoAssim];
   const elemento = mesa.montar({
-    depoisDasJogadas: [nivel],
+    resumo: fim.elemento,
+    depoisDasJogadas: [botaoDesistir, nivel],
     botoes: [...doTreinador, botaoTentar, botaoPista, mesa.botaoDesenhar, botaoSeguinte],
   });
 
-  const acabou = () => partida.estado === 'acabou' && !porDecidir;
+  const acabou = () => desististe || (partida.estado === 'acabou' && !porDecidir);
+  const jogadasTuas = () => jogo.historico.slice(desde).filter((l) => l.cor === partida.cor).length;
 
   function atualizar(): void {
     mesa.atualizar();
@@ -131,6 +165,7 @@ export function ecraPartida({
     for (const b of [botaoPista, mesa.botaoDesenhar, botaoSeguinte]) b.hidden = b === botaoPista && acabou();
     botaoSeguinte.classList.toggle('principal', acabou());
     nivel.hidden = acabou();
+    botaoDesistir.hidden = acabou() || porDecidir || jogadasTuas() < JOGADAS_PARA_RESUMO;
   }
 
   function avancar(textoDaVez: string): void {
@@ -216,6 +251,7 @@ export function ecraPartida({
 
   function mudarDeJogada(): void {
     avisos.ouvidos++;
+    comAjuda = true;
     porDecidir = false;
     jogo.desfazer();
     pistaDada = null;
@@ -249,7 +285,63 @@ export function ecraPartida({
     }
   }
 
-  function mostrarFim({ motivo, vencedor }: FimDeJogo): void {
+  function desistir(): void {
+    mesa.novaTarefa();
+    desististe = true;
+    pistaDada = null;
+    mesa.limparPista();
+    atualizar();
+    mostrarFim({ motivo: 'desistencia', vencedor: partida.cor === 'brancas' ? 'pretas' : 'brancas' });
+  }
+
+  /** Analisa a partida como as do Chess.com, guarda-a e mostra o resumo. */
+  async function resumir(vencedor: FimDeJogo['vencedor']): Promise<void> {
+    if (jogadasTuas() < JOGADAS_PARA_RESUMO) return;
+    const { signal: sinal } = porFazer;
+    const barra = el('progress', { max: 1, value: 0 });
+    barra.setAttribute('aria-label', 'Resumo da partida');
+    fim.esperar(el('div', { className: 'passo' }, el('small', {}, 'A preparar o resumo da partida. Demora até 1 minuto.'), barra));
+    const resultado: Resultado = !vencedor ? 'empatei' : vencedor === partida.cor ? 'ganhei' : 'perdi';
+    const quando = Date.now();
+    const lances = jogo.historico.map(({ uci }) => uci).join(' ');
+    const guardada: PartidaGuardada = {
+      id: resumoCurto(`bot ${quando} ${lances}`),
+      ...{ quando, cor: partida.cor, resultado, eloDele: progresso.elo, lances },
+      ...(desde > 0 && { desde }),
+      ...(comAjuda && { comAjuda }),
+    };
+    // Guarda-se já: se saíres agora, podes revê-la depois em "As minhas partidas".
+    contraOBot.juntar([guardada]);
+    try {
+      await antesDeJogares;
+      if (sinal.aborted) return;
+      aGuardarErros = false;
+      const { avaliacoes: contas } = mesa;
+      const { doRepertorio } = teoria;
+      const aoAvancar = (feito: number) => void (barra.value = feito);
+      const analise = await analisarPartida({ motor: motorDoBot.obter, jogo, cor: partida.cor, doRepertorio, avaliacoes: contas, aoAvancar, sinal });
+      if (sinal.aborted) return;
+      guardada.analise = analise;
+      const revisao = new Revisao({ partida: guardada, avaliacoes: contas, doRepertorio, minhas: contraOBot, progresso });
+      revisao.guardar(analise);
+      guardada.oportunidades = contraOBot.achar(guardada.id)?.oportunidades ?? 0;
+      fim.mostrar({
+        ...{ partida: guardada, jogo, avaliacoes: contas, doRepertorio, revisao },
+        aoIr: (n) => {
+          mesa.irPara(n);
+          mesa.mostrarOTabuleiro('start');
+        },
+      });
+      mesa.mostrar();
+    } catch {
+      if (sinal.aborted) return;
+      motorDoBot.reiniciar();
+      fim.esperar(el('p', { className: 'nota' }, 'Não consegui fazer o resumo. A partida está em "As minhas partidas".'));
+    }
+  }
+
+  function mostrarFim({ motivo, vencedor }: Omit<FimDeJogo, 'motivo'> & { motivo: FimDeJogo['motivo'] | 'desistencia' }): void {
+    void resumir(vencedor);
     botaoPorque.textContent = 'Porquê?';
     botaoPorque.disabled = false;
     botaoPorque.onclick = () => {
@@ -258,7 +350,8 @@ export function ecraPartida({
     };
     if (vencedor) sons.tocar(vencedor === partida.cor ? 'fim' : 'erro');
     const nota = oQueAvisou() + (erros.quantos > 0 ? 'Guardei os teus erros. Estão em Praticar, "Os meus erros".' : '');
-    if (motivo !== 'mate') mesa.dizer(EMPATES[motivo], 'fim', nota);
+    if (motivo === 'desistencia') mesa.dizer('Desististe. Vê como jogaste.', 'fim', nota);
+    else if (motivo !== 'mate') mesa.dizer(EMPATES[motivo], 'fim', nota);
     else if (vencedor === partida.cor) mesa.dizer('Xeque-mate! Ganhaste.', 'fim', nota);
     else mesa.dizer('Xeque-mate. Desta vez ganhou o bot.', 'desvio', nota);
   }
@@ -270,6 +363,7 @@ export function ecraPartida({
       botaoPista.disabled = true;
       return;
     }
+    comAjuda = true;
     const sinal = mesa.novaTarefa();
     botaoPista.disabled = true;
     try {
@@ -294,6 +388,7 @@ export function ecraPartida({
     fechar: () => {
       if (!mesa.fechar()) return;
       saiu = true;
+      porFazer.abort();
       motorDaVantagem.reiniciar(); // Só faz falta durante as partidas: fora delas gastava memória.
     },
   };

@@ -16,7 +16,11 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 
 | Versão | `dist` | Comprimida (tar.gz) | Analisar 80 meias-jogadas |
 |---|---|---|---|
-| 6.2.0 | 3 626 854 bytes | 1 956 137 bytes | por medir com o mesmo ensaio |
+| 6.2.0 | 3 626 854 bytes | 1 956 137 bytes | 4,4 s (9 em 10 até 7,2 s) |
+| 7.0.0 | por medir | por medir | 5,8 s (9 em 10 até 10,9 s) |
+
+O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
+demora mais. A 7.0 demora mais porque também vê com calma os erros dele.
 
 ## 7.0
 
@@ -25,10 +29,10 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 - [x] B2. Ícones na casa (`src/interface/sinais.ts`) e setas próprias (`Tabuleiro.sinais`)
 - [x] B3. Painel "Porquê?" (`src/interface/painel-porque.ts`) na revisão, nos erros, contra o bot e nas linhas. `npm run porque` experimenta-o no navegador. Contra o bot falta ensaiar
 - [x] C1. Contas do resumo: precisão, contagens, fases, oportunidades perdidas (`src/partidas/precisao.ts`, `fases.ts`, `resumo.ts`)
-- [ ] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`). Feito e testado; falta medir o
-  tempo de análise contra a 6.2
+- [x] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`)
 - [ ] C3. Rating calibrado
-- [ ] C4. Ecrã do resumo
+- [x] C4. Ecrã do resumo (`src/interface/resumo-partida.ts` e `fim-da-partida.ts`), na revisão e contra o bot. `npm run resumo`
+  experimenta-o no navegador. Falta pôr lá o rating
 - [ ] Revisor independente, ensaio de migração e publicação
 
 ### Prova do motivo (meta: 90%)
@@ -64,5 +68,5 @@ Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%.
 
 ## Próximo passo
 
-7.0, etapa C2: medir o tempo de análise antes e depois (`scripts/amostra.ts` traz partidas do Lichess para fora do
-repositório). Depois a C3, `scripts/calibrar.ts` e `src/partidas/rating.ts`.
+7.0, etapa C3: `npm run calibrar` mede as 1000 partidas de `npm run amostra` (fica fora do repositório). Com as medidas,
+escrever `src/partidas/rating.ts` e mostrar o rating em `src/interface/fim-da-partida.ts` (hoje vai lá uma lista vazia).

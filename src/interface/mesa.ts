@@ -63,6 +63,8 @@ export interface ALaCarte {
   topo?: (HTMLElement | null)[];
   /** A mensagem fica por baixo do tabuleiro: com textos compridos, assim nada salta. */
   mensagemEmBaixo?: boolean;
+  /** Logo a seguir à explicação das jogadas, por cima do gráfico. */
+  resumo?: HTMLElement;
   antesDasJogadas?: HTMLElement[];
   depoisDasJogadas?: HTMLElement[];
   botoes: HTMLElement[];
@@ -132,6 +134,7 @@ export function mesaDeJogo({
     className = '',
     topo = [],
     mensagemEmBaixo = false,
+    resumo,
     antesDasJogadas = [],
     depoisDasJogadas = [],
     botoes,
@@ -149,6 +152,7 @@ export function mesaDeJogo({
         ...(mensagemEmBaixo ? mensagens : []),
         vantagem.faixa,
         ...(porque ? [porque.elemento] : []),
+        ...(resumo ? [resumo] : []),
         vantagem.grafico,
         ...antesDasJogadas,
         pista,
@@ -293,6 +297,8 @@ export function mesaDeJogo({
     dizer,
     mostrar,
     irPara,
+    sinalDaMinha,
+    mostrarOTabuleiro,
     mostrarVantagem,
     atualizar,
     apontar,

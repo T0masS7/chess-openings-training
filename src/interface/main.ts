@@ -78,6 +78,7 @@ try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
   const minhasPartidas = new MinhasPartidas(armazemDoNavegador);
+  const contraOBot = MinhasPartidas.contraOBot(armazemDoNavegador);
   progresso.guardarCopiaDaVersao5();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
   // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
@@ -366,7 +367,7 @@ try {
     preferencias.ultimo = { ...escolha.origem, ...(origem.nivel && { nivel: origem.nivel }) };
     sons.acordar();
     const repertorios = repertoriosPorAbertura(todas);
-    return ecraLinhas({ escolha, repertorios, progresso, preferencias, sons, aoVoltar });
+    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, sons, aoVoltar });
   }
 
   function praticar(todas: readonly Abertura[]): Ecra {
@@ -401,16 +402,19 @@ try {
       aviso = novo;
       void refrescar();
     };
-    return ecraPartidas({ minhas: minhasPartidas, ligadas: asAtivas(aberturas), aviso: lerAviso(), aoMudar, aoAbrir, aoVoltar });
+    const comum = { minhas: minhasPartidas, contraOBot: contraOBot.todas, ligadas: asAtivas(aberturas) };
+    return ecraPartidas({ ...comum, aviso: lerAviso(), aoMudar, aoAbrir, aoVoltar });
   }
 
   function reverPartida(id: string | undefined, aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra | null {
-    const partida = minhasPartidas.achar(id);
-    if (!partida) return null;
+    // As do bot estão noutra lista, mas revêem-se da mesma maneira.
+    const minhas = [minhasPartidas, contraOBot].find((lista) => lista.achar(id));
+    const partida = minhas?.achar(id);
+    if (!minhas || !partida) return null;
     sons.acordar();
     return ecraRever({
       partida,
-      minhas: minhasPartidas,
+      minhas,
       ligadas: repertoriosPorAbertura(asAtivas(aberturas)),
       todas: repertoriosPorAbertura(todas),
       progresso,
@@ -445,7 +449,7 @@ try {
 
   function jogar(todas: readonly Abertura[]): Ecra {
     sons.acordar();
-    return ecraJogar({ repertorios: repertoriosPorAbertura(todas), progresso, preferencias, sons, aoVoltar });
+    return ecraJogar({ repertorios: repertoriosPorAbertura(todas), progresso, preferencias, contraOBot, sons, aoVoltar });
   }
 
   function jogoRapido(criar: typeof ecraCoordenadas): Ecra {

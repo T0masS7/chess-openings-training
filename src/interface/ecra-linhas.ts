@@ -1,5 +1,6 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import type { Jogo } from '../regras/jogo.ts';
+import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { porAprender } from '../progresso/resumo.ts';
 import type { Escolha } from '../treino/escolha.ts';
@@ -14,6 +15,7 @@ import { palco } from './palco.ts';
 export interface PedidoDasLinhas
   extends Pick<PedidoDeTreino, 'repertorios' | 'progresso' | 'preferencias' | 'sons' | 'aoVoltar'> {
   escolha: Escolha;
+  contraOBot: MinhasPartidas;
 }
 
 /** Treinar à vontade: uma linha atrás da outra, e as novas primeiro aprendem-se. */

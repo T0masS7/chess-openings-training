@@ -1,4 +1,4 @@
-import { motivoDe } from '../explicar/motivo.ts';
+import { motivoDe, type Motivo } from '../explicar/motivo.ts';
 import type { ErroNovo } from '../progresso/erros.ts';
 import { Jogo } from '../regras/jogo.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
@@ -33,11 +33,14 @@ export function paraRever(pedido: PedidoDeResumo, erros: readonly JogadaAvaliada
   };
 }
 
-/** O tipo de cada erro, pelo que ele permitiu ao adversário. "outra" se não houver um motivo claro. */
-export const tiposDosErros = (jogo: Jogo, erros: readonly JogadaAvaliada[], { sequencias }: Analise): string[] =>
-  erros.map(({ n, lance }) => {
-    const castigo = sequencias?.[n]?.split(' ');
-    if (!castigo) return 'outra';
-    const trocada = new Jogo(jogo.vista(n - 1).fen).possiveis.find(({ uci }) => uci === lance.uci)?.captura;
-    return motivoDe(jogo.vista(n).fen, castigo, { trocada })?.tipo ?? 'outra';
-  });
+/** O que um erro permitiu ao adversário. Null sem um motivo claro, ou se a sequência não estiver guardada. */
+export function motivoDoErro(jogo: Jogo, { n, lance }: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null {
+  const castigo = analise?.sequencias?.[n]?.split(' ');
+  if (!castigo) return null;
+  const trocada = new Jogo(jogo.vista(n - 1).fen).possiveis.find(({ uci }) => uci === lance.uci)?.captura;
+  return motivoDe(jogo.vista(n).fen, castigo, { trocada });
+}
+
+/** O tipo de cada erro. "outra" se não houver um motivo claro. */
+export const tiposDosErros = (jogo: Jogo, erros: readonly JogadaAvaliada[], analise: Analise): string[] =>
+  erros.map((erro) => motivoDoErro(jogo, erro, analise)?.tipo ?? 'outra');

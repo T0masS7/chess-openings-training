@@ -16,6 +16,7 @@ import { perguntar } from './pergunta.ts';
 
 export interface PedidoDasPartidas {
   minhas: MinhasPartidas;
+  contraOBot: readonly PartidaGuardada[];
   /** As aberturas ligadas, para se ver o que te jogam e ainda não treinas. */
   ligadas: readonly Abertura[];
   aviso?: string | undefined;
@@ -45,7 +46,7 @@ export function nomeDaPartida({ lances }: Pick<PartidaGuardada, 'lances'>): stri
 }
 
 /** As tuas partidas: vêm do Chess.com ou de um PGN e ficam só neste aparelho. */
-export function ecraPartidas({ minhas, ligadas, aviso, aoMudar, aoAbrir, aoVoltar }: PedidoDasPartidas): Ecra {
+export function ecraPartidas({ minhas, contraOBot, ligadas, aviso, aoMudar, aoAbrir, aoVoltar }: PedidoDasPartidas): Ecra {
   const { todas } = minhas;
   const pedido = new AbortController();
   const erro = el('p', { className: 'aviso', hidden: true });
@@ -150,17 +151,23 @@ export function ecraPartidas({ minhas, ligadas, aviso, aoMudar, aoAbrir, aoVolta
             ),
           ]
         : []),
+      ...(contraOBot.length > 0
+        ? [
+            el('h2', { className: 'grupo' }, 'Contra o bot', el('small', {}, 'Ficam as últimas 20. Não contam para "O que te jogam".')),
+            listaDasPartidas(contraOBot, aoAbrir, 'contra o bot de'),
+          ]
+        : []),
     ),
     fechar: () => pedido.abort(),
   };
 }
 
-function listaDasPartidas(todas: readonly PartidaGuardada[], aoAbrir: (pagina: Pagina) => void): HTMLElement {
+function listaDasPartidas(todas: readonly PartidaGuardada[], aoAbrir: (pagina: Pagina) => void, contra = 'contra'): HTMLElement {
   const lista = el('div', { className: 'itens' });
   const mais = el('button', { type: 'button', className: 'discreto' }, 'Ver mais partidas');
   let quantas = 0;
   const juntarMais = () => {
-    const seguintes = todas.slice(quantas, quantas + DE_CADA_VEZ).map((p) => cartaoDaPartida(p, aoAbrir));
+    const seguintes = todas.slice(quantas, quantas + DE_CADA_VEZ).map((p) => cartaoDaPartida(p, aoAbrir, contra));
     quantas += DE_CADA_VEZ;
     lista.append(...seguintes);
     mais.hidden = quantas >= todas.length;
@@ -171,7 +178,7 @@ function listaDasPartidas(todas: readonly PartidaGuardada[], aoAbrir: (pagina: P
   return el('div', {}, lista, mais);
 }
 
-function cartaoDaPartida(partida: PartidaGuardada, aoAbrir: (pagina: Pagina) => void): HTMLElement {
+function cartaoDaPartida(partida: PartidaGuardada, aoAbrir: (pagina: Pagina) => void, contra: string): HTMLElement {
   const { id, cor, resultado, eloDele } = partida;
   return el(
     'button',
@@ -184,7 +191,7 @@ function cartaoDaPartida(partida: PartidaGuardada, aoAbrir: (pagina: Pagina) => 
       el(
         'small',
         {},
-        juntar(`${RESULTADO[resultado]} de ${cor}`, eloDele && `contra ${eloDele}`, diaDaPartida(partida)),
+        juntar(`${RESULTADO[resultado]} de ${cor}`, eloDele && `${contra} ${eloDele}`, diaDaPartida(partida)),
       ),
       el('small', {}, estadoDaRevisao(partida)),
     ),
