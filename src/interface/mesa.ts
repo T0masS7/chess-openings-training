@@ -169,9 +169,8 @@ export function mesaDeJogo({
     const { jogo, acabou = false } = agora();
     const n = aRever ?? jogo.historico.length;
     const { cor, doRepertorio } = teoria;
-    aoAvaliar?.(
-      vantagem.mostrar({ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(jogo.chaves[n]!) }),
-    );
+    const minhas = vantagem.mostrar({ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(jogo.chaves[n]!) });
+    aoAvaliar?.(minhas);
   }
 
   function irPara(posicao: number): void {
@@ -240,6 +239,7 @@ export function mesaDeJogo({
     montar,
     dizer,
     mostrar,
+    irPara,
     mostrarVantagem,
     atualizar,
     apontar,

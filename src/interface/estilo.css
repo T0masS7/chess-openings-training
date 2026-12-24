@@ -159,6 +159,15 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 /* Sempre à vista: a explicação das linhas em pausa pode ficar por baixo. */
 .niveis ~ .largura { position: sticky; bottom: 0.8rem; margin-top: 1rem; box-shadow: 0 0 0 0.8rem var(--fundo); }
 .item.opcao:disabled { opacity: 1; }
+
+.buscar { display: grid; gap: 0.7rem; margin-top: 0.8rem; }
+.buscar label { display: grid; gap: 0.3rem; color: var(--suave); }
+.buscar .largura, .buscar .discreto, .cartao.buscar p.nota { margin-top: 0; }
+.respostas { display: grid; gap: 0.6rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.respostas li { display: grid; grid-template-columns: 5.5rem 1fr 2rem; align-items: center; gap: 0 0.7rem; }
+.respostas progress { width: 100%; height: 8px; margin: 0; }
+.respostas span { text-align: right; font-variant-numeric: tabular-nums; }
+.respostas small { grid-column: 1 / -1; color: var(--suave); }
 .item.opcao:disabled .icone { color: var(--suave); }
 
 /* Progresso */
@@ -390,6 +399,8 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .valor strong { font-variant-numeric: tabular-nums; }
 .valor small { color: var(--suave); }
 .sem-valor { opacity: 0.45; }
+/* Enquanto procuras, o que valeu a tua jogada anterior só confundia. */
+.a-procurar .efeito { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .vantagem .tua { transition: none; } }
 /* A ver uma linha, o texto fica por baixo do tabuleiro: assim nada salta de jogada para jogada. */
 .ver .tabuleiro { touch-action: pan-y; }

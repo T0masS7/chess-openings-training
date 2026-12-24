@@ -1,6 +1,6 @@
 import type { Armazem } from '../progresso/progresso.ts';
 import { eObjeto } from '../progresso/dados.ts';
-import { RESULTADOS, type Analise, type PartidaGuardada } from './partida-guardada.ts';
+import { RESULTADOS, type PartidaGuardada } from './partida-guardada.ts';
 
 /**
  * As tuas últimas partidas, só neste aparelho. Ficam à parte do progresso: não vão no ficheiro
@@ -39,31 +39,36 @@ export class MinhasPartidas {
   }
 
   chamar(nome: string): void {
-    this.#mudar({ nome });
+    this.#mudar(() => ({ nome }));
   }
 
   /** Junta as que ainda não tens. Devolve quantas entraram, ou null se não houver espaço. */
   juntar(novas: readonly PartidaGuardada[]): number | null {
-    const antes = this.#dados.partidas;
-    const conhecidas = new Set(antes.map((p) => p.id));
-    const entram = [...new Map(novas.map((p) => [p.id, p])).values()].filter((p) => !conhecidas.has(p.id));
-    if (entram.length === 0) return 0;
-    const partidas = [...entram, ...antes].sort((a, b) => b.quando - a.quando).slice(0, MAX_PARTIDAS);
-    if (!this.#mudar({ partidas })) return null;
-    return entram.filter((p) => partidas.includes(p)).length;
+    let quantas = 0;
+    const coube = this.#mudar(({ partidas: antes }) => {
+      const conhecidas = new Set(antes.map((p) => p.id));
+      const entram = [...new Map(novas.map((p) => [p.id, p])).values()].filter((p) => !conhecidas.has(p.id));
+      const partidas = [...entram, ...antes].sort((a, b) => b.quando - a.quando).slice(0, MAX_PARTIDAS);
+      quantas = entram.filter((p) => partidas.includes(p)).length;
+      return { partidas };
+    });
+    return coube ? quantas : null;
   }
 
-  guardarAnalise(id: string, analise: Analise): void {
-    this.#mudar({ partidas: this.#dados.partidas.map((p) => (p.id === id ? { ...p, analise } : p)) });
+  /** A análise e até onde já reviste. */
+  atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos'>): void {
+    this.#mudar(({ partidas }) => ({ partidas: partidas.map((p) => (p.id === id ? { ...p, ...novo } : p)) }));
   }
 
   /** Esquece o nome e as partidas. Os erros que já guardaste ficam. */
   esquecer(): void {
-    this.#mudar({ nome: '', partidas: [] });
+    this.#mudar(() => ({ nome: '', partidas: [] }));
   }
 
-  #mudar(mudanca: Partial<Dados>): boolean {
-    const novos = { ...this.#dados, ...mudanca };
+  /** Relê primeiro, para não apagar o que outra janela aberta tenha gravado. */
+  #mudar(mudanca: (dados: Dados) => Partial<Dados>): boolean {
+    const atuais = ler(this.#armazem);
+    const novos = { ...atuais, ...mudanca(atuais) };
     try {
       this.#armazem.gravar(CHAVE, JSON.stringify({ versao: VERSAO, ...novos }));
       this.#dados = novos;
@@ -95,6 +100,7 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
   if (!eObjeto(p)) return false;
   const { id, quando, cor, resultado, lances, analise } = p;
   if (analise !== undefined && !eUmaAnalise(analise, lances)) delete p['analise'];
+  for (const conta of ['erros', 'vistos']) if (p[conta] !== undefined && !Number.isInteger(p[conta])) delete p[conta];
   return (
     typeof id === 'string' &&
     Number.isFinite(quando) &&

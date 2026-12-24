@@ -22,6 +22,13 @@ const NOMES: Record<PassoDeHoje['tipo'], string> = {
   puzzle: 'puzzle',
 };
 
+/** "linha nova · apareceu em 3 partidas tuas". */
+function nomeDe(passo: PassoDeHoje): string {
+  const vezes = passo.tipo === 'nova' ? (passo.vezes ?? 0) : 0;
+  if (vezes === 0) return NOMES[passo.tipo];
+  return `${NOMES[passo.tipo]} · apareceu em ${vezes === 1 ? '1 partida tua' : `${vezes} partidas tuas`}`;
+}
+
 /** Mostra os passos um a seguir ao outro, com os mesmos ecrãs do treino e dos erros. */
 export function ecraHoje({ sessao, criarPasso, aoAcabar, aoVoltar }: PedidoDeHoje): Ecra {
   const { elemento, trocar, fechar } = palco();
@@ -36,7 +43,7 @@ export function ecraHoje({ sessao, criarPasso, aoAcabar, aoVoltar }: PedidoDeHoj
     return criarPasso(passo, {
       feitos,
       total: passos.length,
-      nome: NOMES[passo.tipo],
+      nome: nomeDe(passo),
       ultimo: feitos === passos.length - 1,
       seguinte: () => {
         // O passo conta logo, mesmo que saias enquanto o ecrã muda. Dois toques seguidos contam como um.

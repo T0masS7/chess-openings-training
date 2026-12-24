@@ -1,0 +1,332 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { Motor } from '../src/motor/motor.ts';
+import { analisarPartida, errosDe, jogoDe, osPiores, reporAnalise } from '../src/partidas/analisar.ts';
+import { buscarPartidas } from '../src/partidas/chess-com.ts';
+import { FaltaSaberQuemEs, lerPartidas } from '../src/partidas/ler-partidas.ts';
+import { MAX_PARTIDAS, MinhasPartidas } from '../src/partidas/minhas-partidas.ts';
+import { encontros, oQueTeJogam } from '../src/partidas/o-que-te-jogam.ts';
+import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
+import { Revisao } from '../src/partidas/revisao.ts';
+import { saidaDoRepertorio } from '../src/partidas/saida.ts';
+import { juntarSemPerder, MAX_ERROS, type ErroGuardado } from '../src/progresso/erros.ts';
+import { Progresso, type Armazem } from '../src/progresso/progresso.ts';
+import { organizar, repertoriosPorAbertura } from '../src/repertorio/catalogo.ts';
+import { lerAbertura } from '../src/repertorio/pgn.ts';
+import { treinoDeHoje } from '../src/treino/hoje.ts';
+import { Avaliacoes } from '../src/vantagem/avaliacoes.ts';
+import { doLado } from '../src/vantagem/vantagem.ts';
+
+/** Todos os nomes são inventados. */
+const EU = 'JogadorInventado';
+const aparelho = () => {
+  const textos = new Map<string, string>();
+  const armazem: Armazem = { ler: (c) => textos.get(c) ?? null, gravar: (c, t) => void textos.set(c, t) };
+  return { textos, armazem };
+};
+const ARMADILHA = '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5 Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#';
+
+function pgn(jogadas: string, resultado: string, etiquetas: Record<string, string> = {}): string {
+  const todas = { White: EU, Black: 'OutroInventado', Result: resultado, WhiteElo: '431', BlackElo: '455', ...etiquetas };
+  return `${Object.entries(todas).map(([nome, valor]) => `[${nome} "${valor}"]`).join('\n')}\n\n${jogadas} ${resultado}\n\n`;
+}
+const ler = (texto: string) => lerPartidas(texto, { nome: EU }).partidas;
+const [armadilha] = ler(pgn(ARMADILHA, '0-1', { EndDate: '2026.12.20', EndTime: '21:05:00 GMT+0000' })) as [PartidaGuardada];
+
+describe('ler partidas de um PGN', () => {
+  it('sabe de que lado jogaste, o resultado e o dia, e não guarda o nome do adversário', () => {
+    expect(armadilha).toMatchObject({ cor: 'brancas', resultado: 'perdi', meuElo: 431, eloDele: 455 });
+    expect(new Date(armadilha.quando).toISOString()).toBe('2026-12-20T21:05:00.000Z');
+    expect(armadilha.lances.split(' ')).toHaveLength(14);
+    expect(JSON.stringify(armadilha)).not.toMatch(/inventado/i);
+
+    const [dePretas] = ler(pgn(ARMADILHA, '0-1', { White: 'Outro', Black: EU.toUpperCase() }));
+    expect(dePretas).toMatchObject({ cor: 'pretas', resultado: 'ganhei', meuElo: 455, eloDele: 431 });
+  });
+
+  it('uma partida por acabar, outra variante ou uma muito curta ficam de fora, sem estragar as outras', () => {
+    const texto = [
+      pgn('1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5', '*'),
+      pgn(ARMADILHA, '0-1', { Variant: 'Chess960' }),
+      pgn('1. e4 e5', '1-0'),
+      pgn('1. e4 e5 2. Ke3 Nc6 3. Bc4 Bc5', '1-0'),
+      pgn('1. d4 d5 2. Bf4 Nf6 3. e3 c5 { [%clk 0:09:55] }', '1/2-1/2'),
+    ].join('');
+    expect(lerPartidas(texto, { nome: EU })).toMatchObject({ partidas: [{ resultado: 'empatei' }], porAcabar: 1, ignoradas: 3 });
+  });
+
+  it('se o nome não estiver no PGN, pede o lado', () => {
+    expect(() => lerPartidas(pgn(ARMADILHA, '0-1'), { nome: 'ninguem' })).toThrow(FaltaSaberQuemEs);
+    expect(lerPartidas(pgn(ARMADILHA, '0-1'), { nome: 'ninguem', cor: 'pretas' }).partidas).toMatchObject([{ cor: 'pretas' }]);
+  });
+});
+
+describe('buscar ao Chess.com', () => {
+  const jogo = (dados: object) => ({ rules: 'chess', end_time: 1, pgn: pgn(ARMADILHA, '0-1'), ...dados });
+  function servidor(respostas: Record<string, unknown>) {
+    const pedidos: string[] = [];
+    const pedir = (url: string) => {
+      pedidos.push(url);
+      const corpo = respostas[url.slice(url.indexOf('/games/') + 7)];
+      return Promise.resolve(new Response(JSON.stringify(corpo ?? {}), { status: corpo ? 200 : 404 }));
+    };
+    return { pedidos, pedir };
+  }
+  const mes = (qual: string) => `https://api.chess.com/pub/player/x/games/${qual}`;
+
+  it('começa no mês mais novo e só leva partidas acabadas de xadrez normal', async () => {
+    const { pedidos, pedir } = servidor({
+      archives: { archives: ['2026/09', '2026/10', '2026/11', '2026/12'].map(mes) },
+      '2026/12': { games: [jogo({}), jogo({ rules: 'chess960' }), jogo({ end_time: undefined }), null] },
+      '2026/11': { games: [jogo({ pgn: pgn('1. d4 d5 2. Bf4 Nf6 3. e3 c5', '1-0') }), jogo({ pgn: 3 })] },
+      '2026/10': { games: 'estragado' },
+    });
+    expect((await buscarPartidas(EU, undefined, pedir)).map((p) => p.resultado).sort()).toEqual(['ganhei', 'perdi']);
+    expect(pedidos.map((u) => u.slice(u.indexOf('/games/')))).toEqual(
+      ['archives', '2026/12', '2026/11', '2026/10'].map((q) => `/games/${q}`),
+    );
+    expect(pedidos.every((u) => u.startsWith('https://api.chess.com/pub/player/jogadorinventado/'))).toBe(true);
+  });
+
+  it('explica o que correu mal numa frase simples', async () => {
+    const responde = (status: number) => () => Promise.resolve(new Response('<html>', { status }));
+    await expect(buscarPartidas('nome/estranho')).rejects.toThrow('não parece um nome');
+    await expect(buscarPartidas(EU, undefined, responde(404))).rejects.toThrow('Não encontrei');
+    await expect(buscarPartidas(EU, undefined, responde(403))).rejects.toThrow('cola o PGN');
+    await expect(buscarPartidas(EU, undefined, responde(200))).rejects.toThrow('colar o PGN');
+    await expect(buscarPartidas(EU, undefined, () => Promise.reject(new TypeError('rede')))).rejects.toThrow('internet');
+  });
+});
+
+describe('as minhas partidas', () => {
+  const partida = (n: number): PartidaGuardada => ({ ...armadilha, id: `p${n}`, quando: n });
+
+  it('a mesma partida não entra duas vezes e ficam só as mais novas', () => {
+    const { armazem } = aparelho();
+    const minhas = new MinhasPartidas(armazem);
+    expect(minhas.juntar([partida(1), partida(1), partida(2)])).toBe(2);
+    expect(minhas.juntar([partida(2)])).toBe(0);
+    expect(minhas.juntar(Array.from({ length: MAX_PARTIDAS }, (_, i) => partida(i + 3)))).toBe(MAX_PARTIDAS);
+    expect(new MinhasPartidas(armazem).todas.map((p) => p.quando)).toEqual(
+      Array.from({ length: MAX_PARTIDAS }, (_, i) => MAX_PARTIDAS + 2 - i),
+    );
+  });
+
+  it('o nome e as partidas não vão no progresso exportado, e podem apagar-se', () => {
+    const { textos, armazem } = aparelho();
+    const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
+    minhas.chamar(EU);
+    minhas.juntar([armadilha]);
+    progresso.guardarErros([{ fen: 'k7/8/8/8/8/8/8/K7 w - - 0 1', jogada: 'a1b1' }]);
+    expect(progresso.exportar()).not.toMatch(/inventado|e2e4/i);
+    minhas.esquecer();
+    expect([...textos.values()].join()).not.toMatch(/inventado|e2e4/i);
+  });
+
+  it('não apaga o que outra janela gravou, e uma partida estragada sai sozinha', () => {
+    const { textos, armazem } = aparelho();
+    const [uma, outra] = [new MinhasPartidas(armazem), new MinhasPartidas(armazem)];
+    uma.juntar([partida(1)]);
+    outra.juntar([partida(2)]);
+    expect(new MinhasPartidas(armazem).todas).toHaveLength(2);
+
+    const chave = 'treino-de-aberturas.partidas';
+    const dados = JSON.parse(textos.get(chave)!);
+    dados.partidas[0].lances = 'e2e4 <b>';
+    dados.partidas[1].analise = { pontos: [1], melhores: '-' };
+    textos.set(chave, JSON.stringify(dados));
+    expect(new MinhasPartidas(armazem).todas).toEqual([partida(1)]);
+    textos.set(chave, '{estragado');
+    expect(new MinhasPartidas(armazem).todas).toEqual([]);
+  });
+
+  it('sem espaço, avisa e fica como estava', () => {
+    const minhas = new MinhasPartidas({
+      ler: () => null,
+      gravar: () => {
+        throw new Error('cheio');
+      },
+    });
+    expect(minhas.juntar([armadilha])).toBeNull();
+    expect(minhas.todas).toEqual([]);
+  });
+});
+
+/** Um motor a fingir: quanto vale cada posição da armadilha, do lado das brancas. */
+const VALE = [30, 30, 30, 30, 30, 30, 200, -150, -150, -700, -700, -900, -900, -99_999];
+const MELHORES = ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'f3d4', 'd8g5', 'c4f7', 'd4f3', 'd2d3', 'g2e4', 'd1e2', 'd4f3'];
+const motorFalso = () =>
+  ({
+    analisar: ({ lances }: { lances: string[] }, sinal?: AbortSignal) => {
+      sinal?.throwIfAborted();
+      const n = lances.length;
+      return Promise.resolve([{ uci: MELHORES[n]!, pontos: doLado(VALE[n]!, n % 2 === 0 ? 'brancas' : 'pretas') }]);
+    },
+  }) as unknown as Motor;
+const semTeoria = () => false;
+
+describe('rever uma partida', () => {
+  async function analisada(doRepertorio: (chave: string, uci: string) => boolean = semTeoria) {
+    const { armazem } = aparelho();
+    const [progresso, minhas] = [new Progresso(armazem), new MinhasPartidas(armazem)];
+    minhas.juntar([armadilha]);
+    const [jogo, avaliacoes, passos] = [jogoDe(armadilha), new Avaliacoes(), [] as number[]];
+    const analise = await analisarPartida({
+      motor: motorFalso,
+      jogo,
+      cor: 'brancas',
+      doRepertorio,
+      avaliacoes,
+      aoAvancar: (feito) => passos.push(feito),
+    });
+    const abrir = (partida = minhas.todas[0]!) =>
+      new Revisao({ partida, avaliacoes: reporAnalise(jogo, analise), doRepertorio, minhas, progresso });
+    return { progresso, minhas, analise, passos, jogo, avaliacoes, abrir };
+  }
+
+  it('encontra os erros a sério, e a barra de avanço chega ao fim', async () => {
+    const { analise, passos, jogo, avaliacoes } = await analisada();
+    expect(errosDe(jogo, 'brancas', avaliacoes, semTeoria).map(({ n, efeito }) => [n, efeito])).toEqual([
+      [7, 'erro-grave'],
+      [9, 'erro-grave'],
+    ]);
+    expect(analise.pontos).toHaveLength(15);
+    expect(analise.melhores.split(' ')).toHaveLength(15);
+    expect(passos).toEqual([...passos].sort((a, b) => a - b));
+    expect(passos.at(-1)).toBeCloseTo(1);
+  });
+
+  it('uma jogada do repertório nunca é um erro', async () => {
+    const { abrir } = await analisada((_, uci) => uci === 'f3e5');
+    expect(abrir().erros.map(({ n }) => n)).toEqual([9]);
+  });
+
+  it('pára em cada erro até achares melhor, e guarda até onde foste', async () => {
+    const { abrir, analise, minhas, progresso } = await analisada();
+    const revisao = abrir();
+    revisao.guardar(analise);
+    expect(progresso.errosPorRever()).toHaveLength(2);
+    expect(minhas.todas[0]).toMatchObject({ erros: 2, vistos: 0 });
+
+    expect(revisao.jogo.historico).toHaveLength(6);
+    expect(revisao.tentar('f3', 'e5')).toMatchObject({ san: 'Nxe5' });
+    expect(revisao.serve).toBe(false);
+    revisao.repetir();
+    expect(revisao.tentativa).toBeUndefined();
+    revisao.comAjuda = true;
+    revisao.tentar('h2', 'h4');
+    expect(revisao.serve).toBe(false); // Ainda sem contas.
+    revisao.acertar();
+    revisao.seguinte();
+    expect([revisao.atual, revisao.acabou, revisao.erro!.n, revisao.comAjuda]).toEqual([1, false, 9, false]);
+
+    // Sais a meio e voltas: continuas no segundo erro.
+    const outraVez = abrir();
+    expect(outraVez.atual).toBe(1);
+    outraVez.tentar('c4', 'f7');
+    expect(outraVez.serve).toBe(false);
+    outraVez.acertar();
+    outraVez.seguinte();
+    expect([outraVez.acabou, outraVez.aPrimeira]).toEqual([true, 1]);
+    expect(minhas.todas[0]).toMatchObject({ erros: 2, vistos: 2 });
+    // Com ajuda volta amanhã; à primeira, daqui a 3 dias.
+    expect(progresso.errosPorRever(Date.now() + 86_400_000)).toHaveLength(1);
+
+    outraVez.recomecar();
+    outraVez.acertar();
+    expect(progresso.errosGuardados.aprendidos).toBe(0);
+  });
+
+  it('com a posição avaliada, aceita qualquer jogada boa', async () => {
+    const { analise, jogo, minhas, progresso } = await analisada();
+    const avaliacoes = reporAnalise(jogo, analise);
+    const revisao = new Revisao({ partida: armadilha, avaliacoes, doRepertorio: semTeoria, minhas, progresso });
+    revisao.tentar('e1', 'g1');
+    avaliacoes.guardar(revisao.jogo.chave, { pontos: 180 });
+    expect(revisao.serve).toBe(true);
+    revisao.repetir();
+    revisao.tentar('a2', 'a3');
+    avaliacoes.guardar(revisao.jogo.chave, { pontos: -200 });
+    expect(revisao.serve).toBe(false);
+  });
+
+  it('só os três erros graves que mais custaram vão para os meus erros', () => {
+    const erro = (n: number, depois: number, efeito: 'erro' | 'erro-grave') => ({ n, lance: jogoDe(armadilha).historico[0]!, antes: 0, depois, efeito });
+    const erros = [erro(1, -300, 'erro-grave'), erro(3, -200, 'erro'), erro(5, -900, 'erro-grave'), erro(7, -350, 'erro-grave'), erro(9, -500, 'erro-grave')];
+    expect(osPiores(erros).map(({ n }) => n)).toEqual([5, 9, 7]);
+  });
+});
+
+describe('juntar erros sem perder os que já lá estão', () => {
+  const erro = (i: number, seguidos = 0): ErroGuardado => ({ fen: `fen${i} w - -`, jogada: 'e2e4', seguidos, volta: 0 });
+  const cheio = (seguidos: number) => Array.from({ length: MAX_ERROS }, (_, i) => erro(i, i === 5 ? seguidos : 0));
+
+  it('com a lista cheia, só entram no lugar dos que já aprendeste', () => {
+    expect(juntarSemPerder(cheio(0), [erro(999)], 1)).toEqual(cheio(0));
+    const depois = juntarSemPerder(cheio(2), [erro(998), erro(999)], 1).map((e) => e.fen);
+    expect(depois).toHaveLength(MAX_ERROS);
+    expect([depois.includes('fen5 w - -'), depois.includes('fen998 w - -'), depois.includes('fen999 w - -')]).toEqual([false, true, false]);
+  });
+});
+
+const aberturas = ['caro-kann.pgn', 'london.pgn', 'slav.pgn'].flatMap((f) =>
+  organizar(lerAbertura(readFileSync(new URL(`../aberturas/${f}`, import.meta.url), 'utf8'), f)),
+);
+const repertorios = repertoriosPorAbertura(aberturas);
+const [caro, london] = aberturas.map((a) => a.linhas);
+const deLances = (cor: PartidaGuardada['cor'], ...sans: string[]): PartidaGuardada => {
+  const jogo = jogoDe({ lances: '' });
+  for (const san of sans) if (!jogo.jogarSan(san)) throw new Error(`${san} não é legal.`);
+  return { ...armadilha, cor, lances: jogo.historico.map((l) => l.uci).join(' ') };
+};
+const sair = (partida: PartidaGuardada) => saidaDoRepertorio(jogoDe(partida), partida.cor, repertorios);
+
+describe('onde saíste do repertório', () => {
+  it('diz quem saiu e o que a tua linha jogava', () => {
+    const tu = sair(deLances('pretas', 'e4', 'c6', 'd4', 'd5', 'e5', 'h6'))!;
+    expect(tu).toMatchObject({ n: 5, quem: 'tu', lance: { san: 'h6' }, linha: { cor: 'pretas' } });
+    expect(tu.esperadas.map((j) => j.san)).toContain('Bf5');
+    expect(sair(deLances('brancas', 'd4', 'a5', 'Bf4'))).toMatchObject({ n: 1, quem: 'adversario', lance: { san: 'a5' } });
+  });
+
+  it('trocar a ordem das jogadas não é sair, e seguir a linha até ao fim também não', () => {
+    const linha = caro!.find((l) => l.jogadas.length > 10)!;
+    const toda = linha.jogadas.map((j) => j.san);
+    expect(sair(deLances('pretas', ...toda))).toMatchObject({ n: toda.length, quem: null });
+    expect(sair(deLances('pretas', 'd4', 'c6', 'e4', 'd5', 'e5', 'Bf5'))).toMatchObject({ quem: null });
+  });
+
+  it('se nenhuma abertura apareceu, não inventa', () => {
+    expect(sair(deLances('brancas', 'e4', 'e5', 'Nf3'))).toBeNull();
+    expect(sair(deLances('pretas', 'd4', 'g6', 'c4'))).toBeNull();
+  });
+});
+
+describe('o que te jogam', () => {
+  const partidas = [
+    deLances('brancas', 'd4', 'd5', 'Bf4'),
+    deLances('brancas', 'd4', 'd5', 'c4'),
+    deLances('brancas', 'd4', 'Nf6', 'Bf4'),
+    deLances('pretas', 'e4', 'e5'),
+  ];
+
+  it('conta as respostas de cada lado, da mais comum para a mais rara', () => {
+    expect(oQueTeJogam(partidas)).toEqual([
+      { cor: 'brancas', depoisDe: 'd2d4', partidas: 3, respostas: [{ uci: 'd7d5', vezes: 2 }, { uci: 'g8f6', vezes: 1 }] },
+      { cor: 'pretas', partidas: 1, respostas: [{ uci: 'e2e4', vezes: 1 }] },
+    ]);
+  });
+
+  it('a linha que te apareceu nas partidas é a primeira a entrar no treino de hoje, mesmo que seja rara', () => {
+    const rara = london!.filter((l) => l.frequencia).sort((a, b) => a.frequencia!.percentagem - b.frequencia!.percentagem)[0]!;
+    const minha = { cor: rara.cor, lances: rara.jogadas.map((j) => j.uci).join(' ') };
+    const vezes = encontros([minha, minha], [...caro!, ...london!]);
+    expect(vezes.get(rara.id)).toBe(2);
+    const progresso = new Progresso(aparelho().armazem);
+    const nova = (passos: ReturnType<typeof treinoDeHoje>) => passos.find((p) => p.tipo === 'nova');
+    expect(nova(treinoDeHoje(aberturas, progresso))).not.toMatchObject({ linha: { id: rara.id } });
+    const primeira = nova(treinoDeHoje(aberturas, progresso, { encontros: vezes }));
+    expect(primeira).toMatchObject({ vezes: 2, linha: { cor: 'brancas' } });
+    expect(vezes.get((primeira as { linha: { id: string } }).linha.id)).toBe(2);
+  });
+});

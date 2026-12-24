@@ -1,6 +1,6 @@
 import { chaveDaPosicao } from '../regras/jogo.ts';
 
-/** Um erro que fizeste numa partida contra o bot. Guarda-se a posição, para voltares a ela. */
+/** Um erro que fizeste numa partida, contra o bot ou importada. Guarda-se a posição, para voltares a ela. */
 export interface ErroGuardado {
   /** Como estava o tabuleiro antes de errares. */
   fen: string;
@@ -41,6 +41,18 @@ export function juntarErro(
   // Cheio: sai o que já aprendeste há mais tempo e, só depois, o erro mais antigo.
   while (outros.length >= MAX_ERROS) outros.splice(Math.max(0, outros.findIndex(aprendido)), 1);
   return [...outros, { ...novo, seguidos: 0, volta: agora }];
+}
+
+/** Junta os erros de uma partida tua. Se já não couberem, ficam de fora: nunca tiram o lugar a um por aprender. */
+export function juntarSemPerder(
+  erros: readonly ErroGuardado[],
+  novos: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[],
+  agora: number,
+): ErroGuardado[] {
+  return novos.reduce<ErroGuardado[]>((todos, novo) => {
+    const cabe = todos.length < MAX_ERROS || todos.some((e) => aprendido(e) || mesmaPosicao(e.fen, novo.fen));
+    return cabe ? juntarErro(todos, novo, agora) : todos;
+  }, [...erros]);
 }
 
 /** O que muda num erro depois de voltares à posição. */

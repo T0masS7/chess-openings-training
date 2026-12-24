@@ -5,6 +5,8 @@ import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
 import { NIVEL_DE_ORIGEM, type Nivel } from '../niveis/niveis.ts';
 import { podesSubir } from '../niveis/subir.ts';
 import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
+import { MinhasPartidas } from '../partidas/minhas-partidas.ts';
+import { encontros } from '../partidas/o-que-te-jogam.ts';
 import { FINAIS } from '../praticar/finais.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
 import { daquiA } from '../progresso/erros.ts';
@@ -46,11 +48,13 @@ import { ecraInicial } from './ecra-inicial.ts';
 import { ecraJogar } from './ecra-jogar.ts';
 import { ecraLinha } from './ecra-linha.ts';
 import { ecraNivel } from './ecra-nivel.ts';
+import { ecraPartidas } from './ecra-partidas.ts';
 import { ecraPerigo } from './ecra-perigo.ts';
 import { ecraPraticar } from './ecra-praticar.ts';
 import { ecraProgresso } from './ecra-progresso.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
 import { ecraLinhas } from './ecra-linhas.ts';
+import { ecraRever } from './ecra-rever.ts';
 import { ecraTreino } from './ecra-treino.ts';
 import { ecraVariante } from './ecra-variante.ts';
 import type { PedidoDeImportacao } from './importar-pgn.ts';
@@ -73,6 +77,7 @@ acompanharOAparelho(preferencias);
 try {
   const daApp = carregarCatalogo();
   const progresso = new Progresso(armazemDoNavegador);
+  const minhasPartidas = new MinhasPartidas(armazemDoNavegador);
   progresso.guardarCopiaDaVersao5();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
   // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
@@ -152,6 +157,8 @@ try {
     if (tipo === 'puzzles') return puzzles();
     if (tipo === 'sequencia') return puzzles(true);
     if (tipo === 'jogar') return jogar(todas);
+    if (tipo === 'partidas') return asMinhasPartidas(aberturas);
+    if (tipo === 'partida') return reverPartida(id, aberturas, todas);
     if (tipo === 'finais') return ecraFinais({ progresso, nivel: meuNivel(), aoAbrir, aoVoltar });
     if (tipo === 'final') return umFinal(id);
     if (tipo === 'perigo') return jogoRapido(ecraPerigo);
@@ -367,7 +374,7 @@ try {
     const { ultimo: origem } = preferencias;
     const escolha = origem && escolher(origem, vistas(todas, origem), progresso);
     const ultimo = escolha && { ...escolha, origem };
-    return ecraPraticar({ progresso, ultimo, aviso: lerAviso(), aoAbrir, aoVoltar });
+    return ecraPraticar({ progresso, partidas: minhasPartidas.todas, ultimo, aviso: lerAviso(), aoAbrir, aoVoltar });
   }
 
   const definicoes = (): Ecra => ({
@@ -385,6 +392,33 @@ try {
   function aoSair(novo?: string): void {
     aviso = novo;
     aoVoltar();
+  }
+
+  // ---------- As minhas partidas ----------
+
+  function asMinhasPartidas(aberturas: readonly AberturaNoNivel[]): Ecra {
+    const aoMudar = (novo: string) => {
+      aviso = novo;
+      void refrescar();
+    };
+    return ecraPartidas({ minhas: minhasPartidas, ligadas: asAtivas(aberturas), aviso: lerAviso(), aoMudar, aoAbrir, aoVoltar });
+  }
+
+  function reverPartida(id: string | undefined, aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra | null {
+    const partida = minhasPartidas.achar(id);
+    if (!partida) return null;
+    sons.acordar();
+    return ecraRever({
+      partida,
+      minhas: minhasPartidas,
+      ligadas: repertoriosPorAbertura(asAtivas(aberturas)),
+      todas: repertoriosPorAbertura(todas),
+      progresso,
+      preferencias,
+      sons,
+      aoAbrir,
+      aoVoltar,
+    });
   }
 
   // ---------- Os meus erros, puzzles e o treino de hoje ----------
@@ -430,6 +464,13 @@ try {
     return hoje.passos.every((p) => !('linha' in p) || ligada(p.linha.abertura)) ? hoje : null;
   }
 
+  /** As linhas que te apareceram nas partidas são as primeiras a entrar. */
+  const passosDeHoje = (ativas: readonly Abertura[]) =>
+    treinoDeHoje(ativas, progresso, {
+      minutos: preferencias.minutos,
+      encontros: encontros(minhasPartidas.todas, ativas.flatMap((a) => a.linhas)),
+    });
+
   function oQueHaHoje(ativas: readonly Abertura[]): { titulo: string; nota: string } {
     const sessao = aMeio(ativas);
     if (sessao) {
@@ -438,7 +479,7 @@ try {
     if (preferencias.hojeFeito === nomeDoDia()) {
       return { titulo: 'Treino de hoje feito', nota: 'Se quiseres, podes fazer outro.' };
     }
-    const passos = treinoDeHoje(ativas, progresso, { minutos: preferencias.minutos });
+    const passos = passosDeHoje(ativas);
     const atrasadas = quantasAtrasadas(ativas, progresso);
     const semNovas =
       atrasadas > MUITAS_ATRASADAS ? ` Hoje não há linhas novas: tens ${atrasadas} à espera de revisão.` : '';
@@ -450,9 +491,7 @@ try {
 
   function treinarHoje(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
-    const { minutos } = preferencias;
-    const sessao = (hoje =
-      aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso, { minutos }), progresso));
+    const sessao = (hoje = aMeio(ativas) ?? new SessaoDeHoje(passosDeHoje(ativas), progresso));
     const repertorios = repertoriosPorAbertura(todas);
     const comum = { repertorios, progresso, sons, aoVoltar };
     sons.acordar();

@@ -87,7 +87,7 @@ export function graficoDaVantagem(
       el('p', {}, el('strong', {}, 'A tua vantagem')),
       el('p', { className: 'eixo' }, 'Em cima: tu a ganhar'),
       desenho,
-      el('p', { className: 'eixo' }, 'Em baixo: o bot a ganhar'),
+      el('p', { className: 'eixo' }, 'Em baixo: o adversário a ganhar'),
       legenda(erros),
       dica,
     ),

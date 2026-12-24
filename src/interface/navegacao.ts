@@ -29,6 +29,8 @@ export interface Pagina {
     | 'finais'
     | 'final'
     | 'jogar'
+    | 'partidas'
+    | 'partida'
     | 'progresso'
     | 'nivel'
     | 'definicoes';

@@ -20,7 +20,7 @@ export function avisoBom(texto: string): HTMLElement {
 }
 
 /** Junta o que houver, ex.: "B12 · 1.e4 c6". */
-export const juntar = (...partes: (string | undefined)[]): string => partes.filter(Boolean).join(' · ');
+export const juntar = (...partes: (string | number | undefined)[]): string => partes.filter(Boolean).join(' · ');
 
 /** O código ECO e as jogadas, para pôr por baixo do nome. */
 export const jogadasDaLinha = ({ oficial, jogadas }: Linha): string =>

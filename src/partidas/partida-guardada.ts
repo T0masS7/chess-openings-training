@@ -17,6 +17,9 @@ export interface PartidaGuardada {
   /** As jogadas em UCI, separadas por espaços. */
   lances: string;
   analise?: Analise;
+  /** Quantos erros teus tem, e quantos já reviste. */
+  erros?: number;
+  vistos?: number;
 }
 
 /** O que o Stockfish achou de cada posição, a começar na inicial. */

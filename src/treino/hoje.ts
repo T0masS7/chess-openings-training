@@ -7,13 +7,17 @@ import { estadoDaLinha, porAprender } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
+import type { Encontros } from '../partidas/o-que-te-jogam.ts';
 import { emTreino } from './entrada.ts';
 
 /** Um passo do treino de hoje: uma linha inteira, a posição de um erro teu ou um puzzle. */
 export type PassoDeHoje =
   | { tipo: 'rever'; linha: Linha }
-  /** Uma linha nova, ou as jogadas que uma linha ganhou no teu nível. As primeiras `desde` já as conheces. */
-  | { tipo: 'nova'; linha: Linha; desde: number }
+  /**
+   * Uma linha nova, ou as jogadas que uma linha ganhou no teu nível. As primeiras `desde` já as conheces.
+   * `vezes`: em quantas partidas tuas apareceu.
+   */
+  | { tipo: 'nova'; linha: Linha; desde: number; vezes?: number }
   /** Um minuto a encontrar as peças que se podem perder. */
   | { tipo: 'perigo' }
   | { tipo: 'erro'; erro: ErroGuardado }
@@ -73,15 +77,17 @@ export interface ComoTreinar {
   minutos?: number;
   agora?: number;
   aleatorio?: Aleatorio;
+  /** Em quantas partidas tuas apareceu cada linha: essas aprendem-se primeiro. */
+  encontros?: Encontros;
 }
 
 /** Escolhe o treino de hoje. */
 export function treinoDeHoje(
   aberturas: readonly Abertura[],
   progresso: OQuePrecisa,
-  { minutos = DURACAO_DE_ORIGEM, agora = Date.now(), aleatorio = Math.random }: ComoTreinar = {},
+  { minutos = DURACAO_DE_ORIGEM, agora = Date.now(), aleatorio = Math.random, encontros = new Map() }: ComoTreinar = {},
 ): PassoDeHoje[] {
-  const { rever, novas } = escolherLinhas(aberturas, progresso, minutos, agora);
+  const { rever, novas } = escolherLinhas(aberturas, progresso, minutos, agora, encontros);
   const linhas: PassoDeHoje[] = [
     ...rever.map((linha) => ({ tipo: 'rever' as const, linha })),
     ...novas,
@@ -119,6 +125,7 @@ function escolherLinhas(
   progresso: OQuePrecisa,
   minutos: number,
   agora: number,
+  encontros: Encontros,
 ): { rever: Linha[]; novas: Nova[] } {
   const porRever = aberturas
     .flatMap((a) => a.linhas)
@@ -128,7 +135,7 @@ function escolherLinhas(
       return x.volta - y.volta || progresso.registo(b.id).dificuldade - progresso.registo(a.id).dificuldade;
     });
   const atrasadas = porRever.filter((l) => progresso.atrasada(l.id, agora)).length;
-  const [primeira, segunda] = atrasadas > MUITAS_ATRASADAS ? [] : linhasNovas(aberturas, progresso);
+  const [primeira, segunda] = atrasadas > MUITAS_ATRASADAS ? [] : linhasNovas(aberturas, progresso, encontros);
 
   const novas = primeira ? [primeira] : [];
   const paraLinhas = minutos * (atrasadas > MUITAS_ATRASADAS ? PARTE_COM_ATRASO : PARTE_DAS_LINHAS);
@@ -158,19 +165,29 @@ export const quantasAtrasadas = (
   agora = Date.now(),
 ): number => aberturas.flatMap((a) => a.linhas).filter((l) => progresso.atrasada(l.id, agora)).length;
 
-/** As próximas por aprender, uma de cada abertura. A abertura onde viste menos linhas vai à frente. */
-function linhasNovas(aberturas: readonly Abertura[], progresso: OQuePrecisa): Nova[] {
+/**
+ * As próximas por aprender, uma de cada abertura. As que já te apareceram nas partidas vão à
+ * frente; depois, a abertura onde viste menos linhas.
+ */
+function linhasNovas(aberturas: readonly Abertura[], progresso: OQuePrecisa, encontros: Encontros): Nova[] {
+  const vezesDe = (l: Linha | undefined) => (l && encontros.get(l.id)) ?? 0;
   const porAbertura = aberturas
     .filter(({ linhas }) => linhas.length > 0)
     .map(({ linhas }) => {
       const eNova = (l: Linha) => porAprender(l, progresso);
-      const novas = emTreino(linhas, progresso).filter(eNova).sort(principaisPrimeiro);
+      const novas = emTreino(linhas, progresso, encontros)
+        .filter(eNova)
+        .sort((a, b) => vezesDe(b) - vezesDe(a) || principaisPrimeiro(a, b));
       return {
         vistas: linhas.filter((l) => !eNova(l)).length / linhas.length,
-        novas: novas.map((linha) => ({ tipo: 'nova' as const, linha, desde: jaConheces(linha, linhas, progresso) })),
+        vezes: vezesDe(novas[0]),
+        novas: novas.map((linha) => {
+          const vezes = vezesDe(linha);
+          return { tipo: 'nova' as const, linha, desde: jaConheces(linha, linhas, progresso), ...(vezes && { vezes }) };
+        }),
       };
     })
-    .sort((a, b) => a.vistas - b.vistas);
+    .sort((a, b) => b.vezes - a.vezes || a.vistas - b.vistas);
   const maior = Math.max(0, ...porAbertura.map(({ novas }) => novas.length));
   return Array.from({ length: maior }, (_, i) => porAbertura.flatMap(({ novas }) => novas.slice(i, i + 1))).flat();
 }

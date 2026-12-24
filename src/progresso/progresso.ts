@@ -22,7 +22,7 @@ import {
   type RegistoDaLinha,
 } from './dados.ts';
 import { anotar, type Diario } from './diario.ts';
-import { aprendido, daquiA, errosPorRever, juntarErro, responderAoErro, type ErroGuardado } from './erros.ts';
+import { aprendido, daquiA, errosPorRever, juntarErro, juntarSemPerder, responderAoErro, type ErroGuardado } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
 import type { Recorde } from './recordes.ts';
 import { puzzlesPorRever, responderAoPuzzle, type DadosDosPuzzles, type PuzzleFalhado, type PuzzleFeito } from './puzzles.ts';
@@ -244,6 +244,13 @@ export class Progresso {
   guardarErro(erro: Pick<ErroGuardado, 'fen' | 'jogada'>, agora = Date.now()): void {
     this.#mudar((dados) => {
       dados.erros = juntarErro(dados.erros, erro, agora);
+    });
+  }
+
+  /** Os erros de uma partida que importaste. Os que já lá estão por aprender não saem para lhes dar lugar. */
+  guardarErros(erros: readonly Pick<ErroGuardado, 'fen' | 'jogada'>[], agora = Date.now()): void {
+    this.#mudar((dados) => {
+      dados.erros = juntarSemPerder(dados.erros, erros, agora);
     });
   }
 

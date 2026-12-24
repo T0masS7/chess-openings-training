@@ -1,3 +1,4 @@
+import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import type { Recorde } from '../progresso/recordes.ts';
 import type { Escolha } from '../treino/escolha.ts';
@@ -9,6 +10,7 @@ import type { Ecra, Pagina } from './navegacao.ts';
 
 export interface PedidoDePraticar {
   progresso: Progresso;
+  partidas: readonly PartidaGuardada[];
   /** O último treino que escolheste, para continuares. Null se não houver. */
   ultimo: Escolha | null;
   aviso?: string | undefined;
@@ -17,7 +19,7 @@ export interface PedidoDePraticar {
 }
 
 /** O que podes treinar fora do treino de hoje. */
-export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: PedidoDePraticar): Ecra {
+export function ecraPraticar({ progresso, partidas, ultimo, aviso, aoAbrir, aoVoltar }: PedidoDePraticar): Ecra {
   const opcao = (desenho: NomeDoIcone, titulo: string, nota: string, pagina: Pagina, disabled = false) =>
     el(
       'button',
@@ -30,8 +32,11 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
   const porRever = progresso.errosPorRever().length;
   const notaDosErros =
     total === 0
-      ? 'Aparecem aqui quando errares numa partida contra o bot.'
+      ? 'Aparecem aqui os das tuas partidas.'
       : `${porRever > 0 ? `${porRever} para rever.` : 'Nada para rever hoje.'} Aprendeste ${aprendidos} de ${total}.`;
+  const porVer = partidas.filter((p) => !p.analise || (p.vistos ?? 0) < (p.erros ?? 0)).length;
+  const notaDasPartidas =
+    partidas.length === 0 ? 'Traz as do Chess.com e vê onde erraste.' : `${porVer} por rever, de ${partidas.length}.`;
   const continuar = ultimo?.origem.abertura !== undefined ? ultimo : null;
   const comRecorde = (nota: string, ...quais: Recorde[]) => {
     const recorde = Math.max(...quais.map((qual) => progresso.recorde(qual)));
@@ -50,6 +55,7 @@ export function ecraPraticar({ progresso, ultimo, aviso, aoAbrir, aoVoltar }: Pe
       aviso && avisoBom(aviso),
       ...grupo(
         'As tuas partidas',
+        opcao('partidas', 'As minhas partidas', notaDasPartidas, { tipo: 'partidas' }),
         opcao('erro', 'Os meus erros', notaDosErros, { tipo: 'erros' }, porRever === 0),
         opcao('treinador', 'Jogar com treinador', 'Uma partida contra o bot, com aviso antes das asneiras.', {
           tipo: 'jogar',

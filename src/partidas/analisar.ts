@@ -2,13 +2,18 @@ import type { Motor } from '../motor/motor.ts';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
-import { doLado } from '../vantagem/vantagem.ts';
+import { doLado, probabilidade } from '../vantagem/vantagem.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { lancesDe, type Analise, type PartidaGuardada } from './partida-guardada.ts';
 
 /** Primeiro uma vista de olhos a todas as posições; depois, com mais tempo, só as que parecem erros. */
 const DEPRESSA = { profundidade: 12, tempoMs: 300 };
 const COM_CALMA = { profundidade: 16, tempoMs: 1200 };
+
+/** Quanto da barra de avanço enche a primeira vista de olhos. */
+const PRIMEIRA_PARTE = 0.6;
+/** Quantos erros de cada partida vão para "Os meus erros": com mais, a lista nunca mais acabava. */
+const OS_PIORES = 3;
 
 type DoRepertorio = (chave: string, uci: string) => boolean;
 
@@ -23,6 +28,15 @@ export const errosDe = (jogo: Jogo, cor: Cor, avaliacoes: Avaliacoes, doRepertor
   jogadasAvaliadas(jogo, cor, vantagens(jogo, avaliacoes), doRepertorio).filter(
     ({ efeito }) => efeito === 'erro' || efeito === 'erro-grave',
   );
+
+/** Os erros graves que mais custaram, para voltares a eles noutro dia. */
+export const osPiores = (erros: readonly JogadaAvaliada[]): JogadaAvaliada[] => {
+  const custo = ({ antes, depois }: JogadaAvaliada) => probabilidade(antes) - probabilidade(depois);
+  return erros
+    .filter(({ efeito }) => efeito === 'erro-grave')
+    .sort((a, b) => custo(b) - custo(a))
+    .slice(0, OS_PIORES);
+};
 
 export interface PedidoDeAnalise {
   motor: () => Motor;
@@ -52,11 +66,13 @@ export async function analisarPartida(pedido: PedidoDeAnalise): Promise<Analise>
   const total = jogo.fim ? chaves.length - 1 : chaves.length;
   for (let n = 0; n < total; n++) {
     await avaliar(n, DEPRESSA);
-    aoAvancar?.((n + 1) / (total + 4));
+    aoAvancar?.((PRIMEIRA_PARTE * (n + 1)) / total);
   }
-  const suspeitas = new Set(errosDe(jogo, cor, avaliacoes, doRepertorio).flatMap(({ n }) => [n - 1, n]));
-  for (const n of suspeitas) if (n < total) await avaliar(n, COM_CALMA);
-  aoAvancar?.(1);
+  const suspeitas = [...new Set(errosDe(jogo, cor, avaliacoes, doRepertorio).flatMap(({ n }) => [n - 1, n]))];
+  for (const [i, n] of suspeitas.entries()) {
+    if (n < total) await avaliar(n, COM_CALMA);
+    aoAvancar?.(PRIMEIRA_PARTE + ((1 - PRIMEIRA_PARTE) * (i + 1)) / suspeitas.length);
+  }
 
   const todas = vantagens(jogo, avaliacoes);
   return {

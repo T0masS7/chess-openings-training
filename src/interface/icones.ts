@@ -25,7 +25,11 @@ const CAMINHOS = {
   // Uma torre.
   final: 'M5 3h3v2.5h2.5V3h3v2.5H16V3h3v6l-2.5 2v6H19v4H5v-4h2.5v-6L5 9zM9.5 11v6h5v-6z',
   // Um apito de treinador.
-  treinador: 'M12 3a9 9 0 0 0-9 9v7h5v-7H5a7 7 0 0 1 14 0h-3v7h5v-7a9 9 0 0 0-9-9z',
+  treinador:
+    'M9 8.5h12.5v4.2h-6.1A6.5 6.5 0 1 1 9 8.5zM9 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10.6 2.5h2v3.8h-2zM5.3 3.7l1.8-.8 1.5 3.4-1.8.8zM16.1 2.9l1.8.8-1.5 3.4-1.8-.8z',
+  // Uma lupa.
+  partidas:
+    'M10.5 3a7.5 7.5 0 0 1 6 12l5 5-1.6 1.6-5-5A7.5 7.5 0 1 1 10.5 3zM10.5 5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z',
   // Uma casa marcada numa grelha.
   coordenadas: 'M3.5 3.5h17v17h-17zM5.5 5.5v3.7h3.7V5.5zM10.7 5.5v3.7h7.8V5.5zM5.5 10.7v7.8h3.7v-7.8z',
   // Três barras a crescer.
