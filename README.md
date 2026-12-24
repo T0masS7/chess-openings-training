@@ -88,7 +88,7 @@ As que já vinham de trás:
 
 Só a Caro-Kann, o London e a Slav começam **ligadas**. Ligas as que quiseres em *Escolher*. Uma abertura de brancas e uma defesa contra cada primeira jogada chegam.
 
-As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7 está em [docs/RELATORIO.md](docs/RELATORIO.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
+As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7.3 está em [docs/RELATORIO.md](docs/RELATORIO.md), o da 7.0 à 7.2 em [docs/RELATORIO-V7.md](docs/RELATORIO-V7.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
 
 **Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 

@@ -681,6 +681,16 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
   .aprender .passo progress { display: none; }
 }
 
+/* Telemóvel baixo (com as barras do navegador à vista): as setas e o valor da posição cabem por cima dos botões. */
+@media (max-width: 859px) and (max-height: 720px) and (orientation: portrait) {
+  .treino { gap: 0.35rem; }
+  .treino header { min-height: 48px; }
+  .mensagem { min-height: 3.6rem; padding-block: 0.3rem; }
+  .painel { gap: 0.4rem; }
+  .barra { gap: 0.4rem; padding-top: 0.4rem; padding-bottom: max(0.4rem, env(safe-area-inset-bottom)); }
+  .barra .botoes button { min-height: 48px; }
+}
+
 /* O treino de hoje */
 .passo { display: grid; gap: 0.25rem; }
 .passo small { color: var(--suave); font-size: 0.9rem; }
