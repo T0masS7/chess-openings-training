@@ -1,5 +1,5 @@
 import { atacadasPor, cravadasPor, tabuleiroDe, type Tabuleiro } from '../regras/ataques.ts';
-import { Jogo, type LancePossivel, type Peca } from '../regras/jogo.ts';
+import { Jogo, type Lance, type LancePossivel, type Peca } from '../regras/jogo.ts';
 import { ARTIGO, chamarPeca } from '../regras/nomes-das-pecas.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { ganhoAoComer, VALOR, vigiarCasa, type NoTabuleiro } from '../regras/perigo.ts';
@@ -66,17 +66,17 @@ export function motivoDe(fen: string, sequencia: readonly string[], { trocada, t
   const antes = tabuleiroDe(fen);
   const jogador = primeira.cor;
   let ganho = trocada ? -VALOR[trocada] : 0;
-  let ultima = primeira;
+  let ultima: Lance = primeira;
   let feitas = 0;
   let fenDepois = '';
   const comidas = new Set<string>();
   for (const uci of sequencia) {
-    const lance = jogo.possiveis.find((l) => l.uci === uci);
+    const lance = jogo.jogarUci(uci);
     if (!lance) break;
-    jogo.jogarUci(uci);
     feitas++;
     if (feitas === 1) fenDepois = jogo.fen;
-    const vale = (lance.captura ? VALOR[lance.captura] : 0) + (lance.promocao ? VALOR[lance.promocao] - VALOR.p : 0);
+    const promocao = uci[4] as Peca | undefined;
+    const vale = (lance.captura ? VALOR[lance.captura] : 0) + (promocao ? VALOR[promocao] - VALOR.p : 0);
     ganho += lance.cor === jogador ? vale : -vale;
     if (feitas > 1 && lance.cor === jogador && lance.captura) comidas.add(lance.para);
     ultima = lance;

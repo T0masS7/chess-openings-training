@@ -46,7 +46,7 @@ function daMelhor(jogo: Jogo, { n }: Pick<JogadaAvaliada, 'n'>, analise: Analise
   if (!melhor) return null;
   const { fen } = jogo.vista(n - 1);
   const motivo = motivoDe(fen, melhor, { tua: true, trocada: jogo.historico[n - 2]?.captura });
-  const san = new Jogo(fen).possiveis.find(({ uci }) => uci === melhor[0])?.san;
+  const san = new Jogo(fen).jogarUci(melhor[0]!)?.san;
   return motivo && san ? { ...motivo, frase: `Melhor era ${notacaoPortuguesa(san)}. ${motivo.frase}` } : null;
 }
 

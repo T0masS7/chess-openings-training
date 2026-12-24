@@ -317,13 +317,16 @@ try {
     const ativas = asAtivas(aberturas);
     const repertorios = repertoriosPorAbertura(todas);
     const teorias = { brancas: teoriaLivre(repertorios, 'brancas'), pretas: teoriaLivre(repertorios, 'pretas') };
+    const contas = new AbortController();
     const semana = resumoDaSemana({
+      sinal: contas.signal,
       partidas: minhasPartidas.todas,
       diario: progresso.diario,
       nivelDosPuzzles: progresso.puzzles.nivel,
       doRepertorio: (cor, chave, uci) => teorias[cor].doRepertorio(chave, uci),
     });
-    return ecraProgresso({ aberturas, ativas, semana, progresso, preferencias, aoImportar, aoAbrir, aoVoltar });
+    const ecra = ecraProgresso({ aberturas, ativas, semana, progresso, preferencias, aoImportar, aoAbrir, aoVoltar });
+    return { ...ecra, fechar: () => contas.abort() };
   }
 
   // ---------- As minhas aberturas ----------

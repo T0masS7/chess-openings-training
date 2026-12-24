@@ -31,7 +31,7 @@ export interface TempoNosErros {
   semTempo: number;
   /** Abaixo de quantos segundos conta como à pressa, nesta partida. */
   limite: number;
-  /** Quantos segundos pensaste, em média, em cada erro. */
+  /** Quantos segundos pensaste, em média, nos outros erros. */
   media: number;
 }
 
@@ -43,23 +43,23 @@ export function tempoNosErros(partida: ComRelogio, erros: readonly number[]): Te
   const limite = Math.max(2, Math.min(A_PRESSA, (A_PRESSA * base) / TEMPO_DE_REFERENCIA));
   const deles = erros.map((n) => tempos[n - 1]!);
   const semTempo = deles.filter((t) => t.tinha < base * POUCO_TEMPO);
+  const comTempo = deles.filter((t) => !semTempo.includes(t));
+  const pensados = comTempo.filter((t) => t.gastou >= limite);
   return {
     erros: erros.length,
-    aPressa: deles.filter((t) => t.gastou < limite && !semTempo.includes(t)).length,
+    aPressa: comTempo.length - pensados.length,
     semTempo: semTempo.length,
     limite,
-    media: deles.reduce((soma, t) => soma + t.gastou, 0) / deles.length,
+    media: pensados.reduce((soma, t) => soma + t.gastou, 0) / Math.max(1, pensados.length),
   };
 }
 
 /** O mesmo, numa frase e num conselho. */
 export function dizerOTempo({ erros, aPressa, semTempo, limite, media }: TempoNosErros): { frase: string; conselho: string } {
   const segundos = limite.toLocaleString('pt-PT', { maximumFractionDigits: 1 });
+  const olhaAntes = 'Antes de jogares, vê o que ele pode comer.';
   if (aPressa * 2 >= erros) {
-    return {
-      frase: `Jogaste ${aPressa} dos teus ${erros} erros em menos de ${segundos} segundos, e ainda tinhas tempo.`,
-      conselho: 'Antes de jogares, vê o que ele pode comer.',
-    };
+    return { frase: `Jogaste ${aPressa} dos teus ${erros} erros em menos de ${segundos} segundos, e ainda tinhas tempo.`, conselho: olhaAntes };
   }
   if (semTempo * 2 >= erros) {
     return {
@@ -67,8 +67,18 @@ export function dizerOTempo({ erros, aPressa, semTempo, limite, media }: TempoNo
       conselho: 'Joga mais depressa no começo, enquanto conheces as jogadas.',
     };
   }
+  const pensaste = `pensaste, em média, ${Math.round(media)} segundos.`;
+  if (aPressa + semTempo === 0) {
+    return { frase: `Não foi por pressa: nos teus ${erros} erros ${pensaste}`, conselho: 'Aqui faltou ver a ameaça, e não o tempo.' };
+  }
+  // Há de tudo: uma média de todos escondia os que foram à pressa.
+  const partes = [
+    aPressa > 0 && (aPressa === 1 ? '1 foi à pressa' : `${aPressa} foram à pressa`),
+    semTempo > 0 && (semTempo === 1 ? '1 foi com o tempo quase a acabar' : `${semTempo} foram com o tempo quase a acabar`),
+  ].filter(Boolean);
+  const outros = erros - aPressa - semTempo;
   return {
-    frase: `Não foi por pressa: nos teus ${erros} erros pensaste, em média, ${Math.round(media)} segundos.`,
-    conselho: 'Aqui faltou ver a ameaça, e não o tempo.',
+    frase: `Dos teus ${erros} erros, ${partes.join(' e ')}. ${outros === 1 ? 'No outro' : 'Nos outros'} ${pensaste}`,
+    conselho: outros * 2 > erros ? 'Na maior parte faltou ver a ameaça, e não o tempo.' : olhaAntes,
   };
 }

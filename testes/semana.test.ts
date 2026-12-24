@@ -4,7 +4,7 @@ import { dizerOTempo, temposDe, tempoNosErros } from '../src/partidas/tempo.ts';
 import type { Diario } from '../src/progresso/diario.ts';
 import { nomeDoDia } from '../src/progresso/diario.ts';
 import { daquiA } from '../src/progresso/erros.ts';
-import { resumoDaSemana, type PedidoDaSemana } from '../src/progresso/semana.ts';
+import { ondeFalhas, resumoDaSemana, type Contas, type PedidoDaSemana } from '../src/progresso/semana.ts';
 
 describe('tempo para pensar', () => {
   /** 10 minutos: as brancas gastam 3 segundos em cada jogada, e as pretas 20. */
@@ -36,6 +36,20 @@ describe('tempo para pensar', () => {
   it('se pensaste, diz que não foi por pressa', () => {
     const contas = tempoNosErros({ relogio, ritmo: '600' }, [2, 4])!;
     expect(dizerOTempo(contas).frase).toBe('Não foi por pressa: nos teus 2 erros pensaste, em média, 20 segundos.');
+  });
+
+  it('com erros de todos os tipos, não esconde os rápidos numa média', () => {
+    // 2 à pressa, 2 sem tempo e 1 a pensar 400 segundos.
+    const relogio = [5970, 0, 5940, 0, 1940, 0, 590, 0, 500, 0, 400, 0];
+    const contas = tempoNosErros({ relogio, ritmo: '600' }, [1, 3, 5, 9, 11])!;
+    expect(contas).toMatchObject({ erros: 5, aPressa: 2, semTempo: 2, media: 400 });
+    expect(dizerOTempo(contas).frase).toBe(
+      'Dos teus 5 erros, 2 foram à pressa e 2 foram com o tempo quase a acabar. No outro pensaste, em média, 400 segundos.',
+    );
+    expect(dizerOTempo({ erros: 5, aPressa: 1, semTempo: 0, limite: 5, media: 30 })).toEqual({
+      frase: 'Dos teus 5 erros, 1 foi à pressa. Nos outros pensaste, em média, 30 segundos.',
+      conselho: 'Na maior parte faltou ver a ameaça, e não o tempo.',
+    });
   });
 
   it('sem relógio, ou com um só erro, não diz nada', () => {
@@ -78,9 +92,45 @@ describe('o resumo da semana', () => {
     expect((await semana([...agora, ...antes])).melhorou).toBe('Fizeste menos erros graves: 1 por partida, em vez de 3.');
     // Se ficou pior, não inventa uma melhoria.
     const pior = await semana([...[0, 1, 2].map((d) => partida(d, 2, 4, 6)), ...[8, 9, 10].map((d) => partida(d, 4))]);
-    expect(pior.melhorou).toBe('Nas partidas ainda não: fizeste 3 erros graves por partida, em vez de 1. Esta semana ainda não treinaste.');
+    expect(pior.melhorou).toBe('Esta semana ainda não treinaste. Nas partidas ainda não: fizeste 3 erros graves por partida, em vez de 1.');
     const igual = await semana([0, 1, 2, 8, 9, 10].map((d) => partida(d, 4)));
     expect(igual.melhorou).toContain('ficou tudo parecido');
+  });
+
+  it('nunca compara dois números iguais, e escreve bem o singular', async () => {
+    const [antes, agora] = [[8, 9, 10], [0, 1, 2]];
+    const sem = await semana([...antes, ...agora].map((d) => partida(d)));
+    expect(sem.melhorou).toBe('Continuas sem erros graves nas partidas, como na semana passada.');
+    // 1 em 4 partidas contra 1 em 3: 0,3 dos dois lados.
+    const quase = await semana([partida(0, 4), partida(1), partida(2), partida(3), partida(8, 4), partida(9), partida(10)]);
+    expect(quase.melhorou).not.toContain('erros graves');
+    const um = await semana([...agora.map((d) => partida(d, 4)), ...antes.map((d) => partida(d))]);
+    expect(um.melhorou).toContain('fizeste 1 erro grave por partida, em vez de 0.');
+  });
+
+  it('se os puzzles subiram mas as partidas pioraram, diz as duas coisas', async () => {
+    const partidas = [...[0, 1, 2].map((d) => partida(d, 2, 4, 6)), ...[8, 9, 10].map((d) => partida(d, 4))];
+    expect((await semana(partidas, new Map([dia(5, 1, 550), dia(1, 2)]))).melhorou).toBe(
+      'O teu nível nos puzzles subiu de 550 para 600. Nas partidas ainda não: fizeste 3 erros graves por partida, em vez de 1.',
+    );
+  });
+
+  it('com poucas jogadas numa fase, conta os erros em vez de comparar', () => {
+    const contas = (fases: Contas['fases']): Contas => ({ partidas: 3, graves: 6, precisao: 50, oportunidades: 0, tipos: new Map(), fases });
+    const nada = { jogadas: 0, graves: 0 };
+    const meio = ondeFalhas(contas({ abertura: { jogadas: 29, graves: 2 }, 'meio-jogo': { jogadas: 22, graves: 4 }, final: nada }));
+    expect(meio.falhas).toBe('Foi no meio-jogo que fizeste mais erros graves: 4 em 22 jogadas.');
+    const empate = ondeFalhas(contas({ abertura: { jogadas: 29, graves: 2 }, 'meio-jogo': { jogadas: 22, graves: 2 }, final: nada }));
+    expect(empate.falhas).toContain('ainda não dá para dizer onde falhas mais');
+    const chegam = ondeFalhas(contas({ abertura: { jogadas: 60, graves: 2 }, 'meio-jogo': { jogadas: 30, graves: 2 }, final: nada }));
+    expect(chegam.falhas).toBe('Falhas mais no meio-jogo: 1 erro grave em cada 15 jogadas.');
+  });
+
+  it('para se saíres da página', async () => {
+    const sair = new AbortController();
+    const contas = semana([0, 1, 2].map((d) => partida(d, 4)), new Map(), { sinal: sair.signal });
+    sair.abort();
+    await expect(contas).rejects.toThrow();
   });
 
   it('sem partidas que cheguem, conta o treino e os puzzles', async () => {

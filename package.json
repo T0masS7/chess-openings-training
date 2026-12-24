@@ -31,6 +31,7 @@
     "migracao": "node scripts/ensaiar-migracao.ts",
     "larguras": "node scripts/ensaiar-larguras.ts",
     "armadilhas": "node scripts/ensaiar-armadilhas.ts",
+    "capturas": "node scripts/capturas.ts",
     "praticar": "node scripts/ensaiar-praticar.ts",
     "resumo": "node scripts/ensaiar-resumo.ts",
     "amostra": "node scripts/amostra.ts",
