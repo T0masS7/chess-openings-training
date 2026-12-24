@@ -1,7 +1,9 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
+import type { Jogo } from '../regras/jogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { teoriaDaLinha } from '../treino/teoria.ts';
+import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { ecraAprender } from './ecra-aprender.ts';
 import { ecraPartida } from './ecra-partida.ts';
 import { ecraTreino, type PedidoDeTreino } from './ecra-treino.ts';
@@ -27,18 +29,19 @@ export function ecraLinhas({ escolha: { linhas }, ...comum }: PedidoDasLinhas): 
   const saltar = { nome: soUma ? 'Recomeçar' : 'Outra linha', abrir: abrirOutra };
 
   function criar(linha: Linha): Ecra {
-    if (progresso.estado(linha.id) === 'nova') {
-      return ecraAprender({ ...comum, linha, seguinte: depoisDe('Treinar a linha') });
+    const aoContinuar = (jogo: Jogo, avaliacoes: Avaliacoes) => {
+      const teoria = teoriaDaLinha(repertorios, linha);
+      void trocar(() => ecraPartida({ ...comum, jogo, teoria, avaliacoes, seguinte }));
+    };
+    if (progresso.estado(linha.id) !== 'nova') {
+      return ecraTreino({ ...comum, linha, seguinte, saltar, aoContinuar });
     }
-    return ecraTreino({
+    return ecraAprender({
       ...comum,
       linha,
-      seguinte,
-      saltar,
-      aoContinuar: (jogo, avaliacoes) => {
-        const teoria = teoriaDaLinha(repertorios, linha);
-        void trocar(() => ecraPartida({ ...comum, jogo, teoria, avaliacoes, seguinte }));
-      },
+      seguinte: depoisDe('Treinar a linha'),
+      ...(!soUma && { saltar }),
+      aoContinuar,
     });
   }
 

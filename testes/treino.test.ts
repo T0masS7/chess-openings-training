@@ -56,6 +56,15 @@ describe('Treino', () => {
     expect(t.jogarBot()).toBeNull();
   });
 
+  it('a linha acaba onde ela acaba, mesmo que outra siga por ali fora', () => {
+    const t = criar(`${PGN}\n\n[Event "Teste"]\n[Orientation "black"]\n\n1. e4 c6 2. d4 d5 3. e5 Bf5 *`);
+    t.jogarBot();
+    t.jogar('c7', 'c6');
+    t.jogarBot();
+    t.jogar('d7', 'd5');
+    expect([t.estado, t.linhaFeita.jogadas.length]).toEqual(['fim-da-linha', 4]);
+  });
+
   it('avisa logo no desvio e deixa repetir', () => {
     const t = criar();
     t.jogarBot();

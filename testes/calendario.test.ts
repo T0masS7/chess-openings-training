@@ -55,6 +55,16 @@ describe('quando volta uma linha', () => {
     expect([p.estado('a'), diasAte(p, 'a', 56)]).toEqual(['sabida', 7]);
   });
 
+  it('falhar uma linha de 60 dias e repeti-la logo a seguir não a dá outra vez como sabida', () => {
+    const p = novo();
+    for (const dia of [0, 1, 4, 11, 25, 55]) p.registar('l', limpa, noDia(dia));
+    p.registar('l', comErro, noDia(115));
+    p.registar('l', limpa, noDia(115));
+    expect([p.estado('l'), diasAte(p, 'l', 115)]).toEqual(['a-treinar', 1]);
+    p.registar('l', limpa, noDia(116));
+    expect(p.estado('l')).toBe('sabida');
+  });
+
   it('com pista, ou com outra jogada boa, repete o mesmo intervalo', () => {
     for (const passagem of [{ ...limpa, comAjuda: true }, { ...limpa, foraDaLinha: true }]) {
       const p = novo();
@@ -104,6 +114,59 @@ describe('repartir pelas próximas semanas', () => {
   it('começa hoje, não enche nenhum dia e conta com as que já lá estão', () => {
     const datas = repartir(5, [daquiA(0, INICIO), daquiA(1, INICIO), daquiA(1, INICIO)], 2, INICIO);
     expect(datas).toEqual([0, 2, 2, 3, 3].map((d) => daquiA(d, INICIO)));
+  });
+});
+
+describe('dar datas a muitas linhas', () => {
+  const ids = (n: number, nome = 'l') => Array.from({ length: n }, (_, i) => `${nome}${i}`);
+  /** Linhas da versão 5, sem data. */
+  const daVersao5 = (sabidas: number, porSaber: number) => {
+    const linha = (seguidas: number, dificuldade: number) => ({ vezes: 3, erros: 0, ajudas: 0, seguidas, dificuldade });
+    const linhas = {
+      ...Object.fromEntries(ids(sabidas, 's').map((id) => [id, linha(2, 0.9)])),
+      ...Object.fromEntries(ids(porSaber, 'n').map((id) => [id, linha(0, 0.1)])),
+    };
+    const texto = JSON.stringify({ app: 'treino-de-aberturas', versao: 1, nivel: 1, linhas, importadas: [] });
+    return new Progresso({ ler: () => texto, gravar: () => {} });
+  };
+  const volta = (p: Progresso, id: string) => p.registo(id).volta!;
+
+  it('primeiro as que ainda não sabias, mesmo que as sabidas sejam mais difíceis', () => {
+    const p = daVersao5(10, 5);
+    p.espalhar(9, INICIO);
+    expect(Math.max(...ids(5, 'n').map((id) => volta(p, id)))).toBeLessThanOrEqual(
+      Math.min(...ids(10, 's').map((id) => volta(p, id))),
+    );
+  });
+
+  it('por muitas que sejam, voltam todas dentro de 42 dias', () => {
+    const p = daVersao5(150, 0);
+    p.espalhar(3, INICIO);
+    expect(Math.max(...ids(150, 's').map((id) => volta(p, id)))).toBeLessThan(daquiA(42, INICIO));
+  });
+
+  it('com o calendário cheio, nenhuma fica marcada para lá dos 60 dias', () => {
+    const cheio = Array.from({ length: 61 }, (_, dia) => daquiA(dia, INICIO));
+    const datas = repartir(70, cheio, 1, INICIO);
+    expect(datas).toHaveLength(70);
+    expect(datas.at(-1)).toBeLessThanOrEqual(daquiA(60, INICIO));
+  });
+
+  it('ao ligar uma abertura parada há muito, as atrasadas repartem-se e as outras ficam como estão', () => {
+    const p = novo();
+    ids(20).forEach((id) => p.aprender(id, noDia(0)));
+    p.aprender('de amanhã', noDia(29));
+    p.retomar([...ids(20), 'de amanhã'], 5, noDia(30));
+    const porDia = Map.groupBy(ids(20), (id) => volta(p, id));
+    expect(Math.max(...[...porDia.values()].map((l) => l.length))).toBeLessThanOrEqual(2);
+    expect(volta(p, 'de amanhã')).toBe(daquiA(30, INICIO));
+  });
+
+  it('se forem poucas, não mexe em nada', () => {
+    const p = novo();
+    ids(3).forEach((id) => p.aprender(id, noDia(0)));
+    p.retomar(ids(3), 5, noDia(30));
+    expect(ids(3).every((id) => volta(p, id) === daquiA(1, INICIO))).toBe(true);
   });
 });
 

@@ -62,7 +62,8 @@ try {
   progresso.guardarCopiaDaVersao5();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
   // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
-  if (preferencias.exportado === 0) preferencias.exportado = Date.now();
+  // Uma data no futuro só pode vir de um relógio trocado.
+  if (preferencias.exportado === 0 || preferencias.exportado > Date.now()) preferencias.exportado = Date.now();
   const sons = new Sons(preferencias);
   const escolhaDePuzzles = new EscolhaDePuzzles();
   const vista: VistaDasAberturas = { pesquisa: '', outras: false };
@@ -113,6 +114,7 @@ try {
   /** Se a página pedida já não existir (abertura apagada, por exemplo), mostra o início. */
   function criar(pagina: Pagina): Ecra {
     const aberturas = todasAsAberturas();
+    diaDoInicio = '';
     return paginaPedida(pagina, aberturas) ?? { elemento: inicio(aberturas) };
   }
 
@@ -136,7 +138,11 @@ try {
     return ecraLinha({ linha, repertorio, progresso, comBarra: preferencias.barra, aoAbrir, aoVoltar });
   }
 
+  /** O dia que o início está a mostrar. Vazio se estiver outra página à vista. */
+  let diaDoInicio = '';
+
   function inicio(aberturas: readonly Abertura[]): HTMLElement {
+    diaDoInicio = nomeDoDia();
     const ativas = asAtivas(aberturas);
     const lembrar = progresso.linhasTreinadas > 0 && horaDeExportar(preferencias);
     return ecraInicial({
@@ -161,9 +167,15 @@ try {
     void refrescar();
   }
 
+  /** O progresso é outro: o treino que estava a meio já não serve. */
+  function aoImportar(texto: string): void {
+    hoje = null;
+    aoSair(texto);
+  }
+
   function oMeuProgresso(aberturas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
-    return ecraProgresso({ aberturas, ativas, progresso, preferencias, aoImportar: aoSair, aoVoltar });
+    return ecraProgresso({ aberturas, ativas, progresso, preferencias, aoImportar, aoVoltar });
   }
 
   // ---------- As minhas aberturas ----------
@@ -261,14 +273,18 @@ try {
 
   /** O treino que ficou a meio, se for deste dia e as aberturas dele ainda estiverem ligadas. */
   function aMeio(ativas: readonly Abertura[]): SessaoDeHoje | null {
-    if (!hoje || hoje.acabou || hoje.dia !== nomeDoDia()) return null;
+    if (!hoje || hoje.dia !== nomeDoDia()) return null;
+    const { feitos, acabou, dia } = hoje.retomar(progresso);
+    if (acabou) preferencias.hojeFeito = dia;
+    // Se ainda não fizeste nada, mais vale um novo: podes ter mudado os minutos ou as aberturas.
+    if (feitos === 0 || acabou) return null;
     const ligada = (nome: string) => ativas.some((a) => a.nome === nome);
     return hoje.passos.every((p) => !('linha' in p) || ligada(p.linha.abertura)) ? hoje : null;
   }
 
   function oQueHaHoje(ativas: readonly Abertura[]): { titulo: string; nota: string } {
     const sessao = aMeio(ativas);
-    if (sessao && sessao.feitos > 0) {
+    if (sessao) {
       return { titulo: 'Continuar o treino de hoje', nota: `Vais em ${sessao.feitos} de ${sessao.passos.length}.` };
     }
     if (preferencias.hojeFeito === nomeDoDia()) {
@@ -314,6 +330,10 @@ try {
   }
 
   comecar();
+  // A app pode ficar aberta de um dia para o outro: o início tem de mostrar o treino do dia novo.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && diaDoInicio !== '' && diaDoInicio !== nomeDoDia()) void refrescar();
+  });
   // Pede ao navegador para não apagar o progresso quando faltar espaço.
   void navigator.storage?.persist?.().catch(() => {});
 } catch (erro) {

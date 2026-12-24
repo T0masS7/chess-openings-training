@@ -4,8 +4,8 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, alguns dos teus erros e puzzles. As linhas gastam no máximo 60% do tempo. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
-- **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando acertas, sem pistas, em 3 dias diferentes. Com mais de 8 atrasadas, não entram novas.
+- **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, alguns dos teus erros e puzzles. Normalmente as linhas gastam até 60% do tempo. Com muitas em atraso gastam mais, e o treino pode esticar. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
+- **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando, depois de a aprenderes, acertas em duas revisões seguidas, sem pistas. Com mais de 8 atrasadas, não entram novas.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
 - **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas e o teu nível nos puzzles.
 - **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.

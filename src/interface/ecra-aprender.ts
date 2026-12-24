@@ -1,9 +1,11 @@
 import type { Progresso } from '../progresso/progresso.ts';
+import type { Jogo } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { JogadaDaLinha, Linha } from '../repertorio/tipos.ts';
 import { Aprendizagem, FASES, type Fase } from '../treino/aprender.ts';
 import { teoriaDaLinha } from '../treino/teoria.ts';
+import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { quandoVolta } from './datas.ts';
 import { detalhesDoFim } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
@@ -26,6 +28,10 @@ export interface PedidoDeAprender {
   preferencias: Preferencias;
   sons: Sons;
   seguinte: OQueSeSegue;
+  /** Passar já a outra, sem aprender esta. */
+  saltar?: OQueSeSegue;
+  /** No fim, continuar a jogar contra o bot a partir da posição a que chegaste. */
+  aoContinuar?(jogo: Jogo, avaliacoes: Avaliacoes): void;
   /** Só quando faz parte do treino de hoje. */
   passo?: Passo | undefined;
   aoVoltar(): void;
@@ -39,6 +45,8 @@ export function ecraAprender({
   preferencias,
   sons,
   seguinte,
+  saltar,
+  aoContinuar,
   passo,
   aoVoltar,
 }: PedidoDeAprender): Ecra {
@@ -75,7 +83,11 @@ export function ecraAprender({
   const botaoNaoSei = botao('Não me lembro', naoSei);
   const botaoRepetir = botao('Tentar outra vez', () => comecar('sozinho'));
   const botaoSeguinte = botao(seguinte.nome, seguinte.abrir, 'principal');
+  const botaoSaltar = saltar && botao(saltar.nome, saltar.abrir);
+  const botaoContinuar = aoContinuar && botao('Continuar a partida', () => aoContinuar(aprendizagem.jogo, mesa.avaliacoes));
   const botoes = [
+    ...(botaoSaltar ? [botaoSaltar] : []),
+    ...(botaoContinuar ? [botaoContinuar] : []),
     ...[botaoJaSei, botaoVer, botaoOutraVez, botaoComAjuda, botaoSozinho],
     ...[botaoNaoSei, botaoRepetir, botaoSeguinte],
   ];
@@ -116,9 +128,9 @@ export function ecraAprender({
       p.classList.toggle('feito', i < FASES.indexOf(fase) || (feita && FASES[i] === fase));
     });
     const visiveis = {
-      ver: feita ? [botaoOutraVez, botaoComAjuda] : [botaoJaSei, botaoVer],
+      ver: feita ? [botaoOutraVez, botaoComAjuda] : [jogo.historico.length === 0 && botaoSaltar, botaoJaSei, botaoVer],
       'com-ajuda': feita ? [botaoSozinho] : [botaoJaSei],
-      sozinho: feita ? [enganos > 0 && botaoRepetir, botaoSeguinte] : [botaoNaoSei],
+      sozinho: feita ? [enganos > 0 && botaoRepetir, jogo.fim === null && botaoContinuar, botaoSeguinte] : [botaoNaoSei],
     }[fase];
     for (const b of botoes) b.hidden = !visiveis.includes(b);
     botaoNaoSei.disabled = estado !== 'vez-do-utilizador';

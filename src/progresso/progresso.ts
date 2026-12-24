@@ -61,7 +61,8 @@ export class Progresso {
   #dados: Dados;
   /** Falso se a última gravação falhou: aí, o que está em memória é o mais recente. */
   #gravou = true;
-  #espelho = '';
+  /** O último espelho gravado. Null até se saber: pode lá estar um de antes de a app abrir. */
+  #espelho: string | null = null;
 
   constructor(armazem: Armazem) {
     this.#armazem = armazem;
@@ -89,14 +90,17 @@ export class Progresso {
       const comAjuda = passagem.comAjuda || passagem.foraDaLinha === true;
       const resultado = passagem.erros > 0 ? 'errada' : comAjuda ? 'com-ajuda' : 'certa';
       const custo = { errada: 1, 'com-ajuda': 0.5, certa: 0 }[resultado];
+      const marcacao = conhecida && marcacaoDe(conhecida, agora);
+      // Falhar e repetir logo a seguir não prova que ficou: só volta a contar no dia marcado.
+      const contaParaSaber = antes.seguidas > 0 || !marcacao || vence(marcacao, agora);
       if (passagem.completa) anotar(diario, 'linhas', agora);
       linhas.set(id, {
         vezes: antes.vezes + (passagem.completa ? 1 : 0),
         erros: antes.erros + passagem.erros,
         ajudas: antes.ajudas + (passagem.comAjuda ? 1 : 0),
-        seguidas: custo === 0 ? antes.seguidas + 1 : 0,
+        seguidas: custo === 0 && contaParaSaber ? antes.seguidas + 1 : 0,
         dificuldade: antes.dificuldade * (1 - PESO_DA_ULTIMA) + custo * PESO_DA_ULTIMA,
-        ...(conhecida ? remarcar(marcacaoDe(conhecida, agora), resultado, agora) : primeiraMarcacao(agora)),
+        ...(marcacao ? remarcar(marcacao, resultado, agora) : primeiraMarcacao(agora)),
       });
     });
   }
@@ -173,7 +177,11 @@ export class Progresso {
 
   /** O progresso de antes da versão 6, ou null se não houver. */
   get copiaDaVersao5(): string | null {
-    return this.#armazem.ler(CHAVE_DA_COPIA);
+    try {
+      return this.#armazem.ler(CHAVE_DA_COPIA);
+    } catch {
+      return null; // O navegador não deixa ler nada: também não há cópia.
+    }
   }
 
   /** O que treinaste em cada dia. */

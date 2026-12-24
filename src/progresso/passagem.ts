@@ -16,11 +16,17 @@ export class PassagemEmCurso {
       juizo.then(
         (feito) => {
           if (contaComoErro(feito)) this.#erros++;
-          else this.#foraDaLinha = true;
+          else this.sairDaLinha();
         },
-        () => {}, // Sem motor não há como saber: não conta contra ti.
+        // Sem motor não há como saber: não conta como erro, mas também não era a jogada da linha.
+        () => this.sairDaLinha(),
       ),
     );
+  }
+
+  /** Jogaste outra coisa que não é um erro, por exemplo a jogada de outra abertura tua. */
+  sairDaLinha(): void {
+    this.#foraDaLinha = true;
   }
 
   /** Espera pelo motor e devolve o resultado. Só à primeira vez; depois devolve null. */

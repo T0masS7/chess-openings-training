@@ -10,7 +10,7 @@ import { miniTabuleiro } from './mini-tabuleiro.ts';
 
 export const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
 
-export const COMO_SE_SABE = 'Uma linha fica sabida quando acertas, sem pistas, em 3 dias diferentes.';
+export const COMO_SE_SABE = 'Uma linha fica sabida quando acertas em duas revisões seguidas, sem pistas.';
 
 /** Uma boa notícia no cimo da página. */
 export function avisoBom(texto: string): HTMLElement {

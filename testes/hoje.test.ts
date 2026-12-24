@@ -80,6 +80,11 @@ describe('treino de hoje', () => {
     const [antes, depois] = [limite, demais].map((p) => treinoDeHoje(aberturas, p)) as [PassoDeHoje[], PassoDeHoje[]];
     expect([quantos(antes, 'nova'), quantos(depois, 'nova')]).toEqual([1, 0]);
     expect(quantos(depois, 'rever')).toBeGreaterThan(quantos(antes, 'rever'));
+    // Mais tempo do que os 60% normais, mas sobra sempre um bocado para tática.
+    const minutosDasLinhas = (minutos: number) =>
+      minutosDeHoje(treinoDeHoje(aberturas, com(30), { minutos }).filter((p) => p.tipo === 'rever'));
+    expect(minutosDasLinhas(20)).toBeGreaterThan(20 * 0.7);
+    expect(minutosDasLinhas(20)).toBeLessThan(20 * 0.95);
   });
 
   it('as que ainda não chegaram ao dia ficam de fora', () => {
@@ -152,6 +157,20 @@ describe('SessaoDeHoje', () => {
       ...{ linhas: 3, sabidas: 1, erros: 1, aprendidos: 1 },
       ...{ puzzles: 2, puzzlesCertos: 1 },
     });
+  });
+
+  it('ao voltar, salta o que já ficou feito, mesmo sem teres tocado em "Seguinte"', () => {
+    const p = comEstados([['a-treinar', caro.slice(0, 2)]]);
+    const passos: PassoDeHoje[] = [
+      { tipo: 'rever', linha: caro[0]! },
+      { tipo: 'nova', linha: caro[5]! },
+      { tipo: 'rever', linha: caro[1]! },
+    ];
+    const sessao = new SessaoDeHoje(passos, p);
+    expect(sessao.retomar(p).feitos).toBe(0);
+    p.registar(caro[0]!.id, limpa);
+    p.aprender(caro[5]!.id);
+    expect(sessao.retomar(p).atual).toBe(passos[2]);
   });
 
   it('o dia é o do relógio do aparelho', () => {

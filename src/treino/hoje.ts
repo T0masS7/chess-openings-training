@@ -223,6 +223,14 @@ export class SessaoDeHoje {
     return this.passos[this.feitos];
   }
 
+  /** Salta os passos que já fizeste antes de sair, mesmo sem teres tocado em "Seguinte". */
+  retomar(progresso: Pick<Progresso, 'estado' | 'vence'>): this {
+    const feito = (p: PassoDeHoje) =>
+      (p.tipo === 'nova' && progresso.estado(p.linha.id) !== 'nova') || (p.tipo === 'rever' && !progresso.vence(p.linha.id));
+    while (this.atual && feito(this.atual)) this.feitos++;
+    return this;
+  }
+
   get acabou(): boolean {
     return this.feitos >= this.passos.length;
   }

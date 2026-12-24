@@ -57,14 +57,16 @@ export function repartir(quantas: number, marcadas: readonly number[], porDia: n
   for (const volta of marcadas) juntar(Math.max(hoje, daquiA(0, volta)));
 
   const datas: number[] = [];
-  for (let dias = 0; datas.length < quantas; dias++) {
+  for (let [dias, cabem] = [0, porDia]; datas.length < quantas; dias++) {
     const dia = daquiA(dias, agora);
-    while ((cheios.get(dia) ?? 0) < porDia && datas.length < quantas) {
+    while ((cheios.get(dia) ?? 0) < cabem && datas.length < quantas) {
       juntar(dia);
       datas.push(dia);
     }
+    // Está tudo cheio até ao intervalo maior: volta-se ao princípio, com mais uma por dia.
+    if (dias === INTERVALOS[ULTIMO]) [dias, cabem] = [-1, cabem + 1];
   }
-  return datas;
+  return datas.sort((a, b) => a - b);
 }
 
 /** Mesmo com pouco tempo por dia, tudo o que já sabes volta a aparecer dentro deste prazo. */

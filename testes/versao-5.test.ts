@@ -103,6 +103,34 @@ describe('quem vem da versão 5', () => {
     expect(p.exportar()).toBe(exportado);
   });
 
+  it('depois de fechar e abrir a app, repor a cópia ou importar traz mesmo tudo o que lá estava', () => {
+    const { textos, abrir } = aparelho();
+    const p = comecar(abrir());
+    const sabidas = idsAntigos.filter((id) => p.estado(id) === 'sabida');
+    for (const id of sabidas) p.registar(id, { ...limpa, erros: 1 }, AGORA);
+    const reaberta = comecar(abrir());
+    reaberta.importar(reaberta.copiaDaVersao5!);
+    reaberta.espalhar(linhasPorDia(10), AGORA);
+    expect(sabidas.filter((id) => abrir().estado(id) === 'sabida')).toEqual(sabidas);
+    expect(abrir().diario.size).toBe(0);
+    expect(textos.get(`${CHAVE}.antes-da-6`)).toBe(exportado);
+  });
+
+  it('a cópia faz-se uma só vez: a versão 5 aberta noutro separador não a estraga', () => {
+    const { textos, abrir } = aparelho();
+    comecar(abrir());
+    textos.set(CHAVE, gravarComoAVersao5(textos.get(CHAVE)!).replace('"vezes": 1', '"vezes": 99'));
+    comecar(abrir());
+    expect(textos.get(`${CHAVE}.antes-da-6`)).toBe(exportado);
+  });
+
+  it('se o navegador não deixar ler nada, também não há cópia, e a app não rebenta', () => {
+    const fechado = () => {
+      throw new Error('proibido');
+    };
+    expect(new Progresso({ ler: fechado, gravar: fechado }).copiaDaVersao5).toBeNull();
+  });
+
   it('num aparelho novo não há cópia nenhuma', () => {
     const { textos, armazem } = aparelho();
     textos.clear();
@@ -154,18 +182,22 @@ describe('a versão 5 aberta noutro separador', () => {
 
   it('com o aparelho cheio, o progresso vale mais do que a cópia das datas', () => {
     const { textos, armazem } = aparelho();
-    const p = new Progresso({
-      ler: armazem.ler,
-      gravar(chave, texto) {
-        const outras = [...textos].filter(([c]) => c !== chave).reduce((soma, [, t]) => soma + t.length, 0);
-        if (outras + texto.length > exportado.length * 1.45) throw new Error('cheio');
-        armazem.gravar(chave, texto);
-      },
-    });
+    const gravarSeCouber = (chave: string, texto: string) => {
+      const outras = [...textos].filter(([c]) => c !== chave).reduce((soma, [, t]) => soma + t.length, 0);
+      if (outras + texto.length > exportado.length * 1.45) throw new Error('cheio');
+      armazem.gravar(chave, texto);
+    };
+    const p = new Progresso({ ler: armazem.ler, gravar: gravarSeCouber });
     p.espalhar(9, AGORA);
     p.registar(idsAntigos[0]!, limpa, AGORA);
     expect(p.aviso).toBeNull();
     expect(new Progresso(armazem).registo(idsAntigos[0]!).volta).toBe(p.registo(idsAntigos[0]!).volta);
+
+    // Um espelho gravado antes de a app abrir também sai, se for preciso o lugar dele.
+    textos.set(`${CHAVE}.espelho`, 'x'.repeat(exportado.length));
+    const reaberta = new Progresso({ ler: armazem.ler, gravar: gravarSeCouber });
+    reaberta.registar(idsAntigos[1]!, limpa, AGORA);
+    expect(reaberta.aviso).toBeNull();
   });
 });
 

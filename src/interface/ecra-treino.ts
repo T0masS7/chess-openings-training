@@ -127,7 +127,8 @@ export function ecraTreino({
     botaoPista.disabled = estado !== 'vez-do-utilizador';
     botaoRepetir.hidden = estado !== 'desvio';
     botaoSeguinte.hidden = !acabou;
-    if (botaoSaltar) botaoSaltar.hidden = acabou;
+    // Fora da linha já há três botões, e num telemóvel pequeno não cabem quatro.
+    if (botaoSaltar) botaoSaltar.hidden = acabou || estado === 'desvio';
     deixarContinuar(acabou);
   }
 
@@ -171,6 +172,7 @@ export function ecraTreino({
     const outra = aberturaDaJogada(repertorios, linha, chaveAntes, lance.uci);
     if (outra) {
       // Não é um erro: é a jogada certa de outra abertura tua.
+      passagem.sairDaLinha();
       const nota = `Agora estás a treinar: ${linha.abertura}. Não conta como erro.`;
       return mesa.dizer(`${jogada} é de outra abertura: ${outra}.`, 'fora', nota);
     }

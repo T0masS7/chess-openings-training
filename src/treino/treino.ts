@@ -35,8 +35,15 @@ export class Treino {
 
   get estado(): Estado {
     if (this.#desvio) return 'desvio';
-    if (this.#repertorio.jogadasEm(this.jogo.chave).length === 0) return 'fim-da-linha';
+    if (this.#feitaAteAoFim || this.#repertorio.jogadasEm(this.jogo.chave).length === 0) return 'fim-da-linha';
     return this.jogo.vez === this.linha.cor ? 'vez-do-utilizador' : 'vez-do-bot';
+  }
+
+  /** A linha acaba onde ela acaba, mesmo que outra siga por ali fora. */
+  get #feitaAteAoFim(): boolean {
+    const { historico } = this.jogo;
+    const { jogadas } = this.linha;
+    return historico.length === jogadas.length && jogadas.every((j, i) => j.uci === historico[i]!.uci);
   }
 
   /**

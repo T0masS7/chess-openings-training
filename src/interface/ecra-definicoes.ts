@@ -217,7 +217,7 @@ function escolha<T>(
     'div',
     { className: 'escolha' },
     el('p', { className: 'lado' }, titulo),
-    el('div', { className: opcoes.length === 4 ? 'opcoes aos-pares' : 'opcoes' }, ...botoes),
+    el('div', { className: opcoes.length === 4 ? 'opcoes aos-pares' : opcoes.length === 3 ? 'opcoes a-tres' : 'opcoes' }, ...botoes),
   );
   grupo.setAttribute('role', 'group');
   grupo.setAttribute('aria-label', titulo);

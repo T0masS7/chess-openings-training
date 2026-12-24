@@ -19,6 +19,7 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 | Versão | `dist` | Comprimida (tar.gz) |
 |---|---|---|
 | 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
+| 6.0.0 | 2 929 657 bytes | 1 722 662 bytes |
 
 ## 6.0
 
@@ -27,8 +28,16 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] B. Aprender uma linha nova: ver, com ajuda, sozinho (`ecra-aprender.ts`; o tabuleiro comum está em `mesa.ts`)
 - [x] C. Ecrã de progresso, lembrete para exportar, início com um botão grande e quatro pequenos, 5/10/20 minutos
 - [x] D. Sons (`scripts/gerar-sons.py`), Madeira seca e Madeira cheia
-- [ ] Revisor, ensaio no navegador (atualização da 5 para a 6), publicação
+- [x] Revisor independente (6 problemas a sério e 10 pequenos, todos corrigidos) e ensaio da 5 para a 6 no navegador
+- [x] Publicação (push normal na `main`)
+
+## 6.1
+
+- [ ] E. Níveis (`src/niveis/`), escolha do nível, linhas em pausa que se podem manter com um toque
+- [ ] F. Aberturas novas e 12 linhas alongadas, `docs/NIVEIS.md` e `docs/LINHAS-V6.md`
+- [ ] G. Cerca de 6000 puzzles, por faixas, com temas novos
+- [ ] Revisor, ensaio, publicação
 
 ## Próximo passo
 
-Revisor independente da 6.0, ensaio no navegador (da 5 para a 6, sem internet, telemóvel e PC) e publicação.
+6.1, no branch `claude/v6-1-niveis`: níveis e escrever as linhas novas.
