@@ -27,6 +27,14 @@ describe('Preferencias', () => {
     expect(new Preferencias(armazem).barra).toBe(false);
   });
 
+  it('quem vem de antes ainda não viu a semana, e a app lembra-se de quando a viste', () => {
+    const armazem = emMemoria({ [CHAVE]: '{"tema":"escuro","tabuleiro":"azul","som":true,"ultimo":null}' });
+    const p = new Preferencias(armazem);
+    expect([p.semanaVista, p.tema]).toEqual([0, 'escuro']);
+    p.semanaVista = 1_798_000_000_000;
+    expect(new Preferencias(armazem).semanaVista).toBe(1_798_000_000_000);
+  });
+
   it('lembra-se de tudo', () => {
     const armazem = emMemoria();
     const p = new Preferencias(armazem);

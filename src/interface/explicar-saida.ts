@@ -25,6 +25,9 @@ export interface SaidaExplicada {
 /** Com menos jogadas iguais, ainda não se pode dizer que abertura era. */
 const JOGADAS_PARA_RECONHECER = 3;
 
+/** O número da tua última jogada que seguiu o repertório. `n` conta as jogadas dos dois. */
+export const ultimaDoRepertorio = ({ n }: Pick<Saida, 'n'>, cor: Cor): number => (cor === 'brancas' ? Math.ceil(n / 2) : Math.floor(n / 2));
+
 /** Até onde a partida seguiu o teu repertório, e quem saiu dele. */
 export function explicarSaida(pedido: PedidoDaSaida): SaidaExplicada {
   const { jogo, cor, ligadas, todas } = pedido;

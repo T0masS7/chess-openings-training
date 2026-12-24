@@ -22,7 +22,7 @@ import { eBoa, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { el } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
-import type { SaidaExplicada } from './explicar-saida.ts';
+import { ultimaDoRepertorio, type SaidaExplicada } from './explicar-saida.ts';
 import { fimDaPartida } from './fim-da-partida.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
@@ -369,7 +369,7 @@ export function ecraPartida({
   function mostrarOndeSaiste(): void {
     if (!ateOnde) return;
     const { saida, texto, nota } = ateOnde(jogo);
-    const titulo = saida ? `Seguiste o teu repertório até à jogada ${Math.ceil(saida.n / 2)}.` : 'O teu repertório';
+    const titulo = saida ? `Seguiste o teu repertório até à jogada ${ultimaDoRepertorio(saida, partida.cor)}.` : 'O teu repertório';
     repertorio.replaceChildren(el('p', {}, el('strong', {}, titulo)), el('p', {}, texto), nota && el('p', { className: 'nota' }, nota));
     repertorio.hidden = false;
   }
