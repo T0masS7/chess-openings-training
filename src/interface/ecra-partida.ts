@@ -1,11 +1,9 @@
 import { Bot } from '../bot/bot.ts';
 import { nivelDoElo } from '../bot/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
-import { explicarPerigo } from '../praticar/perigos.ts';
 import { avisoPara } from '../praticar/treinador.ts';
 import type { FimDeJogo, Jogo, Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
-import { vigiarCasa } from '../regras/perigo.ts';
 import { ErrosDaPartida } from '../treino/erros-da-partida.ts';
 import { Partida } from '../treino/partida.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
@@ -13,7 +11,7 @@ import type { Teoria } from '../treino/teoria.ts';
 import type { Pista } from '../treino/treino.ts';
 import type { Avaliacoes, Avaliada } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
-import { jogadasParaMate } from '../vantagem/vantagem.ts';
+import { eBoa, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
@@ -76,6 +74,9 @@ export function ecraPartida({
   const avisos = { dados: 0, ouvidos: 0 };
   /** A jogada está no tabuleiro, mas ainda a podes mudar: não conta para nada. */
   let porDecidir = false;
+  /** As tuas jogadas já avaliadas, e a posição que está à vista. */
+  let feitas: readonly JogadaAvaliada[] = [];
+  let aVer = 0;
 
   const mesa = mesaDeJogo({
     teoria,
@@ -83,7 +84,10 @@ export function ecraPartida({
     sons,
     avaliacoes,
     agora: () => ({ jogo, podeMover: partida.estado === 'vez-do-utilizador', acabou: acabou() }),
-    aoAvaliar: (minhas) => void (porDecidir || erros.guardar(jogo, minhas)),
+    aoAvaliar: (minhas) => {
+      feitas = minhas;
+      if (!porDecidir) erros.guardar(jogo, minhas);
+    },
     aoMover: (de, para, promocao) => {
       const sinal = mesa.novaTarefa();
       const { chave } = jogo;
@@ -94,6 +98,11 @@ export function ecraPartida({
       else avancar('É a tua vez.');
     },
     aoVoltar,
+    aoVer: (n) => {
+      aVer = n;
+      botaoPorque.hidden = !porDecidir && !(acabou() && erroEm(n));
+    },
+    porque: { motor: motorDoBot.obter },
   });
   const avaliador = new Avaliador(motorDaVantagem.obter, mesa.avaliacoes);
 
@@ -102,7 +111,7 @@ export function ecraPartida({
   const botaoSeguinte = botao(seguinte.nome, seguinte.abrir);
   const botaoPista = botao('Pista', () => void mostrarPista());
   const botaoMudar = botao('Mudar de jogada', mudarDeJogada, 'principal');
-  const botaoPorque = botao('Ver porquê', () => {});
+  const botaoPorque = botao('Mostrar', () => {});
   const botaoAssim = botao('Jogar assim', () => avancar('É a tua vez.'));
   const doTreinador = [botaoMudar, botaoPorque, botaoAssim];
   const elemento = mesa.montar({
@@ -175,25 +184,34 @@ export function ecraPartida({
     for (const b of [botaoPista, mesa.botaoDesenhar, botaoSeguinte]) b.hidden = true;
     for (const b of doTreinador) b.hidden = false;
     botaoPorque.disabled = false;
+    botaoPorque.textContent = 'Mostrar';
     botaoPorque.onclick = () => {
       botaoPorque.disabled = true;
-      explicarOAviso(depois);
+      explicarOAviso(antes, depois);
     };
   }
 
-  /** A resposta que castiga a jogada e, se for o caso, a peça que se perde. */
-  function explicarOAviso(depois: Avaliada | null): void {
+  /** A resposta que castiga a jogada, e o que era melhor. */
+  function explicarOAviso(antes: Avaliada | null, depois: Avaliada | null): void {
     if (jogo.fim) return mesa.mostrarPista(EMPATA[jogo.fim.motivo] ?? 'A partida acaba empatada, e tu estás a ganhar.');
-    const resposta = jogo.possiveis.find((l) => l.uci === depois?.melhor);
-    if (!depois || !resposta) return;
-    const { para, captura } = resposta;
-    // Os peões ficam de fora: a frase é para as peças.
-    const perdida = captura && captura !== 'p' && vigiarCasa(jogo.fen, para);
-    let porque = 'O adversário tem uma boa resposta.';
-    if (jogadasParaMate(depois.pontos) !== null) porque = 'O adversário passa a ter xeque-mate.';
-    // A frase tem de falar da mesma peça que a seta.
-    else if (perdida && perdida.emPerigo) porque = explicarPerigo({ ...perdida, atacantes: [resposta] });
-    mesa.mostrarPista(porque, resposta, 'Ele pode jogar');
+    explicar(jogo.historico.length, antes?.melhor, depois?.melhor);
+  }
+
+  /** A jogada `n` era tua e foi um erro. */
+  const erroEm = (n: number): JogadaAvaliada | undefined => feitas.find((m) => m.n === n && !eBoa(m.efeito));
+
+  function explicar(n: number, melhor: string | undefined, castigo: string | undefined): void {
+    const lance = jogo.historico[n - 1]!;
+    void mesa.porque!.abrir(
+      {
+        fen: jogo.vista(n - 1).fen,
+        jogada: lance.uci,
+        classe: feitas.find((m) => m.n === n)?.efeito,
+        melhor: melhor ? [melhor] : [],
+        castigo: castigo ? [castigo] : [],
+      },
+      mesa.novaTarefa(),
+    );
   }
 
   function mudarDeJogada(): void {
@@ -232,6 +250,12 @@ export function ecraPartida({
   }
 
   function mostrarFim({ motivo, vencedor }: FimDeJogo): void {
+    botaoPorque.textContent = 'Porquê?';
+    botaoPorque.disabled = false;
+    botaoPorque.onclick = () => {
+      const [antes, depois] = [aVer - 1, aVer].map((n) => mesa.avaliacoes.ler(jogo.chaves[n]!)?.melhor);
+      explicar(aVer, antes, depois);
+    };
     if (vencedor) sons.tocar(vencedor === partida.cor ? 'fim' : 'erro');
     const nota = oQueAvisou() + (erros.quantos > 0 ? 'Guardei os teus erros. Estão em Praticar, "Os meus erros".' : '');
     if (motivo !== 'mate') mesa.dizer(EMPATES[motivo], 'fim', nota);

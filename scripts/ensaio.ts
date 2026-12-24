@@ -49,3 +49,40 @@ export const PARTIDA_DE_ENSAIO = {
   erros: 1, vistos: 0,
 };
 export const CHAVE_DAS_PARTIDAS = 'treino-de-aberturas.partidas';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
+
+/** Abre uma página da app, como se se tocasse nos botões até lá. */
+export async function irPara(pagina: any, destino: Record<string, unknown>): Promise<void> {
+  await pagina.evaluate((nova: unknown) => {
+    history.replaceState({ pagina: nova, nivel: 1, altura: 0 }, '');
+    dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+  }, destino);
+  await pagina.waitForTimeout(450);
+}
+
+/** A primeira visita: escolhe o nível 400. */
+export async function escolherNivel(pagina: any): Promise<void> {
+  await pagina.locator('button', { hasText: /^400/ }).click();
+  await pagina.locator('button', { hasText: 'Treinar nos 400' }).click();
+}
+
+/** Faz uma jogada com o rato ou com o dedo, no tabuleiro que está à vista. */
+export async function jogar(pagina: any, uci: string): Promise<void> {
+  const deLado = await pagina.locator('.tabuleiro.orientation-black, .tabuleiro .orientation-black').count();
+  const caixa = await pagina.locator('.tabuleiro cg-board').boundingBox();
+  for (const casa of [uci.slice(0, 2), uci.slice(2, 4)]) {
+    const [coluna, fila] = [casa.charCodeAt(0) - 97, Number(casa[1]) - 1];
+    const [x, y] = deLado ? [7 - coluna, fila] : [coluna, 7 - fila];
+    await pagina.mouse.click(caixa.x + ((x + 0.5) * caixa.width) / 8, caixa.y + ((y + 0.5) * caixa.height) / 8);
+    await pagina.waitForTimeout(80);
+  }
+}
+
+/** As setas e os sinais que estão no tabuleiro: "e2 g3 castigo". */
+export const sinaisNoTabuleiro = (pagina: any): Promise<string[]> =>
+  pagina.evaluate(() =>
+    [...document.querySelectorAll('.tabuleiro svg [cgHash]')].map((g) =>
+      (g.getAttribute('cgHash')!.match(/\b[a-h][1-8]\b|pista|melhor|castigo|custom/g) ?? []).join(' '),
+    ),
+  );

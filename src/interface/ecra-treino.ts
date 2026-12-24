@@ -1,7 +1,7 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
-import { chaveDaPosicao, type Jogo } from '../regras/jogo.ts';
+import { chaveDaPosicao, type Jogo, type Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
 import type { Linha } from '../repertorio/tipos.ts';
@@ -56,6 +56,12 @@ export interface PedidoDeTreino {
   aoVoltar(): void;
 }
 
+interface ErroNaLinha {
+  fenAntes: string;
+  lance: Lance;
+  efeito: Efeito;
+}
+
 /** Rever uma linha: tu jogas o teu lado, o bot joga o outro, e a app diz se te lembraste. */
 export function ecraTreino({
   linha,
@@ -90,15 +96,39 @@ export function ecraTreino({
       const lance = treino.jogar(de, para, promocao);
       if (!lance) return atualizar();
       mesa.soar(lance);
+      // Acertaste depois de um erro: antes de o bot jogar, vês o que o erro deixava fazer.
+      const erro = porExplicar;
+      porExplicar = null;
+      if (erro && treino.estado === 'vez-do-bot') return explicarAntesDoBot(erro);
       avancar('Certo!', 'certo');
     },
     aoVoltar,
+    // Só nos erros: nas outras, o sinal não ensinava nada.
+    sinal: (n, minhas) => {
+      const { lance } = treino.desvio ?? {};
+      const efeito = minhas.find((m) => m.n === n)?.efeito;
+      return lance && efeito && n === jogo.historico.length ? { casa: lance.para, classe: efeito } : null;
+    },
+    porque: { motor: motorDoBot.obter },
   });
+
+  /** O último erro, se ainda não o viste explicado. */
+  let porExplicar: ErroNaLinha | null = null;
+  /** Os desta passagem, para no fim veres o que era melhor. */
+  const errosDaLinha: ErroNaLinha[] = [];
 
   const detalhes = el('div', { className: 'detalhes', hidden: true });
   const nivel = escolhaDeElo(progresso);
   const botaoPista = botao('Pista', mostrarPista);
   const botaoRepetir = botao('Repetir', repetir, 'principal');
+  const botaoMostrar = botao('Mostrar', () => {
+    botaoMostrar.disabled = true;
+    passagem.comAjuda = true;
+    const erro = porExplicar;
+    porExplicar = null;
+    if (erro) explicarErro(erro);
+  });
+  const botaoAvancar = botao('Continuar', () => avancar('Certo!', 'certo'), 'principal');
   const botaoSeguinte = botao(seguinte.nome, seguinte.abrir, 'principal');
   const botaoContinuar = botao('Continuar a partida', continuar);
   const botaoSaltar = saltar && botao(saltar.nome, saltar.abrir);
@@ -108,6 +138,8 @@ export function ecraTreino({
     depoisDasJogadas: [nivel],
     botoes: [
       botaoRepetir,
+      botaoMostrar,
+      botaoAvancar,
       botaoSeguinte,
       botaoContinuar,
       botaoPista,
@@ -127,6 +159,8 @@ export function ecraTreino({
     botaoPista.hidden = estado === 'desvio' || acabou;
     botaoPista.disabled = estado !== 'vez-do-utilizador';
     botaoRepetir.hidden = estado !== 'desvio';
+    botaoMostrar.hidden = true;
+    botaoAvancar.hidden = true;
     botaoSeguinte.hidden = !acabou;
     // Fora da linha já há três botões, e num telemóvel pequeno não cabem quatro.
     if (botaoSaltar) botaoSaltar.hidden = acabou || estado === 'desvio';
@@ -190,6 +224,10 @@ export function ecraTreino({
       const gravidade = GRAVIDADE[juizo.efeito];
       if (gravidade) {
         sons.tocar('erro');
+        porExplicar = { fenAntes, lance, efeito: juizo.efeito };
+        errosDaLinha.push(porExplicar);
+        botaoMostrar.hidden = false;
+        botaoMostrar.disabled = false;
         const resposta = juizo.resposta && `O adversário pode responder ${notacaoPortuguesa(juizo.resposta)}.`;
         const texto = `${gravidade[0]}: ${jogada} piora ${gravidade[1]} a tua posição.`;
         return mesa.dizer(texto, 'desvio', resposta || 'Volta atrás e tenta outra vez.');
@@ -206,6 +244,44 @@ export function ecraTreino({
     }
   }
 
+  /**
+   * O que o erro deixava o adversário fazer. O que era melhor só se diz no fim da linha: a meio, mostrava as
+   * jogadas que ainda te faltam.
+   */
+  function explicarErro({ fenAntes, lance, efeito }: ErroNaLinha, melhor?: string[]): void {
+    void mesa.porque!.abrir({ fen: fenAntes, jogada: lance.uci, classe: efeito, castigo: [], melhor }, mesa.novaTarefa());
+  }
+
+  function explicarAntesDoBot(erro: ErroNaLinha): void {
+    mesa.novaTarefa();
+    atualizar();
+    botaoAvancar.hidden = false;
+    botaoPista.hidden = true;
+    mesa.dizer('Certo!', 'certo', 'Vê o que a outra jogada deixava fazer. Depois, continua.');
+    explicarErro(erro);
+  }
+
+  /** No fim, já se pode dizer tudo: a melhor é a da linha. */
+  function revisaoDosErros(): HTMLElement | null {
+    if (errosDaLinha.length === 0) return null;
+    const { jogadas } = treino.linhaFeita;
+    const vistos = new Map(errosDaLinha.map((erro) => [erro.fenAntes + erro.lance.uci, erro]));
+    return el(
+      'div',
+      { className: 'pista' },
+      el('p', {}, el('strong', {}, 'Os erros desta vez')),
+      el(
+        'div',
+        { className: 'escolhas' },
+        ...[...vistos.values()].map((erro) => {
+          const daLinha = jogadas.findIndex((j) => j.chave === chaveDaPosicao(erro.fenAntes));
+          const melhor = daLinha < 0 ? [] : jogadas.slice(daLinha).map((j) => j.uci);
+          return botao(`Porquê? ${notacaoPortuguesa(erro.lance.san)}`, () => explicarErro(erro, melhor));
+        }),
+      ),
+    );
+  }
+
   function mostrarFim(): void {
     const { linhaFeita } = treino;
     const resultado = el('small', {});
@@ -216,7 +292,8 @@ export function ecraTreino({
     });
     sons.tocar('fim');
     mesa.dizer('Linha completa!', 'fim', resultado);
-    detalhes.replaceChildren(...detalhesDoFim(linhaFeita));
+    const erros = revisaoDosErros();
+    detalhes.replaceChildren(...(erros ? [erros] : []), ...detalhesDoFim(linhaFeita));
   }
 
   const comoCorreu = ({ erros, comAjuda, foraDaLinha }: Passagem): string => {

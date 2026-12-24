@@ -28,6 +28,8 @@ export interface Analise {
   pontos: number[];
   /** A melhor jogada em cada posição (UCI), separadas por espaços. "-" se não houver. */
   melhores: string;
+  /** O que o motor via a seguir em algumas posições (UCI), a começar na melhor jogada. Só onde fez falta. */
+  sequencias?: Record<number, string>;
 }
 
 export const lancesDe = ({ lances }: Pick<PartidaGuardada, 'lances'>): string[] => lances.split(' ');

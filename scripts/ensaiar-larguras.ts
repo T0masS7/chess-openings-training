@@ -3,7 +3,7 @@
  * Uso: npm run build && npm run larguras
  */
 import { fileURLToPath } from 'node:url';
-import { CHAVE_DAS_PARTIDAS, chromium, PARTIDA_DE_ENSAIO, servir } from './ensaio.ts';
+import { CHAVE_DAS_PARTIDAS, chromium, escolherNivel, irPara, PARTIDA_DE_ENSAIO, servir } from './ensaio.ts';
 
 const LARGURAS = [360, 768, 860, 1040, 1280, 1600];
 const PAGINAS: Record<string, unknown>[] = [
@@ -28,15 +28,10 @@ async function ensaiar(largura: number): Promise<string[]> {
     [CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO] })],
   );
   await pagina.goto(site.url);
-  await pagina.locator('button', { hasText: /^400/ }).click();
-  await pagina.locator('button', { hasText: 'Treinar nos 400' }).click();
+  await escolherNivel(pagina);
   for (const p of PAGINAS) {
     const nome = `${String(p['tipo'])} a ${largura} px`;
-    await pagina.evaluate((nova: unknown) => {
-      history.replaceState({ pagina: nova, nivel: 1, altura: 0 }, '');
-      dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
-    }, p);
-    await pagina.waitForTimeout(450);
+    await irPara(pagina, p);
     const excesso: number = await pagina.evaluate(() => {
       // O pior caso de cada texto que muda durante o jogo.
       for (const e of document.querySelectorAll('.efeito')) {

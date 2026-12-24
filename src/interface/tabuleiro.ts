@@ -1,12 +1,14 @@
 import { Chessground } from '@lichess-org/chessground';
-import { cancel as largarDesenho, start as comecarDesenho, type DrawBrushes } from '@lichess-org/chessground/draw';
+import { cancel as largarDesenho, start as comecarDesenho, type DrawBrushes, type DrawShape } from '@lichess-org/chessground/draw';
 import type { Key, MouchEvent } from '@lichess-org/chessground/types';
 import '@lichess-org/chessground/assets/chessground.base.css';
 import '@lichess-org/chessground/assets/chessground.brown.css'; // As cores das casas estão no estilo.css.
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
 import type { Cor, Jogo, Peca, Vista } from '../regras/jogo.ts';
 import { corDoEvento, type CorDoDesenho, type Desenhavel } from './barra-desenho.ts';
+import type { Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
+import { pontaDaSeta, sinalNaCasa } from './sinais.ts';
 
 const PROMOCOES: [Peca, string, string][] = [
   ['q', 'Dama', 'queen'],
@@ -15,8 +17,24 @@ const PROMOCOES: [Peca, string, string][] = [
   ['n', 'Cavalo', 'knight'],
 ];
 
-/** A seta da pista tem uma cor que não existe nos desenhos, para nunca se confundirem. */
-const PINCEIS = { pista: { key: 'pista', color: '#7b3fe4', opacity: 1, lineWidth: 15 } };
+/** As setas da app não se confundem com os teus desenhos: são mais largas e têm um sinal na ponta. */
+const PINCEIS = {
+  pista: { key: 'pista', color: '#7b3fe4', opacity: 1, lineWidth: 15 },
+  melhor: { key: 'melhor', color: '#0f9d58', opacity: 0.95, lineWidth: 17 },
+  castigo: { key: 'castigo', color: '#d0312d', opacity: 0.95, lineWidth: 17 },
+};
+
+/** O que a app desenha por cima do tabuleiro. As jogadas vêm em UCI. */
+export interface Sinais {
+  /** A jogada da pista. */
+  pista?: string | null | undefined;
+  /** A verde, a melhor jogada. */
+  melhor?: string | null | undefined;
+  /** A vermelho, a resposta que castiga a tua. */
+  castigo?: string | null | undefined;
+  /** O que valeu a jogada que acabou nesta casa. */
+  icone?: { casa: string; classe: Classe } | null | undefined;
+}
 
 const corDoTabuleiro = (cor: Cor) => (cor === 'brancas' ? 'white' : 'black');
 
@@ -168,20 +186,30 @@ export class Tabuleiro implements Desenhavel {
     });
   }
 
-  /** A seta da pista vive à parte dos desenhos do utilizador: "Limpar" não lhe mexe. */
+  /**
+   * Põe estes sinais, e tira os que lá estavam. Vivem à parte dos desenhos do utilizador: "Limpar" não lhes
+   * mexe, e eles não apagam os teus.
+   */
+  sinais({ pista, melhor, castigo, icone }: Sinais): void {
+    const seta = (uci: string, brush: keyof typeof PINCEIS): DrawShape => ({
+      orig: uci.slice(0, 2) as Key,
+      dest: uci.slice(2, 4) as Key,
+      brush,
+    });
+    const comPonta = (uci: string, qual: 'melhor' | 'castigo'): DrawShape => ({
+      ...seta(uci, qual),
+      customSvg: { html: pontaDaSeta(qual, PINCEIS[qual].color), center: 'label' },
+    });
+    this.#cg.setAutoShapes([
+      ...(melhor ? [comPonta(melhor, 'melhor')] : []),
+      ...(castigo ? [comPonta(castigo, 'castigo')] : []),
+      ...(pista ? [{ ...seta(pista, 'pista'), label: { text: '?' } }] : []),
+      ...(icone ? [{ orig: icone.casa as Key, customSvg: { html: sinalNaCasa(icone.classe) } }] : []),
+    ]);
+  }
+
   mostrarPista(uci: string | null): void {
-    this.#cg.setAutoShapes(
-      uci
-        ? [
-            {
-              orig: uci.slice(0, 2) as Key,
-              dest: uci.slice(2, 4) as Key,
-              brush: 'pista',
-              label: { text: '?' },
-            },
-          ]
-        : [],
-    );
+    this.sinais({ pista: uci });
   }
 
   destruir(): void {

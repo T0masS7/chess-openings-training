@@ -66,6 +66,7 @@ export function ecraAprender({
     passo,
     agora: () => ({ jogo: aprendizagem.jogo, podeMover: aprendizagem.estado === 'vez-do-utilizador' }),
     aoMover,
+    sinal: () => null,
     aoVoltar,
     explicar: (n) => {
       const jogada = linha.jogadas[n - 1];

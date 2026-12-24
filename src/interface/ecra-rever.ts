@@ -10,9 +10,9 @@ import type { Repertorio } from '../repertorio/repertorio.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { teoriaLivre } from '../treino/teoria.ts';
-import type { Pista } from '../treino/treino.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
+import { classeDe } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
@@ -22,8 +22,10 @@ import { NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { botao, mesaDeJogo } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
+import type { Caso, Sequencias } from './painel-porque.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
+import type { Sinais } from './tabuleiro.ts';
 
 export interface PedidoDeRever {
   partida: PartidaGuardada;
@@ -58,9 +60,10 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   let onde: 'saida' | 'erros' | 'fim' = 'saida';
   let revisao: Revisao | null = null;
-  let pistaDada: Required<Pista> | null = null;
   /** Só depois de a tua tentativa estar avaliada é que se mostra o que ela vale. */
   let aProcurar = false;
+  /** A posição que está à vista. */
+  let aVer = 0;
 
   const mesa = mesaDeJogo({
     teoria,
@@ -80,6 +83,12 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     },
     aoVoltar,
     explicar: (n) => explicarJogada(n),
+    sinal: (n, minhas) => sinalDaJogada(n, minhas),
+    aoVer: (n) => {
+      aVer = n;
+      botaoPorque.hidden = onde !== 'fim' || !erroEm(n);
+    },
+    porque: { motor: motorDoBot.obter, aoCalcular: guardarSequencias },
   });
   const avaliador = new Avaliador(motorDoBot.obter, avaliacoes);
 
@@ -91,6 +100,11 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   const botaoErros = botao('Ver os meus erros', comecarErros, 'principal');
   const botaoOutraVez = botao('Tentar outra vez', repetir, 'principal');
   const botaoPista = botao('Pista', () => void mostrarPista());
+  const botaoMostrar = botao('Mostrar', mostrarSolucao);
+  const botaoPorque = botao('Porquê?', () => {
+    const erro = erroEm(aVer);
+    if (erro) explicar(erro);
+  });
   const botaoSeguinte = botao('Seguinte', seguinte, 'principal');
   const botaoVoltarAsPartidas = botao('Voltar às partidas', aoVoltar, 'principal');
   const botaoRever = botao('Rever outra vez', () => {
@@ -98,7 +112,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     abrirErro();
   });
   const botoes = [
-    botaoErros, botaoTreinar, botaoOutraVez, botaoPista, mesa.botaoDesenhar, botaoSeguinte, botaoVoltarAsPartidas, botaoRever,
+    ...[botaoErros, botaoTreinar, botaoOutraVez, botaoPista, botaoMostrar, mesa.botaoDesenhar, botaoSeguinte],
+    ...[botaoPorque, botaoVoltarAsPartidas, botaoRever],
   ];
   const mostrarBotoes = (...quais: HTMLButtonElement[]) => botoes.forEach((b) => (b.hidden = !quais.includes(b)));
 
@@ -185,6 +200,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       if (sinal.aborted) return;
       revisao = criarRevisao();
       revisao.guardar(contas);
+      partida.analise = contas;
       mesa.mostrar();
     } catch {
       if (sinal.aborted) return;
@@ -211,9 +227,6 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   function abrirErro(): void {
     onde = 'erros';
-    pistaDada = null;
-    botaoPista.textContent = 'Pista';
-    botaoPista.disabled = false;
     mesa.limparPista();
     perguntar();
   }
@@ -229,7 +242,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     );
     // Uma pista que estava a ser calculada fica sem efeito quando jogas.
     botaoPista.disabled = false;
-    mostrarBotoes(botaoPista, mesa.botaoDesenhar);
+    mostrarBotoes(botaoPista, botaoMostrar, mesa.botaoDesenhar);
   }
 
   async function avaliar(): Promise<void> {
@@ -262,27 +275,89 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     revisao!.comAjuda = true;
     sons.tocar('erro');
     mesa.dizer(texto, 'desvio', nota);
-    mostrarBotoes(botaoOutraVez);
+    mostrarBotoes(botaoOutraVez, botaoMostrar);
   }
 
   function acertou(jogada: string): void {
     revisao!.acertar();
     sons.tocar('fim');
-    const { erro, erros, atual } = revisao!;
     mesa.dizer(`Isso mesmo! ${jogada} é melhor.`, 'certo');
-    mesa.mostrarPista(porqueErraste(erro!));
+    resolvido();
+  }
+
+  /** Desistir desta: vês a resposta, e conta como ajuda. */
+  function mostrarSolucao(): void {
+    mesa.novaTarefa();
+    revisao!.comAjuda = true;
+    revisao!.repetir();
+    revisao!.acertar();
+    aProcurar = false;
+    mesa.limparPista();
+    mostrar();
+    mesa.dizer('Aqui está a resposta.', 'normal', 'Conta como ajuda: este erro volta mais cedo.');
+    resolvido();
+  }
+
+  /** O erro está visto: explica-o e deixa passar ao seguinte. */
+  function resolvido(): void {
+    const { erro, erros, atual } = revisao!;
+    explicar(erro!);
     botaoSeguinte.textContent = atual === erros.length - 1 ? 'Ver a partida toda' : 'Seguinte';
     mostrarBotoes(botaoSeguinte);
   }
 
+  /** As jogadas a partir de uma posição da partida: as que ficaram guardadas, ou só a melhor. */
+  function sequenciaEm(n: number): string[] {
+    const guardada = partida.analise?.sequencias?.[n];
+    const melhor = avaliacoes.ler(inteira.chaves[n]!)?.melhor;
+    return guardada?.split(' ') ?? (melhor ? [melhor] : []);
+  }
+
   /** O que havia de mal na jogada da partida. */
-  function porqueErraste({ n, lance, antes, depois }: JogadaAvaliada): string {
-    const resposta = avaliacoes.ler(inteira.chaves[n]!)?.melhor;
-    const dele = resposta && jogoDe({ lances: `${primeiras(n)} ${resposta}` }).historico[n];
-    return (
-      `Com ${notacaoPortuguesa(lance.san)}, a tua vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.` +
-      (dele ? ` Ele podia responder ${notacaoPortuguesa(dele.san)}.` : '')
+  function explicar({ n, lance, antes, depois, efeito }: JogadaAvaliada): void {
+    const sinal = mesa.novaTarefa();
+    void mesa.porque!.abrir(
+      {
+        fen: inteira.vista(n - 1).fen,
+        jogada: lance.uci,
+        classe: efeito,
+        castigo: sequenciaEm(n),
+        melhor: sequenciaEm(n - 1),
+        nota: `A tua vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.`,
+      },
+      sinal,
     );
+  }
+
+  /** Numa partida já analisada, as sequências só se calculam quando as pedes. Ficam para a próxima vez. */
+  function guardarSequencias({ fen }: Caso, { castigo, melhor }: Sequencias): void {
+    const n = inteira.chaves.findIndex((_, i) => inteira.vista(i).fen === fen);
+    if (n < 0 || !partida.analise) return;
+    partida.analise = {
+      ...partida.analise,
+      sequencias: {
+        ...partida.analise.sequencias,
+        ...(melhor.length > 0 && { [n]: melhor.join(' ') }),
+        ...(castigo.length > 0 && { [n + 1]: castigo.join(' ') }),
+      },
+    };
+    minhas.atualizar(partida.id, { analise: partida.analise });
+  }
+
+  const erroEm = (n: number): JogadaAvaliada | undefined => revisao?.erros.find((e) => e.n === n);
+
+  /** Enquanto procuras, só se vê o sinal da jogada que fizeste na partida. */
+  function sinalDaJogada(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'] {
+    if (aProcurar) {
+      const { erro, tentativa } = revisao!;
+      return erro && !tentativa && n === erro.n - 1 ? { casa: erro.lance.para, classe: erro.efeito } : null;
+    }
+    const minha = minhas.find((m) => m.n === n);
+    if (!minha) return null;
+    const { lance, efeito } = minha;
+    const chave = inteira.chaves[n - 1]!;
+    const melhor = avaliacoes.ler(chave)?.melhor;
+    return { casa: lance.para, classe: classeDe(efeito, lance.uci, melhor, doRepertorio(chave, lance.uci)) };
   }
 
   function repetir(): void {
@@ -297,25 +372,20 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     else abrirErro();
   }
 
-  /** 1.º toque: a ideia. 2.º toque: a jogada. */
+  /** Só a ideia. A jogada vê-se em "Mostrar". */
   async function mostrarPista(): Promise<void> {
     revisao!.comAjuda = true;
-    if (pistaDada) {
-      botaoPista.disabled = true;
-      return mesa.mostrarPista(pistaDada.ideia, pistaDada.jogada);
-    }
     const sinal = mesa.novaTarefa();
     botaoPista.disabled = true;
     try {
-      pistaDada = await pistaDoMotor(motorDoBot.obter(), revisao!.jogo, sinal);
-      mesa.mostrarPista(pistaDada.ideia);
-      botaoPista.textContent = 'Mostrar a jogada';
+      const { ideia } = await pistaDoMotor(motorDoBot.obter(), revisao!.jogo, sinal);
+      mesa.mostrarPista(ideia);
     } catch {
       if (sinal.aborted) return;
       motorDoBot.reiniciar();
+      botaoPista.disabled = false;
       mesa.dizer('Não consegui calcular uma pista.', 'desvio');
     }
-    botaoPista.disabled = false;
   }
 
   // ---------- 3. A partida toda ----------
@@ -334,7 +404,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       const voltam = piores > 0 ? `${quais} noutro dia, em "Os meus erros".` : '';
       mesa.dizer(`Partida revista: ${quantos}.`, 'fim', `${voltam}${certos}`.trim());
     }
-    mostrarBotoes(botaoVoltarAsPartidas, ...(erros.length > 0 ? [botaoRever] : []));
+    mostrarBotoes(botaoVoltarAsPartidas, ...(erros.length > 0 ? [botaoRever] : []), ...(erroEm(aVer) ? [botaoPorque] : []));
   }
 
   function explicarJogada(n: number): { texto: string; nota: string } {

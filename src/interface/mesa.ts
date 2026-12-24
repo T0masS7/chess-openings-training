@@ -1,7 +1,8 @@
-import type { Jogo, Lance } from '../regras/jogo.ts';
+import type { Jogo, Lance, Vista } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Teoria } from '../treino/teoria.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
+import { classeDe } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
@@ -12,7 +13,8 @@ import { painelDaVantagem } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
 import { somDoLance, type Sons } from './sons.ts';
-import { Tabuleiro } from './tabuleiro.ts';
+import { painelPorque, type PainelPorque, type PedidoDoPorque } from './painel-porque.ts';
+import { Tabuleiro, type Sinais } from './tabuleiro.ts';
 
 export type Tom = 'normal' | 'certo' | 'desvio' | 'fora' | 'fim';
 
@@ -46,6 +48,12 @@ export interface PedidoDaMesa {
   aoAvaliar?(minhas: JogadaAvaliada[]): void;
   /** O que dizer de uma jogada anterior. Sem isto, diz só qual é. */
   explicar?(n: number): { texto: string; nota: string };
+  /** O sinal a pôr numa casa, com `n` jogadas feitas. Sem isto, é o que valeu a tua jogada, se já se souber. */
+  sinal?(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'];
+  /** Sempre que muda a posição que está à vista. */
+  aoVer?(n: number): void;
+  /** Para o painel "Porquê?" pedir contas e guardá-las. */
+  porque?: Omit<PedidoDoPorque, 'demonstrar'>;
 }
 
 /** O que cada ecrã junta à mesa. */
@@ -75,6 +83,9 @@ export function mesaDeJogo({
   aoVoltar,
   aoAvaliar,
   explicar,
+  sinal,
+  aoVer,
+  porque: doPorque,
 }: PedidoDaMesa) {
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
@@ -83,6 +94,9 @@ export function mesaDeJogo({
   let aRever: number | null = null;
   /** A jogada da pista, para a seta voltar quando voltares ao jogo. */
   let seta: string | null = null;
+  /** Uma posição que não é do jogo: o painel "Porquê?" está a mostrar o que vinha a seguir. */
+  let noTabuleiro: Sinais['icone'] = null;
+  let demonstracao: { vista: Vista; sinais: Sinais } | null = null;
   /** Cancela o que estiver pendente (esperas e contas do motor) quando a situação muda. */
   let tarefa = new AbortController();
 
@@ -93,11 +107,21 @@ export function mesaDeJogo({
   mensagemDoPassado.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
   const jogadas = listaDeJogadas(irPara);
+  const porque: PainelPorque | null = doPorque
+    ? painelPorque({
+        ...doPorque,
+        demonstrar(nova) {
+          if (fechada) return;
+          mostrarOTabuleiro('start');
+          demonstracao = nova;
+          mostrar();
+        },
+      })
+    : null;
   const desenho = barraDeDesenho(() => tabuleiro);
   const vantagem = painelDaVantagem(avaliacoes, preferencias.barra, (n) => {
     irPara(n);
-    // No telemóvel, o gráfico pode ter empurrado o tabuleiro para fora do ecrã.
-    caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    mostrarOTabuleiro();
   });
   const qual = el('small', {});
   const nome = el('span', {});
@@ -124,6 +148,7 @@ export function mesaDeJogo({
         { className: 'painel' },
         ...(mensagemEmBaixo ? mensagens : []),
         vantagem.faixa,
+        ...(porque ? [porque.elemento] : []),
         vantagem.grafico,
         ...antesDasJogadas,
         pista,
@@ -148,10 +173,13 @@ export function mesaDeJogo({
     const { jogo, podeMover, ultimaErrada = false } = agora();
     const { historico } = jogo;
     const vista = jogo.vista(aRever ?? undefined);
-    tabuleiro.mostrar(vista, podeMover && aRever === null ? jogo.destinos : undefined);
-    tabuleiro.mostrarPista(aRever === null ? seta : null);
     jogadas.mostrar(historico, aRever ?? historico.length, ultimaErrada);
+    // A barra e o efeito são da posição do jogo: ao lado de outra posição, só confundiam.
+    vantagem.faixa.hidden = demonstracao !== null;
+    if (demonstracao) tabuleiro.mostrar(demonstracao.vista);
+    else tabuleiro.mostrar(vista, podeMover && aRever === null ? jogo.destinos : undefined);
     mostrarVantagem();
+    aoVer?.(aRever ?? historico.length);
 
     mensagem.hidden = aRever !== null;
     mensagemDoPassado.hidden = aRever === null;
@@ -164,22 +192,46 @@ export function mesaDeJogo({
     mensagemDoPassado.replaceChildren(el('span', {}, texto), el('small', {}, nota));
   }
 
-  /** A barra e o efeito são sempre da posição que está à vista. */
+  /** A barra, o efeito e o sinal são sempre da posição do jogo que está à vista. */
   function mostrarVantagem(): void {
     const { jogo, acabou = false } = agora();
     const n = aRever ?? jogo.historico.length;
     const { cor, doRepertorio } = teoria;
     const minhas = vantagem.mostrar({ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(jogo.chaves[n]!) });
+    if (demonstracao) vantagem.barra.classList.add('sem-valor');
+    noTabuleiro = (sinal ?? sinalDaMinha)(n, minhas);
+    pintarSinais();
     aoAvaliar?.(minhas);
   }
 
+  const pintarSinais = (): void =>
+    tabuleiro.sinais(demonstracao?.sinais ?? { pista: aRever === null ? seta : null, icone: noTabuleiro });
+
+  function sinalDaMinha(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'] {
+    const minha = minhas.find((m) => m.n === n);
+    if (!minha) return null;
+    const { lance, efeito } = minha;
+    const chave = agora().jogo.chaves[n - 1]!;
+    const daTeoria = teoria.doRepertorio(chave, lance.uci);
+    return { casa: lance.para, classe: classeDe(efeito, lance.uci, avaliacoes.ler(chave)?.melhor, daTeoria) };
+  }
+
+  /** No telemóvel, o que está por baixo pode ter empurrado o tabuleiro para fora do ecrã. */
+  function mostrarOTabuleiro(block: ScrollLogicalPosition = 'nearest'): void {
+    caixa.scrollIntoView({ block, behavior: 'smooth' });
+  }
+
   function irPara(posicao: number): void {
+    porque?.largar();
+    demonstracao = null;
     aRever = posicao === agora().jogo.historico.length ? null : posicao;
     mostrar();
   }
 
   /** Uma jogada nova traz-te sempre de volta ao jogo. */
   function atualizar(): void {
+    porque?.fechar();
+    demonstracao = null;
     aRever = null;
     mostrar();
   }
@@ -192,7 +244,7 @@ export function mesaDeJogo({
 
   function apontar(uci: string | null): void {
     seta = uci;
-    tabuleiro.mostrarPista(aRever === null ? seta : null);
+    pintarSinais();
   }
 
   function mostrarPista(ideia: string, jogada?: { san: string; uci: string }, rotulo = 'Jogada'): void {
@@ -234,6 +286,7 @@ export function mesaDeJogo({
 
   return {
     avaliacoes,
+    porque,
     /** Para pôr entre os botões, onde desenhar fizer sentido. */
     botaoDesenhar: desenho.botao,
     montar,
@@ -267,7 +320,11 @@ export function mesaDeJogo({
         aoMover: (de, para) => void moveu(de, para),
         aoDesenhar: (quantos) => desenho.contar(quantos),
       });
-      largarTeclado = ligarTeclado(jogadas);
+      largarTeclado = ligarTeclado({
+        andar: (passo) => {
+          if (!porque?.andar(passo)) jogadas.andar(passo);
+        },
+      });
       mostrarSom();
     },
 

@@ -664,3 +664,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .passo { display: grid; gap: 0.25rem; }
 .passo small { color: var(--suave); font-size: 0.9rem; }
 .passo progress { height: 6px; margin: 0; }
+
+/* ---------- Os sinais das jogadas e o painel "Porquê?" ---------- */
+.sinal { flex: none; width: 1.35rem; height: 1.35rem; vertical-align: -0.3rem; }
+.porque { display: grid; gap: 0.6rem; }
+.porque .frases { display: grid; gap: 0.4rem; }
+.porque .frases p { margin: 0; }
+.porque .castigo, .porque .melhor { padding-left: 0.7rem; border-left: 4px solid #d0312d; }
+.porque .melhor { border-color: #0f9d58; }
+.porque .nota:empty { display: none; }
+.escolhas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.comandos button { min-width: 3.5rem; }

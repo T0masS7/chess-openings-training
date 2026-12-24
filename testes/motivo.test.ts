@@ -29,7 +29,7 @@ describe('o motivo de uma sequência', () => {
   });
 
   it('retomar uma peça não é ganhar uma peça', () => {
-    expect(motivoDe('4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1', ['d1d5'], 'n')).toBeNull();
+    expect(motivoDe('4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1', ['d1d5'], { trocada: 'n' })).toBeNull();
   });
 
   it('um garfo de cavalo', () => {
@@ -41,6 +41,12 @@ describe('o motivo de uma sequência', () => {
     const motivo = motivoDe('4k3/8/2n5/8/3P4/8/8/4KB2 w - - 0 1', ['f1b5', 'e8d7', 'd4d5', 'd7d6', 'd5c6']);
     expect(motivo?.tipo).toBe('cravada');
     expect(motivo?.frase).toBe('Bb5 crava o cavalo de c6: se ele sair, o rei fica em xeque.');
+  });
+
+  it('material: diz de quem é, sem fazer contas que podem mudar', () => {
+    const [fen, lances] = ['4k3/8/8/3n4/8/8/8/R3K3 w - - 0 1', ['a1d1', 'e8e7', 'd1d5']] as const;
+    expect(motivoDe(fen, lances)?.frase).toBe('Depois das trocas, perdes material.');
+    expect(motivoDe(fen, lances, { tua: true })?.frase).toBe('Depois das trocas, ganhas material.');
   });
 
   it('sem motivo claro, não inventa', () => {

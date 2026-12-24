@@ -31,7 +31,7 @@ export const destino = (passo: Passo, posicao: number, total: number): number =>
   })[passo];
 
 /** Liga as setas do teclado a uma lista. Devolve a função que as desliga. */
-export function ligarTeclado({ andar }: ListaDeJogadas): () => void {
+export function ligarTeclado({ andar }: Pick<ListaDeJogadas, 'andar'>): () => void {
   function aoTeclar(e: KeyboardEvent): void {
     const passo = TECLAS[e.key];
     if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -21,14 +21,32 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 ## 7.0
 
 - [x] A. Página que alarga com textos longos. `npm run larguras` abre 16 ecrãs em 6 larguras (precisa do Playwright)
-- [ ] B1. Sequência do motor e motivo (`src/explicar/`)
-- [ ] B2. Ícones na casa e setas próprias no tabuleiro
-- [ ] B3. Painel "Porquê?" na revisão, nos erros, contra o bot e nas linhas
+- [x] B1. Sequência do motor e motivo (`src/explicar/`). Ver "Prova do motivo"
+- [x] B2. Ícones na casa (`src/interface/sinais.ts`) e setas próprias (`Tabuleiro.sinais`)
+- [x] B3. Painel "Porquê?" (`src/interface/painel-porque.ts`) na revisão, nos erros, contra o bot e nas linhas. `npm run porque` experimenta-o no navegador. Contra o bot falta ensaiar
 - [ ] C1. Contas do resumo: precisão, contagens, fases, oportunidades perdidas
 - [ ] C2. Análise dos dois lados e campos novos guardados (relógio, tipos de erro, `espelho-4`)
 - [ ] C3. Rating calibrado
 - [ ] C4. Ecrã do resumo
 - [ ] Revisor independente, ensaio de migração e publicação
+
+### Prova do motivo (meta: 90%)
+
+Puzzles do Lichess que não serviram para afinar as regras. Mate, garfo e descoberta comparam-se com os temas do
+Lichess (`npm run motivos`). Os outros três, que o Lichess marca mal ou não tem, confirmam-se no tabuleiro e no
+Stockfish a pensar mais fundo (`npm run confirmar-motivos`): a frase é verdade, e ganha mesmo o material?
+
+| Motivo | Certo | Casos |
+|---|---|---|
+| Mate | 99,8% | 3125 |
+| Ataque à descoberta | 94,3% | 280 |
+| Garfo | 91,1% | 664 |
+| Cravada | 96,2% | 53 |
+| Peça sem defesa | 96,0% | 100 |
+| Material | 98,0% | 100 |
+
+Só pelos temas do Lichess, "peça sem defesa" ficava em 73% e "cravada" em 81%. A mensagem do commit 8a2f196 diz
+"provado", mas nessa altura faltava ainda a segunda medição, que é esta.
 
 ## 7.1
 
@@ -45,4 +63,4 @@ Há uma tarefa agendada, de hora a hora, que retoma o trabalho se ele parar. Apa
 
 ## Próximo passo
 
-7.0, etapa B1: `src/explicar/sequencia.ts` e `src/explicar/motivo.ts`, com testes.
+7.0, etapa C1: `src/partidas/precisao.ts`, `fases.ts` e `resumo.ts`, com testes.

@@ -28,6 +28,8 @@ export interface Motivo {
 
 /** Em peões. Uma peça vale 3: com menos do que 2, pode ter sido só uma troca. */
 const UMA_PECA = 2;
+/** Numa cravada pede-se mais: ganhar só uma torre por um bispo falha demasiadas vezes. */
+const PECA_INTEIRA = 3;
 /** O rei não se come, mas um ataque a ele obriga sempre a responder. */
 const valorDoAlvo = (peca: Peca): number => (peca === 'k' ? 10 : VALOR[peca]);
 
@@ -49,11 +51,15 @@ interface Golpe {
 
 type Candidato = Motivo & { valor: number };
 
-/**
- * `sequencia` começa com a jogada de quem está a jogar em `fen`. `trocada` é a peça que o adversário tinha
- * acabado de comer: retomar uma peça não é ganhar uma peça.
- */
-export function motivoDe(fen: string, sequencia: readonly string[], trocada?: Peca): Motivo | null {
+export interface DeQuem {
+  /** A peça que se tinha acabado de perder na jogada anterior: retomá-la não é ganhar uma peça. */
+  trocada?: Peca | undefined;
+  /** A sequência é a tua, e não a do adversário. */
+  tua?: boolean;
+}
+
+/** `sequencia` começa com a jogada de quem está a jogar em `fen`. */
+export function motivoDe(fen: string, sequencia: readonly string[], { trocada, tua = false }: DeQuem = {}): Motivo | null {
   const jogo = new Jogo(fen);
   const primeira = jogo.possiveis.find((l) => l.uci === sequencia[0]);
   if (!primeira) return null;
@@ -91,16 +97,15 @@ export function motivoDe(fen: string, sequencia: readonly string[], trocada?: Pe
   ].filter((m): m is Candidato => m !== null);
   const [melhor] = achados.sort((a, b) => b.valor - a.valor);
   if (melhor) return { tipo: melhor.tipo, frase: melhor.frase };
-  return ganho >= 1 ? { tipo: 'material', frase: fraseDoMaterial(ganho) } : null;
+  return ganho >= 1 ? { tipo: 'material', frase: fraseDoMaterial(ganho, tua) } : null;
 }
 
 const fraseDoMate = (jogada: string, jogadas: number): string =>
   jogadas === 1 ? `${jogada} é xeque-mate.` : `${jogada} leva a xeque-mate em ${jogadas} jogadas.`;
 
-function fraseDoMaterial(ganho: number): string {
-  if (ganho === 1) return 'Depois das trocas, perde-se um peão.';
-  return `Depois das trocas, perde-se material que vale ${ganho} peões. Um cavalo ou um bispo vale 3.`;
-}
+/** Sem dizer quanto: umas jogadas mais à frente, a conta certa muda muitas vezes. */
+const fraseDoMaterial = (ganho: number, tua: boolean): string =>
+  `Depois das trocas, ${tua ? 'ganhas' : 'perdes'} ${ganho < UMA_PECA ? 'pelo menos um peão' : 'material'}.`;
 
 /** A primeira jogada come uma peça que ninguém defende, ou que vale mais do que quem a come. */
 function pecaSolta({ ganho }: Golpe, comida: NonNullable<ReturnType<typeof vigiarCasa>>, primeira: LancePossivel): Candidato | null {
@@ -170,7 +175,7 @@ function entre(a: string, meio: string, b: string): boolean {
  * estar: nesse caso, a jogada ataca a peça que não pode fugir.
  */
 function cravada({ antes, depois, peca, de, jogada, ganho, comidas }: Golpe): Candidato | null {
-  if (ganho < UMA_PECA) return null;
+  if (ganho < PECA_INTEIRA) return null;
   const presasPor = (quem: NoTabuleiro) =>
     cravadasPor(depois, quem).filter(
       ({ presa, atras }) =>

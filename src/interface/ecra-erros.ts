@@ -7,14 +7,15 @@ import type { Repertorio } from '../repertorio/repertorio.ts';
 import { Exercicio } from '../treino/exercicio.ts';
 import { julgarJogada, type Juizo } from '../treino/juiz.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
-import type { Pista } from '../treino/treino.ts';
+import { classeDe } from '../vantagem/classe.ts';
 import { eBoa } from '../vantagem/efeito.ts';
-import { escreverComLado } from '../vantagem/vantagem.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
 import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
+import { ligarTeclado } from './lista-jogadas.ts';
+import { painelPorque } from './painel-porque.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import { somDoLance, type Sons } from './sons.ts';
 import { Tabuleiro } from './tabuleiro.ts';
@@ -40,7 +41,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
   let certos = 0;
   let exercicio: Exercicio;
   let tabuleiro: Tabuleiro;
-  let pistaDada: Required<Pista> | null = null;
+  let largarTeclado: (() => void) | undefined;
   let saiu = false;
   /** Cancela as contas do motor quando a situação muda. */
   let tarefa = new AbortController();
@@ -56,7 +57,17 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     el('button', { type: 'button', className, onclick }, texto);
   const botaoTentar = botao('Tentar outra vez', repetir, 'principal');
   const botaoPista = botao('Pista', () => void mostrarPista());
+  const botaoMostrar = botao('Mostrar', mostrarSolucao);
   const botaoSeguinte = botao('Seguinte', seguinte, 'principal');
+  const porque = painelPorque({
+    motor: motorDoBot.obter,
+    demonstrar({ vista, sinais }) {
+      if (saiu) return;
+      tabuleiro.mostrar(vista);
+      tabuleiro.sinais(sinais);
+      caixa.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    },
+  });
 
   const elemento = el(
     'main',
@@ -64,8 +75,8 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     el('header', {}, botaoVoltar(aoVoltar), titulo, el('span', { className: 'redondo' })),
     el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), mensagem),
     el('div', { className: 'mesa' }, caixa),
-    el('div', { className: 'painel' }, el('div', { className: 'faixa' }, efeito), pista),
-    el('div', { className: 'barra' }, barraDeBotoes(botaoTentar, botaoPista, botaoSeguinte)),
+    el('div', { className: 'painel' }, el('div', { className: 'faixa' }, efeito), porque.elemento, pista),
+    el('div', { className: 'barra' }, barraDeBotoes(botaoTentar, botaoPista, botaoMostrar, botaoSeguinte)),
   );
 
   function novaTarefa(): AbortSignal {
@@ -100,6 +111,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
 
   function comecar(): void {
     novaTarefa();
+    porque.fechar();
     limparPista();
     efeito.replaceChildren();
     titulo.textContent = passo || total === 1 ? 'Encontra melhor' : `Encontra melhor (${vistos} de ${total})`;
@@ -114,18 +126,18 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
       '',
       `Jogas de ${exercicio.cor}. Vale qualquer jogada boa.`,
     );
+    // Só o sinal da jogada da partida: a resposta fica para depois.
+    tabuleiro.sinais({ icone: { casa: exercicio.errada.para, classe: 'erro' } });
     botaoTentar.hidden = true;
     botaoSeguinte.hidden = true;
+    botaoMostrar.hidden = false;
     botaoPista.hidden = false;
     botaoPista.disabled = false;
   }
 
   function limparPista(): void {
-    pistaDada = null;
     pista.hidden = true;
     pista.replaceChildren();
-    botaoPista.textContent = 'Pista';
-    tabuleiro.mostrarPista(null);
   }
 
   function repetir(): void {
@@ -153,7 +165,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     const lance = exercicio.tentar(de, para, promocao);
     if (!lance) return mostrarPosicao();
     sons.tocar(somDoLance(lance.san));
-    tabuleiro.mostrarPista(null);
+    tabuleiro.sinais({});
     mostrarPosicao();
     await avaliar(lance);
   }
@@ -162,6 +174,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     const sinal = novaTarefa();
     const { erro } = exercicio;
     botaoPista.hidden = true;
+    botaoMostrar.hidden = true;
     dizer(`${notacaoPortuguesa(lance.san)}…`, '', 'A ver se a jogada é boa.');
     try {
       const juizo = await julgarJogada(motorDoBot.obter(), erro.fen, lance.uci, sinal);
@@ -170,7 +183,8 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
       // As jogadas do repertório valem sempre, mesmo que o motor prefira outra por pouco.
       if (conhecida && !eBoa(juizo.efeito)) juizo.efeito = 'boa';
       efeito.replaceChildren(...etiquetaDoEfeito({ n: 1, lance, ...juizo }));
-      if (eBoa(juizo.efeito)) acertaste(lance, sinal);
+      tabuleiro.sinais({ icone: { casa: lance.para, classe: classeDe(juizo.efeito, lance.uci, undefined, conhecida) } });
+      if (eBoa(juizo.efeito)) acertaste(lance);
       else falhaste(lance, juizo);
     } catch {
       if (sinal.aborted) return;
@@ -182,10 +196,7 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
   }
 
   function falhaste(lance: Lance, { efeito: qual, resposta }: Juizo): void {
-    if (exercicio.aPrimeira) {
-      exercicio.aPrimeira = false;
-      progresso.responderAoErro(exercicio.erro, false);
-    }
+    precisouDeAjuda();
     sons.tocar('erro');
     dizer(
       lance.uci === exercicio.errada.uci
@@ -195,9 +206,28 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
       resposta ? `O adversário pode responder ${notacaoPortuguesa(resposta)}.` : 'Tenta outra vez.',
     );
     botaoTentar.hidden = false;
+    botaoMostrar.hidden = false;
   }
 
-  function acertaste(lance: Lance, sinal: AbortSignal): void {
+  /** Falhar, pedir uma pista ou ver a resposta: o erro volta mais cedo. */
+  function precisouDeAjuda(): void {
+    if (!exercicio.aPrimeira) return;
+    exercicio.aPrimeira = false;
+    progresso.responderAoErro(exercicio.erro, false);
+  }
+
+  /** Desistir desta: vês a resposta, e conta como ajuda. */
+  function mostrarSolucao(): void {
+    precisouDeAjuda();
+    exercicio.repetir();
+    dizer('Aqui está a resposta.', '', 'Conta como ajuda. Volta a aparecer amanhã, para tentares sozinho.');
+    efeito.replaceChildren();
+    botaoPista.hidden = true;
+    botaoTentar.hidden = true;
+    resolvido();
+  }
+
+  function acertaste(lance: Lance): void {
     let nota = 'Volta a aparecer amanhã, para tentares sem ajuda.';
     if (exercicio.aPrimeira) {
       certos++;
@@ -209,67 +239,34 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
     }
     sons.tocar('fim');
     dizer(`Isso mesmo! ${notacaoPortuguesa(lance.san)} é uma boa jogada.`, 'certo', nota);
+    resolvido();
+  }
+
+  /** O erro está visto: mostra o que havia de mal na jogada da partida, e o que era melhor. */
+  function resolvido(): void {
     limparPista();
+    botaoMostrar.hidden = true;
     botaoSeguinte.textContent = passo?.ultimo || (!passo && porVer.length === 0) ? 'Acabar' : 'Seguinte';
     botaoSeguinte.hidden = false;
-    void explicarOErro(sinal);
+    const { erro } = exercicio;
+    void porque.abrir({ fen: erro.fen, jogada: erro.jogada, classe: 'erro', castigo: [], melhor: [] }, novaTarefa());
   }
 
-  /** Depois de acertares, mostra o que havia de mal na jogada da partida. */
-  async function explicarOErro(sinal: AbortSignal): Promise<void> {
-    const { erro, errada } = exercicio;
+  /** Só a ideia. A jogada vê-se em "Mostrar". */
+  async function mostrarPista(): Promise<void> {
+    const sinal = novaTarefa();
+    botaoPista.disabled = true;
     try {
-      const { efeito: qual, antes, depois, resposta } = await julgarJogada(
-        motorDoBot.obter(),
-        erro.fen,
-        erro.jogada,
-        sinal,
-      );
-      if (eBoa(qual)) return; // Com mais tempo para pensar, afinal a jogada não era má.
-      const jogada = notacaoPortuguesa(errada.san);
-      pista.replaceChildren(
-        el('p', {}, el('strong', {}, `Porque é que ${jogada} era um erro?`)),
-        el(
-          'p',
-          {},
-          resposta && `O adversário podia responder ${notacaoPortuguesa(resposta)}. `,
-          `A vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.`,
-        ),
-      );
+      const { ideia } = await pistaDoMotor(motorDoBot.obter(), exercicio.jogo, sinal);
+      precisouDeAjuda();
+      pista.replaceChildren(el('p', {}, ideia));
       revelar(pista);
     } catch {
-      // É só um extra: sem motor, fica por explicar.
+      if (sinal.aborted) return;
+      motorDoBot.reiniciar();
+      botaoPista.disabled = false;
+      dizer('Não consegui calcular uma pista.', 'desvio');
     }
-  }
-
-  /** 1.º clique: a ideia. 2.º clique: a jogada. */
-  async function mostrarPista(): Promise<void> {
-    const mostrarJogada = pistaDada !== null;
-    if (!pistaDada) {
-      const sinal = novaTarefa();
-      botaoPista.disabled = true;
-      try {
-        pistaDada = await pistaDoMotor(motorDoBot.obter(), exercicio.jogo, sinal);
-      } catch {
-        if (sinal.aborted) return;
-        motorDoBot.reiniciar();
-        botaoPista.disabled = false;
-        return dizer('Não consegui calcular uma pista.', 'desvio');
-      }
-    }
-    if (exercicio.aPrimeira) {
-      exercicio.aPrimeira = false;
-      progresso.responderAoErro(exercicio.erro, false);
-    }
-    const { ideia, jogada } = pistaDada;
-    pista.replaceChildren(el('p', {}, ideia));
-    if (mostrarJogada) {
-      pista.append(el('p', {}, 'Jogada: ', el('strong', {}, notacaoPortuguesa(jogada.san))));
-      tabuleiro.mostrarPista(jogada.uci);
-    }
-    revelar(pista);
-    botaoPista.textContent = 'Mostrar a jogada';
-    botaoPista.disabled = mostrarJogada;
   }
 
   return {
@@ -280,11 +277,13 @@ export function ecraErros({ erros, repertorios, progresso, sons, passo, aoVoltar
         aoMover: (de, para) => void aoMover(de, para),
         aoDesenhar: () => {},
       });
+      largarTeclado = ligarTeclado({ andar: (passo) => void porque.andar(passo) });
       motorDoBot.obter(); // Começa já a carregar, para a primeira resposta ser rápida.
       comecar();
     },
     fechar: () => {
       saiu = true;
+      largarTeclado?.();
       tarefa.abort();
       tabuleiro?.destruir();
     },

@@ -30,7 +30,7 @@ for (const linha of readFileSync(ficheiro, 'utf8').split('\n')) {
   const jogo = new Jogo(fen);
   const trocada = jogo.possiveis.find((l) => l.uci === dele)?.captura;
   jogo.jogarUci(dele!);
-  const motivo = motivoDe(jogo.fen, solucao.slice(0, 6), trocada);
+  const motivo = motivoDe(jogo.fen, solucao.slice(0, 6), { trocada });
   for (const [tipo, nomes] of Object.entries(TEMAS)) if (nomes.some((t) => temas.includes(t))) conta(tipo).ha++;
   if (!motivo) mudos++;
   else {

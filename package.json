@@ -22,6 +22,8 @@
     "finais": "node scripts/finais.ts",
     "ensaiar": "node scripts/ensaiar-niveis.ts",
     "motivos": "node scripts/provar-motivos.ts",
+    "confirmar-motivos": "node scripts/confirmar-motivos.ts",
+    "porque": "node scripts/ensaiar-porque.ts",
     "larguras": "node scripts/ensaiar-larguras.ts"
   },
   "dependencies": {

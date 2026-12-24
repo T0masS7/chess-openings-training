@@ -97,6 +97,7 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
   if (!eObjeto(p)) return false;
   const { id, quando, cor, resultado, lances, analise } = p;
   if (analise !== undefined && !eUmaAnalise(analise, lances)) delete p['analise'];
+  else if (eObjeto(analise) && !saoSequencias(analise['sequencias'])) delete analise['sequencias'];
   for (const conta of ['erros', 'vistos']) if (p[conta] !== undefined && !Number.isInteger(p[conta])) delete p[conta];
   return (
     typeof id === 'string' &&
@@ -107,6 +108,9 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
     LANCES.test(lances)
   );
 }
+
+const saoSequencias = (s: unknown): boolean =>
+  s === undefined || (eObjeto(s) && Object.values(s).every((v) => typeof v === 'string' && LANCES.test(v)));
 
 /** Tem de haver contas para todas as posições: uma a mais do que as jogadas. */
 function eUmaAnalise(analise: unknown, lances: unknown): boolean {
