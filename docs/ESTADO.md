@@ -21,6 +21,7 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 | 5.0.0 | 2 678 877 bytes | 1 533 143 bytes |
 | 6.0.0 | 2 929 657 bytes | 1 722 662 bytes |
 | 6.1.0 | 3 574 600 bytes | 1 936 971 bytes |
+| 6.2.0 | 3 623 786 bytes | 1 953 007 bytes |
 
 ## 6.0
 
@@ -40,6 +41,21 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] Revisor independente (nada grave; 5 problemas médios, cerca de 20 textos e 7 pequenos, corrigidos quase todos) e ensaio da 5 e da 6.0 para a 6.1
 - [x] Publicação (push normal na `main`)
 
+## 6.2
+
+- [x] H. Importar partidas (`src/partidas/`): Chess.com pelo nome, ou PGN. Só acabadas, últimas 100, só no aparelho
+- [x] I. Rever (`ecra-rever.ts`): onde saiu do repertório, parar em cada erro, os 3 piores para "Os meus erros"
+- [x] J. Mates e finais contra o motor (`src/praticar/finais.ts`)
+- [x] K. Coordenadas
+- [x] L. Sequência
+- [x] M. Jogar com treinador, "O que está em perigo?" (no treino de hoje), "O que te jogam" e "O teu ponto fraco"
+- [x] Corrigida a barra de vantagem, que desde a 6.0 estava parada no treino das linhas (`mesa.ts`)
+- [ ] Revisor independente e ensaio da 5, da 6.0 e da 6.1 para a 6.2
+- [ ] Publicação (push normal na `main`)
+
+O Chess.com recusa pedidos feitos a partir do sítio onde a app foi feita (403). A importação foi testada com
+respostas a fingir, no formato da API. Falta experimentar com um nome a sério, num telemóvel ou PC.
+
 ## Próximo passo
 
-6.2, no branch `claude/v6-2-jogos`: o que está feito e o que falta está na versão deste ficheiro que lá se encontra.
+Revisor independente da 6.2, corrigir, ensaiar e publicar. Depois, `docs/RELATORIO.md`, capturas e a tabela das linhas novas.

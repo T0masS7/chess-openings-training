@@ -4,13 +4,23 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 ## O que faz
 
-- **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, alguns dos teus erros e puzzles. Normalmente as linhas gastam até 60% do tempo. Com muitas em atraso gastam mais, e o treino pode esticar. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
+- **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, um minuto de *O que está em perigo?*, alguns dos teus erros e puzzles. Normalmente as linhas gastam até 60% do tempo. Com muitas em atraso gastam mais, e o treino pode esticar. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando, depois de a aprenderes, acertas em duas revisões seguidas, sem pistas. Com mais de 8 atrasadas, não entram novas.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
-- **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas e o teu nível nos puzzles.
-- **Os meus erros**: a app guarda os teus erros das partidas contra o bot e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
+- **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas, o teu nível nos puzzles e **o teu ponto fraco**: o tema onde falhas mais. Esse tema aparece mais vezes nos puzzles misturados.
+- **As minhas partidas**: traz as tuas partidas acabadas do Chess.com, só com o teu nome de utilizador, ou de um PGN (Lichess ou outro).
+  - **Rever**: a app diz onde a partida saiu do teu repertório e quem saiu. Depois para em cada erro teu até achares uma jogada melhor. No fim mostra o gráfico da partida toda.
+  - Os erros graves que mais custaram, no máximo 3 por partida, vão para *Os meus erros*.
+  - **O que te jogam**: quantas vezes te aparece cada resposta. As linhas que te aparecem são as primeiras a entrar no treino de hoje.
+  - Ficam as últimas 100, só no aparelho. O teu nome e as partidas não vão no ficheiro exportado, e o nome do adversário nunca se guarda. Podes apagar tudo com um botão.
+- **Jogar com treinador**: uma partida inteira contra o bot. Antes de uma asneira grave, a app avisa-te e deixa-te mudar de jogada. Se quiseres, mostra porquê.
+- **O que está em perigo?**: 60 segundos a tocar nas peças que se podem perder, tuas e dele.
+- **Sequência**: puzzles cada vez mais difíceis, até falhares. Não mexe no teu nível.
+- **Coordenadas**: 30 segundos a encontrar a casa pedida, de brancas ou de pretas.
+- **Mates e finais** contra o motor: mate com dama, com torre, com duas torres e com dois bispos, e finais de peões e de torres. Se deixares fugir, a app diz logo e podes voltar atrás.
+- **Os meus erros**: a app guarda os teus erros das partidas, contra o bot ou importadas, e volta a mostrar-te a posição. Vale qualquer jogada boa, não só a melhor. Se acertares, volta daqui a 3 dias; se falhares ou pedires uma pista, volta no dia seguinte. Com duas vezes certas seguidas, fica aprendido.
 - **Puzzles**: 6000, de 400 a 2200 de dificuldade, escolhidos da base do Lichess. Os fáceis têm peças soltas, mates em 1 e 2, garfos e cravadas; mais acima entram ataques à descoberta, finais, desvios, peças presas, atrações e mates em 3. Começas no nível 450 e ele sobe e desce com os teus resultados, até 2400. Podes escolher um tema (aí o nível só mexe metade) ou deixar misturar: misturados, o tema só aparece no fim. Se falhares ou pedires uma pista, o puzzle volta daqui a 3 dias; se então acertares, volta mais uma vez passados 7.
-- **Praticar** junta o que podes treinar à vontade: *Os meus erros*, *Continuar treino* (volta à última abertura, variante ou linha) e *Tudo misturado* (as aberturas ligadas). O bot responde com linhas do repertório.
+- **Praticar** junta o que podes treinar à vontade: tudo o que está aqui em cima, *Continuar treino* (volta à última abertura, variante ou linha) e *Tudo misturado* (as aberturas ligadas). O bot responde com linhas do repertório.
 - **As minhas aberturas**: em *Escolher*, ligas e desligas cada uma. Só as ligadas entram no treino de hoje e em *tudo misturado*. Desligar não apaga o progresso, e podes treinar uma desligada à mão.
 - **Níveis**: 400, 700, 1000, 1500 e 2000. Escolhes o teu e mudas quando quiseres. Aos 400, cada linha para na tua 4.ª jogada; quando sobes, a app ensina só as jogadas novas. Os critérios estão em [docs/NIVEIS.md](docs/NIVEIS.md).
 - Cada abertura tem uma página com o teu progresso. *Treinar tudo* usa a abertura toda e *Rever* só as linhas em que chegou o dia de rever.
@@ -169,6 +179,8 @@ A partir daí, cada alteração que chega à `main` é testada e publicada sozin
 | `src/niveis/` | Os níveis 400 a 2000: que linhas aparecem em cada um e até que jogada |
 | `src/treino/` | Junta tudo numa sessão de treino, sem saber do ecrã |
 | `src/puzzles/` | Os puzzles, o teu nível, a escolha do seguinte e a resolução |
+| `src/partidas/` | As tuas partidas: buscar, ler, analisar, rever e contar o que te jogam |
+| `src/praticar/` | Os jogos rápidos e os finais |
 | `src/progresso/` | Guarda, exporta e importa o progresso, os teus erros e os puzzles feitos |
 | `src/interface/` | Tabuleiro, ecrãs e estilos |
 | `public/motor/` | Stockfish 19 Lite |
@@ -223,5 +235,9 @@ GPL-3.0 ou posterior (ver `LICENSE`), porque usa Stockfish, chessground e chesso
 Os nomes das aberturas vêm de [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0, sem restrições).
 
 Os puzzles vêm da [base de puzzles do Lichess](https://database.lichess.org/#puzzles) (CC0, sem restrições). Escolhi 6000 de 400 a 2200 de rating, bem votados por quem os fez, e confirmei todas as soluções com as regras do xadrez. A fasquia sobe com a dificuldade: pelo menos 100 tentativas abaixo de 600, 200 até 800, 500 até 1000 e 1000 daí para cima. Abaixo de 600 a base quase só tem mates, por isso aí aceitei peças soltas e cravadas com 50 tentativas ou mais. Muitas das peças soltas fáceis não vêm marcadas na base: encontrei-as no tabuleiro (a jogada toma uma peça que ninguém pode retomar). Mesmo assim, só há 17 cravadas abaixo de 500.
+
+As tuas partidas chegam pela [API pública do Chess.com](https://www.chess.com/news/view/published-data-api), pedidas pelo teu próprio aparelho. A app não traz partidas, sons nem imagens do Chess.com.
+
+As explicações dos finais são minhas, com a fonte escrita por baixo de cada uma.
 
 Os sons são feitos de raiz por `scripts/gerar-sons.py` (Python com numpy), deste projeto, sem gravações de ninguém. Mais em `public/sons/LEIA-ME.md`.
