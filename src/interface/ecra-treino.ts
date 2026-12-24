@@ -12,6 +12,7 @@ import { Treino } from '../treino/treino.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import type { Efeito } from '../vantagem/efeito.ts';
 import { doLado } from '../vantagem/vantagem.ts';
+import { ficaEmPausa } from '../niveis/vista.ts';
 import { quandoVolta } from './datas.ts';
 import { detalhesDoFim } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
@@ -209,7 +210,9 @@ export function ecraTreino({
     const { linhaFeita } = treino;
     const resultado = el('small', {});
     void guardarPassagem(true).then((p) => {
-      if (p) resultado.textContent = `${comoCorreu(p)} ${quandoVolta(progresso.marcacao(linhaFeita.id))}`;
+      if (!p) return;
+      const emPausa = ficaEmPausa(linhaFeita, repertorios.get(linha.abertura)!.linhas, progresso);
+      resultado.textContent = `${comoCorreu(p)} ${quandoVolta(progresso.marcacao(linhaFeita.id), emPausa)}`;
     });
     sons.tocar('fim');
     mesa.dizer('Linha completa!', 'fim', resultado);
@@ -225,9 +228,9 @@ export function ecraTreino({
 
   /** Guarda o que aconteceu nesta linha. Chamar outra vez não conta a dobrar. */
   async function guardarPassagem(completa: boolean): Promise<Passagem | null> {
-    const { id } = completa ? treino.linhaFeita : linha;
+    const { id, jogadas } = completa ? treino.linhaFeita : linha;
     const resultado = await passagem.terminar(completa);
-    if (resultado) progresso.registar(id, resultado);
+    if (resultado) progresso.registar(id, { ...resultado, ate: jogadas.length });
     return resultado;
   }
 

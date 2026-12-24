@@ -163,7 +163,7 @@ describe('SessaoDeHoje', () => {
     const p = comEstados([['a-treinar', caro.slice(0, 2)]]);
     const passos: PassoDeHoje[] = [
       { tipo: 'rever', linha: caro[0]! },
-      { tipo: 'nova', linha: caro[5]! },
+      { tipo: 'nova', linha: caro[5]!, desde: 0 },
       { tipo: 'rever', linha: caro[1]! },
     ];
     const sessao = new SessaoDeHoje(passos, p);

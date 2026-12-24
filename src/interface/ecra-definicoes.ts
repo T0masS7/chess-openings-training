@@ -1,3 +1,4 @@
+import { NIVEL_DE_ORIGEM } from '../niveis/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { DURACOES, type Duracao } from '../treino/hoje.ts';
 import { VERSAO } from '../versao.ts';
@@ -60,6 +61,7 @@ export interface PedidoDeDefinicoes {
   preferencias: Preferencias;
   sons: Sons;
   importar: PedidoDeImportacao;
+  aoMudarNivel(): void;
   aoSair(aviso?: string): void;
 }
 
@@ -68,6 +70,7 @@ export function ecraDefinicoes({
   preferencias,
   sons,
   importar,
+  aoMudarNivel,
   aoSair,
 }: PedidoDeDefinicoes): HTMLElement {
   return el(
@@ -78,6 +81,12 @@ export function ecraDefinicoes({
       'section',
       { className: 'cartao' },
       el('h2', {}, 'Treino de hoje'),
+      el(
+        'div',
+        { className: 'titulo-com-botao' },
+        el('p', {}, 'O teu nível: ', el('strong', {}, String(progresso.nivelDasLinhas ?? NIVEL_DE_ORIGEM))),
+        el('button', { type: 'button', onclick: aoMudarNivel }, 'Mudar'),
+      ),
       escolha('Quanto tempo por dia', MINUTOS, preferencias.minutos, (minutos) => (preferencias.minutos = minutos)),
       el('p', { className: 'nota' }, 'Uns 10 minutos todos os dias ensinam mais do que uma hora ao domingo.'),
     ),

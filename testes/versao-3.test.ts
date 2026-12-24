@@ -67,6 +67,6 @@ describe('quem vem da versão 3', () => {
     });
     const { ultimo, tema, som, barra } = new Preferencias({ ler: () => guardado, gravar() {} });
     expect([tema, som, barra]).toEqual(['escuro', true, true]);
-    expect(escolher(ultimo!, aberturas, { estado: () => 'nova' })?.linhas().map((l) => l.id)).toEqual([ids[0]]);
+    expect(escolher(ultimo!, aberturas, { sabeAte: () => 0 })?.linhas().map((l) => l.id)).toEqual([ids[0]]);
   });
 });

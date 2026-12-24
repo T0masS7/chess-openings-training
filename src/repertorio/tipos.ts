@@ -1,4 +1,5 @@
 import type { Cor } from '../regras/jogo.ts';
+import type { Nivel } from '../niveis/niveis.ts';
 import type { Nome } from './nomes.ts';
 
 export interface JogadaDaLinha {
@@ -30,7 +31,7 @@ export interface Plano {
 }
 
 export interface Linha {
-  /** Abertura + jogadas: não muda se só mudares o nome da linha. */
+  /** Abertura + jogadas: não muda se só mudares o nome da linha, nem se a linha crescer. */
   id: string;
   abertura: string;
   /** Nome técnico em inglês ou, se não tiver um só dela, uma descrição. O mesmo vale para `nome`. */
@@ -43,6 +44,10 @@ export interface Linha {
   confianca?: Confianca;
   /** Só nas linhas que entram aos poucos (ver treino/entrada.ts). */
   frequencia?: Frequencia;
+  /** O primeiro nível em que se treina. As importadas não têm. */
+  nivel?: Nivel;
+  /** Está cortada para o teu nível: nos níveis acima tem mais jogadas. */
+  continua?: boolean;
   jogadas: JogadaDaLinha[];
   /** Posição depois da última jogada. */
   final: string;
@@ -59,3 +64,6 @@ export const posicoes = ({ jogadas, final }: Pick<Linha, 'jogadas' | 'final'>): 
   ...jogadas.slice(1).map((j) => j.chave),
   final,
 ];
+
+/** Quantas jogadas estão escritas num id. Numa linha que cresceu, são menos do que as que ela tem. */
+export const jogadasNoId = (id: string): number => id.slice(id.lastIndexOf('/') + 1).split(' ').length;

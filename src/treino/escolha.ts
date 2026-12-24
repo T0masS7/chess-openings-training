@@ -1,3 +1,4 @@
+import type { Nivel } from '../niveis/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
 import { nomeDaTua, type Abertura, type Variante } from '../repertorio/catalogo.ts';
@@ -11,6 +12,8 @@ export interface Origem {
   variante?: string;
   /** O id de uma linha, para treinar só essa. */
   linha?: string;
+  /** Só quando estás a ver outro nível que não o teu. */
+  nivel?: Nivel;
 }
 
 /** O que o utilizador escolheu treinar. */
@@ -35,7 +38,7 @@ export function encontrarVariante({ abertura, variante }: Origem, aberturas: rea
 export function escolher(
   origem: Origem,
   aberturas: readonly Abertura[],
-  progresso: Pick<Progresso, 'estado'>,
+  progresso: Pick<Progresso, 'sabeAte'>,
   ativas: readonly Abertura[] = aberturas,
 ): Escolha | null {
   if (origem.abertura === undefined) {
@@ -51,7 +54,7 @@ export function escolher(
 function daAbertura(
   origem: Origem,
   aberturas: readonly Abertura[],
-  progresso: Pick<Progresso, 'estado'>,
+  progresso: Pick<Progresso, 'sabeAte'>,
 ): Escolha | null {
   const abertura = aberturas.find((a) => a.nome === origem.abertura);
   if (!abertura) return null;
@@ -73,7 +76,7 @@ function daAbertura(
   };
 }
 
-export const origemDaLinha = ({ abertura, variante, id }: Linha): Required<Origem> => ({
+export const origemDaLinha = ({ abertura, variante, id }: Linha): Required<Omit<Origem, 'nivel'>> => ({
   abertura,
   variante,
   linha: id,
@@ -87,7 +90,7 @@ export const soEsta = (linha: Linha): Escolha => ({
 });
 
 /** As linhas de uma abertura que estão na altura de rever. Null se não houver. */
-export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado' | 'vence'>): Escolha | null {
+export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado' | 'sabeAte' | 'vence'>): Escolha | null {
   // Fica a mesma lista até ao fim: ao acertares numa, ela deixa logo de estar por rever.
   const { aRever } = resumir(abertura.linhas, progresso);
   if (aRever.length === 0) return null;

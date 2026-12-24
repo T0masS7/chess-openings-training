@@ -2,8 +2,12 @@ import './estilo.css';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
 import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
+import { NIVEL_DE_ORIGEM, type Nivel } from '../niveis/niveis.ts';
+import { podesSubir } from '../niveis/subir.ts';
+import { noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import { nomeDoDia } from '../progresso/diario.ts';
 import { daquiA } from '../progresso/erros.ts';
+import { porAprender } from '../progresso/resumo.ts';
 import { EscolhaDePuzzles } from '../puzzles/escolha.ts';
 import {
   carregarCatalogo,
@@ -13,6 +17,7 @@ import {
   type Abertura,
 } from '../repertorio/catalogo.ts';
 import { lerImportado } from '../repertorio/pgn.ts';
+import type { Linha } from '../repertorio/tipos.ts';
 import { aberturasAtivas, faltamOutrasRespostas, OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { encontrarVariante, escolher, escolherRevisao, type Origem } from '../treino/escolha.ts';
 import {
@@ -35,6 +40,7 @@ import { ecraEscolher } from './ecra-escolher.ts';
 import { ecraHoje } from './ecra-hoje.ts';
 import { ecraInicial } from './ecra-inicial.ts';
 import { ecraLinha } from './ecra-linha.ts';
+import { ecraNivel } from './ecra-nivel.ts';
 import { ecraPraticar } from './ecra-praticar.ts';
 import { ecraProgresso } from './ecra-progresso.ts';
 import { ecraPuzzles } from './ecra-puzzles.ts';
@@ -49,6 +55,8 @@ import { Preferencias } from './preferencias.ts';
 import { Sons } from './sons.ts';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+/** Quanto tempo descansa a sugestão de subir de nível depois de um "Agora não". */
+const DIAS_SEM_SUGERIR = 14;
 /** Chega para uns minutos. Os outros ficam para a vez seguinte. */
 const ERROS_DE_CADA_VEZ = 10;
 
@@ -107,51 +115,99 @@ try {
     }
   }
 
-  const asAtivas = (aberturas: readonly Abertura[]) => aberturasAtivas(aberturas, progresso.escolhas);
+  const asAtivas = <A extends Abertura>(aberturas: readonly A[]) => aberturasAtivas(aberturas, progresso.escolhas);
 
-  const { comecar, abrir: aoAbrir, voltar: aoVoltar, refrescar } = navegacao(app, criar);
+  const meuNivel = (): Nivel => progresso.nivelDasLinhas ?? NIVEL_DE_ORIGEM;
+
+  /** As aberturas no teu nível ou, se a página o pedir, noutro que estejas a espreitar. */
+  const vistas = (todas: readonly Abertura[], { nivel, linha }: Origem = {}): AberturaNoNivel[] =>
+    noNivel(todas, progresso, { nivel: nivel ?? meuNivel(), manter: progresso.manterTreinadas, semFalta: linha });
+
+  const { comecar, abrir: aoAbrir, substituir, voltar: aoVoltar, refrescar } = navegacao(app, criar);
 
   /** Se a página pedida já não existir (abertura apagada, por exemplo), mostra o início. */
   function criar(pagina: Pagina): Ecra {
-    const aberturas = todasAsAberturas();
+    const todas = todasAsAberturas();
     diaDoInicio = '';
-    return paginaPedida(pagina, aberturas) ?? { elemento: inicio(aberturas) };
+    // Da primeira vez, a única decisão é o nível.
+    if (progresso.nivelDasLinhas === null) return escolherNivel(todas);
+    return paginaPedida(pagina, todas, vistas(todas, pagina.origem)) ?? { elemento: inicio(vistas(todas)) };
   }
 
-  function paginaPedida({ tipo, origem = {}, rever }: Pagina, aberturas: readonly Abertura[]): Ecra | null {
-    if (tipo === 'treino') return treino(origem, rever ?? false, aberturas);
-    if (tipo === 'hoje') return treinarHoje(aberturas);
-    if (tipo === 'erros') return osMeusErros(aberturas);
+  /** `todas` tem as linhas por inteiro, para julgar as jogadas; `aberturas`, só o que se treina no nível. */
+  function paginaPedida(
+    { tipo, origem = {}, rever }: Pagina,
+    todas: readonly Abertura[],
+    aberturas: readonly AberturaNoNivel[],
+  ): Ecra | null {
+    if (tipo === 'treino') return treino(origem, rever ?? false, aberturas, todas);
+    if (tipo === 'hoje') return treinarHoje(aberturas, todas);
+    if (tipo === 'erros') return osMeusErros(todas);
     if (tipo === 'puzzles') return puzzles();
-    if (tipo === 'praticar') return praticar(aberturas);
+    if (tipo === 'praticar') return praticar(todas);
     if (tipo === 'progresso') return oMeuProgresso(aberturas);
     if (tipo === 'definicoes') return definicoes();
-    if (tipo === 'aberturas') return asAberturas(aberturas);
+    if (tipo === 'nivel') return escolherNivel(todas, aoVoltar);
+    if (tipo === 'aberturas') return asAberturas(aberturas, todas);
     if (tipo === 'escolher') return escolherAberturas(aberturas);
-    if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas);
+    if (tipo === 'abertura') return paginaDaAbertura(origem, aberturas, todas);
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
-    if (tipo === 'variante') return ecraVariante({ variante, progresso, aoAbrir, aoVoltar });
-    const linha = variante.linhas.find((l) => l.id === origem.linha);
-    if (tipo !== 'linha' || !linha) return null;
-    const repertorio = repertoriosPorAbertura(aberturas).get(linha.abertura)!;
-    return ecraLinha({ linha, repertorio, progresso, comBarra: preferencias.barra, aoAbrir, aoVoltar });
+    const abrir = abrirNoNivel(origem.nivel);
+    if (tipo === 'variante') return ecraVariante({ variante, progresso, aoAbrir: abrir, aoVoltar });
+    const comEsteId = (lista: readonly Linha[]) => lista.find((l) => l.id === origem.linha);
+    const [noTeuNivel, linha] = [comEsteId(variante.linhas), comEsteId(todas.flatMap((a) => a.linhas))];
+    if (tipo !== 'linha' || !noTeuNivel || !linha) return null;
+    const repertorio = repertoriosPorAbertura(todas).get(linha.abertura)!;
+    return ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra: preferencias.barra, aoAbrir: abrir, aoVoltar });
+  }
+
+  /** Se estás a espreitar outro nível, as páginas que abrires a partir dali são desse nível. */
+  const abrirNoNivel = (nivel: Nivel | undefined) => (pagina: Pagina) =>
+    aoAbrir({ ...pagina, ...(nivel && pagina.origem && { origem: { ...pagina.origem, nivel } }) });
+
+  // ---------- O teu nível ----------
+
+  function escolherNivel(todas: readonly Abertura[], voltar?: () => void): Ecra {
+    return ecraNivel({
+      aberturas: todas,
+      ligadas: new Set(asAtivas(todas).map((a) => a.nome)),
+      progresso,
+      nivel: meuNivel(),
+      aoEscolher: (nivel, manter) => {
+        mudarNivel(nivel, manter, todas);
+        if (voltar) aoSair(`O teu nível agora é ${nivel}.`);
+        else void refrescar();
+      },
+      aoVoltar: voltar,
+    });
+  }
+
+  function mudarNivel(nivel: Nivel, manter: boolean, todas: readonly Abertura[]): void {
+    progresso.escolherNivel(nivel, manter);
+    hoje = null; // O treino que estava a meio tinha as linhas do nível antigo.
+    // As que estavam em pausa não voltam todas no mesmo dia.
+    const ids = asAtivas(vistas(todas)).flatMap((a) => a.linhas.map((l) => l.id));
+    progresso.retomar(ids, linhasPorDia(preferencias.minutos));
   }
 
   /** O dia que o início está a mostrar. Vazio se estiver outra página à vista. */
   let diaDoInicio = '';
 
-  function inicio(aberturas: readonly Abertura[]): HTMLElement {
+  function inicio(aberturas: readonly AberturaNoNivel[]): HTMLElement {
     diaDoInicio = nomeDoDia();
     const ativas = asAtivas(aberturas);
     const lembrar = progresso.linhasTreinadas > 0 && horaDeExportar(preferencias);
+    const para = Date.now() >= preferencias.subirDepois ? podesSubir(ativas, progresso, meuNivel()) : null;
     return ecraInicial({
       aberturas,
       ativas,
       progresso,
+      nivel: meuNivel(),
       hoje: oQueHaHoje(ativas),
       aviso: lerAviso(),
       lembrete: lembrar ? { exportar: () => void exportar(), agoraNao } : undefined,
+      subir: para === null ? undefined : { para, agoraNao: naoSubir },
       aoAbrir,
     });
   }
@@ -167,47 +223,77 @@ try {
     void refrescar();
   }
 
+  function naoSubir(): void {
+    preferencias.subirDepois = daquiA(DIAS_SEM_SUGERIR, Date.now());
+    void refrescar();
+  }
+
   /** O progresso é outro: o treino que estava a meio já não serve. */
   function aoImportar(texto: string): void {
     hoje = null;
     aoSair(texto);
   }
 
-  function oMeuProgresso(aberturas: readonly Abertura[]): Ecra {
+  function oMeuProgresso(aberturas: readonly AberturaNoNivel[]): Ecra {
     const ativas = asAtivas(aberturas);
     return ecraProgresso({ aberturas, ativas, progresso, preferencias, aoImportar, aoVoltar });
   }
 
   // ---------- As minhas aberturas ----------
 
-  function asAberturas(aberturas: readonly Abertura[]): Ecra {
-    return ecraAberturas({ aberturas, ativas: asAtivas(aberturas), progresso, vista, aviso: lerAviso(), aoAbrir, aoVoltar });
+  function asAberturas(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra {
+    return ecraAberturas({
+      aberturas,
+      ativas: asAtivas(aberturas),
+      todas: todas.flatMap((a) => a.linhas),
+      nivel: meuNivel(),
+      progresso,
+      vista,
+      aviso: lerAviso(),
+      aoAbrir,
+      aoVoltar,
+    });
   }
 
-  function escolherAberturas(aberturas: readonly Abertura[]): Ecra {
+  function escolherAberturas(aberturas: readonly AberturaNoNivel[]): Ecra {
     const aoLigar = (nome: string, ligada: boolean) => void ligar(nome, ligada);
-    return ecraEscolher({ aberturas, ativas: asAtivas(aberturas), aoLigar, aoVoltar });
+    return ecraEscolher({ aberturas, ativas: asAtivas(aberturas), nivel: meuNivel(), aoLigar, aoVoltar });
   }
 
-  function paginaDaAbertura(origem: Origem, aberturas: readonly Abertura[]): Ecra | null {
-    const abertura = aberturas.find((a) => a.nome === origem.abertura);
+  function paginaDaAbertura(
+    origem: Origem,
+    aberturas: readonly AberturaNoNivel[],
+    todas: readonly Abertura[],
+  ): Ecra | null {
+    const comEsteNome = <A extends Abertura>(lista: readonly A[]) => lista.find((a) => a.nome === origem.abertura);
+    const abertura = comEsteNome(aberturas);
     if (!abertura) return null;
     const ativas = asAtivas(aberturas);
     const ligada = ativas.includes(abertura);
     return ecraAbertura({
       abertura,
+      todas: comEsteNome(todas)!.linhas,
+      nivel: meuNivel(),
+      aoVerNivel: (nivel) => {
+        const { nivel: _, ...semNivel } = origem;
+        substituir({ tipo: 'abertura', origem: nivel === meuNivel() ? semNivel : { ...semNivel, nivel } });
+      },
+      aoManter: () => {
+        mudarNivel(meuNivel(), true, todas);
+        void refrescar();
+      },
       progresso,
       ligada,
       aUltima: ligada && ativas.length === 1,
       aoLigar: (nova) => void ligar(abertura.nome, nova),
-      aoAbrir,
+      aoAbrir: abrirNoNivel(origem.nivel),
       aoVoltar,
       aoApagar: aoSair,
     });
   }
 
   async function ligar(nome: string, ligada: boolean): Promise<void> {
-    const aberturas = todasAsAberturas();
+    const aberturas = vistas(todasAsAberturas());
     const ligarUma = (qual: string) => {
       progresso.ligarAbertura(qual, true);
       // Se esteve desligada muito tempo, as linhas atrasadas não voltam todas no mesmo dia.
@@ -219,7 +305,7 @@ try {
     if (ligada && faltamOutrasRespostas(nome, aberturas, asAtivas(aberturas))) {
       const sim = await perguntar(
         'Ligar também as outras respostas a 1.e4?\n\n' +
-          'São 5 linhas curtas, para quando o adversário não joga 1...e5 nem 1...c5.',
+          'São linhas curtas, para quando o adversário não joga 1...e5.',
         'Ligar também',
         'Agora não',
       );
@@ -230,25 +316,41 @@ try {
 
   // ---------- Treinar ----------
 
-  function treino(origem: Origem, rever: boolean, aberturas: readonly Abertura[]): Ecra | null {
+  function treino(
+    origem: Origem,
+    rever: boolean,
+    aberturas: readonly AberturaNoNivel[],
+    todas: readonly Abertura[],
+  ): Ecra | null {
     const abertura = aberturas.find((a) => a.nome === origem.abertura);
     const escolha =
       (rever && abertura && escolherRevisao(abertura, progresso)) ||
       escolher(origem, aberturas, progresso, asAtivas(aberturas));
     if (!escolha) return null;
-    preferencias.ultimo = escolha.origem;
+    preferencias.ultimo = { ...escolha.origem, ...(origem.nivel && { nivel: origem.nivel }) };
     sons.acordar();
-    const repertorios = repertoriosPorAbertura(aberturas);
+    const repertorios = repertoriosPorAbertura(todas);
     return ecraLinhas({ escolha, repertorios, progresso, preferencias, sons, aoVoltar });
   }
 
-  function praticar(aberturas: readonly Abertura[]): Ecra {
+  function praticar(todas: readonly Abertura[]): Ecra {
     // Se a abertura tiver sido apagada entretanto, não há nada para continuar.
-    const ultimo = preferencias.ultimo && escolher(preferencias.ultimo, aberturas, progresso);
+    const { ultimo: origem } = preferencias;
+    const escolha = origem && escolher(origem, vistas(todas, origem), progresso);
+    const ultimo = escolha && { ...escolha, origem };
     return ecraPraticar({ progresso, ultimo, aviso: lerAviso(), aoAbrir, aoVoltar });
   }
 
-  const definicoes = (): Ecra => ({ elemento: ecraDefinicoes({ progresso, preferencias, sons, importar, aoSair }) });
+  const definicoes = (): Ecra => ({
+    elemento: ecraDefinicoes({
+      progresso,
+      preferencias,
+      sons,
+      importar,
+      aoMudarNivel: () => aoAbrir({ tipo: 'nivel' }),
+      aoSair,
+    }),
+  });
 
   /** Volta à página anterior, com um aviso para mostrar lá. */
   function aoSair(novo?: string): void {
@@ -300,12 +402,12 @@ try {
     };
   }
 
-  function treinarHoje(aberturas: readonly Abertura[]): Ecra {
+  function treinarHoje(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra {
     const ativas = asAtivas(aberturas);
     const { minutos } = preferencias;
     const sessao = (hoje =
       aMeio(ativas) ?? new SessaoDeHoje(treinoDeHoje(ativas, progresso, { minutos }), progresso));
-    const repertorios = repertoriosPorAbertura(aberturas);
+    const repertorios = repertoriosPorAbertura(todas);
     const comum = { repertorios, progresso, sons, aoVoltar };
     sons.acordar();
     return ecraHoje({
@@ -320,7 +422,7 @@ try {
         const seguinte = { nome: faixa.ultimo ? 'Acabar' : 'Seguinte', abrir: faixa.seguinte };
         const daLinha = { ...comum, linha: passo.linha, preferencias, seguinte, passo: faixa };
         // Se entretanto a aprendeste noutro lado, já não é nova.
-        return progresso.estado(passo.linha.id) === 'nova' ? ecraAprender(daLinha) : ecraTreino(daLinha);
+        return porAprender(passo.linha, progresso) ? ecraAprender(daLinha) : ecraTreino(daLinha);
       },
       aoAcabar: () => {
         preferencias.hojeFeito = sessao.dia;

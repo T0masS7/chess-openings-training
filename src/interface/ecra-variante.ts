@@ -1,4 +1,5 @@
 import type { EstadoDaLinha, Progresso } from '../progresso/progresso.ts';
+import { estadoDaLinha } from '../progresso/resumo.ts';
 import type { Variante } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
@@ -46,7 +47,7 @@ export function ecraVariante({ variante, progresso, aoAbrir, aoVoltar }: PedidoD
         el(
           'span',
           { className: 'como-esta' },
-          etiquetaDoEstado(progresso.estado(linha.id)),
+          etiquetaDoEstado(estadoDaLinha(linha, progresso)),
           el('small', {}, quandoVolta(progresso.marcacao(linha.id))),
         ),
         el('small', {}, jogadasDaLinha(linha)),

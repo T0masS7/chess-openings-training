@@ -1,4 +1,6 @@
+import { ficaEmPausa, jaConheces } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
+import { porAprender } from '../progresso/resumo.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -50,8 +52,10 @@ export function ecraAprender({
   passo,
   aoVoltar,
 }: PedidoDeAprender): Ecra {
-  const aprendizagem = new Aprendizagem(linha);
   const repertorio = repertorios.get(linha.abertura)!;
+  const aprendizagem = new Aprendizagem(linha, jaConheces(linha, repertorio.linhas, progresso));
+  /** Já a sabias mais curta: agora só aprendes o resto. */
+  const cresceu = progresso.sabeAte(linha.id) > 0 && porAprender(linha, progresso);
   const teoria = teoriaDaLinha(repertorios, linha);
   const nomeCompleto = `${linha.variante}: ${linha.nome}`;
 
@@ -111,7 +115,13 @@ export function ecraAprender({
     detalhes.hidden = true;
     if (fase === 'ver') {
       atualizar();
-      return mesa.dizer(`Linha nova: ${nomeCompleto}.`, 'normal', `Jogas de ${linha.cor}. Primeiro vê: a cada toque, uma jogada tua e a ideia dela.`);
+      return mesa.dizer(
+        cresceu ? `Esta linha cresceu: ${nomeCompleto}.` : `Linha nova: ${nomeCompleto}.`,
+        'normal',
+        aprendizagem.desde > 0
+          ? 'As jogadas até aqui já as conheces. Vê as que faltam: a cada toque, uma jogada tua e a ideia dela.'
+          : `Jogas de ${linha.cor}. Primeiro vê: a cada toque, uma jogada tua e a ideia dela.`,
+      );
     }
     avancar();
   }
@@ -128,7 +138,7 @@ export function ecraAprender({
       p.classList.toggle('feito', i < FASES.indexOf(fase) || (feita && FASES[i] === fase));
     });
     const visiveis = {
-      ver: feita ? [botaoOutraVez, botaoComAjuda] : [jogo.historico.length === 0 && botaoSaltar, botaoJaSei, botaoVer],
+      ver: feita ? [botaoOutraVez, botaoComAjuda] : [jogo.historico.length === aprendizagem.desde && botaoSaltar, botaoJaSei, botaoVer],
       'com-ajuda': feita ? [botaoSozinho] : [botaoJaSei],
       sozinho: feita ? [enganos > 0 && botaoRepetir, jogo.fim === null && botaoContinuar, botaoSeguinte] : [botaoNaoSei],
     }[fase];
@@ -178,7 +188,7 @@ export function ecraAprender({
     if (estado === 'fase-feita') return acabarFase();
     if (estado === 'vez-do-bot') {
       if (anterior) mesa.dizer(anterior, 'certo');
-      else mesa.dizer(`Jogas de ${linha.cor}. O adversário começa.`);
+      else mesa.dizer(`Jogas de ${linha.cor}. ${aprendizagem.jogo.historico.length > 0 ? 'Joga o adversário' : 'O adversário começa'}.`);
       void esperar(ESPERA_DO_ADVERSARIO_MS).then(() => {
         if (sinal.aborted) return;
         const dele = jogar();
@@ -228,13 +238,13 @@ export function ecraAprender({
     if (aprendizagem.fase === 'com-ajuda') {
       return mesa.dizer('Muito bem! Agora tenta sem ajuda.', 'certo', 'Se te enganares, eu mostro e continuas. Não conta como erro.');
     }
-    const jaTinha = progresso.estado(linha.id) !== 'nova';
-    progresso.aprender(linha.id);
+    const jaTinha = !porAprender(linha, progresso);
+    progresso.aprender(linha.id, Date.now(), linha.jogadas.length);
     sons.tocar('fim');
     const { enganos } = aprendizagem;
     const nota =
       enganos === 0 ? 'Sem ajuda nenhuma.' : `Precisaste de ajuda em ${enganos === 1 ? '1 jogada' : `${enganos} jogadas`}. É normal à primeira.`;
-    mesa.dizer(jaTinha ? 'Feita outra vez!' : 'Linha aprendida!', 'fim', `${nota} ${quandoVolta(progresso.marcacao(linha.id))}`);
+    mesa.dizer(jaTinha ? 'Feita outra vez!' : 'Linha aprendida!', 'fim', `${nota} ${quandoVolta(progresso.marcacao(linha.id), ficaEmPausa(linha, repertorio.linhas, progresso))}`);
     detalhes.replaceChildren(...detalhesDoFim(linha));
     detalhes.hidden = false;
   }

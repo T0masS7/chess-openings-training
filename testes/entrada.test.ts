@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { EstadoDaLinha } from '../src/progresso/progresso.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 import type { Linha } from '../src/repertorio/tipos.ts';
 import { COMUM, emTreino } from '../src/treino/entrada.ts';
@@ -11,7 +10,7 @@ const ler = (ficheiro: string) =>
 /** Um progresso em que já estreaste estas linhas. */
 const com = (treinadas: Iterable<Linha>) => {
   const ids = new Set([...treinadas].map((l) => l.id));
-  return { estado: (id: string): EstadoDaLinha => (ids.has(id) ? 'a-treinar' : 'nova') };
+  return { sabeAte: (id: string) => (ids.has(id) ? 99 : 0) };
 };
 
 /** As jogadas do adversário por que as linhas novas vão entrando, até entrarem todas. */

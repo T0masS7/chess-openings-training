@@ -1,11 +1,11 @@
 import { lerMarcacao } from './calendario.ts';
-import { temNovidades, type Dados } from './dados.ts';
+import { lerAte, lerNivelDasLinhas, temNovidades, type Dados } from './dados.ts';
 import { escreverDiario, lerDiario } from './diario.ts';
 import { lerTemas } from './puzzles.ts';
 
 /**
- * Uma cópia do que só a versão 6 conhece, guardada à parte. Se ainda tiveres a versão 5 aberta
- * noutro separador e ela gravar por cima, as datas das linhas desaparecem: é daqui que voltam.
+ * Uma cópia do que as versões antigas não conhecem, guardada à parte. Se ainda tiveres uma delas
+ * aberta noutro separador e ela gravar por cima, as datas das linhas desaparecem: é daqui que voltam.
  */
 
 const MARCA = 'espelho-6';
@@ -15,14 +15,18 @@ export function escreverEspelho(dados: Dados): string {
   return JSON.stringify({
     marca: MARCA,
     linhas: Object.fromEntries(
-      [...dados.linhas].flatMap(([id, { degrau, volta }]) => (volta === undefined ? [] : [[id, [degrau, volta]]])),
+      [...dados.linhas].flatMap(([id, { degrau, volta, ate }]) =>
+        volta === undefined ? [] : [[id, ate === undefined ? [degrau, volta] : [degrau, volta, ate]]],
+      ),
     ),
     dias: escreverDiario(dados.diario),
     temas: Object.fromEntries(dados.puzzles.temas),
+    nivelDasLinhas: dados.nivelDasLinhas,
+    manterTreinadas: dados.manterTreinadas,
   });
 }
 
-/** Põe de volta o que a versão 5 deitou fora. Um espelho estragado não faz nada. */
+/** Põe de volta o que uma versão antiga deitou fora. Um espelho estragado não faz nada. */
 export function juntarEspelho(dados: Dados, texto: string | null): void {
   let bruto: Record<string, unknown>;
   try {
@@ -33,9 +37,12 @@ export function juntarEspelho(dados: Dados, texto: string | null): void {
   }
   for (const [id, marcacao] of Object.entries(bruto['linhas'] ?? {})) {
     const registo = dados.linhas.get(id);
-    if (!registo || registo.volta !== undefined || !Array.isArray(marcacao)) continue;
-    dados.linhas.set(id, { ...registo, ...lerMarcacao(marcacao[0], marcacao[1]) });
+    if (!registo || !Array.isArray(marcacao)) continue;
+    const [degrau, volta, ate] = marcacao as unknown[];
+    // O que lá estiver é mais recente do que a cópia.
+    dados.linhas.set(id, { ...lerMarcacao(degrau, volta), ...lerAte(ate), ...registo });
   }
+  if (!dados.nivelDasLinhas) Object.assign(dados, lerNivelDasLinhas(bruto));
   if (dados.diario.size === 0) dados.diario = lerDiario(bruto['dias']);
   if (dados.puzzles.temas.size === 0) dados.puzzles = { ...dados.puzzles, temas: lerTemas(bruto['temas']) };
 }

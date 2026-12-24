@@ -137,6 +137,11 @@ export class Jogo {
     return null;
   }
 
+  /** Quem não está a jogar ataca esta casa? */
+  atacada(casa: string): boolean {
+    return this.#chess.isAttacked(casa as Square, this.#chess.turn() === 'w' ? 'b' : 'w');
+  }
+
   /** Destinos legais por casa de origem. */
   get destinos(): Map<Square, Square[]> {
     const destinos = new Map<Square, Square[]>();

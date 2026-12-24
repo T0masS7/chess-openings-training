@@ -1,6 +1,9 @@
 import { nomeDoDia } from '../progresso/diario.ts';
 import type { ErroGuardado } from '../progresso/erros.ts';
+import { cortar } from '../niveis/corte.ts';
+import { jaConheces } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
+import { estadoDaLinha, porAprender } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
@@ -8,10 +11,13 @@ import { emTreino } from './entrada.ts';
 
 /** Um passo do treino de hoje: uma linha inteira, a posição de um erro teu ou um puzzle. */
 export type PassoDeHoje =
-  | { tipo: 'rever' | 'nova'; linha: Linha }
+  | { tipo: 'rever'; linha: Linha }
+  /** Uma linha nova, ou as jogadas que uma linha ganhou no teu nível. As primeiras `desde` já as conheces. */
+  | { tipo: 'nova'; linha: Linha; desde: number }
   | { tipo: 'erro'; erro: ErroGuardado }
   /** O puzzle só se escolhe na altura, para ser do teu nível nesse momento. */
   | { tipo: 'puzzle'; rever: boolean };
+type Nova = Extract<PassoDeHoje, { tipo: 'nova' }>;
 
 /** Quanto tempo podes dar ao treino em cada dia. */
 export const DURACOES = [5, 10, 20] as const;
@@ -31,8 +37,8 @@ export const MUITAS_ATRASADAS = 8;
 const POUCAS_ATRASADAS = 3;
 /** Mesmo com pouco tempo, as atrasadas saem todas dentro destes dias: o treino estica uns minutos. */
 const DIAS_PARA_POR_EM_DIA = 6;
-/** Uma linha nova joga-se três vezes: a ver, com ajuda e sozinho. */
-const VOLTAS_DE_UMA_NOVA = 3;
+/** Uma linha nova joga-se três vezes: a ver, com ajuda e sozinho. Nas duas primeiras salta-se o que já conheces. */
+const VOLTAS_SO_COM_O_NOVO = 2;
 const MINUTOS_DE_UM_ERRO = 0.75;
 const MINUTOS_DE_UM_PUZZLE = 0.5;
 /** Um erro teu por cada 3 minutos, para haver tempo para o resto. */
@@ -40,12 +46,14 @@ const MINUTOS_POR_ERRO = 3;
 const [MIN_PUZZLES, MAX_PUZZLES] = [2, 30];
 
 /** Uns segundos para começar e mais uns por cada jogada tua. */
-const minutosDaLinha = ({ jogadas, cor }: Linha): number =>
-  (10 + 6 * jogadas.filter((j) => j.cor === cor).length) / 60;
+const minutosDaLinha = ({ jogadas, cor }: Linha, desde = 0): number =>
+  (10 + 6 * jogadas.slice(desde).filter((j) => j.cor === cor).length) / 60;
+const minutosDaNova = ({ linha, desde }: Nova): number =>
+  minutosDaLinha(linha) + minutosDaLinha(linha, desde) * VOLTAS_SO_COM_O_NOVO;
 
 const minutosDoPasso = (passo: PassoDeHoje): number => {
   if (passo.tipo === 'rever') return minutosDaLinha(passo.linha);
-  if (passo.tipo === 'nova') return minutosDaLinha(passo.linha) * VOLTAS_DE_UMA_NOVA;
+  if (passo.tipo === 'nova') return minutosDaNova(passo);
   return passo.tipo === 'erro' ? MINUTOS_DE_UM_ERRO : MINUTOS_DE_UM_PUZZLE;
 };
 
@@ -54,7 +62,7 @@ export const linhasPorDia = (minutos: number): number => Math.max(1, Math.floor(
 
 type OQuePrecisa = Pick<
   Progresso,
-  'estado' | 'registo' | 'marcacao' | 'vence' | 'atrasada' | 'errosPorRever' | 'puzzlesPorRever'
+  'estado' | 'sabeAte' | 'registo' | 'marcacao' | 'vence' | 'atrasada' | 'errosPorRever' | 'puzzlesPorRever'
 >;
 
 export interface ComoTreinar {
@@ -72,7 +80,7 @@ export function treinoDeHoje(
   const { rever, novas } = escolherLinhas(aberturas, progresso, minutos, agora);
   const linhas: PassoDeHoje[] = [
     ...rever.map((linha) => ({ tipo: 'rever' as const, linha })),
-    ...novas.map((linha) => ({ tipo: 'nova' as const, linha })),
+    ...novas,
   ];
   const sobra = minutos - linhas.reduce((soma, p) => soma + minutosDoPasso(p), 0);
 
@@ -106,7 +114,7 @@ function escolherLinhas(
   progresso: OQuePrecisa,
   minutos: number,
   agora: number,
-): { rever: Linha[]; novas: Linha[] } {
+): { rever: Linha[]; novas: Nova[] } {
   const porRever = aberturas
     .flatMap((a) => a.linhas)
     .filter((l) => progresso.vence(l.id, agora))
@@ -119,18 +127,22 @@ function escolherLinhas(
 
   const novas = primeira ? [primeira] : [];
   const paraLinhas = minutos * (atrasadas > MUITAS_ATRASADAS ? PARTE_COM_ATRASO : PARTE_DAS_LINHAS);
-  let sobra = paraLinhas - (primeira ? minutosDaLinha(primeira) * VOLTAS_DE_UMA_NOVA : 0);
+  let sobra = paraLinhas - (primeira ? minutosDaNova(primeira) : 0);
   // Pelo menos uma, mesmo que a linha nova já tenha levado o tempo quase todo.
   const noMinimo = Math.max(1, Math.ceil(atrasadas / DIAS_PARA_POR_EM_DIA));
   const rever: Linha[] = [];
-  for (const linha of porRever) {
+  // Se a que vais aprender for o resto de uma que já sabes, ao aprendê-la jogas a linha toda.
+  const candidatas = porRever.filter((l) => l !== primeira?.linha);
+  for (const inteira of candidatas) {
+    const linha = cortar(inteira, progresso.sabeAte(inteira.id));
     const custo = minutosDaLinha(linha);
     if (rever.length >= noMinimo && sobra < custo / 2) break;
     rever.push(linha);
     sobra -= custo;
   }
-  const emDia = rever.length === porRever.length && atrasadas <= POUCAS_ATRASADAS;
-  if (segunda && emDia && sobra >= minutosDaLinha(segunda) * VOLTAS_DE_UMA_NOVA) novas.push(segunda);
+  const emDia = rever.length === candidatas.length && atrasadas <= POUCAS_ATRASADAS;
+  const repetida = segunda && rever.some((l) => l.id === segunda.linha.id);
+  if (segunda && !repetida && emDia && sobra >= minutosDaNova(segunda)) novas.push(segunda);
   return { rever, novas };
 }
 
@@ -141,14 +153,16 @@ export const quantasAtrasadas = (
   agora = Date.now(),
 ): number => aberturas.flatMap((a) => a.linhas).filter((l) => progresso.atrasada(l.id, agora)).length;
 
-/** As próximas por estrear, uma de cada abertura. A abertura onde viste menos linhas vai à frente. */
-function linhasNovas(aberturas: readonly Abertura[], progresso: OQuePrecisa): Linha[] {
+/** As próximas por aprender, uma de cada abertura. A abertura onde viste menos linhas vai à frente. */
+function linhasNovas(aberturas: readonly Abertura[], progresso: OQuePrecisa): Nova[] {
   const porAbertura = aberturas
+    .filter(({ linhas }) => linhas.length > 0)
     .map(({ linhas }) => {
-      const eNova = (l: Linha) => progresso.estado(l.id) === 'nova';
+      const eNova = (l: Linha) => porAprender(l, progresso);
+      const novas = emTreino(linhas, progresso).filter(eNova).sort(principaisPrimeiro);
       return {
         vistas: linhas.filter((l) => !eNova(l)).length / linhas.length,
-        novas: emTreino(linhas, progresso).filter(eNova).sort(principaisPrimeiro),
+        novas: novas.map((linha) => ({ tipo: 'nova' as const, linha, desde: jaConheces(linha, linhas, progresso) })),
       };
     })
     .sort((a, b) => a.vistas - b.vistas);
@@ -189,7 +203,7 @@ export interface ResultadoDeHoje {
   puzzlesCertos: number;
 }
 
-type OQueMuda = Pick<Progresso, 'estado' | 'errosGuardados' | 'puzzles'>;
+type OQueMuda = Pick<Progresso, 'estado' | 'sabeAte' | 'errosGuardados' | 'puzzles'>;
 
 /** O treino de um dia, e até onde já foste. Se saíres a meio, continuas no mesmo passo. */
 export class SessaoDeHoje {
@@ -210,7 +224,7 @@ export class SessaoDeHoje {
     this.dia = dia;
     this.passos = passos;
     this.#progresso = progresso;
-    this.#sabidasAntes = new Set(this.#linhas.filter((l) => progresso.estado(l.id) === 'sabida').map((l) => l.id));
+    this.#sabidasAntes = new Set(this.#linhas.filter((l) => estadoDaLinha(l, progresso) === 'sabida').map((l) => l.id));
     this.#aprendidosAntes = progresso.errosGuardados.aprendidos;
     this.#puzzlesCertosAntes = progresso.puzzles.certos;
   }
@@ -224,9 +238,9 @@ export class SessaoDeHoje {
   }
 
   /** Salta os passos que já fizeste antes de sair, mesmo sem teres tocado em "Seguinte". */
-  retomar(progresso: Pick<Progresso, 'estado' | 'vence'>): this {
+  retomar(progresso: Pick<Progresso, 'sabeAte' | 'vence'>): this {
     const feito = (p: PassoDeHoje) =>
-      (p.tipo === 'nova' && progresso.estado(p.linha.id) !== 'nova') || (p.tipo === 'rever' && !progresso.vence(p.linha.id));
+      (p.tipo === 'nova' && !porAprender(p.linha, progresso)) || (p.tipo === 'rever' && !progresso.vence(p.linha.id));
     while (this.atual && feito(this.atual)) this.feitos++;
     return this;
   }
@@ -238,7 +252,7 @@ export class SessaoDeHoje {
   /** O que conseguiste, para mostrar no fim. */
   get resultado(): ResultadoDeHoje {
     const linhas = this.#linhas;
-    const sabida = (l: Linha) => !this.#sabidasAntes.has(l.id) && this.#progresso.estado(l.id) === 'sabida';
+    const sabida = (l: Linha) => !this.#sabidasAntes.has(l.id) && estadoDaLinha(l, this.#progresso) === 'sabida';
     const quantos = (tipo: PassoDeHoje['tipo']) => this.passos.filter((p) => p.tipo === tipo).length;
     return {
       linhas: linhas.length,

@@ -33,11 +33,12 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 
 ## 6.1
 
-- [ ] E. Níveis (`src/niveis/`), escolha do nível, linhas em pausa que se podem manter com um toque
+- [x] E. Níveis (`src/niveis/`, `docs/NIVEIS.md`): escolha do nível, linhas cortadas que crescem, pausa e "Mantê-las ativas", sugestão de subir. As 152 linhas estão classificadas (`npm run niveis`)
 - [ ] F. Aberturas novas e 12 linhas alongadas, `docs/NIVEIS.md` e `docs/LINHAS-V6.md`
 - [ ] G. Cerca de 6000 puzzles, por faixas, com temas novos
 - [ ] Revisor, ensaio, publicação
 
 ## Próximo passo
 
-6.1, no branch `claude/v6-1-niveis`: níveis e escrever as linhas novas.
+6.1, etapa F: escrever as linhas novas em `aberturas/*.pgn` (com `npm run validar`, `medir`, `niveis`, `avaliar` e `nomes`),
+alongar 12 das atuais com `[Origem]`, e gravar `docs/LINHAS-V6.md`.

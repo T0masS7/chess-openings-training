@@ -6,6 +6,7 @@ import {
   type Node,
   type PgnNodeData,
 } from 'chessops/pgn';
+import { lerNivel, NIVEIS, type Nivel } from '../niveis/niveis.ts';
 import { Jogo, type Cor } from '../regras/jogo.ts';
 import { ultimoNome } from './nomes.ts';
 import {
@@ -32,6 +33,7 @@ const etiqueta = (partida: PartidaPgn, nome: string): string | undefined => {
 export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
   const linhas = parsePgn(pgn).flatMap((partida, i) => {
     const onde = `${ficheiro}, partida ${i + 1}`;
+    const nivel = lerNivelDaLinha(etiqueta(partida, 'Nivel'), onde);
     return lerPartida(partida, onde, {
       abertura: etiqueta(partida, 'Event') ?? ficheiro,
       variante: etiqueta(partida, 'Variante') ?? 'Geral',
@@ -41,11 +43,13 @@ export function lerAbertura(pgn: string, ficheiro: string): Linha[] {
       fonteUrl: etiqueta(partida, 'FonteUrl'),
       confianca: lerConfianca(etiqueta(partida, 'Confianca'), onde),
       frequencia: lerFrequencia(etiqueta(partida, 'Frequencia'), onde),
+      ...(nivel && { nivel }),
     }).map((l, n) => {
       // O plano e o que ganhas em troca são da posição final da linha principal. As alternativas acabam noutro sítio.
       const plano = n === 0 ? lerPlano(partida, onde) : undefined;
       const emTroca = n === 0 ? etiqueta(partida, 'EmTroca') : undefined;
-      return { ...l, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }), ...(emTroca && { emTroca }) };
+      const id = idDeOrigem(l, etiqueta(partida, 'Origem'), onde);
+      return { ...l, id, oficial: ultimoNome(posicoes(l)), ...(plano && { plano }), ...(emTroca && { emTroca }) };
     });
   });
   if (linhas.length === 0) throw new Error(`${ficheiro}: não tem nenhuma linha.`);
@@ -141,6 +145,19 @@ function lerPartida(
 const idDaLinha = (abertura: string, jogadas: readonly JogadaDaLinha[]): string =>
   `${abertura}/${jogadas.map((j) => j.uci).join(' ')}`;
 
+/**
+ * Uma linha que ficou mais comprida guarda o id de quando era curta, para não perder o progresso.
+ * [Origem "14"] quer dizer: o id vem só das primeiras 14 jogadas (as tuas e as dele).
+ */
+function idDeOrigem({ id, abertura, jogadas }: Linha, origem: string | undefined, onde: string): string {
+  if (origem === undefined) return id;
+  const quantas = Number(origem);
+  if (!Number.isInteger(quantas) || quantas < 1 || quantas >= jogadas.length) {
+    throw new Error(`${onde}: [Origem "${origem}"] tem de ser menor do que as jogadas da linha.`);
+  }
+  return idDaLinha(abertura, jogadas.slice(0, quantas));
+}
+
 /** O PGN não diz se treinas com brancas ou com pretas. */
 export class FaltaOLado extends Error {}
 
@@ -157,6 +174,12 @@ function lerConfianca(texto: string | undefined, onde: string): Confianca | unde
   const confianca = CONFIANCAS.find((c) => c === texto);
   if (!confianca) throw new Error(`${onde}: [Confianca "${texto}"] tem de ser ${CONFIANCAS.join(', ')}.`);
   return confianca;
+}
+
+function lerNivelDaLinha(texto: string | undefined, onde: string): Nivel | undefined {
+  const nivel = lerNivel(texto);
+  if (texto !== undefined && !nivel) throw new Error(`${onde}: [Nivel "${texto}"] tem de ser ${NIVEIS.join(', ')}.`);
+  return nivel;
 }
 
 function lerPlano(partida: PartidaPgn, onde: string): Plano | undefined {

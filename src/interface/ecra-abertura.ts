@@ -1,17 +1,27 @@
+import { NIVEIS, type Nivel } from '../niveis/niveis.ts';
+import { nivelDeEntrada, type AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Linha } from '../repertorio/tipos.ts';
 import { escolherRevisao } from '../treino/escolha.ts';
 import { agruparVariantes } from '../treino/grupos.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { barraDeProgresso, resumoDaVariante } from './cartoes.ts';
+import { barraDeProgresso, plural, resumoDaVariante } from './cartoes.ts';
 import { el } from './dom.ts';
 import { interruptor } from './interruptor.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 import { perguntar } from './pergunta.ts';
 
 export interface PedidoDaAbertura {
-  abertura: Abertura;
+  /** No nível que estás a ver, que pode não ser o teu. */
+  abertura: AberturaNoNivel;
+  /** As linhas dela em todos os níveis. */
+  todas: readonly Linha[];
+  /** O teu. */
+  nivel: Nivel;
+  aoVerNivel(nivel: Nivel): void;
+  /** Deixa de haver linhas treinadas em pausa. */
+  aoManter(): void;
   progresso: Progresso;
   ligada: boolean;
   /** É a única ligada: tem de ficar assim. */
@@ -26,6 +36,10 @@ export interface PedidoDaAbertura {
 /** Uma abertura: como estás, o que treinar e as variantes dela. */
 export function ecraAbertura({
   abertura,
+  todas,
+  nivel: teu,
+  aoVerNivel,
+  aoManter,
   progresso,
   ligada,
   aUltima,
@@ -34,7 +48,7 @@ export function ecraAbertura({
   aoVoltar,
   aoApagar,
 }: PedidoDaAbertura): Ecra {
-  const { nome, linhas, variantes, importada } = abertura;
+  const { nome, linhas, variantes, importada, nivel, emPausa } = abertura;
   const { total, sabidas } = resumir(linhas, progresso);
   const revisao = escolherRevisao(abertura, progresso);
   const grupos = agruparVariantes(variantes);
@@ -52,11 +66,32 @@ export function ecraAbertura({
     aoApagar(`Apaguei "${importada}".`);
   }
 
+  const entrada = nivelDeEntrada({ linhas: todas as Linha[] });
+  const botaoDoNivel = (n: Nivel) => {
+    const botao = el('button', { type: 'button', onclick: () => aoVerNivel(n) }, String(n));
+    botao.setAttribute('aria-pressed', String(n === nivel));
+    return botao;
+  };
+  /** Uma abertura importada não tem níveis. */
+  const niveis = importada === undefined && [
+    el('div', { className: 'opcoes de-niveis' }, ...NIVEIS.filter((n) => n >= entrada).map(botaoDoNivel)),
+    el(
+      'p',
+      { className: 'nota' },
+      nivel === teu
+        ? 'Este é o teu nível. Podes espreitar os outros.'
+        : entrada > teu && nivel === entrada
+          ? `Esta abertura só começa no nível ${entrada}: as linhas são mais compridas do que as do teu.`
+          : `Estás a ver o nível ${nivel}. O teu é o ${teu}, e o treino de hoje segue esse.`,
+    ),
+  ];
+
   return {
     elemento: el(
       'main',
       { className: 'inicio largo' },
       el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, nome)),
+      ...(niveis || []),
       el(
         'section',
         { className: 'cartao baixo' },
@@ -80,6 +115,13 @@ export function ecraAbertura({
           aoMudar: aoLigar,
         }),
       ),
+      emPausa.length > 0 &&
+        el(
+          'section',
+          { className: 'cartao baixo' },
+          el('p', {}, `${plural(emPausa.length)} que já treinaste ${emPausa.length === 1 ? 'está' : 'estão'} em pausa, por ${emPausa.length === 1 ? 'ser' : 'serem'} de um nível acima.`),
+          el('div', { className: 'botoes' }, el('button', { type: 'button', onclick: aoManter }, 'Manter ativas')),
+        ),
       ...grupos.flatMap(({ titulo, nota, variantes: doGrupo }) => [
         // Uma abertura importada não tem grupos: é só uma lista.
         grupos.length > 1 && el('h2', { className: 'grupo' }, titulo, nota && el('small', {}, nota)),

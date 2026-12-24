@@ -12,11 +12,14 @@ export class Aprendizagem {
   readonly linha: Linha;
   jogo = new Jogo();
   fase: Fase = 'ver';
+  /** Quantas jogadas do começo já conheces: as duas primeiras fases começam a seguir a elas. */
+  readonly desde: number;
   /** As jogadas desta fase em que te enganaste ou pediste para ver. */
   #falhadas = new Set<number>();
 
-  constructor(linha: Linha) {
+  constructor(linha: Linha, desde = 0) {
     this.linha = linha;
+    this.desde = desde;
   }
 
   /** A jogada que se segue na linha. */
@@ -39,6 +42,9 @@ export class Aprendizagem {
     this.fase = fase;
     this.jogo = new Jogo();
     this.#falhadas.clear();
+    // Sozinho joga-se sempre do princípio: é assim que ela aparece numa partida.
+    if (fase === 'sozinho') return;
+    for (const { san } of this.linha.jogadas.slice(0, this.desde)) this.jogo.jogarSan(san);
   }
 
   /** Joga a jogada seguinte da linha: a ver, ou a do adversário. */

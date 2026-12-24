@@ -1,4 +1,5 @@
 import type { Progresso } from '../progresso/progresso.ts';
+import { estadoDaLinha } from '../progresso/resumo.ts';
 import { Jogo } from '../regras/jogo.ts';
 import { jogadaComNumero } from '../regras/notacao.ts';
 import { ultimoNome } from '../repertorio/nomes.ts';
@@ -18,7 +19,10 @@ import type { Ecra, Pagina } from './navegacao.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
 export interface PedidoDaLinha {
+  /** A linha toda, mesmo a parte que é de níveis acima. */
   linha: Linha;
+  /** A mesma linha, como a treinas no teu nível. */
+  noTeuNivel: Linha;
   /** O da abertura toda: a explicação de uma jogada pode estar escrita noutra linha. */
   repertorio: Repertorio;
   progresso: Progresso;
@@ -28,7 +32,7 @@ export interface PedidoDaLinha {
 }
 
 /** Ver uma linha jogada a jogada. Não conta para o progresso. */
-export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
+export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
   const jogo = new Jogo();
   for (const { san } of linha.jogadas) jogo.jogarSan(san);
   const { historico, posicoes } = jogo;
@@ -76,7 +80,7 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
     elemento: el(
       'main',
       { className: 'treino ver' },
-      el('header', {}, botaoVoltar(aoVoltar), titulo, etiquetaDoEstado(progresso.estado(linha.id))),
+      el('header', {}, botaoVoltar(aoVoltar), titulo, etiquetaDoEstado(estadoDaLinha(noTeuNivel, progresso))),
       el('div', { className: 'mesa' }, caixa, vantagem.elemento),
       el(
         'div',
@@ -87,6 +91,7 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
         mensagem,
         ...doFim,
         detalhesDaLinha(linha),
+        ateOnde(linha, noTeuNivel),
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas.'),
       ),
       el(
@@ -117,4 +122,12 @@ export function ecraLinha({ linha, repertorio, progresso, comBarra, aoAbrir, aoV
       tabuleiro.destruir();
     },
   };
+}
+
+/** O nível da linha e, se for cortada no teu, até que jogada a treinas. */
+function ateOnde({ nivel, jogadas }: Linha, { jogadas: tuas }: Linha): HTMLElement | false {
+  const ultima = tuas.at(-1);
+  if (!nivel || !ultima) return false;
+  const corte = tuas.length < jogadas.length ? ` Para já, treinas até ${jogadaComNumero(tuas.length, ultima.san)}.` : '';
+  return el('p', { className: 'nota' }, `Entra no nível ${nivel}.${corte}`);
 }

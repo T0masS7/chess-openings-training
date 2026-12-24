@@ -12,5 +12,8 @@ export const daquiADias = (dias: number): string =>
   dias <= 0 ? 'hoje' : dias === 1 ? 'amanhã' : `daqui a ${dias} dias`;
 
 /** Para dizer no fim de uma linha: "Volta daqui a 7 dias." */
-export const quandoVolta = (marcacao: Marcacao | null, agora = Date.now()): string =>
-  marcacao ? `Volta ${daquiADias(diasAte(marcacao.volta, agora))}.` : '';
+export function quandoVolta(marcacao: Marcacao | null, emPausa = false, agora = Date.now()): string {
+  if (!marcacao) return '';
+  if (emPausa) return 'É de um nível acima do teu: não entra no treino de hoje.';
+  return `Volta ${daquiADias(diasAte(marcacao.volta, agora))}.`;
+}

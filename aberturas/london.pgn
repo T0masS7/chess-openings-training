@@ -2,6 +2,7 @@
 [Orientation "white"]
 [Variante "Contra ...d5"]
 [Linha "Troca de bispos em g3"]
+[Nivel "400"]
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta 3...e6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
@@ -26,6 +27,7 @@
 [Orientation "white"]
 [Variante "Contra ...d5"]
 [Linha "Kamsky contra Shankland, 2014 (9.Ce5)"]
+[Nivel "400"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: partida Kamsky-Shankland, 2014"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
@@ -49,6 +51,7 @@
 [Orientation "white"]
 [Variante "Contra ...d5"]
 [Linha "Com 8...b6 e 9.De2"]
+[Nivel "700"]
 [Confianca "por confirmar"]
 [Fonte "Chess.com, Openings: London System (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.chess.com/openings/London-System"]
@@ -66,6 +69,7 @@
 [Orientation "white"]
 [Variante "Contra ...d5"]
 [Linha "Simétrica com ...Bf5 (7.Rd1)"]
+[Nivel "400"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: Symmetrical defence"]
 [FonteUrl "https://en.wikipedia.org/wiki/London_System"]
@@ -85,6 +89,7 @@
 [Orientation "white"]
 [Variante "Contra ...Cf6 e ...g6"]
 [Linha "Com ...c5 e ...Db6"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.365chess.com/eco/London-System"]
@@ -110,6 +115,7 @@
 [Orientation "white"]
 [Variante "Contra ...Cf6 e ...g6"]
 [Linha "Com ...c5 e ...b6"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "365chess, London System: contra o Índio do Rei (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.365chess.com/eco/London-System"]
@@ -127,6 +133,7 @@
 [Orientation "white"]
 [Variante "Contra ...Cf6 e ...g6"]
 [Linha "Com ...Cbd7 e ...e5"]
+[Nivel "700"]
 [Confianca "por confirmar"]
 [Fonte "Romero e de Prado, The Agile London System (New in Chess), cap. 3 (excerto lido numa pesquisa)"]
 [FonteUrl "https://www.newinchess.com/media/wysiwyg/product_pdf/9035.pdf"]
@@ -146,6 +153,7 @@
 [Orientation "white"]
 [Variante "Contra ...Cf6 e ...g6"]
 [Linha "Com ...d5"]
+[Nivel "700"]
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London, resposta ...g6"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._d4/1...d5/2._Bf4"]
@@ -163,6 +171,7 @@
 [Orientation "white"]
 [Variante "Contra ...c5 cedo"]
 [Linha "Steinitz Countergambit: ...Bf5"]
+[Nivel "1000"]
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, d-Pawn Specials, julho de 2013 (excerto lido numa pesquisa); até 5...Bf5 também no Wikibooks"]
 [FonteUrl "https://chesspublishing.com/content/8/jul13.htm"]
@@ -182,6 +191,7 @@
 [Orientation "white"]
 [Variante "Contra ...c5 cedo"]
 [Linha "Steinitz Countergambit: ...Db6 e o isco em f5"]
+[Nivel "1000"]
 [EmTroca "A dama preta ficou no canto, longe do jogo. A tua está no centro da ação e ataca b7."]
 [Confianca "por confirmar"]
 [Fonte "Miles contra Minasian, 2001, até 8.Dxd5; Sedlak contra Mihok, 2012, até 8...Dxa1; 9.Db5 vem de um fórum do Lichess e do Stockfish (excertos lidos numa pesquisa)"]
@@ -194,7 +204,7 @@
 5... c4
 6. Qc2 { O peão ataca a tua dama. Recua-a, a controlar e4, e não troques: abrias a coluna a para a torre preta. }
 6... Bf5
-7. Qxf5 { O bispo é um isco: se a tua dama largar b2, a preta entra lá e apanha a torre de a1. Antes de fugires, conta as peças pretas sem defesa. Como ainda não há cavalo em f6, d5 também está solto. }
+7. Qxf5 { O bispo é um isco: se a tua dama largar b2, a preta entra lá e apanha a torre de a1. Mas aqui podes aceitar, porque sem cavalo em f6 o peão de d5 também está solto. }
 7... Qxb2
 8. Qxd5 { A torre de a1 já não se salva. Não a defendas: a tua dama está ativa e ainda há material solto no centro. }
 8... Qxa1
@@ -204,6 +214,7 @@
 [Orientation "white"]
 [Variante "Contra ...c5 cedo"]
 [Linha "Caro-Kann Defense: Exchange Variation, Rubinstein Variation"]
+[Nivel "1000"]
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Caro-Kann, Troca, 10...Bd6 (é a mesma posição, por outra ordem)"]
 [FonteUrl "https://en.wikibooks.org/wiki/Chess_Opening_Theory/1._e4/1...c6/2._d4/2...d5/3._exd5/3...cxd5/4._Bd3/4...Nc6/5._c3/5...Nf6/6._Bf4/6...Bg4/7._Qb3/7...Qd7/8._Nd2/8...e6/9._Ngf3/9...Bxf3/10._Nxf3/10...Bd6"]
@@ -229,6 +240,7 @@
 [Orientation "white"]
 [Variante "Contra ...c5 cedo"]
 [Linha "Gambito de b2 (4.Cc3)"]
+[Nivel "1000"]
 [EmTroca "As pretas gastaram duas jogadas com a dama. O teu cavalo ameaça dar xeque em c7 e atacar a torre de a8."]
 [Confianca "por confirmar"]
 [Fonte "Chess.com, fórum: London System early c5-line (excerto lido numa pesquisa); 3...Db6 é a linha crítica segundo a Wikipedia"]
@@ -247,6 +259,7 @@
 [Orientation "white"]
 [Variante "Contra 2...Bf5"]
 [Linha "Simétrica (7.Rd1)"]
+[Nivel "1000"]
 [Frequencia "55% 1...d5"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, London System: Symmetrical defence (é a mesma posição, por outra ordem)"]
@@ -262,6 +275,7 @@
 [Orientation "white"]
 [Variante "Contra 2...Bf5"]
 [Linha "Com 4...Bd6"]
+[Nivel "400"]
 [Frequencia "55% 1...d5"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -280,6 +294,7 @@
 [Orientation "white"]
 [Variante "Contra 2...e6"]
 [Linha "Com ...Bd6 e ...Dc7"]
+[Nivel "400"]
 [Frequencia "55% 1...d5"]
 [Confianca "por confirmar"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London, posição depois de 7...Qc7; a ordem das jogadas e 8.Cgf3 são do Stockfish"]
@@ -303,6 +318,7 @@
 [Orientation "white"]
 [Variante "Contra 2...Cc6"]
 [Linha "Com ...Bg4 (4.Cf3)"]
+[Nivel "400"]
 [Frequencia "55% 1...d5"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -322,6 +338,7 @@
 [Orientation "white"]
 [Variante "Englund Gambit"]
 [Linha "Main Line"]
+[Nivel "700"]
 [Frequencia "11% 1...e5"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit; também no Wikibooks"]
@@ -338,7 +355,7 @@
 4... Qb4+
 5. Bd2 { É xeque, e a dama também ataca f4 e b2. Tapa o xeque com a peça que está atacada. }
 5... Qxb2
-6. Nc3 { Cuidado com a armadilha: 6.Bc3?? perde, porque ...Bb4 crava o bispo ao rei. Desenvolve outra peça. A tua dama passa a defender a torre de a1. }
+6. Nc3 { Traz outra peça: a tua dama passa a defender a torre de a1. Cuidado com 6.Bc3??, porque ...Bb4 crava o bispo ao rei. }
 6... Bb4
 7. Rb1 { A dama preta tem poucas casas. Ataca-a com uma torre. }
 7... Qa3
@@ -348,6 +365,7 @@
 [Orientation "white"]
 [Variante "Englund Gambit"]
 [Linha "Hartlaub-Charlick Gambit"]
+[Nivel "1000"]
 [Frequencia "11% 1...e5"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit: Hartlaub-Charlick"]
@@ -368,6 +386,7 @@
 [Orientation "white"]
 [Variante "Englund Gambit"]
 [Linha "Soller Gambit Deferred"]
+[Nivel "700"]
 [Frequencia "11% 1...e5"]
 [Confianca "fonte lida"]
 [Fonte "Wikipedia, Englund Gambit: Soller"]
@@ -384,6 +403,7 @@
 [Orientation "white"]
 [Variante "Horwitz Defense"]
 [Linha "Com ...d5 e troca em g3"]
+[Nivel "700"]
 [Frequencia "9% 1...e6"]
 [Confianca "fonte lida"]
 [Fonte "Wikibooks, Chess Opening Theory: Accelerated London (é a mesma posição, por outra ordem)"]
@@ -403,6 +423,7 @@
 [Orientation "white"]
 [Variante "Horwitz Defense"]
 [Linha "Com ...b6 (6.h3)"]
+[Nivel "700"]
 [Frequencia "9% 1...e6"]
 [Confianca "por confirmar"]
 [Fonte "Wikibooks e Wikipedia só descrevem o plano das pretas (...b6, ...Bb7 e ...Be7); as tuas jogadas e 6.h3 foram confirmadas com o Stockfish"]
@@ -425,6 +446,7 @@
 [Orientation "white"]
 [Variante "Contra ...d6"]
 [Linha "Com ...g6 e ...Db6"]
+[Nivel "1000"]
 [Frequencia "4% 1...d6"]
 [Confianca "por confirmar"]
 [Fonte "Lichess chess-openings (A48) até 6.h3; o resto é do 365chess (excerto lido numa pesquisa)"]
@@ -444,6 +466,7 @@
 [Orientation "white"]
 [Variante "Mikenas Defense"]
 [Linha "Com ...d5 e ...Bf5"]
+[Nivel "1000"]
 [Frequencia "4% 1...Cc6"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -462,6 +485,7 @@
 [Orientation "white"]
 [Variante "Dutch Defense"]
 [Linha "Com ...Be7"]
+[Nivel "1500"]
 [Frequencia "1% 1...f5"]
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, Daring Defences, fevereiro de 2025 (excerto lido numa pesquisa)"]
@@ -484,6 +508,7 @@
 [Orientation "white"]
 [Variante "Dutch Defense"]
 [Linha "Com ...b6"]
+[Nivel "1500"]
 [Frequencia "1% 1...f5"]
 [Confianca "por confirmar"]
 [Fonte "ChessPublishing, Daring Defences, fevereiro de 2025 (excerto lido numa pesquisa)"]
@@ -500,6 +525,7 @@
 [Orientation "white"]
 [Variante "Com ...Ch5 a atacar o bispo"]
 [Linha "Com ...e6 e ...c5"]
+[Nivel "400"]
 [Frequencia "por medir"]
 [Confianca "por confirmar"]
 [Fonte "ChessBase, Active vs London System (excerto lido numa pesquisa)"]
@@ -516,6 +542,7 @@
 [Orientation "white"]
 [Variante "Com ...Ch5 a atacar o bispo"]
 [Linha "Com ...g6 (5.Be5)"]
+[Nivel "2000"]
 [Frequencia "por medir"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -532,6 +559,7 @@
 [Orientation "white"]
 [Variante "Com ...Ch5 a atacar o bispo"]
 [Linha "Logo na 2.ª jogada (2...Ch5)"]
+[Nivel "2000"]
 [Frequencia "por medir"]
 [Confianca "por confirmar"]
 [Fonte "ChessBase, The Ultimate Antidote against the London System (excerto lido numa pesquisa)"]
@@ -546,6 +574,7 @@
 [Orientation "white"]
 [Variante "Castigar erros"]
 [Linha "1...d6 e 2...e5"]
+[Nivel "1000"]
 [Frequencia "4% 1...d6"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -564,6 +593,7 @@
 [Orientation "white"]
 [Variante "Castigar erros"]
 [Linha "3...Ch5 perde o cavalo"]
+[Nivel "1500"]
 [Frequencia "por medir"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -578,6 +608,7 @@
 [Orientation "white"]
 [Variante "Jogadas imprecisas"]
 [Linha "1...e6 e 2...Bd6"]
+[Nivel "1000"]
 [Frequencia "9% 1...e6"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -586,14 +617,15 @@
 [Result "*"]
 
 1. d4 e6 2. Bf4 Bd6
-3. Bxd6 { As pretas oferecem a troca e vão ficar com peões dobrados. Aceita. Não ganhas material, mas ficas bem. }
+3. Bxd6 { Aceita a troca: as pretas vão ficar com peões dobrados. Não ganhas material, mas ficas bem. }
 3... cxd6
-4. e4 { O teu bispo de casas escuras já saiu do jogo. Ocupa o centro com um segundo peão. Não ganhas nada já, mas ficas bem: tens mais espaço. } *
+4. e4 { Sem o bispo de casas escuras, ocupa o centro com um segundo peão. Não ganhas nada já, mas ficas bem: tens mais espaço. } *
 
 [Event "Sistema London"]
 [Orientation "white"]
 [Variante "Jogadas imprecisas"]
 [Linha "1...e6 e 2...Bb4+"]
+[Nivel "1000"]
 [Frequencia "9% 1...e6"]
 [Confianca "só Stockfish"]
 [Fonte "Stockfish 19 Lite, profundidade 18 (não é teoria de livro)"]
@@ -602,7 +634,7 @@
 [Result "*"]
 
 1. d4 e6 2. Bf4 Bb4+
-3. c3 { É só um xeque. Tapa-o com um peão que ataca o bispo e reforça d4. Ganhas tempo, não material: ficas bem. }
+3. c3 { É só um xeque: tapa-o com um peão que ataca o bispo e reforça d4. Ganhas tempo, não material: ficas bem. }
 3... Bd6
 4. Bxd6 { As pretas gastaram duas jogadas para te oferecer esta troca. Aceita: vão ficar com peões dobrados, e tu ficas bem. }
 4... cxd6

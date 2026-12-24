@@ -1,6 +1,7 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { Linha } from '../repertorio/tipos.ts';
+import { porAprender } from '../progresso/resumo.ts';
 import type { Escolha } from '../treino/escolha.ts';
 import { teoriaDaLinha } from '../treino/teoria.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
@@ -33,7 +34,7 @@ export function ecraLinhas({ escolha: { linhas }, ...comum }: PedidoDasLinhas): 
       const teoria = teoriaDaLinha(repertorios, linha);
       void trocar(() => ecraPartida({ ...comum, jogo, teoria, avaliacoes, seguinte }));
     };
-    if (progresso.estado(linha.id) !== 'nova') {
+    if (!porAprender(linha, progresso)) {
       return ecraTreino({ ...comum, linha, seguinte, saltar, aoContinuar });
     }
     return ecraAprender({

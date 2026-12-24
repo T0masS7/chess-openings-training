@@ -151,6 +151,13 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 .cartao p.nota { margin-top: 0.4rem; }
 .item.opcao { gap: 0.9rem; min-height: 72px; padding: 0.8rem 1rem; }
 .item.opcao .icone { flex: none; width: 32px; height: 32px; color: var(--principal); }
+.item.opcao .elo { flex: none; width: 3.2rem; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.niveis .item { box-shadow: var(--sombra), inset 0 0 0 1px var(--realce); }
+.niveis [aria-checked='true'] { box-shadow: var(--sombra), inset 0 0 0 3px var(--principal); }
+.niveis [aria-checked='true'] .elo { color: var(--principal); }
+.niveis .item { min-height: 60px; padding-block: 0.6rem; }
+/* Sempre à vista: a explicação das linhas em pausa pode ficar por baixo. */
+.niveis ~ .largura { position: sticky; bottom: 0.8rem; margin-top: 1rem; box-shadow: 0 0 0 0.8rem var(--fundo); }
 .item.opcao:disabled { opacity: 1; }
 .item.opcao:disabled .icone { color: var(--suave); }
 
@@ -286,6 +293,8 @@ li.item .botoes { flex: 1 0 100%; margin: 0; }
 .opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
 .opcoes button { display: flex; flex: 1 1 6.5rem; align-items: center; justify-content: center; gap: 0.6rem; padding: 0.6rem; }
 
+.opcoes.de-niveis { flex-wrap: nowrap; margin-top: 0.8rem; }
+.opcoes.de-niveis button { flex: 1 1 0; min-width: 0; padding: 0.6rem 0.2rem; font-variant-numeric: tabular-nums; }
 .opcoes.a-tres button { flex-basis: 4.5rem; }
 .opcoes.sons button { flex-basis: 7.5rem; justify-content: flex-start; padding-inline: 0.8rem; font-weight: 500; }
 .opcoes.sons .icone { flex: none; width: 20px; height: 20px; }

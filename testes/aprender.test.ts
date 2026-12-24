@@ -69,7 +69,7 @@ describe('dizer quando volta', () => {
   ])('%s dias', (dias, texto) => {
     const volta = daquiA(dias, agora);
     expect(diasAte(volta, agora)).toBe(dias);
-    expect(quandoVolta({ degrau: 0, volta }, agora)).toBe(texto);
+    expect(quandoVolta({ degrau: 0, volta }, false, agora)).toBe(texto);
   });
 
   it('uma linha nova não tem data', () => expect(quandoVolta(null)).toBe(''));

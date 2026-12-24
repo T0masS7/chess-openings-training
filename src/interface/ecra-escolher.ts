@@ -1,5 +1,6 @@
 import type { Cor } from '../regras/jogo.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Nivel } from '../niveis/niveis.ts';
+import type { AberturaNoNivel } from '../niveis/vista.ts';
 import { OUTRAS_RESPOSTAS } from '../treino/ativas.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { plural } from './cartoes.ts';
@@ -20,14 +21,16 @@ const PARA_QUE: ReadonlyMap<string, string> = new Map([
 ]);
 
 export interface PedidoDeEscolher {
-  aberturas: readonly Abertura[];
-  ativas: readonly Abertura[];
+  aberturas: readonly AberturaNoNivel[];
+  ativas: readonly AberturaNoNivel[];
+  /** O teu. */
+  nivel: Nivel;
   aoLigar(nome: string, ligada: boolean): void;
   aoVoltar(): void;
 }
 
 /** Escolher que aberturas entram no treino de hoje e em "tudo misturado". */
-export function ecraEscolher({ aberturas, ativas, aoLigar, aoVoltar }: PedidoDeEscolher): Ecra {
+export function ecraEscolher({ aberturas, ativas, nivel: teu, aoLigar, aoVoltar }: PedidoDeEscolher): Ecra {
   const ligadas = new Set(ativas.map((a) => a.nome));
 
   const grupo = (titulo: string, cor: Cor) => {
@@ -38,10 +41,10 @@ export function ecraEscolher({ aberturas, ativas, aoLigar, aoVoltar }: PedidoDeE
       el(
         'div',
         { className: 'itens' },
-        ...deste.map(({ nome, linhas, importada }) =>
+        ...deste.map(({ nome, linhas, importada, nivel }) =>
           interruptor({
             nome,
-            nota: `${PARA_QUE.get(nome) ?? (importada === undefined ? '' : 'Foste tu que a importaste.')} ${plural(linhas.length)}.`,
+            nota: `${PARA_QUE.get(nome) ?? (importada === undefined ? '' : 'Foste tu que a importaste.')} ${plural(linhas.length)}${nivel > teu ? `, do nível ${nivel} para cima` : ''}.`,
             desenho: el('span', { className: `peao ${cor}` }),
             ligado: ligadas.has(nome),
             preso: ligadas.has(nome) && ligadas.size === 1,

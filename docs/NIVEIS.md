@@ -1,0 +1,47 @@
+# Os níveis das linhas
+
+Cada linha entra num nível: 400, 700, 1000, 1500 ou 2000. Tu escolhes o teu, e a app mostra só as linhas até esse
+nível, cortadas ao tamanho dele. A app sugere subir, mas nunca bloqueia: na página de cada abertura podes espreitar os
+outros níveis.
+
+## Critérios
+
+Uma linha entra no primeiro nível em que passa em todos.
+
+| Nível | Partidas medidas | Cada resposta do adversário aparece em | Jogadas tuas | Jogadas únicas | A ideia de cada jogada cabe em |
+|---|---|---|---|---|---|
+| 400 | até 1000 | 10% ou mais | 4 | nenhuma | 2 frases |
+| 700 | 1000 a 1250 | 5% ou mais | 6 | até 1 | 2 frases |
+| 1000 | 1250 a 1500 | 3% ou mais | 8 | até 2 | 2 frases |
+| 1500 | 1550 a 1850 | 2% ou mais | 12 | até 4 | 3 frases |
+| 2000 | 2000 ou mais | qualquer uma | a linha toda | sem limite | sem limite |
+
+- **Frequência:** em cada 100 partidas que chegam à posição, quantas têm aquela resposta. Conta a faixa do nível ou uma
+  mais baixa: se uma jogada é comum aos 400, também a vais ver aos 1000. Com menos de 25 partidas numa faixa, juntam-se
+  todas. Se nem assim chegar, a posição é rara e a linha só entra a partir dos 1000.
+- **Jogada única:** a segunda melhor jogada perde 1 peão ou mais (Stockfish 19 Lite, profundidade 16). Retomar uma peça,
+  sair de xeque ou tirar uma peça atacada não conta, porque é fácil de ver.
+- **Trocas:** se o corte calhar a meio de uma troca, a linha tem mais uma jogada.
+- **Linhas repetidas:** cortadas, há linhas que ficam iguais. Mostra-se uma, e as outras aparecem quando se separam.
+
+## Como a linha cresce
+
+Aos 400 aprendes as primeiras 4 jogadas. Quando sobes, a app ensina só as novas. O que já sabias por inteiro continua a
+ser revisto por inteiro.
+
+## De onde vêm os números
+
+- Uma amostra de 283 856 partidas da [base do Lichess](https://database.lichess.org/) (licença CC0), de outubro de 2026,
+  com classificação e sem as mais rápidas (bullet). As contas estão em `scripts/dados/respostas.json`.
+- O Elo do Lichess costuma ser mais alto do que o do Chess.com. As faixas da tabela já contam com isso, mas é uma
+  estimativa.
+
+## Voltar a fazer as contas
+
+```bash
+npm run medir -- amostra.txt   # conta as respostas numa amostra de partidas
+npm run niveis                 # escreve [Nivel] nos ficheiros de aberturas/
+npm run niveis -- ver          # mostra o motivo de cada nível, sem mudar nada
+```
+
+A amostra tem uma partida por linha: a faixa e as primeiras jogadas, por exemplo `400 e4 e5 Nf3 Nc6`.

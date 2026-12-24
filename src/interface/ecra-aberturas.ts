@@ -1,6 +1,7 @@
+import type { Nivel } from '../niveis/niveis.ts';
+import type { AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { resumir } from '../progresso/resumo.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
 import { pesquisar } from '../repertorio/pesquisa.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
@@ -20,9 +21,13 @@ export interface VistaDasAberturas {
 }
 
 export interface PedidoDasAberturas {
-  aberturas: readonly Abertura[];
+  aberturas: readonly AberturaNoNivel[];
   /** As que entram no treino de hoje e em "tudo misturado". */
-  ativas: readonly Abertura[];
+  ativas: readonly AberturaNoNivel[];
+  /** As linhas de todos os níveis, por inteiro, para a pesquisa. */
+  todas: readonly Linha[];
+  /** O teu. */
+  nivel: Nivel;
   progresso: Progresso;
   /** Vai sendo atualizada à medida que mexes. */
   vista: VistaDasAberturas;
@@ -35,6 +40,8 @@ export interface PedidoDasAberturas {
 export function ecraAberturas({
   aberturas,
   ativas,
+  todas,
+  nivel: teu,
   progresso,
   vista,
   aviso,
@@ -43,7 +50,6 @@ export function ecraAberturas({
 }: PedidoDasAberturas): Ecra {
   // ---------- Pesquisa ----------
 
-  const todas = aberturas.flatMap((a) => a.linhas);
   const caixa = el('input', {
     type: 'search',
     className: 'pesquisa',
@@ -73,7 +79,7 @@ export function ecraAberturas({
   }
 
   function resultado(linha: Linha): HTMLElement {
-    const { abertura, variante, nome, cor, final } = linha;
+    const { abertura, variante, nome, cor, final, nivel = teu } = linha;
     const abrir = () => aoAbrir({ tipo: 'linha', origem: origemDaLinha(linha) });
     return el(
       'button',
@@ -83,7 +89,7 @@ export function ecraAberturas({
         'span',
         { className: 'texto' },
         el('strong', {}, nome),
-        el('small', {}, `${abertura}: ${variante}`),
+        el('small', {}, `${abertura}: ${variante}${nivel > teu ? ` · nível ${nivel}` : ''}`),
         el('small', {}, jogadasDaLinha(linha)),
       ),
     );
@@ -91,7 +97,7 @@ export function ecraAberturas({
 
   // ---------- Aberturas ----------
 
-  const abertura = ({ nome, linhas }: Abertura) => {
+  const abertura = ({ nome, linhas, nivel }: AberturaNoNivel) => {
     const { total, sabidas } = resumir(linhas, progresso);
     return el(
       'button',
@@ -105,6 +111,7 @@ export function ecraAberturas({
         'span',
         { className: 'texto' },
         el('strong', {}, nome),
+        nivel > teu && el('small', {}, `Começa no nível ${nivel}`),
         el(
           'span',
           { className: 'progresso' },
@@ -130,7 +137,7 @@ export function ecraAberturas({
       el(
         'div',
         { className: 'titulo-com-botao' },
-        el('h2', { className: 'grupo' }, 'As minhas aberturas'),
+        el('h2', { className: 'grupo' }, 'As minhas aberturas', el('small', {}, `Nível ${teu}`)),
         el('button', { type: 'button', onclick: () => aoAbrir({ tipo: 'escolher' }) }, 'Escolher'),
       ),
       el('div', { className: 'itens de-aberturas' }, ...ativas.map(abertura)),

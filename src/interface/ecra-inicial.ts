@@ -1,4 +1,6 @@
+import type { Nivel } from '../niveis/niveis.ts';
 import type { Progresso } from '../progresso/progresso.ts';
+import { estadoDaLinha } from '../progresso/resumo.ts';
 import type { Abertura } from '../repertorio/catalogo.ts';
 import { avisoBom, plural } from './cartoes.ts';
 import { el } from './dom.ts';
@@ -12,11 +14,15 @@ export interface PedidoDoInicio {
   ativas: readonly Abertura[];
   aberturas: readonly Abertura[];
   progresso: Progresso;
+  /** O teu nível nas aberturas. */
+  nivel: Nivel;
   /** O que diz o botão do treino de hoje. */
   hoje: { titulo: string; nota: string };
   aviso?: string | undefined;
   /** Já passaram duas semanas sem exportar. */
   lembrete?: { exportar(): void; agoraNao(): void } | undefined;
+  /** Já sabes quase tudo do teu nível. */
+  subir?: { para: Nivel; agoraNao(): void } | undefined;
   aoAbrir(pagina: Pagina): void;
 }
 
@@ -25,9 +31,11 @@ export function ecraInicial({
   ativas,
   aberturas,
   progresso,
+  nivel,
   hoje,
   aviso,
   lembrete,
+  subir,
   aoAbrir,
 }: PedidoDoInicio): HTMLElement {
   const definicoes = el(
@@ -46,7 +54,7 @@ export function ecraInicial({
       el('small', {}, nota),
     );
 
-  const sabidas = aberturas.flatMap((a) => a.linhas).filter((l) => progresso.estado(l.id) === 'sabida').length;
+  const sabidas = aberturas.flatMap((a) => a.linhas).filter((l) => estadoDaLinha(l, progresso) === 'sabida').length;
   const errosPorRever = progresso.errosPorRever().length;
   const offline = el('p', {});
   // Só fica pronto depois de tudo estar guardado no aparelho.
@@ -67,7 +75,7 @@ export function ecraInicial({
     el(
       'div',
       { className: 'mosaicos' },
-      pequeno('aberturas', 'Aberturas', ativas.length === 1 ? '1 ligada' : `${ativas.length} ligadas`, 'aberturas'),
+      pequeno('aberturas', 'Aberturas', `Nível ${nivel}, ${ativas.length === 1 ? '1 ligada' : `${ativas.length} ligadas`}`, 'aberturas'),
       pequeno('puzzle', 'Puzzles', `Nível ${progresso.puzzles.nivel}`, 'puzzles'),
       pequeno(
         'praticar',
@@ -77,7 +85,16 @@ export function ecraInicial({
       ),
       pequeno('progresso', 'Progresso', sabidas > 0 ? `Sabes ${plural(sabidas)}` : 'Como estás', 'progresso'),
     ),
-    lembrete && lembreteDeExportar(lembrete),
+    // Um convite de cada vez: guardar o progresso é o mais importante.
+    lembrete
+      ? lembreteDeExportar(lembrete)
+      : subir &&
+          convite(
+            `Já sabes quase tudo dos ${nivel}`,
+            `Queres passar para os ${subir.para}? As linhas ficam mais compridas e aparecem novas. Podes voltar atrás.`,
+            ['Agora não', subir.agoraNao],
+            ['Ver os níveis', () => aoAbrir({ tipo: 'nivel' })],
+          ),
     el(
       'footer',
       {},
@@ -94,13 +111,19 @@ export function ecraInicial({
   );
 }
 
-function lembreteDeExportar({ exportar, agoraNao }: NonNullable<PedidoDoInicio['lembrete']>): HTMLElement {
-  const botao = (texto: string, onclick: () => void) => el('button', { type: 'button', onclick }, texto);
-  return el(
+const lembreteDeExportar = ({ exportar, agoraNao }: NonNullable<PedidoDoInicio['lembrete']>): HTMLElement =>
+  convite(
+    'Guarda uma cópia do teu progresso',
+    'Já passaram duas semanas. Se perderes o telemóvel ou limpares o navegador, tens por onde voltar.',
+    ['Agora não', agoraNao],
+    ['Exportar', exportar],
+  );
+
+const convite = (titulo: string, texto: string, ...botoes: [nome: string, onclick: () => void][]): HTMLElement =>
+  el(
     'section',
     { className: 'cartao baixo' },
-    el('p', {}, el('strong', {}, 'Guarda uma cópia do teu progresso')),
-    el('p', { className: 'lado' }, 'Já passaram duas semanas. Se perderes o telemóvel ou limpares o navegador, tens por onde voltar.'),
-    el('div', { className: 'botoes' }, botao('Agora não', agoraNao), botao('Exportar', exportar)),
+    el('p', {}, el('strong', {}, titulo)),
+    el('p', { className: 'lado' }, texto),
+    el('div', { className: 'botoes' }, ...botoes.map(([nome, onclick]) => el('button', { type: 'button', onclick }, nome))),
   );
-}

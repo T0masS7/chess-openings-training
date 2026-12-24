@@ -14,7 +14,7 @@ const GAMBITOS_DE_E4: ReadonlySet<string> = new Set(['Danish Gambit', "King's Ga
 const vemLigada = ({ nome, importada }: Abertura): boolean => importada !== undefined || LIGADAS_DE_ORIGEM.has(nome);
 
 /** As aberturas que entram no treino de hoje e em "tudo misturado". Nunca fica vazio. */
-export function aberturasAtivas(aberturas: readonly Abertura[], escolhas: EscolhasDeAberturas): Abertura[] {
+export function aberturasAtivas<A extends Abertura>(aberturas: readonly A[], escolhas: EscolhasDeAberturas): A[] {
   const ligadas = aberturas.filter((a) => escolhas.get(a.nome) ?? vemLigada(a));
   if (ligadas.length > 0) return ligadas;
   // Só acontece se a única ligada era tua e a apagaste.

@@ -1,4 +1,6 @@
 import { acertarElo, eloDoNivelAntigo, nivelAntigoDoElo } from '../bot/niveis.ts';
+import type { Nivel } from '../niveis/niveis.ts';
+import { jogadasNoId } from '../repertorio/tipos.ts';
 import {
   atrasada,
   DEGRAU_SABIDA,
@@ -12,6 +14,7 @@ import {
 import {
   dadosVazios,
   escreverDados,
+  estaCompleto,
   gravadoPelaVersao6,
   lerDados,
   type Dados,
@@ -36,14 +39,18 @@ export interface Passagem {
   /** Jogaste uma jogada boa que não era a da linha. */
   foraDaLinha?: boolean;
   completa: boolean;
+  /** Quantas jogadas tinha a linha que treinaste. Sem isto, foi a linha toda. */
+  ate?: number;
 }
 
 export type EstadoDaLinha = 'nova' | 'a-treinar' | 'sabida';
 
 const CHAVE = 'treino-de-aberturas';
 const CHAVE_ESTRAGADO = `${CHAVE}.estragado`;
-/** O que só a versão 6 conhece, à parte (ver espelho.ts). */
-const CHAVE_DO_ESPELHO = `${CHAVE}.espelho`;
+/** O que as versões antigas não conhecem, à parte (ver espelho.ts). */
+const CHAVE_DO_ESPELHO = `${CHAVE}.espelho-2`;
+/** O espelho da versão 6.0. Fica noutra chave, para ela não gravar por cima do novo. */
+const CHAVE_DO_ESPELHO_ANTIGO = `${CHAVE}.espelho`;
 /** O progresso tal como a versão 5 o deixou, antes de ganhar datas. */
 const CHAVE_DA_COPIA = `${CHAVE}.antes-da-6`;
 /** Até à versão 5: passagens limpas seguidas para dar uma linha como sabida. */
@@ -101,16 +108,44 @@ export class Progresso {
         seguidas: custo === 0 && contaParaSaber ? antes.seguidas + 1 : 0,
         dificuldade: antes.dificuldade * (1 - PESO_DA_ULTIMA) + custo * PESO_DA_ULTIMA,
         ...(marcacao ? remarcar(marcacao, resultado, agora) : primeiraMarcacao(agora)),
+        ...comAte(id, Math.max(ateOnde(id, conhecida), passagem.ate ?? (conhecida ? 0 : jogadasNoId(id)))),
       });
     });
   }
 
-  /** Acabaste de aprender uma linha nova. Os enganos pelo caminho não contam. Volta amanhã. */
-  aprender(id: string, agora = Date.now()): void {
+  /**
+   * Acabaste de aprender uma linha nova, ou as jogadas que ela ganhou no teu nível. Os enganos pelo
+   * caminho não contam. Volta amanhã. `ate` é quantas jogadas tem agora.
+   */
+  aprender(id: string, agora = Date.now(), ate = jogadasNoId(id)): void {
     this.#mudar(({ linhas, diario }) => {
       anotar(diario, 'linhas', agora);
-      if (linhas.has(id)) return;
-      linhas.set(id, { ...REGISTO_NOVO, vezes: 1, seguidas: 1, ...primeiraMarcacao(agora) });
+      const antes = linhas.get(id);
+      if (ateOnde(id, antes) >= ate) return;
+      const { vezes, ate: _, ...resto }: RegistoDaLinha = antes ?? REGISTO_NOVO;
+      linhas.set(id, { ...resto, vezes: vezes + 1, seguidas: 1, ...primeiraMarcacao(agora), ...comAte(id, ate) });
+    });
+  }
+
+  /** Até que jogada sabes esta linha. 0 se ainda é nova. */
+  sabeAte(id: string): number {
+    return ateOnde(id, this.#dados.linhas.get(id));
+  }
+
+  /** O teu nível de Elo nas aberturas. Null enquanto não o escolheres. */
+  get nivelDasLinhas(): Nivel | null {
+    return this.#dados.nivelDasLinhas ?? null;
+  }
+
+  /** As linhas que já treinaste continuam ativas, mesmo acima do teu nível? */
+  get manterTreinadas(): boolean {
+    return this.#dados.manterTreinadas;
+  }
+
+  escolherNivel(nivel: Nivel, manter: boolean): void {
+    this.#mudar((dados) => {
+      dados.nivelDasLinhas = nivel;
+      dados.manterTreinadas = manter;
     });
   }
 
@@ -322,7 +357,9 @@ export class Progresso {
       texto = this.#armazem.ler(CHAVE);
       if (texto === null) return seNaoHouver;
       const dados = lerDados(texto);
-      if (!gravadoPelaVersao6(texto)) juntarEspelho(dados, this.#armazem.ler(CHAVE_DO_ESPELHO));
+      if (!estaCompleto(texto)) {
+        juntarEspelho(dados, this.#armazem.ler(CHAVE_DO_ESPELHO) ?? this.#armazem.ler(CHAVE_DO_ESPELHO_ANTIGO));
+      }
       return dados;
     } catch {
       this.aviso = 'O progresso guardado estava estragado. Comecei de novo e guardei uma cópia do antigo.';
@@ -352,6 +389,7 @@ export class Progresso {
   #gravarEspelho(texto: string): void {
     if (texto === this.#espelho) return;
     try {
+      if (this.#espelho === null) this.#armazem.gravar(CHAVE_DO_ESPELHO_ANTIGO, '');
       this.#armazem.gravar(CHAVE_DO_ESPELHO, texto);
       this.#espelho = texto;
     } catch {
@@ -377,6 +415,12 @@ const estadoDe = ({ degrau, seguidas }: RegistoDaLinha): EstadoDaLinha => {
   const sabida = degrau === undefined ? seguidas >= SEGUIDAS_PARA_SABER : degrau >= DEGRAU_SABIDA && seguidas > 0;
   return sabida ? 'sabida' : 'a-treinar';
 };
+
+/** Sem `ate`, sabes tudo o que o id diz: é o que valia antes de as linhas crescerem contigo. */
+const ateOnde = (id: string, registo: RegistoDaLinha | undefined): number =>
+  registo ? (registo.ate ?? jogadasNoId(id)) : 0;
+
+const comAte = (id: string, ate: number): Pick<RegistoDaLinha, 'ate'> => (ate === jogadasNoId(id) ? {} : { ate });
 
 /** Uma linha sem data está na altura de rever. O degrau vem do que já sabias dela. */
 const marcacaoDe = (registo: RegistoDaLinha, agora: number): Marcacao => ({

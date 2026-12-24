@@ -24,6 +24,7 @@ export interface Pagina {
     | 'erros'
     | 'puzzles'
     | 'progresso'
+    | 'nivel'
     | 'definicoes';
   origem?: Origem;
   /** Num treino, só as linhas em que chegou o dia de rever. */
@@ -77,6 +78,13 @@ export function navegacao(app: HTMLElement, criar: (pagina: Pagina) => Ecra) {
       const nova: Entrada = { pagina, nivel: daqui.nivel + 1, altura: 0 };
       history.replaceState({ ...daqui, altura: window.scrollY }, '');
       history.pushState(nova, '');
+      void mostrar(nova);
+    },
+
+    /** Mostra outra página no lugar desta: o "voltar" não passa por aqui. */
+    substituir(pagina: Pagina): void {
+      const nova: Entrada = { ...atual(), pagina, altura: window.scrollY };
+      history.replaceState(nova, '');
       void mostrar(nova);
     },
 

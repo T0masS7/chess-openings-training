@@ -11,9 +11,9 @@ const DE_CADA_VEZ = 4;
  * poucos, da mais comum para a mais rara, e as raras só depois de estreares todas as comuns.
  * As outras (as primeiras da app e as que importaste) entram sempre.
  */
-export function emTreino(linhas: readonly Linha[], progresso: Pick<Progresso, 'estado'>): Linha[] {
+export function emTreino(linhas: readonly Linha[], progresso: Pick<Progresso, 'sabeAte'>): Linha[] {
   const peso = (l: Linha) => l.frequencia?.percentagem ?? 0;
-  const porEstrear = linhas.filter((l) => l.frequencia && progresso.estado(l.id) === 'nova');
+  const porEstrear = linhas.filter((l) => l.frequencia && progresso.sabeAte(l.id) === 0);
   const comuns = porEstrear.filter((l) => peso(l) >= COMUM);
   const proximas = (comuns.length > 0 ? comuns : porEstrear)
     .slice()

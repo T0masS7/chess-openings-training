@@ -1,4 +1,5 @@
 import type { Armazem } from '../progresso/progresso.ts';
+import { lerNivel } from '../niveis/niveis.ts';
 import type { Origem } from '../treino/escolha.ts';
 import { DURACAO_DE_ORIGEM, DURACOES, type Duracao } from '../treino/hoje.ts';
 
@@ -33,6 +34,8 @@ interface Dados {
   exportado: number;
   /** "Agora não": só volta a lembrar depois deste dia. */
   lembrarDepois: number;
+  /** "Agora não" à sugestão de subir de nível: só volta depois deste dia. */
+  subirDepois: number;
 }
 
 const VOLUME_DE_ORIGEM = 70;
@@ -106,6 +109,13 @@ export class Preferencias {
     this.#mudar({ lembrarDepois });
   }
 
+  get subirDepois(): number {
+    return this.#dados.subirDepois;
+  }
+  set subirDepois(subirDepois: number) {
+    this.#mudar({ subirDepois });
+  }
+
   get barra(): boolean {
     return this.#dados.barra;
   }
@@ -159,6 +169,7 @@ function ler(armazem: Armazem): Dados {
     minutos: DURACOES.find((d) => d === bruto['minutos']) ?? DURACAO_DE_ORIGEM,
     exportado: acertarData(bruto['exportado']),
     lembrarDepois: acertarData(bruto['lembrarDepois']),
+    subirDepois: acertarData(bruto['subirDepois']),
   };
 }
 
@@ -174,8 +185,12 @@ const umDe = <T extends string>(opcoes: readonly T[], valor: unknown): T =>
 
 function lerOrigem(bruto: unknown): Origem | null {
   if (typeof bruto !== 'object' || bruto === null) return null;
-  const { abertura, variante, linha } = bruto as Record<string, unknown>;
+  const { abertura, variante, linha, nivel: lido } = bruto as Record<string, unknown>;
   if (typeof abertura !== 'string') return {};
-  if (typeof variante !== 'string') return { abertura };
-  return { abertura, variante, ...(typeof linha === 'string' && { linha }) };
+  const nivel = lerNivel(lido);
+  return {
+    abertura,
+    ...(typeof variante === 'string' && { variante, ...(typeof linha === 'string' && { linha }) }),
+    ...(nivel && { nivel }),
+  };
 }

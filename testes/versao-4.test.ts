@@ -65,6 +65,6 @@ describe('quem vem da versão 4', () => {
     });
     const p = new Preferencias({ ler: () => guardado, gravar() {} });
     expect([p.tema, p.tabuleiro, p.som, p.barra, p.hojeFeito]).toEqual(['claro', 'azul', true, false, '2026-12-23']);
-    expect(escolher(p.ultimo!, aberturas, { estado: () => 'nova' })?.linhas().map((l) => l.id)).toEqual([ids[0]]);
+    expect(escolher(p.ultimo!, aberturas, { sabeAte: () => 0 })?.linhas().map((l) => l.id)).toEqual([ids[0]]);
   });
 });

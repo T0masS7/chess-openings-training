@@ -1,9 +1,10 @@
 import { agenda } from '../progresso/agenda.ts';
 import { nivelDeAntes, ultimosDias } from '../progresso/diario.ts';
+import type { AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
+import { estadoDaLinha } from '../progresso/resumo.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { COMO_SE_SABE } from './cartoes.ts';
+import { COMO_SE_SABE, plural } from './cartoes.ts';
 import { el } from './dom.ts';
 import { barrasDosDias, lerDia, quadroDosDias } from './graficos-progresso.ts';
 import type { Ecra } from './navegacao.ts';
@@ -14,9 +15,9 @@ const DIAS_DO_QUADRO = 35;
 const DIAS_DO_NIVEL = 28;
 
 export interface PedidoDoProgresso extends PedidoDeCopias {
-  aberturas: readonly Abertura[];
+  aberturas: readonly AberturaNoNivel[];
   /** As que entram no treino de hoje: só essas têm agenda. */
-  ativas: readonly Abertura[];
+  ativas: readonly AberturaNoNivel[];
   aoVoltar(): void;
 }
 
@@ -40,9 +41,9 @@ export function ecraProgresso({ aberturas, ativas, aoVoltar, ...copias }: Pedido
   };
 }
 
-function asLinhas(aberturas: readonly Abertura[], ativas: readonly Abertura[], progresso: Progresso): HTMLElement[] {
+function asLinhas(aberturas: readonly AberturaNoNivel[], ativas: readonly AberturaNoNivel[], progresso: Progresso): HTMLElement[] {
   const contas = aberturas.map((abertura) => {
-    const estados = abertura.linhas.map((l) => progresso.estado(l.id));
+    const estados = abertura.linhas.map((l) => estadoDaLinha(l, progresso));
     const quantas = (estado: string) => estados.filter((e) => e === estado).length;
     return { abertura, total: estados.length, sabidas: quantas('sabida'), aAprender: quantas('a-treinar') };
   });
@@ -73,6 +74,7 @@ function asLinhas(aberturas: readonly Abertura[], ativas: readonly Abertura[], p
       el('small', { className: 'so-leitor' }, `Sabidas ${sabidas}, a aprender ${aAprender}, de ${total}.`),
     );
   };
+  const emPausa = aberturas.reduce((n, a) => n + a.emPausa.length, 0);
   return [
     el('p', { className: 'lado' }, `Sabes ${soma('sabidas')} e estás a aprender ${soma('aAprender')}.`),
     el(
@@ -84,10 +86,11 @@ function asLinhas(aberturas: readonly Abertura[], ativas: readonly Abertura[], p
     ),
     el('ul', { className: 'por-abertura' }, ...aMostrar.map(linha)),
     el('p', { className: 'nota' }, COMO_SE_SABE),
+    ...(emPausa > 0 ? [el('p', { className: 'nota' }, `Tens mais ${plural(emPausa)} em pausa, de um nível acima do teu.`)] : []),
   ];
 }
 
-function oQueVem(ativas: readonly Abertura[], progresso: Progresso): HTMLElement[] {
+function oQueVem(ativas: readonly AberturaNoNivel[], progresso: Progresso): HTMLElement[] {
   const quantas = agenda(ativas.flatMap((a) => a.linhas), progresso, DIAS_DA_AGENDA);
   if (quantas.every((n) => n === 0)) {
     return [el('p', { className: 'lado' }, 'Ainda não há linhas marcadas. Aprende a primeira no treino de hoje.')];

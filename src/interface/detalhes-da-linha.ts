@@ -34,7 +34,12 @@ export function detalhesDaLinha(linha: Linha): HTMLElement {
 
 /** O que mostrar quando a linha acaba: o que ganhaste em troca, o plano a seguir e de onde vem a teoria. */
 export const detalhesDoFim = (linha: Linha): HTMLElement[] =>
-  [emTroca(linha), eAgora(linha), detalhesDaLinha(linha)].filter((caixa) => caixa !== null);
+  [
+    emTroca(linha),
+    eAgora(linha),
+    linha.continua ? el('p', { className: 'nota' }, 'Esta linha continua nos níveis acima.') : null,
+    detalhesDaLinha(linha),
+  ].filter((caixa) => caixa !== null);
 
 /** Só nos gambitos: deste material de propósito, e isto é o que tens em troca. */
 export function emTroca({ emTroca: texto }: Linha): HTMLElement | null {

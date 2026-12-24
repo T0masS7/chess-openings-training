@@ -1,4 +1,5 @@
 import { acertarElo } from '../bot/niveis.ts';
+import { lerNivel, type Nivel } from '../niveis/niveis.ts';
 import type { Cor } from '../regras/jogo.ts';
 import { lerMarcacao, type Marcacao } from './calendario.ts';
 import { escreverDiario, lerDiario, type Diario } from './diario.ts';
@@ -12,6 +13,7 @@ const APP = 'treino-de-aberturas';
 const MAX_LINHAS = 5000;
 const MAX_IMPORTADAS = 50;
 const MAX_ESCOLHAS = 200;
+const MAX_JOGADAS = 600;
 
 export interface RegistoDaLinha extends Partial<Marcacao> {
   /** Quantas vezes chegaste ao fim. */
@@ -24,6 +26,8 @@ export interface RegistoDaLinha extends Partial<Marcacao> {
   seguidas: number;
   /** De 0 (sabes de cor) a 1 (erras sempre). */
   dificuldade: number;
+  /** Até que jogada a aprendeste. Sem isto, sabe-la até onde o id diz (ver jogadasNoId). */
+  ate?: number;
 }
 
 /** Um PGN trazido pelo utilizador. Guarda-se o texto, e as linhas leem-se dele. */
@@ -48,6 +52,10 @@ export interface Dados {
   puzzles: DadosDosPuzzles;
   /** O que treinaste em cada dia. */
   diario: Diario;
+  /** O nível de Elo que escolheste para as aberturas. Falta enquanto não o escolheres. */
+  nivelDasLinhas?: Nivel;
+  /** Manter ativas as linhas que já treinaste, mesmo que sejam de um nível acima do teu. */
+  manterTreinadas: boolean;
 }
 
 export const dadosVazios = (): Dados => ({
@@ -58,10 +66,11 @@ export const dadosVazios = (): Dados => ({
   escolhas: new Map(),
   puzzles: semPuzzles(),
   diario: new Map(),
+  manterTreinadas: false,
 });
 
 export function escreverDados(dados: Dados): string {
-  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles, diario } = dados;
+  const { nivel, elo, importadas, linhas, erros, escolhas, puzzles, diario, nivelDasLinhas, manterTreinadas } = dados;
   // O que veio depois da versão 3 só entra se existir: um ficheiro antigo volta a sair igual.
   return JSON.stringify(
     {
@@ -75,8 +84,10 @@ export function escreverDados(dados: Dados): string {
       ...(escolhas.size > 0 && { aberturasLigadas: Object.fromEntries(escolhas) }),
       ...(puzzles.feitos > 0 && { puzzles: escreverPuzzles(puzzles) }),
       ...(diario.size > 0 && { dias: escreverDiario(diario) }),
-      // A versão 5 deita fora o que não conhece: sem esta marca, sabe-se que ela gravou por cima.
-      ...(temNovidades(dados) && { gravadoPela: 6 }),
+      ...(nivelDasLinhas && { nivelDasLinhas }),
+      ...(manterTreinadas && { manterTreinadas }),
+      // Uma versão antiga deita fora o que não conhece: sem esta marca, sabe-se que ela gravou por cima.
+      ...(temNovidades(dados) && { gravadoPela: ESTA_VERSAO }),
     },
     null,
     1,
@@ -84,11 +95,18 @@ export function escreverDados(dados: Dados): string {
 }
 
 /** Há alguma coisa que só a versão 6 conhece? */
-export const temNovidades = ({ linhas, puzzles, diario }: Dados): boolean =>
+export const temNovidades = ({ linhas, puzzles, diario, nivelDasLinhas }: Dados): boolean =>
+  nivelDasLinhas !== undefined ||
   diario.size > 0 || puzzles.temas.size > 0 || [...linhas.values()].some((r) => r.volta !== undefined);
 
+/** A primeira versão que conhece tudo o que hoje se guarda. Muda quando houver um campo novo. */
+const ESTA_VERSAO = 6.1;
+const gravadoPela = (texto: string): number => Number(/"gravadoPela": ?([\d.]+)/.exec(texto)?.[1] ?? 0);
+
 /** Quem gravou este texto conhecia as datas das linhas? */
-export const gravadoPelaVersao6 = (texto: string): boolean => /"gravadoPela": ?6/.test(texto);
+export const gravadoPelaVersao6 = (texto: string): boolean => gravadoPela(texto) >= 6;
+/** Quem gravou este texto conhecia tudo, ou deitou fora alguma coisa? */
+export const estaCompleto = (texto: string): boolean => gravadoPela(texto) >= ESTA_VERSAO;
 
 /** Lê e confirma tudo antes de aceitar. Lança um erro com uma explicação simples. */
 export function lerDados(texto: string): Dados {
@@ -114,6 +132,7 @@ export function lerDados(texto: string): Dados {
     escolhas: lerEscolhas(bruto['aberturasLigadas'] ?? {}),
     puzzles: lerPuzzles(bruto['puzzles']),
     diario: lerDiario(bruto['dias']),
+    ...lerNivelDasLinhas(bruto),
   };
 }
 
@@ -141,6 +160,16 @@ function lerEscolhas(bruto: unknown): Map<string, boolean> {
   return new Map(certas.slice(0, MAX_ESCOLHAS));
 }
 
+/** O nível e a escolha de manter as treinadas. O que estiver estragado conta como por escolher. */
+export function lerNivelDasLinhas(bruto: Record<string, unknown>): Pick<Dados, 'nivelDasLinhas' | 'manterTreinadas'> {
+  const nivelDasLinhas = lerNivel(bruto['nivelDasLinhas']);
+  return { ...(nivelDasLinhas && { nivelDasLinhas }), manterTreinadas: bruto['manterTreinadas'] === true };
+}
+
+/** Até que jogada uma linha foi aprendida. Vazio se não vier ou estiver estragado. */
+export const lerAte = (bruto: unknown): Pick<RegistoDaLinha, 'ate'> =>
+  Number.isInteger(bruto) && (bruto as number) > 0 && (bruto as number) <= MAX_JOGADAS ? { ate: bruto as number } : {};
+
 function lerImportadas(bruto: unknown): Importada[] {
   if (!Array.isArray(bruto) || bruto.length > MAX_IMPORTADAS) {
     throw new Error('As aberturas importadas estão estragadas.');
@@ -164,6 +193,7 @@ function lerRegisto(id: string, bruto: unknown): RegistoDaLinha {
     dificuldade: numero(bruto['dificuldade'], 'dificuldade', 1),
     // Uma data estragada não pode deitar fora o resto: fica sem data e volta a ser marcada.
     ...lerMarcacao(bruto['degrau'], bruto['volta']),
+    ...lerAte(bruto['ate']),
   };
 }
 
