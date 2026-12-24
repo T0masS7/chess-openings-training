@@ -52,11 +52,12 @@ No fim: `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
 - [x] Corrigida a barra de vantagem, que desde a 6.0 estava parada no treino das linhas (`mesa.ts`)
 - [x] Revisor independente: nada grave, 5 problemas médios, 14 pequenos e 5 textos. Corrigidos, menos um que só ficou avisado no ecrã
 - [x] Ensaio da 5, da 6.0 e da 6.1 para a 6.2, com um separador antigo aberto e sem internet
-- [ ] Publicação (push normal na `main`)
+- [x] Publicação (push normal na `main`)
 
 O Chess.com recusa pedidos feitos a partir do sítio onde a app foi feita (403). A importação foi testada com
 respostas a fingir, no formato da API. Falta experimentar com um nome a sério, num telemóvel ou PC.
 
 ## Próximo passo
 
-Revisor independente da 6.2, corrigir, ensaiar e publicar. Depois, `docs/RELATORIO.md`, capturas e a tabela das linhas novas.
+A versão 6 está completa e publicada. O resumo está em `docs/RELATORIO.md`. Falta só o que tem de ser feito fora daqui:
+importar partidas com um nome a sério do Chess.com e experimentar num iPhone.
