@@ -114,13 +114,15 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
   await analisar(porAnalisar.id);
 
   // Uma partida contra uma abertura: a versão antiga não conhece o registo dela.
-  await irPara(pagina, { tipo: 'contra-jogar', id: 'surpresa' });
+  await irPara(pagina, { tipo: 'contra-jogar', origem: { abertura: 'Caro-Kann' } });
   await pagina.locator('button:visible', { hasText: /^Começar$/ }).click();
   await pagina.waitForTimeout(400);
   const acabou = () => pagina.locator('.barra button:visible', { hasText: 'Outra vez' }).isVisible();
   for (let i = 0; i < 5 && !(await acabou()); i++) {
-    await jogarQualquer(pagina);
-    await pagina.locator('.mensagem:visible', { hasText: /^O bot jogou|Xeque-mate|Empate/ }).first().waitFor();
+    // Com o bot a pensar, a jogada não contava, e só se pode desistir depois de cinco.
+    await pagina.locator('.mensagem:visible', { hasText: /tua vez|Boa sorte/ }).first().waitFor();
+    assert.ok(await jogarQualquer(pagina), 'não consegui fazer nenhuma jogada');
+    await pagina.locator('.mensagem:visible', { hasText: /tua vez|Xeque-mate|Empate/ }).first().waitFor();
   }
   if (!(await acabou())) await pagina.locator('.saidas button', { hasText: 'Desistir' }).click();
   const doContra = ({ progresso }: { progresso: Guardado }) => Object.entries(progresso.recordes ?? {}).filter(([nome]) => nome.startsWith('contra-'));

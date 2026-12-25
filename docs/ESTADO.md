@@ -1,6 +1,6 @@
 # Estado da versão 7
 
-## 7.4 (em curso, branch `claude/beautiful-bell-baxadn`)
+## 7.4 (completa, branch `claude/beautiful-bell-baxadn`)
 
 Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano aprovado, com as notas dele, em
 [PLANO-V7.4.md](PLANO-V7.4.md).
@@ -12,7 +12,10 @@ Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano ap
 - [x] 4. B: os três ecrãs (`ecra-contra.ts`, `ecra-contra-jogar.ts`) e a partida, que aceita um bot de fora
 - [x] 5. B: o fim (`explicar-contra.ts`), o registo, "Outra vez", "Outra variante" e treinar a minha linha. `npm run contra`
   joga contra as 20 aberturas, nos dois começos
-- [ ] 6. Verificar tudo, revisor independente, corrigir e publicar a 7.4.0
+- [x] 6. Revisor independente: nenhuma perda de dados, 14 pontos. Estão no [relatório](RELATORIO.md), com o que se fez a cada um
+- [x] 7. Tudo testado outra vez, e publicação com push normal na `main`
+
+Próximo passo: ele experimentar no telemóvel. Falta confirmar no Safari do iPhone.
 
 Medida da 7.3, com 150 jogadas e o processador 4 vezes mais lento: 92 ms por jogada no PC e 83 ms no telemóvel.
 
@@ -56,6 +59,7 @@ Houve uma tarefa agendada, de hora a hora, para retomar o trabalho se ele parass
 | 7.1.0 | 3 697 609 bytes | 1 977 531 bytes | igual: a análise não mudou |
 | 7.2.0 | 4 109 959 bytes | 2 140 275 bytes | igual: a análise não mudou |
 | 7.3.0 | 4 115 891 bytes | 2 144 200 bytes | igual: a análise não mudou |
+| 7.4.0 | 4 137 708 bytes | 2 151 540 bytes | igual: a análise não mudou |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.
