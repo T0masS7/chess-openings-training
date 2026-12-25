@@ -44,7 +44,7 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
   pagina.setDefaultTimeout(30_000);
   const falhas: string[] = [];
   pagina.on('pageerror', (e: Error) => falhas.push(e.message));
-  const capturar = async (qual: string) => capturas && (await pagina.screenshot({ path: `${capturas}/${nome}-${qual}.png` }));
+  const capturar = async (qual: string) => capturas && (await pagina.waitForTimeout(300), await pagina.screenshot({ path: `${capturas}/${nome}-${qual}.png` }));
   const botao = (texto: string | RegExp) => pagina.locator('.barra .botoes button:visible', { hasText: texto });
   const atras = () => botao(/^(Voltar atrás|Jogar a partir daqui)$/);
   const quantas = (): Promise<number> => pagina.locator('.jogadas button').count();
@@ -372,7 +372,7 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
 
 const site = await servir('dist');
 const navegador = await chromium.launch();
-const PC = { viewport: { width: 1280, height: 800 } };
+const PC = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: capturas ? 2 : 1 };
 const TELEMOVEL = { ...devices['iPhone 13'], defaultBrowserType: undefined };
 const resultados = await Promise.allSettled([
   ensaiar('telemovel', TELEMOVEL, ['realista']),

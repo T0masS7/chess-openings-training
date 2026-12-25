@@ -41,7 +41,7 @@ function maos(nome: string, pagina: any) {
   };
   return {
     ...{ botao, mensagem, lances, haver, tocar, escolher, comecar },
-    capturar: async (qual: string) => capturas && (await pagina.screenshot({ path: `${capturas}/${nome}-${qual}.png` })),
+    capturar: async (qual: string) => capturas && (await pagina.waitForTimeout(300), await pagina.screenshot({ path: `${capturas}/${nome}-${qual}.png` })),
     botoes: (): Promise<string[]> => pagina.locator('.barra .botoes button:visible').allInnerTexts(),
     guardado: (): Promise<any> => pagina.evaluate((chave: string) => JSON.parse(localStorage[chave]), PROGRESSO),
     jogarE: async (uci: string) => {
@@ -309,7 +309,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, parte: str
 
 const site = await servir('dist');
 const navegador = await chromium.launch();
-const PC = { viewport: { width: 1280, height: 800 } };
+const PC = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: capturas ? 2 : 1 };
 const TELEMOVEL = { ...devices['iPhone 13'], defaultBrowserType: undefined };
 const terco = (qual: number) => aberturas.filter((_, i) => i % 3 === qual);
 const tarefas = [
