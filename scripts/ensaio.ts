@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
+import { Jogo, type Cor } from '../src/regras/jogo.ts';
 
 const TIPOS: Record<string, string> = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.svg': 'image/svg+xml',
@@ -123,6 +124,72 @@ export async function jogarQualquer(pagina: any): Promise<boolean> {
   }
   return false;
 }
+
+/**
+ * Uma partida do princípio, com as jogadas dos dois em UCI. As que não são do teu lado são as respostas do bot, menos as
+ * primeiras `jaFeitas`, se a partida começar a meio.
+ */
+export type PartidaCerta = readonly [tuaCor: Cor, lances: string, jaFeitas?: number];
+
+/**
+ * Um bot que responde sempre o mesmo, para um ensaio poder ter as jogadas marcadas. Só se troca a escolha dele: quem diz
+ * quanto vale cada jogada continua a ser o Stockfish. Numa posição que não esteja nas partidas, o ensaio falha e diz qual é.
+ * Serve para os bots até 1300. A partir daí é o próprio Stockfish a escolher.
+ */
+export async function botDeRespostas(contexto: any, partidas: readonly PartidaCerta[]): Promise<void> {
+  const respostas: Record<string, string> = {};
+  for (const [tuaCor, lances, jaFeitas = 0] of partidas) {
+    const jogo = new Jogo();
+    for (const [i, uci] of lances.split(' ').entries()) {
+      const { chave, vez } = jogo;
+      if (vez !== tuaCor && i >= jaFeitas) {
+        if ((respostas[chave] ?? uci) !== uci) throw new Error(`O bot tinha duas respostas em ${chave}: ${respostas[chave]} e ${uci}`);
+        respostas[chave] = uci;
+      }
+      if (!jogo.jogarUci(uci)) throw new Error(`Jogada impossível: ${uci}, em "${lances}"`);
+    }
+  }
+  // O livro do adversário realista tira as jogadas à sorte. Com um que não tem nada para aqui, ele pergunta sempre ao motor.
+  await contexto.route(/\/faixa-\d+-[^/]*\.js$/, (rota: any) =>
+    rota.fulfill({ contentType: 'text/javascript', body: 'export default { livro: "(a4 1)" };' }),
+  );
+  await contexto.addInitScript((certas: Record<string, string>) => {
+    /** Parece que está a pensar, para se poder voltar atrás a meio. */
+    const A_PENSAR_MS = 300;
+    window.Worker = class extends Worker {
+      #quantas = 1;
+      #chave = '';
+      #responder: (() => void) | null = null;
+
+      override postMessage(comando: string): void {
+        // Só o bot pede as contas de todas as jogadas: os outros querem saber a melhor.
+        this.#quantas = Number(/MultiPV value (\d+)/.exec(comando)?.[1] ?? this.#quantas);
+        if (comando.startsWith('position fen ')) this.#chave = comando.split(' ').slice(2, 6).join(' ');
+        if (comando === 'stop' && this.#responder) return this.#responder();
+        if (!comando.startsWith('go') || this.#quantas === 1) return super.postMessage(comando);
+        const uci = certas[this.#chave];
+        if (!uci) return void setTimeout(() => { throw new Error(`O bot do ensaio não tem resposta para ${this.#chave}`); });
+        const relogio = setTimeout(() => this.#responder?.(), A_PENSAR_MS);
+        this.#responder = () => {
+          clearTimeout(relogio);
+          this.#responder = null;
+          this.dispatchEvent(new MessageEvent('message', { data: `info depth 8 multipv 1 score cp 0 pv ${uci}\nbestmove ${uci}` }));
+        };
+      }
+    };
+  }, respostas);
+}
+
+/**
+ * O ícone da casa, o que está no texto por baixo do tabuleiro, e esse texto. Os ícones vêm como estão desenhados: se
+ * forem iguais, dizem o mesmo.
+ */
+export const iconeETexto = (pagina: any): Promise<{ naCasa: string; noTexto: string; texto: string }> =>
+  pagina.evaluate(() => {
+    const desenho = (onde: string) => [...document.querySelectorAll(`${onde} path`)].map((p) => `${p.getAttribute('d')} ${p.getAttribute('fill')}`).join('|');
+    const texto = document.querySelector('.faixa .efeito .selo')?.textContent ?? '';
+    return { naCasa: desenho('.tabuleiro .sinal-na-casa'), noTexto: desenho('.faixa .efeito .sinal'), texto };
+  });
 
 /** As setas e os sinais que estão no tabuleiro: "e2 g3 castigo". */
 export const sinaisNoTabuleiro = (pagina: any): Promise<string[]> =>
