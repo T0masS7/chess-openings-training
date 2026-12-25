@@ -20,6 +20,14 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
   - Ficam as últimas 100, só no aparelho. O teu nome e as partidas não vão no ficheiro exportado, e o nome do adversário nunca se guarda. Podes apagar tudo com um botão.
 - **Jogar com treinador**: uma partida inteira contra o bot. Antes de uma asneira grave, a app avisa-te e deixa-te mudar de jogada. Se quiseres, mostra porquê.
 - **Adversário realista**: uma partida contra alguém que abre com as jogadas mais comuns no nível que escolheres e erra tanto como as pessoas desse nível. Vem de partidas do Lichess (só as contas, sem nomes). No fim, diz até que jogada seguiste o teu repertório e quem saiu dele.
+- **Treinar contra uma abertura**: o bot joga a abertura, e tu jogas do outro lado.
+  - Escolhes a abertura, a variante e, se quiseres, a linha, ou procuras pelo nome. Estão lá todas, de todos os níveis, com o nível escrito, e também as que importaste. No topo aparecem as que mais te calham nas tuas partidas do Chess.com. Com *Surpreende-me*, só te digo a cor.
+  - Começas **já na variante** ou **desde a primeira jogada**. Neste caso, se a tua jogada impedir a abertura, a app avisa-te e podes voltar atrás ou jogar assim.
+  - O bot segue a linha dele. Se saíres dela, procura outra da mesma abertura. Sem nenhuma, joga como o adversário realista do nível que escolheres. Pode ser com treinador ou sem ele.
+  - Nas **armadilhas**, tenta apanhar-te. Só no fim te diz se caíste.
+  - No fim vês até que jogada seguiram a abertura, quem saiu e qual era a melhor resposta. Se já tiveres uma linha tua para essa posição, há um botão para a treinar. *Outra vez* repete a mesma, e *Outra variante* muda.
+  - A app conta quantas vezes treinaste contra cada uma e como correu. Vale o primeiro fim de cada partida. O progresso das tuas linhas não muda.
+- **Voltar atrás**, em todas as partidas contra o bot: tira a resposta dele e a tua última jogada, e jogas outra vez. Podes repetir até ao começo, também depois do mate ou de desistir. Ao ver uma jogada antiga, o botão passa a *Jogar a partir daqui*. Conta como ajuda: a partida não entra no nível nem na precisão média, e o erro fica na mesma em *Os meus erros*, uma só vez.
 - **10 jogadas seguras**: depois de uma linha, joga 10 vezes sem perder material nem levar mate. Deixar passar uma peça de graça não conta como falhar. Se falhares, vês porquê e podes voltar atrás.
 - **Castiga o erro**: ele acabou de errar, e tens de o aproveitar. Séries de 5: até 3 vêm das tuas partidas e as outras dos puzzles.
 - **Ganha o que estava ganho**: as posições das tuas partidas em que estavas a ganhar por muito, e não ganhaste. Joga-as outra vez, contra o adversário realista.
@@ -88,7 +96,7 @@ As que já vinham de trás:
 
 Só a Caro-Kann, o London e a Slav começam **ligadas**. Ligas as que quiseres em *Escolher*. Uma abertura de brancas e uma defesa contra cada primeira jogada chegam.
 
-As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7.3 está em [docs/RELATORIO.md](docs/RELATORIO.md), o da 7.0 à 7.2 em [docs/RELATORIO-V7.md](docs/RELATORIO-V7.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
+As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7.4 está em [docs/RELATORIO.md](docs/RELATORIO.md), o da 7.3 em [docs/RELATORIO-V7.3.md](docs/RELATORIO-V7.3.md), o da 7.0 à 7.2 em [docs/RELATORIO-V7.md](docs/RELATORIO-V7.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
 
 **Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 
@@ -172,6 +180,8 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
 | `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
 | `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
+| `npm run atras` | Volta atrás em todas as partidas contra o bot, no telemóvel e no PC: roque, promoção, bot a pensar, mate, desistência e toque duplo |
+| `npm run contra` | Joga contra cada uma das 20 aberturas, nos dois começos, e confirma que o bot segue a linha e não denuncia as armadilhas |
 | `npm run movimento` | Joga contra o bot e revê uma partida no navegador, e falha se a barra, a lista, os botões ou a página saltarem |
 | `npm run fluidez -- pasta-antiga` | Mede a fluidez numa partida de 150 jogadas, com o processador 4 vezes mais lento. Com a pasta de outra versão, compara as duas |
 | `npm run ensaiar` | Põe os patamares da força do bot a jogar uns contra os outros: cada um tem de ganhar ao anterior |

@@ -26,7 +26,7 @@ Só aspeto e fluidez. Plano aprovado, com as notas dele, em [PLANO-V7.3.md](PLAN
 - [x] 3. Lista das jogadas (`lista-jogadas.ts`), e `Jogo` num commit à parte
 - [x] 4. Textos com suavidade e "reduzir movimento" (`movimento.ts`)
 - [x] 5. Ensaios: `npm run movimento` (novo) falha se alguma coisa saltar; `npm run fluidez` mede
-- [x] 6. Revisor independente: nada grave, 7 pontos. Corrigidos 5; os outros 2 estão explicados no [relatório](RELATORIO.md)
+- [x] 6. Revisor independente: nada grave, 7 pontos. Corrigidos 5; os outros 2 estão explicados no [relatório](RELATORIO-V7.3.md)
 - [x] 7. Ícones em `sinais.ts`, os outros conjuntos fora do código, tudo testado outra vez
 - [x] 8. Publicação com push normal na `main`
 
