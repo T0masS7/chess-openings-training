@@ -5,12 +5,11 @@ import type { Revisao } from '../partidas/revisao.ts';
 import { dizerOTempo, tempoNosErros } from '../partidas/tempo.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
-import type { Classe } from '../vantagem/classe.ts';
+import { A_MELHORAR } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
 import type { SinaisDaLista } from './lista-jogadas.ts';
 import { aQueNivel } from './nivel-jogado.ts';
 import { painelDoResumo } from './resumo-partida.ts';
-import type { Sinais } from './tabuleiro.ts';
 
 export interface PedidoDoFim {
   partida: PartidaGuardada;
@@ -25,10 +24,8 @@ export interface PedidoDoFim {
 }
 
 /** As jogadas que levam um ícone na lista. As boas não: com todas marcadas, não se via nenhuma. */
-const DE_INTERESSE: ReadonlySet<Classe> = new Set(['imprecisa', 'erro', 'erro-grave', 'oportunidade']);
-
-export const iconesDaLista = (jogadas: readonly JogadaDoResumo[]): SinaisDaLista =>
-  new Map(jogadas.filter(({ classe }) => DE_INTERESSE.has(classe)).map(({ n, classe }) => [n, classe]));
+export const iconesDaLista = (jogadas: readonly Pick<JogadaDoResumo, 'n' | 'classe'>[]): SinaisDaLista =>
+  new Map(jogadas.filter(({ classe }) => A_MELHORAR.includes(classe)).map(({ n, classe }) => [n, classe]));
 
 /** O sítio do resumo, igual na revisão e nas partidas contra o bot. Está vazio até haver contas. */
 export function fimDaPartida() {
@@ -78,12 +75,7 @@ export function fimDaPartida() {
     marcar: (n: number): void => marcar?.(n),
     /** Os ícones da lista das jogadas, dos dois lados. Vazio até haver contas. */
     icones: (): SinaisDaLista => icones,
+    /** A jogada `n`, tua ou dele. */
     jogada: (n: number): JogadaDoResumo | undefined => jogadas.find((j) => j.n === n),
-
-    /** O sinal a pôr no tabuleiro: aqui também se veem os das jogadas dele. */
-    sinal(n: number): Sinais['icone'] {
-      const jogada = jogadas.find((j) => j.n === n);
-      return jogada ? { casa: jogada.lance.para, classe: jogada.classe } : null;
-    },
   };
 }

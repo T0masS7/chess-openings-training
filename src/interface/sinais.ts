@@ -19,6 +19,7 @@ const CORES: Readonly<Record<Classe, string>> = {
   otima: '#2f9e1f',
   boa: '#6d8f00',
   teoria: '#8b5522',
+  neutra: '#5f6872',
   imprecisa: '#ffc21a',
   erro: '#f0640a',
   'erro-grave': '#d6142b',
@@ -41,6 +42,8 @@ const DESENHOS: Readonly<Record<Classe, readonly Camada[]>> = {
   boa: [risco('M6 12.7l4.2 4.3 7.9-9.6', 3.4)],
   // Uma folha escrita.
   teoria: [{ d: 'M6 4h12v16H6z', cheio: BRANCO }, risco('M8.6 8.4h6.8M8.6 12h6.8M8.6 15.6h4', 1.7, CORES.teoria)],
+  // Um traço: nem certo nem errado.
+  neutra: [risco('M6.8 12h10.4', 3.6)],
   imprecisa: [risco(pergunta(8.2, 12, 1) + exclama(17, 12, 1), 2.9, ESCURO)],
   erro: [risco(pergunta(12.4, 12, 1.2), 3.3)],
   'erro-grave': [risco(pergunta(7.7, 12, 0.95) + pergunta(17, 12, 0.95), 2.7)],

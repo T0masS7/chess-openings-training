@@ -1,8 +1,9 @@
 import { jogadaComNumero } from '../regras/notacao.ts';
-import { eBoa, type Efeito, type JogadaAvaliada } from '../vantagem/efeito.ts';
+import { A_MELHORAR, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
+import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { probabilidade } from '../vantagem/vantagem.ts';
 import { el, svg } from './dom.ts';
-import { NOMES_DOS_EFEITOS, selo } from './efeitos.ts';
+import { selo } from './efeitos.ts';
 
 const LARGURA = 320;
 const ALTURA = 110;
@@ -10,13 +11,6 @@ const ALTURA = 110;
 const FOLGA = 8;
 /** Um dedo não acerta num ponto pequeno: a esta distância, em píxeis, vai para o erro mais perto. */
 const ALCANCE = 16;
-
-const MARCADOS: readonly Efeito[] = ['imprecisa', 'erro', 'erro-grave'];
-const PLURAL: Partial<Record<Efeito, string>> = {
-  imprecisa: 'imprecisas',
-  erro: 'erros',
-  'erro-grave': 'erros graves',
-};
 
 export interface GraficoDaVantagem {
   elemento: HTMLElement;
@@ -36,7 +30,7 @@ export function graficoDaVantagem(
   const meio = y(0);
   const sabidos = pontos.flatMap((p, n) => (p === undefined ? [] : [{ n, x: x(n), y: y(p) }]));
   const caminho = sabidos.map((s, i) => `${i ? 'L' : 'M'}${s.x.toFixed(1)} ${s.y.toFixed(1)}`).join('');
-  const erros = minhas.filter((m) => !eBoa(m.efeito));
+  const erros = minhas.filter((m) => A_MELHORAR.includes(m.classe));
 
   const aqui = svg('line', { class: 'aqui', y1: 0, y2: ALTURA });
   const desenho = svg(
@@ -53,7 +47,7 @@ export function graficoDaVantagem(
     );
   }
   desenho.append(
-    ...erros.map((e) => svg('circle', { class: `ponto ${e.efeito}`, cx: x(e.n), cy: y(e.depois), r: 5 })),
+    ...erros.map((e) => svg('circle', { class: `ponto ${e.classe}`, cx: x(e.n), cy: y(e.depois), r: 5 })),
   );
 
   /** A jogada mais perto do sítio onde tocaste, com preferência pelos erros marcados. */
@@ -75,7 +69,7 @@ export function graficoDaVantagem(
     if (e.pointerType !== 'mouse') return;
     const n = maisPerto(e);
     const minha = minhas.find((m) => m.n === n);
-    if (minha) dica.textContent = `${jogadaComNumero(n, minha.lance.san)}: ${NOMES_DOS_EFEITOS[minha.efeito].toLowerCase()}`;
+    if (minha) dica.textContent = `${jogadaComNumero(n, minha.lance.san)}: ${NOMES_DAS_CLASSES[minha.classe][0].toLowerCase()}`;
     else dica.textContent = DICA;
   });
   desenho.addEventListener('pointerleave', () => (dica.textContent = DICA));
@@ -99,10 +93,11 @@ export function graficoDaVantagem(
 }
 
 const contar = (erros: readonly JogadaAvaliada[]) =>
-  MARCADOS.map((efeito) => ({ efeito, quantos: erros.filter((e) => e.efeito === efeito).length }));
+  A_MELHORAR.map((classe) => ({ classe, quantos: erros.filter((e) => e.classe === classe).length }))
+    // Uma oportunidade perdida só se conhece no resumo, e nem todas as partidas têm uma.
+    .filter(({ classe, quantos }) => quantos > 0 || classe !== 'oportunidade');
 
-const porExtenso = (efeito: Efeito, quantos: number): string =>
-  `${quantos} ${quantos === 1 ? NOMES_DOS_EFEITOS[efeito].toLowerCase() : PLURAL[efeito]}`;
+const porExtenso = (classe: Classe, quantos: number): string => `${quantos} ${NOMES_DAS_CLASSES[classe][quantos === 1 ? 0 : 1].toLowerCase()}`;
 
 const resumo = (erros: readonly JogadaAvaliada[]): string =>
   `Gráfico da tua vantagem, com ${erros.length === 1 ? '1 jogada marcada' : `${erros.length} jogadas marcadas`}.`;
@@ -112,6 +107,6 @@ function legenda(erros: readonly JogadaAvaliada[]): HTMLElement {
   return el(
     'p',
     { className: 'legenda' },
-    ...contar(erros).map(({ efeito, quantos }) => selo(efeito, porExtenso(efeito, quantos))),
+    ...contar(erros).map(({ classe, quantos }) => selo(classe, porExtenso(classe, quantos))),
   );
 }

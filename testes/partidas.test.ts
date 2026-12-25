@@ -374,6 +374,16 @@ describe('rever uma partida', () => {
     expect(revisao.serve).toBe(false);
   });
 
+  it('com a partida já decidida, uma jogada que perde muito também serve: não é um erro', async () => {
+    const { analise, jogo, minhas, progresso } = await analisada();
+    const avaliacoes = reporAnalise(jogo, analise);
+    const revisao = new Revisao({ partida: armadilha, avaliacoes, doRepertorio: semTeoria, minhas, progresso });
+    avaliacoes.guardar(revisao.jogo.chave, { pontos: 1300 });
+    revisao.tentar('e1', 'g1');
+    avaliacoes.guardar(revisao.jogo.chave, { pontos: 900 });
+    expect(revisao.serve).toBe(true);
+  });
+
   it('até duas oportunidades perdidas vão também para os meus erros; nas partidas antigas, só se quiseres', () => {
     // 1.e4 e5?? 2.Cf3?? Cc6?? 3.Bc4?? Cd4?? 4.Cxe5??: ele dá-te tudo e tu devolves, três vezes.
     const jogo = jogoDe(armadilha);
@@ -428,7 +438,9 @@ describe('rever uma partida', () => {
   });
 
   it('só os três erros graves que mais custaram vão para os meus erros', () => {
-    const erro = (n: number, depois: number, efeito: 'erro' | 'erro-grave') => ({ n, lance: jogoDe(armadilha).historico[0]!, antes: 0, depois, efeito });
+    const erro = (n: number, depois: number, efeito: 'erro' | 'erro-grave') => ({
+      ...{ n, lance: jogoDe(armadilha).historico[0]!, antes: 0, depois, efeito, classe: efeito },
+    });
     const erros = [erro(1, -300, 'erro-grave'), erro(3, -200, 'erro'), erro(5, -900, 'erro-grave'), erro(7, -350, 'erro-grave'), erro(9, -500, 'erro-grave')];
     expect(osPiores(erros).map(({ n }) => n)).toEqual([5, 9, 7]);
   });

@@ -4,7 +4,7 @@ import type { Progresso } from '../progresso/progresso.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { Jogo, type Cor, type Lance } from '../regras/jogo.ts';
 import { materialAMais, materialDepois } from '../regras/material.ts';
-import { eBoa, efeitoDe, levaMate, type Efeito } from '../vantagem/efeito.ts';
+import { eErro, efeitoDe, levaMate, type Efeito } from '../vantagem/efeito.ts';
 
 /** "10 jogadas seguras": depois de uma linha, jogar sem perder material. */
 export const JOGADAS_SEGURAS = 10;
@@ -83,7 +83,7 @@ export class RondaSegura {
     const perdeste = teu - comATua;
     const material = perdeste >= PERDER || (perdeste >= 1 && comATua <= this.#comeco - PERDER);
     const mate = depois !== null && levaMate(-depois.pontos) && !levaMate(antes.pontos);
-    if ((!eBoa(efeito) || custou >= CUSTOU) && (material || mate)) {
+    if ((eErro(efeito) || custou >= CUSTOU) && (material || mate)) {
       this.falha = { lance, fen, efeito, porque: mate ? 'mate' : 'material', castigo, melhor };
       return false;
     }

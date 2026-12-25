@@ -5,7 +5,7 @@ import { Jogo } from '../src/regras/jogo.ts';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
 import { Repertorio } from '../src/repertorio/repertorio.ts';
 import { Avaliacoes, type Avaliada } from '../src/vantagem/avaliacoes.ts';
-import { eBoa, efeitoDe, jogadasAvaliadas } from '../src/vantagem/efeito.ts';
+import { eBoa, eErro, efeitoDe, jogadasAvaliadas } from '../src/vantagem/efeito.ts';
 import { vantagens } from '../src/vantagem/vantagens.ts';
 
 const depoisDe = (lances: string) => {
@@ -36,11 +36,41 @@ describe('efeito de uma jogada', () => {
   });
 });
 
-it('com a partida já perdida, deixar dar mate ou perder mais peças não é ótimo', () => {
+it('com a partida já perdida, deixar dar mate não é ótimo', () => {
   expect(efeitoDe(-1100, -MATE + 2)).toBe('imprecisa');
   expect(efeitoDe(-MATE + 5, -MATE + 2)).toBe('otima');
-  expect(efeitoDe(-1100, -1600)).toBe('boa');
-  expect(efeitoDe(MATE - 3, 1500)).toBe('otima');
+});
+
+describe('com a partida já decidida, perder 2 peões ou mais', () => {
+  it('é neutro: nem é uma boa jogada, nem conta como erro', () => {
+    for (const [antes, depois] of [[-1100, -1600], [-900, -1100], [1200, 1000], [2500, 700], [1000, 800], [MATE - 3, 1500]] as const) {
+      expect(efeitoDe(antes, depois), `${antes} → ${depois}`).toBe('neutra');
+    }
+    expect([eBoa('neutra'), eErro('neutra')]).toEqual([false, false]);
+  });
+
+  it('conta com os números que se leem no ecrã', () => {
+    // +10,0 → +8,0: por dentro são 196 centésimos, mas o que se vê são 2 peões.
+    expect(efeitoDe(1000, 804)).toBe('neutra');
+    // +10,0 → +8,1.
+    expect(efeitoDe(1004, 805)).toBe('boa');
+  });
+
+  it('nenhuma jogada que perca 2 peões leva um visto verde, a não ser a melhor de todas', () => {
+    const jogo = depoisDe('e4');
+    for (let antes = -3000; antes <= 3000; antes += 10) {
+      for (let perde = 200; perde <= 3000; perde += 50) {
+        const [m] = jogadasAvaliadas(jogo, 'brancas', [{ pontos: antes }, { pontos: antes - perde }], nunca);
+        expect(['melhor', 'otima', 'boa', 'teoria'], `${antes} → ${antes - perde}`).not.toContain(m!.classe);
+        // E só é neutra quem já estava a ganhar ou a perder por muito.
+        if (m!.classe === 'neutra') expect(Math.min(Math.abs(antes), Math.abs(antes - perde)), `${antes} → ${antes - perde}`).toBeGreaterThanOrEqual(600);
+      }
+    }
+  });
+
+  it('num jogo que ainda não está decidido, continua a ser um erro', () => {
+    expect([efeitoDe(300, 100), efeitoDe(0, -200), efeitoDe(-300, -500)]).toEqual(['erro-grave', 'erro-grave', 'erro']);
+  });
 });
 
 describe('as tuas jogadas', () => {

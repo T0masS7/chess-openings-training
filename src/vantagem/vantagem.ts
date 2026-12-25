@@ -27,12 +27,15 @@ export function probabilidade(pontos: number): number {
   return 100 / (1 + Math.exp(-0.00368208 * limitados));
 }
 
+/** Em décimas de peão: é o que se lê no ecrã. */
+export const emDecimas = (pontos: number): number => Math.round(pontos / 10);
+
 /** "+1,3", "0,0", "−0,4" ou "mate em 3". Do teu lado: com + estás melhor. */
 export function escreverVantagem(pontos: number): string {
   const mate = jogadasParaMate(pontos);
   if (mate === 0) return 'xeque-mate';
   if (mate !== null) return `mate em ${mate}`;
-  const peoes = Math.round(pontos / 10) / 10;
+  const peoes = emDecimas(pontos) / 10;
   const sinal = peoes > 0 ? '+' : peoes < 0 ? '−' : '';
   return `${sinal}${Math.abs(peoes).toFixed(1).replace('.', ',')}`;
 }

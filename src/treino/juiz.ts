@@ -1,7 +1,7 @@
 import type { Motor } from '../motor/motor.ts';
 import { Jogo } from '../regras/jogo.ts';
 import { PRIMEIRA_A_MOSTRAR } from '../vantagem/avaliador.ts';
-import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
+import { eErro, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
 
 const PROFUNDIDADE = 14;
 const TEMPO_MS = 3000;
@@ -50,4 +50,4 @@ export async function julgarJogada(
 }
 
 /** Uma imprecisão já conta como erro no treino: há uma jogada melhor para aprender. */
-export const contaComoErro = ({ efeito }: Juizo): boolean => !eBoa(efeito);
+export const contaComoErro = ({ efeito }: Juizo): boolean => eErro(efeito);

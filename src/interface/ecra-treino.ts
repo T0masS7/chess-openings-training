@@ -20,6 +20,7 @@ import { escolhaDeElo } from './escolha-de-elo.ts';
 import { botao, esperar, mesaDeJogo, type Tom } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
+import { aTua } from './painel-vantagem.ts';
 import type { Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
@@ -106,12 +107,8 @@ export function ecraTreino({
       avancar('Certo!', 'certo');
     },
     aoVoltar,
-    // Só nos erros: nas outras, o sinal não ensinava nada.
-    sinal: (n, minhas) => {
-      const { lance } = treino.desvio ?? {};
-      const efeito = minhas.find((m) => m.n === n)?.efeito;
-      return lance && efeito && n === jogo.historico.length ? { casa: lance.para, classe: efeito } : null;
-    },
+    // Só nas que saem da linha: nas outras, o ícone não ensinava nada.
+    comIcone: (n, minhas) => (treino.desvio && n === jogo.historico.length ? aTua(n, minhas) : undefined),
     porque: { motor: motorDoBot },
   });
 
@@ -239,7 +236,7 @@ export function ecraTreino({
         return mesa.dizer(texto, 'desvio', resposta || 'Volta atrás e tenta outra vez.');
       }
       mesa.dizer(
-        `Fora do repertório: ${jogada} é uma boa jogada, mas não é a da linha.`,
+        `Fora do repertório: ${jogada} ${juizo.efeito === 'neutra' ? 'serve' : 'é uma boa jogada'}, mas não é a da linha.`,
         'fora',
         `Repete para treinares a linha${aoContinuar ? ', ou continua a partida a partir daqui' : ''}.`,
       );

@@ -18,7 +18,7 @@ import type { Pista } from '../treino/treino.ts';
 import type { Avaliacoes, Avaliada } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
 import { NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
-import { eBoa, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
+import { eErro, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { el, TOQUE_DUPLO_MS } from './dom.ts';
@@ -28,6 +28,7 @@ import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import { comoDeslizar } from './movimento.ts';
 import type { Ecra } from './navegacao.ts';
+import { aTua } from './painel-vantagem.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 
@@ -168,7 +169,7 @@ export function ecraPartida({
       acertarBotoes();
       fim.marcar(n);
     },
-    sinal: (n, minhas) => (fim.jogada(n) ? fim.sinal(n) : mesa.sinalDaMinha(n, minhas)),
+    comIcone: (n, minhas) => fim.jogada(n) ?? aTua(n, minhas),
     icones: fim.icones,
     explicar: (n) => {
       const lance = jogo.historico[n - 1];
@@ -324,7 +325,7 @@ export function ecraPartida({
   }
 
   /** A jogada `n` era tua e foi um erro. */
-  const erroEm = (n: number): JogadaAvaliada | undefined => feitas.find((m) => m.n === n && !eBoa(m.efeito));
+  const erroEm = (n: number): JogadaAvaliada | undefined => feitas.find((m) => m.n === n && eErro(m.efeito));
 
   function explicar(n: number, melhor: string | undefined, castigo: string | undefined): void {
     const lance = jogo.historico[n - 1]!;
@@ -332,7 +333,7 @@ export function ecraPartida({
       {
         fen: jogo.vista(n - 1).fen,
         jogada: lance.uci,
-        classe: feitas.find((m) => m.n === n)?.efeito,
+        classe: (fim.jogada(n) ?? aTua(n, feitas))?.classe,
         melhor: melhor ? [melhor] : [],
         castigo: castigo ? [castigo] : [],
         trocada: jogo.historico[n - 2]?.captura ?? null,

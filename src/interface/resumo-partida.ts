@@ -1,7 +1,7 @@
 import { FASES, NOMES_DAS_FASES } from '../partidas/fases.ts';
 import type { JogadaDoResumo, Quem, Resumo } from '../partidas/resumo.ts';
 import { jogadaComNumero } from '../regras/notacao.ts';
-import { CLASSES, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
+import { A_MELHORAR, CLASSES, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
 import { sinal } from './sinais.ts';
 
@@ -27,7 +27,6 @@ export interface PainelDoResumo {
 
 const NAO_SE_COMPARA = 'Não se compara com a do Chess.com: a fórmula é outra.';
 const DE_QUEM: Readonly<Record<Quem, string>> = { tu: 'Tu', ele: 'Ele' };
-const BOAS: readonly Classe[] = ['melhor', 'otima', 'boa', 'teoria'];
 
 /** Em palavras, para quem não sabe se 60 é bom ou mau. */
 const comoFoi = (precisao: number): string =>
@@ -62,10 +61,17 @@ export function painelDoResumo({ resumo, porque, rating, tempo, aoIr, porGuardar
 
   function deQuem(quem: Quem): HTMLElement {
     const comJogadas = CLASSES.filter((classe) => contas[quem][classe].length > 0);
-    const [boas, outras] = [comJogadas.filter((c) => BOAS.includes(c)), comJogadas.filter((c) => !BOAS.includes(c))];
-    const fila = (titulo: string, classes: readonly Classe[]) =>
-      classes.length > 0 && el('div', { className: 'fila' }, el('small', {}, titulo), ...classes.map((c) => grupo(quem, c)));
-    return el('div', { className: 'de-quem' }, fila('Boas', boas), fila(quem === 'tu' ? 'A melhorar' : 'Onde ele falhou', outras));
+    const fila = (titulo: string, serve: (classe: Classe) => boolean) => {
+      const classes = comJogadas.filter(serve);
+      return classes.length > 0 && el('div', { className: 'fila' }, el('small', {}, titulo), ...classes.map((c) => grupo(quem, c)));
+    };
+    return el(
+      'div',
+      { className: 'de-quem' },
+      fila('Boas', (c) => c !== 'neutra' && !A_MELHORAR.includes(c)),
+      fila('Perderam muito, mas já estava decidido', (c) => c === 'neutra'),
+      fila(quem === 'tu' ? 'A melhorar' : 'Onde ele falhou', (c) => A_MELHORAR.includes(c)),
+    );
   }
 
   const lados = { tu: deQuem('tu'), ele: deQuem('ele') };

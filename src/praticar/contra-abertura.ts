@@ -9,7 +9,7 @@ import { Repertorio } from '../repertorio/repertorio.ts';
 import { ondeSeVe, retratoDaVariante, type Retrato } from '../repertorio/retrato.ts';
 import { posicoes, type JogadaDaLinha, type Linha } from '../repertorio/tipos.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
-import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
+import { eErro, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
 import { doLado } from '../vantagem/vantagem.ts';
 
 /**
@@ -77,7 +77,7 @@ function fronteira(linha: Linha, abertura: Pick<Abertura, 'linhas'>): number {
 function ondeErras(linha: Linha): number | null {
   if (linha.queda) return linha.queda.n;
   if (!castigaOsTeusErros(linha.variante) && !eSurpresa(linha)) return null;
-  const erro = efeitosDe(linha).findIndex((e, i) => linha.jogadas[i]!.cor !== linha.cor && e !== undefined && !eBoa(e));
+  const erro = efeitosDe(linha).findIndex((e, i) => linha.jogadas[i]!.cor !== linha.cor && e !== undefined && eErro(e));
   return erro >= 0 ? erro : null;
 }
 

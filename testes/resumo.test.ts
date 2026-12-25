@@ -5,7 +5,9 @@ import { perdeuOportunidade, resumoDaPartida } from '../src/partidas/resumo.ts';
 import { Jogo, type Cor } from '../src/regras/jogo.ts';
 import { Avaliacoes } from '../src/vantagem/avaliacoes.ts';
 import { CLASSES } from '../src/vantagem/classe.ts';
+import { jogadasAvaliadas } from '../src/vantagem/efeito.ts';
 import { probabilidade } from '../src/vantagem/vantagem.ts';
+import { vantagens } from '../src/vantagem/vantagens.ts';
 
 const jogar = (lances: string): Jogo => {
   const jogo = new Jogo();
@@ -98,6 +100,36 @@ describe('o resumo da partida', () => {
       expect(CLASSES.flatMap((classe) => c[quem][classe]).length).toBe(jogadas.filter((j) => j.quem === quem).length);
     }
     expect(aPior).toMatchObject({ n: 3, efeito: 'erro-grave' });
+  });
+
+  it('com a partida já decidida, perder 2 peões ou mais é neutro: não é bom nem é o que te custou', () => {
+    // Estás a perder por 9 e perdes mais 3. Ele, que está a ganhar por 12, devolve 3.
+    const { contas: c, aPior, precisao: p } = resumo([-900, -1200, -900, -900, -900, -900, -900]);
+    expect(c.tu).toMatchObject({ neutra: [1], otima: [3, 5], imprecisa: [], erro: [], 'erro-grave': [] });
+    expect(c.ele).toMatchObject({ neutra: [2], otima: [4, 6] });
+    expect(aPior).toBeNull();
+    expect(p.tu).toBeGreaterThan(90);
+    // Se era a melhor do motor, ou das tuas linhas, é isso que se diz.
+    expect(resumo([-900, -1200, -900, -900, -900, -900, -900], { melhores: { 0: 'e2e4' } }).contas.tu.melhor).toEqual([1]);
+    expect(resumo([-900, -1200, -900, -900, -900, -900, -900], { daLinha: ['e2e4'] }).contas.tu.teoria).toEqual([1]);
+  });
+
+  it('diz de cada jogada tua o mesmo que se disse durante a partida, menos nas oportunidades perdidas', () => {
+    const pontos = [20, 20, 420, 20, -900, -1200, -1200];
+    const opcoes = { melhores: { 0: 'e2e4', 4: 'd2d4' }, daLinha: ['e2e4', 'g8f6'] };
+    for (const cor of ['brancas', 'pretas'] as const) {
+      const { jogo, avaliacoes } = contas(LANCES, pontos, opcoes.melhores);
+      const naPartida = jogadasAvaliadas(jogo, cor, vantagens(jogo, avaliacoes), (_, uci) => opcoes.daLinha.includes(uci));
+      const noFim = resumo(pontos, { cor, ...opcoes }).jogadas.filter(({ quem }) => quem === 'tu');
+      expect(noFim).toHaveLength(3);
+      for (const [i, { classe, efeito, antes, depois }] of noFim.entries()) {
+        const { classe: antiga, ...resto } = naPartida[i]!;
+        expect(resto).toMatchObject({ efeito, antes, depois });
+        if (classe !== 'oportunidade') expect(classe).toBe(antiga);
+      }
+    }
+    // A teoria ganha à melhor do motor, nos dois sítios.
+    expect(resumo(pontos, opcoes).jogadas.map(({ classe }) => classe)).toEqual(['teoria', 'erro-grave', 'oportunidade', 'otima', 'neutra', 'teoria']);
   });
 
   it('é uma oportunidade perdida se ele errou, tu devolveste e não ficaste pior do que antes', () => {

@@ -5,6 +5,7 @@ import type { Progresso } from '../progresso/progresso.ts';
 import type { Cor } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
+import { eErro } from '../vantagem/efeito.ts';
 import { el, revelar } from './dom.ts';
 import { ligarTeclado } from './lista-jogadas.ts';
 import { mesaSimples } from './mesa-simples.ts';
@@ -190,7 +191,9 @@ export function ecraSeguras({ comeco, outra, nivel, progresso, sons, aoVoltar }:
     const { fen, lance, efeito, castigo, melhor } = falha;
     // A peça que ele tinha acabado de comer: retomá-la não é ganhar uma peça.
     const trocada = ronda.jogo.historico.at(-2)?.captura ?? null;
-    void porque.abrir({ fen, jogada: lance.uci, classe: efeito, castigo, melhor, trocada }, novaTarefa());
+    // Aqui perder material é sempre um erro, mesmo que estejas a ganhar por muito.
+    const classe = eErro(efeito) ? efeito : 'erro';
+    void porque.abrir({ fen, jogada: lance.uci, classe, castigo, melhor, trocada }, novaTarefa());
   }
 
   function voltarAtras(): void {

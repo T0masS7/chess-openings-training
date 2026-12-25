@@ -393,6 +393,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .imprecisa { --efeito: #ffc21a; }
 .erro { --efeito: #f0640a; }
 .erro-grave { --efeito: #d6142b; }
+.oportunidade { --efeito: #1769d8; }
 
 /* Gráfico no fim da partida */
 .grafico svg { display: block; width: 100%; overflow: visible; cursor: pointer; touch-action: manipulation; }

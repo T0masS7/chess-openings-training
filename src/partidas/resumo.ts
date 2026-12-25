@@ -1,8 +1,8 @@
-import type { Cor, Jogo, Lance } from '../regras/jogo.ts';
+import type { Cor, Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
-import { CLASSES, classeDe, type Classe } from '../vantagem/classe.ts';
-import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
-import { doLado, probabilidade } from '../vantagem/vantagem.ts';
+import { CLASSES, type Classe } from '../vantagem/classe.ts';
+import { avaliarJogada, eErro, type JogadaAvaliada } from '../vantagem/efeito.ts';
+import { probabilidade } from '../vantagem/vantagem.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { FASES, fasesDe, type Fase } from './fases.ts';
 import { precisao } from './precisao.ts';
@@ -15,15 +15,8 @@ const QUASE_IGUAL = 2;
 export type Quem = 'tu' | 'ele';
 
 /** Uma jogada de qualquer um dos dois, do lado de quem a fez. */
-export interface JogadaDoResumo {
-  /** Quantas jogadas estão feitas depois desta. */
-  n: number;
+export interface JogadaDoResumo extends JogadaAvaliada {
   quem: Quem;
-  lance: Lance;
-  antes: number;
-  depois: number;
-  efeito: Efeito;
-  classe: Classe;
   fase: Fase;
 }
 
@@ -77,16 +70,13 @@ export function jogadasDoResumo({ jogo, cor, avaliacoes, doRepertorio, desde = 0
     const [antes, depois] = [todas[i], todas[i + 1]];
     if (i < desde || !antes || !depois) return;
     const quem: Quem = lance.cor === cor ? 'tu' : 'ele';
-    const [a, d] = [doLado(antes.pontos, lance.cor), doLado(depois.pontos, lance.cor)];
-    const doMotor = antes.melhor === lance.uci ? 'otima' : efeitoDe(a, d);
-    const conhecida = doRepertorio(chaves[i]!, lance.uci);
+    const avaliar = (daTeoria: boolean) => avaliarJogada(i + 1, lance, antes, depois, daTeoria);
     // As tuas linhas também guardam jogadas dele que são erros, como as armadilhas. Essas não são teoria.
-    const daTeoria = conhecida && (quem === 'tu' || eBoa(doMotor));
-    const efeito = daTeoria && !eBoa(doMotor) ? 'boa' : doMotor;
-    const jogada = { n: i + 1, quem, lance, antes: a, depois: d, efeito, fase: fases[i]! };
+    const daTeoria = doRepertorio(chaves[i]!, lance.uci) && (quem === 'tu' || !eErro(avaliar(false).efeito));
+    const jogada = { ...avaliar(daTeoria), quem, fase: fases[i]! };
     const dele = feitas.at(-1);
-    const perdida = quem === 'tu' && !eBoa(efeito) && dele?.n === i && dele.quem === 'ele' && perdeuOportunidade(dele, jogada);
-    feitas.push({ ...jogada, classe: perdida ? 'oportunidade' : classeDe(efeito, lance.uci, antes.melhor, daTeoria) });
+    const perdida = quem === 'tu' && eErro(jogada.efeito) && dele?.n === i && dele.quem === 'ele' && perdeuOportunidade(dele, jogada);
+    feitas.push(perdida ? { ...jogada, classe: 'oportunidade' } : jogada);
   });
   return feitas;
 }
@@ -112,7 +102,7 @@ export function resumoDaPartida(pedido: PedidoDeResumo): Resumo {
     if (!primeira || !ultima) return [];
     return [{ fase, jogadas: dela.filter((j) => j.quem === 'tu').length, precisao: entre(primeira.n - 1, ultima.n) }];
   });
-  const mas = jogadas.filter((j) => j.quem === 'tu' && !eBoa(j.efeito)).sort((a, b) => custo(b) - custo(a));
+  const mas = jogadas.filter((j) => j.quem === 'tu' && eErro(j.efeito)).sort((a, b) => custo(b) - custo(a));
   return {
     jogadas,
     precisao: jogadas.length > 0 ? entre(desde, jogo.historico.length) : { tu: null, ele: null },

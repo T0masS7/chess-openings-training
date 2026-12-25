@@ -3,11 +3,11 @@ import { notacaoPortuguesa } from '../regras/notacao.ts';
 import { Exercicio, type PosicaoPorResolver } from '../treino/exercicio.ts';
 import { julgarJogada, type Juizo } from '../treino/juiz.ts';
 import { pistaDoMotor } from '../treino/pista-do-motor.ts';
-import { classeDe, type Classe } from '../vantagem/classe.ts';
-import { eBoa } from '../vantagem/efeito.ts';
+import { classeDe, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
+import { eBoa, eErro } from '../vantagem/efeito.ts';
 import { botaoVoltar } from './botao-voltar.ts';
 import { barraDeBotoes, el, revelar } from './dom.ts';
-import { etiquetaDoEfeito, NOMES_DOS_EFEITOS } from './efeitos.ts';
+import { etiquetaDoEfeito } from './efeitos.ts';
 import { ligarTeclado } from './lista-jogadas.ts';
 import { esperar } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
@@ -232,11 +232,12 @@ export function ecraPosicoes<D extends Desafio>({
       const conhecida = aceita(fen.split(' ').slice(0, 4).join(' '), lance.uci);
       // As jogadas do repertório valem sempre, mesmo que o motor prefira outra por pouco.
       if (conhecida && !eBoa(juizo.efeito)) juizo.efeito = 'boa';
-      if (exercicio.erro.nuncaAceita && lance.uci === exercicio.errada?.uci && eBoa(juizo.efeito)) juizo.efeito = 'imprecisa';
-      efeito.replaceChildren(...etiquetaDoEfeito({ n: 1, lance, ...juizo }));
-      tabuleiro.sinais({ icone: { casa: lance.para, classe: classeDe(juizo.efeito, lance.uci, undefined, conhecida) } });
-      if (eBoa(juizo.efeito)) acertaste(lance);
-      else falhaste(lance, juizo);
+      if (exercicio.erro.nuncaAceita && lance.uci === exercicio.errada?.uci && !eErro(juizo.efeito)) juizo.efeito = 'imprecisa';
+      const daqui = classeDe(juizo.efeito, lance.uci, undefined, conhecida && !eErro(juizo.efeito));
+      efeito.replaceChildren(...etiquetaDoEfeito({ lance, classe: daqui, antes: juizo.antes, depois: juizo.depois }));
+      tabuleiro.sinais({ icone: { casa: lance.para, classe: daqui } });
+      if (eErro(juizo.efeito)) falhaste(lance, juizo);
+      else acertaste(lance, juizo);
     } catch {
       if (sinal.aborted) return;
       motorDoBot.reiniciar();
@@ -250,7 +251,7 @@ export function ecraPosicoes<D extends Desafio>({
     sons.tocar('erro');
     const { seCaires } = exercicio.erro;
     dizer(
-      lance.uci === exercicio.errada?.uci ? seCaires : `${NOMES_DOS_EFEITOS[qual]}: ainda não é ${notacaoPortuguesa(lance.san)}.`,
+      lance.uci === exercicio.errada?.uci ? seCaires : `${NOMES_DAS_CLASSES[qual][0]}: ainda não é ${notacaoPortuguesa(lance.san)}.`,
       'desvio',
       resposta ? `O adversário pode responder ${notacaoPortuguesa(resposta)}.` : 'Tenta outra vez.',
     );
@@ -273,14 +274,16 @@ export function ecraPosicoes<D extends Desafio>({
     resolvido();
   }
 
-  function acertaste(lance: Lance): void {
+  function acertaste(lance: Lance, { efeito: qual }: Juizo): void {
     let nota = aoResponder ? 'Volta a aparecer amanhã, para tentares sem ajuda.' : '';
     if (exercicio.aPrimeira) {
       certos++;
       nota = aoResponder?.(exercicio.erro, true) ?? '';
     }
     sons.tocar('fim');
-    dizer(`Isso mesmo! ${notacaoPortuguesa(lance.san)} é uma boa jogada.`, 'certo', nota);
+    const jogada = notacaoPortuguesa(lance.san);
+    // Numa partida já decidida, perder muito não é um erro. Mas também não é uma boa jogada.
+    dizer(qual === 'neutra' ? `${jogada} serve: não muda quem está a ganhar.` : `Isso mesmo! ${jogada} é uma boa jogada.`, 'certo', nota);
     resolvido();
   }
 

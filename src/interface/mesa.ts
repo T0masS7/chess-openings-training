@@ -2,7 +2,6 @@ import type { Jogo, Lance, Vista } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Teoria } from '../treino/teoria.ts';
 import { Avaliacoes, type Avaliada } from '../vantagem/avaliacoes.ts';
-import { classeDe } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { barraDeDesenho } from './barra-desenho.ts';
 import { botaoVoltar } from './botao-voltar.ts';
@@ -10,7 +9,7 @@ import { barraDeBotoes, el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { ligarTeclado, listaDeJogadas, type SinaisDaLista } from './lista-jogadas.ts';
 import { aparecer, comoDeslizar, medirPassos } from './movimento.ts';
-import { painelDaVantagem } from './painel-vantagem.ts';
+import { aTua, painelDaVantagem, type ComIcone } from './painel-vantagem.ts';
 import { faixaDoPasso, type Passo } from './passo.ts';
 import type { Preferencias } from './preferencias.ts';
 import { somDoLance, type Sons } from './sons.ts';
@@ -52,8 +51,8 @@ export interface PedidoDaMesa {
   aoAvaliar?(minhas: JogadaAvaliada[]): void;
   /** O que dizer de uma jogada anterior. Sem isto, diz só qual é. */
   explicar?(n: number): { texto: string; nota: string };
-  /** O sinal a pôr numa casa, com `n` jogadas feitas. Sem isto, é o que valeu a tua jogada, se já se souber. */
-  sinal?(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'];
+  /** Que jogada leva o ícone, no tabuleiro e no texto por baixo. Sem isto, é a tua, se já se souber quanto valeu. */
+  comIcone?: ComIcone;
   /** Que jogadas levam um ícone pequeno na lista, pelo seu número. */
   icones?(): SinaisDaLista;
   /** Sempre que muda a posição que está à vista. */
@@ -91,7 +90,7 @@ export function mesaDeJogo({
   aoVoltar,
   aoAvaliar,
   explicar,
-  sinal,
+  comIcone = aTua,
   icones,
   aoVer,
   porque: doPorque,
@@ -220,12 +219,12 @@ export function mesaDeJogo({
     const { cor, doRepertorio } = teoria;
     const chave = jogo.chaves[n]!;
     const contas = emContas.get(chave);
-    const minhas = vantagem.mostrar({
-      ...{ jogo, cor, n, acabou, doRepertorio, explicar: teoria.explicar(chave), depressa },
+    const { minhas, comIcone: jogada } = vantagem.mostrar({
+      ...{ jogo, cor, n, acabou, doRepertorio, comIcone, explicar: teoria.explicar(chave), depressa },
       emContas: contas && { provisoria: contas.mostrar ? contas.provisoria : undefined },
     });
     vantagem.barra.classList.toggle('de-outra-posicao', demonstracao !== null);
-    noTabuleiro = (sinal ?? sinalDaMinha)(n, minhas);
+    noTabuleiro = jogada ? { casa: jogada.lance.para, classe: jogada.classe } : null;
     pintarSinais();
     aoAvaliar?.(minhas);
   }
@@ -260,15 +259,6 @@ export function mesaDeJogo({
 
   const pintarSinais = (): void =>
     tabuleiro.sinais(demonstracao?.sinais ?? { pista: aRever === null ? seta : null, icone: noTabuleiro });
-
-  function sinalDaMinha(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'] {
-    const minha = minhas.find((m) => m.n === n);
-    if (!minha) return null;
-    const { lance, efeito } = minha;
-    const chave = agora().jogo.chaves[n - 1]!;
-    const daTeoria = teoria.doRepertorio(chave, lance.uci);
-    return { casa: lance.para, classe: classeDe(efeito, lance.uci, avaliacoes.ler(chave)?.melhor, daTeoria) };
-  }
 
   /** No telemóvel, o que está por baixo pode ter empurrado o tabuleiro para fora do ecrã. */
   function mostrarOTabuleiro(block: ScrollLogicalPosition = 'nearest'): void {
@@ -351,7 +341,6 @@ export function mesaDeJogo({
     dizer,
     mostrar,
     irPara,
-    sinalDaMinha,
     mostrarOTabuleiro,
     mostrarVantagem,
     aCalcular,

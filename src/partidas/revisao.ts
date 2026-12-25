@@ -1,7 +1,7 @@
 import type { Progresso } from '../progresso/progresso.ts';
 import { Jogo, type Lance } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
-import { eBoa, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
+import { eErro, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
 import { errosDe, jogoDe } from './analisar.ts';
 import type { MinhasPartidas } from './minhas-partidas.ts';
@@ -112,7 +112,7 @@ export class Revisao {
     if (!erro || this.tentativa?.uci === erro.lance.uci) return false;
     const minhas = jogadasAvaliadas(jogo, partida.cor, vantagens(jogo, avaliacoes), doRepertorio);
     const agora = minhas.find(({ n }) => n === erro.n);
-    return agora !== undefined && eBoa(agora.efeito);
+    return agora !== undefined && !eErro(agora.efeito);
   }
 
   repetir(): void {

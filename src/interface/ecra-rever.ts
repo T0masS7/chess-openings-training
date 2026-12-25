@@ -1,7 +1,7 @@
 import { analisarPartida, jogoDe, reporAnalise } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
-import { jogadasDoResumo, type JogadaDoResumo } from '../partidas/resumo.ts';
+import { jogadasDoResumo } from '../partidas/resumo.ts';
 import { Revisao } from '../partidas/revisao.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
@@ -11,7 +11,7 @@ import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { teoriaLivre } from '../treino/teoria.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
-import { classeDe, NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
+import { NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
 import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
@@ -25,9 +25,9 @@ import { motorDoBot } from './motor-da-app.ts';
 import { comoDeslizar } from './movimento.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 import type { Caso, Sequencias } from './painel-porque.ts';
+import { aTua } from './painel-vantagem.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
-import type { Sinais } from './tabuleiro.ts';
 
 export interface PedidoDeRever {
   partida: PartidaGuardada;
@@ -65,7 +65,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   /** A posição que está à vista. */
   let aVer = 0;
   const fim = fimDaPartida();
-  let todasAsJogadas: readonly JogadaDoResumo[] | null = null;
+  let todasAsJogadas: readonly JogadaAvaliada[] | null = null;
 
   const mesa = mesaDeJogo({
     teoria,
@@ -85,7 +85,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     },
     aoVoltar,
     explicar: (n) => explicarJogada(n),
-    sinal: (n, minhas) => sinalDaJogada(n, minhas),
+    comIcone: (n, minhas) => qualTemIcone(n, minhas),
     icones: () => (onde === 'fim' ? fim.icones() : onde === 'erros' ? dosResolvidos() : new Map()),
     aoVer: (n) => {
       aVer = n;
@@ -287,13 +287,14 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   }
 
   /** O que havia de mal na jogada da partida. */
-  function explicar({ n, lance, antes, depois, efeito }: JogadaAvaliada): void {
+  function explicar(erro: JogadaAvaliada): void {
+    const { n, lance, antes, depois } = erro;
     const sinal = mesa.novaTarefa();
     void mesa.porque!.abrir(
       {
         fen: inteira.vista(n - 1).fen,
         jogada: lance.uci,
-        classe: efeito,
+        classe: noResumo(erro).classe,
         castigo: sequenciaEm(n),
         melhor: sequenciaEm(n - 1),
         trocada: inteira.historico[n - 2]?.captura ?? null,
@@ -321,27 +322,24 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   const erroEm = (n: number): JogadaAvaliada | undefined => revisao?.erros.find((e) => e.n === n);
 
-  /** Enquanto procuras, só se vê o sinal da jogada que fizeste na partida. */
-  function sinalDaJogada(n: number, minhas: readonly JogadaAvaliada[]): Sinais['icone'] {
-    if (aProcurar) {
-      const { erro, tentativa } = revisao!;
-      return erro && !tentativa && n === erro.n - 1 ? { casa: erro.lance.para, classe: erro.efeito } : null;
-    }
-    if (onde === 'fim') return fim.sinal(n);
-    const minha = minhas.find((m) => m.n === n);
-    if (!minha) return null;
-    const { lance, efeito } = minha;
-    const chave = inteira.chaves[n - 1]!;
-    const melhor = avaliacoes.ler(chave)?.melhor;
-    return { casa: lance.para, classe: classeDe(efeito, lance.uci, melhor, doRepertorio(chave, lance.uci)) };
+  /** A mesma jogada, com a classe que tem no resumo: só ele sabe se foi uma oportunidade perdida. */
+  function noResumo(erro: JogadaAvaliada): JogadaAvaliada {
+    todasAsJogadas ??= jogadasDoResumo({ jogo: inteira, cor, avaliacoes, doRepertorio, desde: partida.desde });
+    return todasAsJogadas.find(({ n }) => n === erro.n) ?? erro;
+  }
+
+  /** Enquanto procuras, só se vê o ícone da jogada que fizeste na partida. */
+  function qualTemIcone(n: number, minhas: readonly JogadaAvaliada[]): JogadaAvaliada | undefined {
+    if (onde === 'fim') return fim.jogada(n);
+    if (!aProcurar) return aTua(n, minhas);
+    const { erro, tentativa } = revisao!;
+    return erro && !tentativa && n === erro.n - 1 ? noResumo(erro) : undefined;
   }
 
   /** Os ícones na lista dos erros que já resolveste. O que tens à frente, e os que faltam, ainda não se marcam. */
   function dosResolvidos(): SinaisDaLista {
     const { erros, atual } = revisao!;
-    todasAsJogadas ??= jogadasDoResumo({ jogo: inteira, cor, avaliacoes, doRepertorio, desde: partida.desde });
-    const vistos = new Set(erros.slice(0, atual).map(({ n }) => n));
-    return iconesDaLista(todasAsJogadas.filter(({ n }) => vistos.has(n)));
+    return iconesDaLista(erros.slice(0, atual).map(noResumo));
   }
 
   function repetir(): void {
@@ -415,7 +413,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     const melhor = avaliacoes.ler(inteira.chaves[n - 1]!)?.melhor;
     const boa = melhor && jogoDe({ lances: `${primeiras(n - 1)} ${melhor}`.trim() }).historico[n - 1];
     return {
-      texto: `${NOMES_DAS_CLASSES[vista?.classe ?? erro.efeito][0]}: ${jogada}.`,
+      texto: `${NOMES_DAS_CLASSES[(vista ?? erro).classe][0]}: ${jogada}.`,
       nota: boa ? `Melhor era ${notacaoPortuguesa(boa.san)}.` : '',
     };
   }
