@@ -1,10 +1,12 @@
 import type { Aleatorio } from '../bot/bot-repertorio.ts';
+import { ARMADILHAS } from '../niveis/corte.ts';
 import type { Nivel } from '../niveis/niveis.ts';
 import { saidaDoRepertorio } from '../partidas/saida.ts';
 import { lancesDe, type PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { Jogo, type Cor, type Lance } from '../regras/jogo.ts';
-import type { Abertura } from '../repertorio/catalogo.ts';
+import type { Abertura, Variante } from '../repertorio/catalogo.ts';
 import { Repertorio } from '../repertorio/repertorio.ts';
+import { ondeSeVe, retratoDaVariante, type Retrato } from '../repertorio/retrato.ts';
 import { posicoes, type JogadaDaLinha, type Linha } from '../repertorio/tipos.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { eBoa, efeitoDe, type Efeito } from '../vantagem/efeito.ts';
@@ -55,28 +57,36 @@ function efeitosDe(linha: Linha): (Efeito | undefined)[] {
   return novos;
 }
 
+/** Quantas meias-jogadas estas linhas têm em comum com as outras, no começo. */
+function comecoComum(linha: Linha, todas: readonly Linha[]): number {
+  const comum = todas.map(({ jogadas }) => jogadas.findIndex((j, i) => j.uci !== linha.jogadas[i]?.uci)).filter((n) => n > 0);
+  return Math.min(linha.jogadas.length, SEM_COMPARAR, ...comum);
+}
+
 /** Depois de quantas meias-jogadas é que a posição já só é desta variante. */
 function fronteira(linha: Linha, abertura: Pick<Abertura, 'linhas'>): number {
   const total = linha.jogadas.length;
-  const irmas = abertura.linhas.filter((l) => l !== linha && l.variante === linha.variante);
-  if (irmas.length + 1 === abertura.linhas.length) {
-    const comum = irmas.map(({ jogadas }) => jogadas.findIndex((j, i) => j.uci !== linha.jogadas[i]?.uci)).filter((n) => n > 0);
-    return Math.min(total, SEM_COMPARAR, ...comum);
-  }
+  if (abertura.linhas.every((l) => l.variante === linha.variante)) return comecoComum(linha, abertura.linhas);
   const deOutras = new Set(abertura.linhas.filter((l) => l.variante !== linha.variante).flatMap(posicoes));
   const n = posicoes(linha).findIndex((chave) => !deOutras.has(chave)) + 1;
   // Há linhas que passam sempre por posições de outras variantes.
   return n || total;
 }
 
+/** Quantas jogadas estão feitas quando cais na armadilha, ou quando fazes o erro que a linha castiga. Null se não houver. */
+function ondeErras(linha: Linha): number | null {
+  if (linha.queda) return linha.queda.n;
+  if (!castigaOsTeusErros(linha.variante) && !eSurpresa(linha)) return null;
+  const erro = efeitosDe(linha).findIndex((e, i) => linha.jogadas[i]!.cor !== linha.cor && e !== undefined && !eBoa(e));
+  return erro >= 0 ? erro : null;
+}
+
 /** A última posição em que ainda não caíste nem erraste: a seguir joga o bot, e depois és tu a escolher. */
 function antesDoErro(linha: Linha, n: number): number {
-  if (linha.queda) return linha.queda.n - 1;
-  if (!castigaOsTeusErros(linha.variante)) return n;
-  const tua = (i: number) => linha.jogadas[i]!.cor !== linha.cor;
-  const erro = efeitosDe(linha).findIndex((e, i) => tua(i) && e !== undefined && !eBoa(e));
+  const erro = ondeErras(linha);
+  if (erro !== null) return erro - 1;
   // Se as contas não veem nenhum erro, é a jogada tua que leva a esta variante.
-  return (erro >= 0 ? erro : linha.jogadas.slice(0, n).findLastIndex((_, i) => tua(i))) - 1;
+  return castigaOsTeusErros(linha.variante) ? linha.jogadas.slice(0, n).findLastIndex(({ cor }) => cor !== linha.cor) - 1 : n;
 }
 
 /** "Já na variante": quantas meias-jogadas da linha já vêm feitas. */
@@ -118,6 +128,15 @@ export class BotDaAbertura {
     return aqui(linha ?? this.#atual, chave)!.uci;
   }
 
+  /** A linha em que ia nesta posição. No fim, é a que se diz. */
+  linhaEm(chave: string): Linha {
+    const passa = (l: Linha) => l.final === chave || l.jogadas.some((j) => j.chave === chave);
+    const passam = this.#linhas.filter(passa);
+    return (
+      [this.#escolhida, this.#atual].find(passa) ?? passam.find((l) => l.variante === this.#escolhida.variante) ?? passam[0] ?? this.#escolhida
+    );
+  }
+
   /** Primeiro as da mesma variante; depois, as que têm uma armadilha à tua espera; só no fim as outras. */
   #mudar(chave: string): boolean {
     const passam = this.#linhas.filter((l) => aqui(l, chave));
@@ -132,6 +151,20 @@ export class BotDaAbertura {
 
 /** A jogada do bot nesta posição da linha, se ela passar por cá. */
 const aqui = ({ jogadas, cor }: Linha, chave: string): JogadaDaLinha | undefined => jogadas.find((j) => j.chave === chave && j.cor === cor);
+
+// ---------- Mostrar antes de jogar ----------
+
+/**
+ * O desenho da variante. Se o nome dela não disser onde começa, mostra só o que já vem feito: a linha toda dizia-te o que
+ * o bot vai jogar, e podia ser uma armadilha.
+ */
+export function retratoSemFim(abertura: Pick<Abertura, 'linhas'>, variante: Variante): Retrato {
+  const retrato = retratoDaVariante(variante);
+  if (!retrato.exemplo) return retrato;
+  const linha = variante.linhas.find((l) => !eSurpresa(l)) ?? variante.linhas[0]!;
+  const n = Math.max(1, comecoNaVariante(linha, abertura));
+  return { posicao: posicoes(linha)[n - 1]!, sans: linha.jogadas.slice(0, n).map((j) => j.san), exemplo: true };
+}
 
 // ---------- Sorteios ----------
 
@@ -175,61 +208,114 @@ export interface Alvo {
   linha?: Linha | undefined;
 }
 
+/**
+ * As posições que só esta abertura tem, do lado dela. Uma importada pode ser quase igual a uma da app: as duas não se
+ * comparam, e na importada conta o começo que as linhas dela têm em comum.
+ */
+export function posicoesProprias(abertura: Abertura, todas: readonly Abertura[]): ReadonlySet<string> {
+  if (abertura.importada !== undefined) return new Set(abertura.linhas.flatMap((l) => posicoes(l).slice(Math.max(1, comecoComum(l, abertura.linhas)) - 1)));
+  const outras = todas.filter((a) => a.nome !== abertura.nome && a.importada === undefined && ladoDoBot(a) === ladoDoBot(abertura));
+  const delas = new Set(outras.flatMap((a) => a.linhas).flatMap(posicoes));
+  return new Set(abertura.linhas.flatMap(posicoes).filter((chave) => !delas.has(chave)));
+}
+
+/** Nestes grupos, o que as junta é o que lá se passa, e não uma posição. */
+const semPosicao = ({ variante, queda }: Linha): boolean => variante === ARMADILHAS || queda !== undefined || castigaOsTeusErros(variante);
+
 /** Vê se as tuas jogadas ainda deixam o bot chegar ao que escolheste. */
 export class Caminho {
   #linhas: readonly Linha[];
-  /** As posições em que já lá chegaram: daí para a frente, sair é contigo. */
-  #chegadas: ReadonlySet<string>;
+  /** Todas as posições por onde passa o que escolheste. */
+  #delas: ReadonlySet<string>;
+  /** Aqui já lá chegaram: daí para a frente, sair é contigo. */
+  #chegadas = new Set<string>();
+  /** Aqui já se vê a variante, mas ainda se pode ir parar a outra. */
+  #quase = new Set<string>();
+  /** As posições das outras variantes da abertura. */
+  #outras: ReadonlySet<string>;
+  /** O que o bot joga em cada posição da abertura, seja qual for a linha. */
+  #doBot = new Map<string, Set<string>>();
 
   /** `todas` serve para saber quando é que já se está nesta abertura e não noutra. */
   constructor({ abertura, variante, linha }: Alvo, todas: readonly Abertura[]) {
     const daVariante = variante === undefined ? abertura.linhas : abertura.linhas.filter((l) => l.variante === variante);
     this.#linhas = linha ? [linha] : daVariante;
-    const outras = todas.filter((a) => a.nome !== abertura.nome && ladoDoBot(a) === ladoDoBot(abertura)).flatMap((a) => a.linhas);
-    const chegou = variante === undefined && !linha ? semPassar(outras) : quaseSoDestas(daVariante, abertura.linhas);
-    this.#chegadas = new Set(
-      this.#linhas.flatMap((l) => {
-        const dela = posicoes(l);
-        const n = dela.findIndex(chegou) + 1;
-        const comeco = comecoNaVariante(l, abertura);
-        return dela.slice(Math.max(1, n === 0 ? comeco : Math.min(n, comeco)) - 1);
-      }),
-    );
+    this.#delas = new Set(this.#linhas.flatMap(posicoes));
+    const deOutras = variante === undefined ? [] : abertura.linhas.filter((l) => l.variante !== variante && !semPosicao(l));
+    this.#outras = new Set(deOutras.flatMap(posicoes));
+    for (const l of abertura.linhas) {
+      for (const j of l.jogadas) if (j.cor === l.cor) this.#doBot.set(j.chave, (this.#doBot.get(j.chave) ?? new Set()).add(j.uci));
+    }
+    const proprias = posicoesProprias(abertura, todas);
+    for (const l of this.#linhas) {
+      const dela = posicoes(l);
+      // Quem fez a linha até ao fim já lá esteve, mesmo que ela não tenha uma posição só sua.
+      this.#chegadas.add(l.final);
+      const propria = dela.findIndex((chave) => proprias.has(chave));
+      const daAbertura = propria < 0 ? [] : dela.slice(propria);
+      let chegou: string[];
+      if (variante === undefined) chegou = dela.filter((chave) => proprias.has(chave));
+      // Cair na armadilha, ou errar, é contigo. Avisar aí dizia-te onde ela está.
+      else if (semPosicao(l)) chegou = dela.slice(antesDoErro(l, fronteira(l, abertura)));
+      else {
+        chegou = daAbertura.filter((chave) => !this.#outras.has(chave));
+        const { n, certo } = ondeSeVe(variante, l);
+        const jaSeVe = n > 0 ? dela.slice(n - 1).filter((chave) => daAbertura.includes(chave)) : [];
+        for (const chave of jaSeVe) (certo ? this.#chegadas : this.#quase).add(chave);
+      }
+      for (const chave of chegou) this.#chegadas.add(chave);
+    }
   }
 
-  /** O que tinhas de jogar, se a tua última jogada tiver fechado o caminho. Vazio se estiver tudo bem. */
-  fechado(jogo: Jogo): JogadaDaLinha[] {
-    const chaves = jogo.chaves;
-    const [antes, depois] = [chaves.at(-2), chaves.at(-1)!];
-    if (antes === undefined || chaves.some((c) => this.#chegadas.has(c))) return [];
-    if (this.#linhas.some((l) => l.final === depois || l.jogadas.some((j) => j.chave === depois))) return [];
-    const servem = this.#linhas.flatMap((l) => l.jogadas.filter((j, i) => j.chave === antes && naoEErro(efeitosDe(l)[i])));
-    return [...new Map(servem.map((j) => [j.uci, j])).values()];
+  /** Se a tua última jogada tiver fechado o caminho, diz o que servia, sem contar com os erros. Null se estiver tudo bem. */
+  fechado(jogo: Jogo): Lance[] | null {
+    const { chaves, historico } = jogo;
+    const minha = (i: number) => historico[i]!.cor !== this.#linhas[0]!.cor;
+    const ultima = historico.length - 1;
+    if (ultima < 0 || !minha(ultima)) return null;
+    for (let i = 0; i <= ultima; i++) {
+      if (this.#chegadas.has(chaves[i]!)) return null;
+      // Se já tinha fechado antes, já se avisou.
+      if (minha(i) && this.#aberto(jogo, i + 1) === (i === ultima)) return null;
+    }
+    const depois = chaves[ultima + 1]!;
+    if (chaves.some((c) => this.#quase.has(c)) && !this.#outras.has(depois)) return null;
+    return this.#serviam(jogo, ultima);
+  }
+
+  /** Depois da tua jogada, ainda se chega lá: já lá se está, ou basta a resposta do bot e mais uma jogada tua. */
+  #aberto(jogo: Jogo, n: number): boolean {
+    const chave = jogo.chaves[n]!;
+    if (this.#delas.has(chave)) return true;
+    const respostas = [...(this.#doBot.get(chave) ?? [])];
+    return respostas.length > 0 && respostas.every((uci) => {
+      const adiante = new Jogo(jogo.vista(n).fen);
+      adiante.jogarUci(uci);
+      return this.#queChegam(adiante).length > 0;
+    });
+  }
+
+  #serviam(jogo: Jogo, n: number): Lance[] {
+    const antes = new Jogo(jogo.vista(n).fen);
+    const pontos = DAS_LINHAS.ler(antes.chave)?.pontos;
+    return this.#queChegam(antes)
+      .filter(({ chave, lance }) => {
+        const agora = DAS_LINHAS.ler(chave)?.pontos;
+        // Nunca se aconselha um erro, mesmo que seja ele que leva à variante.
+        return pontos === undefined || agora === undefined || !['erro', 'erro-grave'].includes(efeitoDe(doLado(pontos, lance.cor), doLado(agora, lance.cor)));
+      })
+      .map(({ lance }) => lance);
+  }
+
+  /** As jogadas que levam a uma posição do que escolheste, pela ordem das linhas. */
+  #queChegam(jogo: Jogo): { chave: string; lance: Lance }[] {
+    const { seguintes } = jogo;
+    return [...this.#delas].flatMap((chave) => {
+      const lance = seguintes.get(chave);
+      return lance ? [{ chave, lance }] : [];
+    });
   }
 }
-
-/** Nenhuma destas linhas passa pela posição. */
-function semPassar(outras: readonly Linha[]): (chave: string) => boolean {
-  const delas = new Set(outras.flatMap(posicoes));
-  return (chave) => !delas.has(chave);
-}
-
-/**
- * Pelo menos metade das linhas da abertura que passam por esta posição são destas. Basta para dizer que já lá estás: a
- * Advance Variation começa em 3.e5, mesmo que uma linha de outra variante vá lá ter por outra ordem de jogadas.
- */
-function quaseSoDestas(estas: readonly Linha[], todas: readonly Linha[]): (chave: string) => boolean {
-  const contar = (linhas: readonly Linha[]) => {
-    const vezes = new Map<string, number>();
-    for (const chave of linhas.flatMap((l) => [...new Set(posicoes(l))])) vezes.set(chave, (vezes.get(chave) ?? 0) + 1);
-    return vezes;
-  };
-  const [delas, total] = [contar(estas), contar(todas)];
-  return (chave) => (delas.get(chave) ?? 0) * 2 >= (total.get(chave) ?? 0);
-}
-
-/** Nunca se aconselha um erro, mesmo que seja ele que leva à variante. */
-const naoEErro = (e: Efeito | undefined): boolean => e !== 'erro' && e !== 'erro-grave';
 
 // ---------- Como correu ----------
 
@@ -257,15 +343,10 @@ export function percursoContra(jogo: Jogo, abertura: Abertura): Percurso | null 
   return { n, saiu: lance && lance.cor !== cor ? lance : null, ateAoFim: esperadas.length === 0, momento: jogaste ? minhaVez : null };
 }
 
-/** A linha em que o bot ia nesta posição: a que escolheste, se passar por aqui; senão, outra, primeiro da mesma variante. */
-export function linhaSeguida(chave: string, { linhas }: Pick<Abertura, 'linhas'>, escolhida: Linha): Linha {
-  const passam = linhas.filter((l) => l.final === chave || l.jogadas.some((j) => j.chave === chave));
-  if (passam.includes(escolhida)) return escolhida;
-  return passam.find((l) => l.variante === escolhida.variante) ?? passam[0] ?? escolhida;
-}
-
 export interface ArmadilhaVista {
   linha: Linha;
+  /** A jogada com que se cai. */
+  san: string;
   /** Quantas jogadas estavam feitas quando ela apareceu. */
   n: number;
   caiste: boolean;
@@ -275,11 +356,12 @@ export interface ArmadilhaVista {
 export function armadilhasVistas(jogo: Jogo, { linhas }: Pick<Abertura, 'linhas'>, desde = 0): ArmadilhaVista[] {
   const { chaves, historico } = jogo;
   const vistas = linhas.flatMap((linha) => {
-    if (!linha.queda) return [];
-    const { chave, uci } = linha.jogadas[linha.queda.n]!;
+    const erro = eSurpresa(linha) ? ondeErras(linha) : null;
+    if (erro === null) return [];
+    const { chave, uci, san } = linha.jogadas[erro]!;
     const n = chaves.indexOf(chave, desde);
     const jogaste = historico[n];
-    return n < 0 || !jogaste ? [] : [{ linha, n, caiste: jogaste.uci === uci }];
+    return n < 0 || !jogaste ? [] : [{ linha, san, n, caiste: jogaste.uci === uci }];
   });
   // Duas linhas podem partir da mesma posição: se caíste numa, é essa que interessa.
   const caiu = vistas.filter((v) => v.caiste);

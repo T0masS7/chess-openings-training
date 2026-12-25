@@ -432,6 +432,7 @@ export function ecraPartida({
   function desistir(): void {
     mesa.novaTarefa();
     desististe = true;
+    falhou = false;
     pistaDada = null;
     mesa.limparPista();
     atualizar();
@@ -440,7 +441,8 @@ export function ecraPartida({
 
   /** Analisa a partida como as do Chess.com, guarda-a e mostra o resumo. */
   async function resumir(resultado: Resultado): Promise<void> {
-    if (jogadasTuas() < JOGADAS_PARA_RESUMO) return;
+    // Se já lá está, troca-se na mesma: a que voltaste a acabar é que vale.
+    if (jogadasTuas() < (id ? 1 : JOGADAS_PARA_RESUMO)) return;
     const { signal: sinal } = porFazer;
     const barra = el('progress', { max: 1, value: 0 });
     barra.setAttribute('aria-label', 'Resumo da partida');

@@ -1,12 +1,12 @@
 import { NIVEIS } from '../niveis/niveis.ts';
-import { castigaOsTeusErros, comecoNaVariante, ladoDoBot, nomeSemSurpresas, outroLado } from '../praticar/contra-abertura.ts';
+import { castigaOsTeusErros, comecoNaVariante, ladoDoBot, nomeSemSurpresas, outroLado, retratoSemFim } from '../praticar/contra-abertura.ts';
 import { dizerRegisto, registoContra } from '../praticar/contra-registo.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { escreverJogadas } from '../regras/notacao.ts';
 import type { Cor } from '../regras/jogo.ts';
 import type { Abertura, Variante } from '../repertorio/catalogo.ts';
 import { nomeTem, pesquisar } from '../repertorio/pesquisa.ts';
-import { codigosEco, retratoDaVariante } from '../repertorio/retrato.ts';
+import { codigosEco } from '../repertorio/retrato.ts';
 import { posicoes, type Linha } from '../repertorio/tipos.ts';
 import { ARMADILHAS } from '../niveis/corte.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
@@ -185,7 +185,7 @@ function cartaoDaVariante(abertura: Abertura, variante: Variante, aoAbrir: (pagi
   const espera = oQueTeEspera(nome);
   // O desenho de uma armadilha, ou do que ela castiga, mostrava o fim.
   if (espera) return opcao(nome === ARMADILHAS ? 'perigo' : 'castigar', titulo, [quantas, espera], abrir);
-  const { posicao, sans } = retratoDaVariante(variante);
+  const { posicao, sans, exemplo } = retratoSemFim(abertura, variante);
   return el(
     'button',
     { type: 'button', className: 'item', onclick: abrir },
@@ -195,7 +195,7 @@ function cartaoDaVariante(abertura: Abertura, variante: Variante, aoAbrir: (pagi
       { className: 'texto' },
       el('strong', {}, titulo),
       el('small', { className: 'inteiro' }, quantas),
-      el('small', {}, juntar(codigosEco(linhas), escreverJogadas(sans))),
+      el('small', {}, juntar(codigosEco(linhas), `${exemplo ? 'ex.: ' : ''}${escreverJogadas(sans)}`)),
     ),
   );
 }

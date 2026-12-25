@@ -128,6 +128,11 @@ export class Jogo {
     }));
   }
 
+  /** As posições a que se chega daqui, e com que lance. */
+  get seguintes(): Map<string, Lance> {
+    return new Map(this.#chess.moves({ verbose: true }).map((m) => [chaveDaPosicao(m.after), paraLance(m)]));
+  }
+
   /** Porque acabou o jogo, ou null se ainda continua. */
   get fim(): FimDeJogo | null {
     const c = this.#chess;

@@ -9,7 +9,7 @@ import {
   nomeSemSurpresas,
   outraVariante,
   outroLado,
-  percursoContra,
+  posicoesProprias,
   sortearLinha,
   surpresa,
   type Alvo,
@@ -181,6 +181,8 @@ export function ecraContraJogar({ alvo, aberturas, minhas, escolhas, ...comum }:
       : abertura.linhas.length > 1
         ? { nome: 'Outra variante', abrir: () => mudarDeVariante(contra, linha) }
         : undefined;
+    const proprias = posicoesProprias(abertura, aberturas);
+    const apareceu = () => desde > 0 || jogo.posicoes.some((chave) => proprias.has(chave));
     let contada = false;
     return ecraPartida({
       ...comum,
@@ -194,10 +196,10 @@ export function ecraContraJogar({ alvo, aberturas, minhas, escolhas, ...comum }:
       seguinte: { nome: 'Outra vez', abrir: () => jogarContra(contra, linha) },
       outra,
       noFim: (agora, avaliacoes) =>
-        falarDoContra({ jogo: agora, abertura, linha, desde, nivel, minhas, avaliacoes }, (minha) => aoAbrir({ tipo: 'treino', origem: origemDaLinha(minha) })),
+        falarDoContra({ jogo: agora, abertura, bot, apareceu: apareceu(), desde, nivel, minhas, avaliacoes }, (minha) => aoAbrir({ tipo: 'treino', origem: origemDaLinha(minha) })),
       // Só vale o primeiro fim: voltar atrás e ganhar não apaga a derrota, nem conta como outra partida.
       aoAcabar: (resultado) => {
-        if (contada || !percursoContra(jogo, abertura)) return;
+        if (contada || !apareceu()) return;
         contada = true;
         anotarContra(progresso, abertura.nome, resultado);
       },
@@ -207,14 +209,18 @@ export function ecraContraJogar({ alvo, aberturas, minhas, escolhas, ...comum }:
   return { elemento, iniciar: () => void trocar(preparar), fechar };
 }
 
+/** "e4", "e4 ou d4" ou "e4, d4 ou Cf3". */
+const umaOuOutra = (jogadas: readonly string[]): string => [jogadas.slice(0, -1).join(', '), jogadas.at(-1)].filter(Boolean).join(' ou ');
+
 /** Sem `contra`, é uma surpresa: não se diz para onde era o caminho. */
 function avisoDoCaminho(caminho: Caminho, jogo: Jogo, contra: Alvo | null): { texto: string; nota: string } | null {
-  const certas = [...new Set(caminho.fechado(jogo).map(({ san }) => notacaoPortuguesa(san)))].slice(0, MAX_CONSELHOS);
-  if (certas.length === 0) return null;
+  const serviam = caminho.fechado(jogo);
+  if (!serviam) return null;
+  const certas = serviam.slice(0, MAX_CONSELHOS).map(({ san }) => notacaoPortuguesa(san));
   const jogada = notacaoPortuguesa(jogo.historico.at(-1)!.san);
   // Curto, para o tabuleiro não saltar no telemóvel.
   return {
-    texto: `Com ${jogada} saíste do caminho. Aqui joga-se ${certas.join(' ou ')}.`,
+    texto: `Com ${jogada} saíste do caminho.${certas.length > 0 ? ` Aqui joga-se ${umaOuOutra(certas)}.` : ''}`,
     nota: contra ? `Assim não aparece "${[contra.abertura.nome, contra.variante].filter(Boolean).join(': ')}".` : 'Assim o bot não consegue jogar a abertura dele.',
   };
 }

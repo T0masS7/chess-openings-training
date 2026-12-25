@@ -16,7 +16,7 @@ const JOGADAS = /[RDTBC]?[a-h]?x?[a-h][1-8]/g;
 
 export function retratoDaVariante({ nome, linhas }: Variante): Retrato {
   const linha = linhas[0]!;
-  const ate = quantasJogadas(nome, linha);
+  const ate = ondeSeVe(nome, linha).n;
   const n = ate || linha.jogadas.length;
   return {
     posicao: posicoes(linha)[n - 1]!,
@@ -25,10 +25,13 @@ export function retratoDaVariante({ nome, linhas }: Variante): Retrato {
   };
 }
 
-/** Quantas jogadas da linha chegam para se ver a variante. 0 se o nome não o disser. */
-function quantasJogadas(nome: string, linha: Linha): number {
+/**
+ * Quantas jogadas da linha chegam para se ver a variante. 0 se o nome não o disser. É certo quando o nome técnico é o de
+ * uma posição; quando só fala de jogadas, como "Contra ...d5", pode ainda ir dar a outra variante.
+ */
+export function ondeSeVe(nome: string, linha: Linha): { n: number; certo: boolean } {
   const comNome = posicoes(linha).findIndex((p) => ultimoNome([p])?.nome.endsWith(nome));
-  if (comNome >= 0) return comNome + 1;
+  if (comNome >= 0) return { n: comNome + 1, certo: true };
 
   const sans = linha.jogadas.map((j) => notacaoPortuguesa(j.san));
   let ate = 0;
@@ -37,7 +40,7 @@ function quantasJogadas(nome: string, linha: Linha): number {
     if (onde < 0) break;
     ate = onde + 1;
   }
-  return ate;
+  return { n: ate, certo: false };
 }
 
 /** Os códigos ECO por que as linhas se repartem: "B12", "B13–B14" ou "A45, D00". */

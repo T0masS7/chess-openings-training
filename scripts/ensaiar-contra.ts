@@ -31,11 +31,11 @@ function maos(nome: string, pagina: any) {
   const escolher = (texto: string | RegExp) => pagina.locator('main button:visible', { hasText: texto }).first().click();
   const comecar = async () => (await escolher(/^Começar$/), await pagina.locator('.tabuleiro cg-board').waitFor(), await pagina.waitForTimeout(SEM_SER_DUPLO));
   /** A partida pode acabar antes do que se quer: um mate também serve. */
-  const acabou = () => botao('Outra vez').isVisible();
+  const acabou = () => botao(/^Outra\s+vez$/).isVisible();
   const resposta = async (n: number) => {
-    await Promise.race([haver(n + 2), botao('Jogar assim').waitFor(), botao('Outra vez').waitFor()]);
+    await Promise.race([haver(n + 2), botao('Jogar assim').waitFor(), botao(/^Outra\s+vez$/).waitFor()]);
     if (await botao('Jogar assim').isVisible()) await tocar('Jogar assim');
-    await Promise.race([haver(n + 2), botao('Outra vez').waitFor()]);
+    await Promise.race([haver(n + 2), botao(/^Outra\s+vez$/).waitFor()]);
     if (await acabou()) return;
     await mensagem(/tua vez/);
   };
@@ -137,9 +137,10 @@ async function historia(nome: string, pagina: any): Promise<void> {
 
   // Já na variante, sair é comigo: ninguém avisa, nem que o bot passou a jogar por ele.
   const linhasAntes = (await guardado()).linhas;
-  for (const uci of ['a2a3', 'h2h3']) {
+  // A seguir pode ser qualquer uma: o bot já joga por ele, e até me pode dar xeque.
+  for (const fazer of [() => jogar(pagina, 'a2a3'), () => jogarQualquer(pagina)]) {
     const n = (await lances()).length;
-    await jogar(pagina, uci);
+    await fazer();
     await haver(n + 2);
     assert.doesNotMatch(await pagina.locator('.mensagem:visible').innerText(), /linha|abertura|caminho/i);
     await mensagem(/^O bot jogou .+ É a tua vez\.$/);
@@ -148,7 +149,7 @@ async function historia(nome: string, pagina: any): Promise<void> {
   const texto = await cartao();
   assert.match(texto, /Seguiram a abertura até à jogada 3\.\s+O bot seguia "Caro-Kann: Advance Variation", na linha "/);
   assert.match(texto, /Saíste tu, com 4\.a3\. A partir daí o bot jogou como alguém de cerca de 400\./);
-  assert.match(texto, /melhor (resposta era 4\.|jogada\.)/);
+  assert.match(texto, /4\.a3 era a melhor jogada\.|melhor (resposta )?era 4\./);
   assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez']);
   await pagina.locator('.com-resumo').waitFor({ timeout: 60_000 });
   await pagina.locator('.painel .pista:visible').first().scrollIntoViewIfNeeded();
@@ -171,7 +172,8 @@ async function historia(nome: string, pagina: any): Promise<void> {
   await mensagem('Jogas tu.');
   assert.equal((await lances()).length, 0);
   await pagina.waitForTimeout(SEM_SER_DUPLO);
-  for (const uci of ['e2e4', 'd2d4', 'e4e5', 'a2a3', 'h2h3']) await jogarE(uci);
+  for (const uci of ['e2e4', 'd2d4', 'e4e5', 'a2a3']) await jogarE(uci);
+  await jogarAlguma();
   await desistir();
   assert.match(await cartao(), /Caro-Kann: Advance Variation/);
   await tocar(/Outra\s+variante/);
@@ -193,7 +195,8 @@ async function historia(nome: string, pagina: any): Promise<void> {
   await mensagem('Jogas tu.');
   await jogarE('d2d4');
   await jogarE('c1f4');
-  for (const uci of ['c2c3', 'e2e3', 'a2a3']) await jogarE(uci);
+  await jogarE('c2c3');
+  for (let i = 0; i < 2; i++) await jogarAlguma();
   await desistir();
   assert.match(await cartao(), /Seguiram a abertura até à jogada 2\.[\s\S]*Saíste tu, com 3\.c3[\s\S]*Tens uma linha para esta posição: "Sistema London/);
   await pagina.locator('button:visible', { hasText: 'Treinar a minha linha' }).scrollIntoViewIfNeeded();
@@ -235,6 +238,58 @@ async function armadilhas(nome: string, pagina: any): Promise<void> {
   assert.match(await cartao(), /Caíste numa armadilha, com \d+\./);
   await pagina.locator('.painel .pista:visible').first().scrollIntoViewIfNeeded();
   await capturar('caiste');
+}
+
+/** O que não se pode ver antes de jogar, o aviso sem conselho, e desistir quando o motor avaria. */
+async function casosRaros(nome: string, pagina: any): Promise<void> {
+  const { mensagem, lances, escolher, comecar, botoes, jogarE, desistir, cartao } = maos(nome, pagina);
+  // O cartão desta variante mostrava a linha toda, que é uma armadilha.
+  await irPara(pagina, { tipo: 'contra', origem: { abertura: 'Four Knights Game' } });
+  const cartaoDaVariante: string = await pagina.locator('.item', { hasText: 'Outras quartas jogadas' }).innerText();
+  assert.match(cartaoDaVariante, /ex\.: 1\.e4 e5/);
+  assert.doesNotMatch(cartaoDaVariante, /O-O|trap|armadilha/i);
+
+  // Só se chega ao Tennison com uma jogada fraca: avisa, e não a aconselha.
+  await irPara(pagina, { tipo: 'contra-jogar', origem: { abertura: 'Scandinavian Defense', variante: 'Tennison Gambit (2.Cf3)' } });
+  await escolher('Desde a primeira jogada');
+  await comecar();
+  await jogarE('e2e4');
+  await jogar(pagina, 'e4d5');
+  await mensagem(/^Com exd5 saíste do caminho\.\s*Assim não aparece "Scandinavian Defense: Tennison Gambit/);
+  assert.deepEqual(await botoes(), ['Voltar atrás', 'Desenhar', 'Jogar assim']);
+
+  // O bot segue a linha sem motor. Quando saio dela, o motor avaria.
+  await pagina.addInitScript(() => {
+    const Bom = window.Worker;
+    Object.assign(window, {
+      Worker: class extends Bom {
+        constructor(...como: ConstructorParameters<typeof Worker>) {
+          super(...como);
+          setTimeout(() => this.onerror?.(new ErrorEvent('error', { message: 'avaria' })), 10);
+        }
+      },
+    });
+  });
+  await pagina.reload();
+  await pagina.waitForTimeout(300);
+  const linha = aberturas.find((a) => a.nome === 'Caro-Kann')!.linhas.find((l) => l.variante === 'Advance Variation' && l.jogadas.length > 10)!;
+  await irPara(pagina, { tipo: 'contra-jogar', origem: { abertura: linha.abertura, variante: linha.variante, linha: linha.id } });
+  await escolher('Desde a primeira jogada');
+  await comecar();
+  for (const { uci } of linha.jogadas.filter((_, i) => i < 8 && i % 2 === 0)) await jogarE(uci);
+  await pagina.waitForTimeout(100);
+  assert.ok(await jogarQualquer(pagina));
+  // A minha 5.ª pode ainda ser da linha.
+  if (await Promise.race([mensagem('O bot não conseguiu jogar.').then(() => false), mensagem(/^O bot jogou .+ É a tua vez\.$/).then(() => true)])) {
+    assert.ok(await jogarQualquer(pagina));
+    await mensagem('O bot não conseguiu jogar.');
+  }
+  assert.ok((await botoes()).includes('Tentar outra vez'));
+  const feitas = await lances();
+  await desistir();
+  await cartao();
+  assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez'], 'depois de desistir, o bot já não joga');
+  assert.deepEqual(await lances(), feitas);
 }
 
 /** "Surpreende-me", que só diz a cor, e uma abertura importada. */
@@ -317,6 +372,8 @@ const tarefas = [
   () => ensaiar('pc', PC, 'história', (p) => historia('pc', p)),
   () => ensaiar('telemovel', TELEMOVEL, 'armadilhas', (p) => armadilhas('telemovel', p)),
   () => ensaiar('pc', PC, 'armadilhas', (p) => armadilhas('pc', p)),
+  () => ensaiar('telemovel', TELEMOVEL, 'casos raros', (p) => casosRaros('telemovel', p)),
+  () => ensaiar('pc', PC, 'casos raros', (p) => casosRaros('pc', p)),
   () => ensaiar('telemovel', TELEMOVEL, 'surpresas', (p) => surpresas('telemovel', p)),
   () => ensaiar('pc', PC, 'surpresas', (p) => surpresas('pc', p)),
   ...[0, 1, 2].flatMap((qual) => [

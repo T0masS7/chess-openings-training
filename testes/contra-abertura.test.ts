@@ -4,7 +4,6 @@ import {
   armadilhasVistas,
   asQueTeAparecem,
   BotDaAbertura,
-  Caminho,
   castigaOsTeusErros,
   comecoNaVariante,
   jogoDaLinha,
@@ -14,6 +13,8 @@ import {
   outraVariante,
   outroLado,
   percursoContra,
+  posicoesProprias,
+  retratoSemFim,
   sortearLinha,
   surpresa,
 } from '../src/praticar/contra-abertura.ts';
@@ -196,6 +197,36 @@ describe('o bot', () => {
   });
 });
 
+describe('o desenho de cada variante', () => {
+  it('quando o nome não diz onde começa, só mostra o que já vem feito', () => {
+    let exemplos = 0;
+    for (const abertura of aberturas) {
+      for (const variante of abertura.variantes) {
+        const { sans, posicao, exemplo } = retratoSemFim(abertura, variante);
+        const nome = `${abertura.nome}: ${variante.nome}`;
+        const linha = variante.linhas.find((l) => sans.every((san, i) => l.jogadas[i]?.san === san))!;
+        expect(posicoes(linha)[sans.length - 1], nome).toBe(posicao);
+        if (!exemplo) continue;
+        exemplos++;
+        // O bot ainda tem a linha quase toda por jogar.
+        expect(doBot(linha, sans.length), nome).toBeGreaterThanOrEqual(2);
+      }
+    }
+    expect(exemplos).toBeGreaterThan(5);
+  });
+
+  it('não mostra a Tarrasch Trap antes de jogares, e no fim diz se caíste', () => {
+    const four = chamada('Four Knights Game');
+    const armadilha = four.linhas.find((l) => l.nome.startsWith('Tarrasch Trap'))!;
+    const queda = armadilha.jogadas.findIndex((j, i) => j.san === 'O-O' && i % 2 === 1);
+    const { sans } = retratoSemFim(four, four.variantes.find((v) => v.nome === armadilha.variante)!);
+    expect(sans.length).toBeLessThan(queda);
+    expect(comecoNaVariante(armadilha, four)).toBeLessThan(queda);
+    const caiu = armadilhasVistas(jogoDaLinha(armadilha, queda + 1), four);
+    expect(caiu).toEqual([{ linha: armadilha, san: 'O-O', n: queda, caiste: true }]);
+  });
+});
+
 describe('o que sai à sorte', () => {
   const vezes = <T>(quantas: number, tirar: (aleatorio: () => number) => T) =>
     Array.from({ length: quantas }, (_, i) => tirar(() => ((i * 0.618034) % 1) * 0.999999));
@@ -242,70 +273,6 @@ describe('o que sai à sorte', () => {
   });
 });
 
-describe('"Desde a primeira jogada"', () => {
-  const avisos = (alvo: ConstructorParameters<typeof Caminho>[0], texto: string) =>
-    new Caminho(alvo, aberturas).fechado(partida(texto)).map((j) => j.san);
-
-  it('avisa quando a tua jogada impede a abertura', () => {
-    expect(avisos({ abertura: chamada('Caro-Kann') }, 'd4')).toContain('e4');
-    expect(avisos({ abertura: chamada('Italian Game') }, 'e4 c5')).toEqual(['e5']);
-    expect(avisos({ abertura: chamada('Italian Game') }, 'e4 e5')).toEqual([]);
-  });
-
-  it('depois de lá chegarem, sair já é contigo', () => {
-    expect(avisos({ abertura: chamada('Caro-Kann') }, 'e4 c6 a3')).toEqual([]);
-    expect(avisos({ abertura: chamada('Italian Game') }, 'e4 e5 Nf3 Nc6 Bc4 a6')).toEqual([]);
-  });
-
-  it('se escolheste uma variante, avisa até chegares a ela', () => {
-    const caro = chamada('Caro-Kann');
-    expect(avisos({ abertura: caro, variante: 'Advance Variation' }, 'e4 c6 Nf3')).toEqual(['d4']);
-    expect(avisos({ abertura: caro, variante: 'Advance Variation' }, 'e4 c6 d4 d5 exd5')).toEqual(['e5']);
-    expect(avisos({ abertura: caro, variante: 'Advance Variation' }, 'e4 c6 d4 d5 e5 Bf5 a3')).toEqual([]);
-  });
-
-  it('só avisa da jogada que saiu, e não das seguintes', () => {
-    expect(avisos({ abertura: chamada('Caro-Kann') }, 'd4 d5 c4')).toEqual([]);
-  });
-
-  it('seguir qualquer das 310 linhas nunca dá aviso', () => {
-    for (const { abertura, linha, nome } of todas) {
-      for (const alvo of [{ abertura }, { abertura, variante: linha.variante }, { abertura, variante: linha.variante, linha }]) {
-        const caminho = new Caminho(alvo, aberturas);
-        const jogo = new Jogo();
-        for (const { uci } of linha.jogadas) {
-          jogo.jogarUci(uci);
-          expect(caminho.fechado(jogo), nome).toEqual([]);
-        }
-      }
-    }
-  });
-
-  it('nunca aconselha um erro', () => {
-    const avaliacoes = new Avaliacoes();
-    for (const { abertura, linha, nome } of todas) {
-      const caminho = new Caminho({ abertura, variante: linha.variante, linha }, aberturas);
-      const jogo = new Jogo();
-      const valor = (cor: 'brancas' | 'pretas') => doLado(avaliacoes.ler(jogo.chave)!.pontos, cor);
-      for (const { cor, uci } of linha.jogadas) {
-        const outra = cor !== linha.cor && jogo.possiveis.find((l) => l.uci !== uci);
-        if (outra) {
-          const antes = valor(cor);
-          jogo.jogarUci(outra.uci);
-          const conselhos = caminho.fechado(jogo);
-          jogo.desfazer();
-          for (const { uci: certa } of conselhos) {
-            jogo.jogarUci(certa);
-            expect(['erro', 'erro-grave'], `${nome}: ${certa}`).not.toContain(efeitoDe(antes, valor(cor)));
-            jogo.desfazer();
-          }
-        }
-        jogo.jogarUci(uci);
-      }
-    }
-  }, DEMORA);
-});
-
 describe('como correu', () => {
   const caro = chamada('Caro-Kann');
 
@@ -315,6 +282,16 @@ describe('como correu', () => {
     expect(saiste).toMatchObject({ n: 6, ateAoFim: false, momento: 6 });
     expect(saiste.saiu?.san).toBe('a3');
     expect(percursoContra(partida('d4 d5'), chamada('Sicilian Defense'))).toBeNull();
+  });
+
+  it('a abertura só apareceu se chegaram a uma posição que é dela', () => {
+    const proprias = (nome: string) => posicoesProprias(chamada(nome), aberturas);
+    const apareceu = (nome: string, texto: string) => partida(texto).posicoes.some((c) => proprias(nome).has(c));
+    expect(apareceu("King's Gambit", 'e4 c5')).toBe(false);
+    expect(apareceu("King's Gambit", 'e4 e5 f4')).toBe(true);
+    expect(apareceu('2.Cf3: outras respostas', 'e4 e5 Nf3 Nc6')).toBe(false);
+    expect(apareceu('Caro-Kann', 'e4 c6')).toBe(true);
+    for (const { abertura, linha, nome } of todas) expect(posicoes(linha).some((c) => proprias(abertura.nome).has(c)), nome).toBe(true);
   });
 
   it('com a linha feita até ao fim, ninguém saiu', () => {
@@ -337,7 +314,7 @@ describe('como correu', () => {
     for (const { abertura, linha, nome } of todas.filter(({ linha }) => linha.queda)) {
       const { n } = linha.queda!;
       const jogo = jogoDaLinha(linha, n + 1);
-      expect(armadilhasVistas(jogo, abertura).filter((v) => v.linha === linha), nome).toEqual([{ linha, n, caiste: true }]);
+      expect(armadilhasVistas(jogo, abertura).filter((v) => v.linha === linha), nome).toEqual([{ linha, san: linha.jogadas[n]!.san, n, caiste: true }]);
       jogo.desfazer();
       expect(armadilhasVistas(jogo, abertura).some((v) => v.linha === linha), nome).toBe(false);
       jogo.jogarUci(jogo.possiveis.find((l) => l.uci !== linha.jogadas[n]!.uci)!.uci);
