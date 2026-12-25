@@ -40,6 +40,7 @@
     "ajustar-rating": "node scripts/ajustar-rating.ts",
     "tempo": "node scripts/tempo-analise.ts",
     "movimento": "node scripts/ensaiar-movimento.ts",
+    "atras": "node scripts/ensaiar-atras.ts",
     "fluidez": "node scripts/ensaiar-fluidez.ts"
   },
   "dependencies": {

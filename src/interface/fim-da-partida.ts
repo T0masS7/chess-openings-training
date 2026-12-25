@@ -67,6 +67,14 @@ export function fimDaPartida() {
     },
 
     esconder: (): void => void (elemento.hidden = true),
+
+    /** Voltaste atrás: o resumo era de uma partida que já não é esta. */
+    limpar(): void {
+      [jogadas, icones, marcar] = [[], new Map(), null];
+      elemento.replaceChildren();
+      elemento.hidden = true;
+    },
+
     marcar: (n: number): void => marcar?.(n),
     /** Os ícones da lista das jogadas, dos dois lados. Vazio até haver contas. */
     icones: (): SinaisDaLista => icones,

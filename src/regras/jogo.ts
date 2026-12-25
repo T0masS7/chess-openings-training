@@ -181,6 +181,19 @@ export class Jogo {
     if (this.#chess.undo()) this.#jogadas?.pop();
   }
 
+  /** Tira jogadas do fim até ficarem só as primeiras `n`. */
+  recuarAte(n: number): void {
+    for (let i = this.#feitas.length; i > n; i--) this.desfazer();
+  }
+
+  /** O mesmo jogo, à parte: mexer num não mexe no outro. */
+  copia(): Jogo {
+    const { fen, lances } = this.percurso;
+    const outro = new Jogo(fen);
+    for (const uci of lances) outro.jogarUci(uci);
+    return outro;
+  }
+
   #tentar(jogada: () => Move): Lance | null {
     try {
       const feita = jogada();

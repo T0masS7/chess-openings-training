@@ -249,8 +249,8 @@ export class Progresso {
   }
 
   /** Os tipos de erro de uma partida acabada de analisar, para o resumo da semana. */
-  anotarFalhas(tipos: readonly string[], jogada: number): void {
-    this.#mudar(({ diario }) => anotarFalhas(diario, tipos, jogada));
+  anotarFalhas(tipos: readonly string[], jogada: number, outraVez = false): void {
+    this.#mudar(({ diario }) => anotarFalhas(diario, tipos, jogada, outraVez));
   }
 
   /** Os erros de uma partida tua, jogada no dia `jogados`. Não tiram o lugar aos que tens por aprender. */

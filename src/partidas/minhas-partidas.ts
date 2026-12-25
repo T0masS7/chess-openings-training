@@ -67,6 +67,13 @@ export class MinhasPartidas {
     return coube ? quantas : null;
   }
 
+  /** Põe esta no lugar da que tem o mesmo id, ou junta-a se ainda não houver nenhuma. Falso se não houver espaço. */
+  substituir(nova: PartidaGuardada): boolean {
+    return this.#mudar(({ partidas }) => ({
+      partidas: [nova, ...partidas.filter((p) => p.id !== nova.id)].sort((a, b) => b.quando - a.quando).slice(0, this.#maximo),
+    }));
+  }
+
   /** A análise e até onde já reviste. */
   atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos' | 'oportunidades'>): void {
     this.#mudar(({ partidas }) => ({ partidas: partidas.map((p) => (p.id === id ? { ...p, ...novo } : p)) }));

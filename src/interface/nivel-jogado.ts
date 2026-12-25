@@ -21,7 +21,7 @@ export function aQueNivel(partida: PartidaGuardada, todas: readonly PartidaGuard
 }
 
 const porqueNao = ({ desde, comAjuda }: PartidaGuardada): string =>
-  comAjuda ? 'jogaste com ajuda (treinador, pistas ou jogadas mudadas)' : desde ? 'o começo já vinha feito da linha' : 'é curta, ou ficou decidida cedo';
+  comAjuda ? 'jogaste com ajuda (treinador, pistas ou voltar atrás)' : desde ? 'o começo já vinha feito da linha' : 'é curta, ou ficou decidida cedo';
 
 const quadro = (titulo: string, rating: number, nota: string, aviso: string): HTMLElement[] => [
   el('h3', {}, titulo),

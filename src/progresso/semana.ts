@@ -80,7 +80,8 @@ async function contar(
     const avaliacoes = reporAnalise(jogo, analise!);
     const teoria = (chave: string, uci: string) => doRepertorio(cor, chave, uci);
     const { jogadas, precisao } = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio: teoria, desde });
-    if (precisao.tu !== null) precisoes.push(precisao.tu);
+    // Com pistas, treinador ou voltar atrás, a precisão não diz como jogas sozinho.
+    if (precisao.tu !== null && !partida.comAjuda) precisoes.push(precisao.tu);
     for (const j of jogadas) {
       if (j.quem === 'ele') continue;
       contas.fases[j.fase].jogadas++;

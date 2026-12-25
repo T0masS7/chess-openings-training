@@ -50,14 +50,23 @@ export class Revisao {
     this.#abrir();
   }
 
-  /** Guarda a análise acabada de fazer. O que mais custou vai para "Os meus erros". */
-  guardar(analise: Analise): void {
+  /**
+   * Guarda a análise acabada de fazer. O que mais custou vai para "Os meus erros". `contados` são os erros que já
+   * entraram no diário, se voltaste atrás e acabaste a mesma partida outra vez. Os novos juntam-se a eles.
+   */
+  guardar(analise: Analise, contados?: Set<string>): void {
     const { partida, minhas, progresso } = this.#pedido;
     const { piores, oportunidades } = this.#paraRever;
     this.#guardadas = true;
     minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0, oportunidades: oportunidades.length });
     progresso.guardarErros([...piores, ...oportunidades], partida.quando);
-    progresso.anotarFalhas(tiposDosErros(jogoDe(partida), this.erros, analise), partida.quando || Date.now());
+    const jogo = jogoDe(partida);
+    const { chaves } = jogo;
+    const novos = this.erros.filter(({ n, lance }) => !contados?.has(`${chaves[n - 1]} ${lance.uci}`));
+    const outraVez = contados !== undefined && contados.size > 0;
+    contados?.add('partida');
+    for (const { n, lance } of novos) contados?.add(`${chaves[n - 1]} ${lance.uci}`);
+    progresso.anotarFalhas(tiposDosErros(jogo, novos, analise), partida.quando || Date.now(), outraVez);
   }
 
   /** Quantos estão guardados em "Os meus erros". */

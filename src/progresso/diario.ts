@@ -37,12 +37,15 @@ export function anotar(diario: Diario, oQue: 'linhas' | 'puzzles' | 'erros', ago
   limitar(diario);
 }
 
-/** Junta os erros de uma partida acabada de analisar, no dia em que a jogaste. Não conta como treino. */
-export function anotarFalhas(diario: Diario, tipos: readonly string[], jogada: number): void {
+/**
+ * Junta os erros de uma partida acabada de analisar, no dia em que a jogaste. Não conta como treino. `outraVez` é
+ * quando voltaste atrás e acabaste a mesma partida de novo: só entram os erros novos.
+ */
+export function anotarFalhas(diario: Diario, tipos: readonly string[], jogada: number, outraVez = false): void {
   const dia = nomeDoDia(jogada);
   const antes = diario.get(dia) ?? { linhas: 0, puzzles: 0, erros: 0 };
   const falhas: Record<string, number> = { ...antes.falhas };
-  for (const tipo of ['partidas', ...tipos]) falhas[tipo] = (falhas[tipo] ?? 0) + 1;
+  for (const tipo of outraVez ? tipos : ['partidas', ...tipos]) falhas[tipo] = (falhas[tipo] ?? 0) + 1;
   diario.set(dia, { ...antes, falhas });
   limitar(diario);
 }

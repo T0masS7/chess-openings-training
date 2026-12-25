@@ -80,6 +80,44 @@ describe('histórico do jogo', () => {
     expect(retrato(vazio)).toEqual(retrato(new Jogo()));
   });
 
+  it('recuar até uma jogada é o mesmo que nunca ter feito as outras', () => {
+    const partidas: Record<string, [texto: string, fen?: string]> = {
+      'roque curto e comprido': ['e4 e5 Nf3 Nc6 Bc4 Bc5 O-O d6 d3 Bg4 Nc3 Qd7 Be3 O-O-O'],
+      'en passant': ['e4 Nf6 e5 d5 exd6 exd6 d4'],
+      promoção: ['bxa8=Q Kd7 Qb7 Ke6', 'r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1'],
+      'promoção a cavalo': ['bxa8=N Kd7 Nb6+ Kc6', 'r3k3/1P6/8/8/8/8/8/4K3 w - - 0 1'],
+      repetição: ['Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1 Ng8'],
+      mate: ['e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7'],
+    };
+    for (const [nome, [texto, fen]] of Object.entries(partidas)) {
+      const jogadas = texto.split(' ');
+      for (let n = 0; n <= jogadas.length; n++) {
+        const jogo = deNovo(jogadas, fen);
+        jogo.recuarAte(n);
+        expect(retrato(jogo), `${nome}, ${n}`).toEqual(retrato(deNovo(jogadas.slice(0, n), fen)));
+        // E continua-se a jogar dali: roques, en passant e repetições ficam certos.
+        for (const san of jogadas.slice(n)) expect(jogo.jogarSan(san), `${nome}: ${san}`).not.toBeNull();
+        expect(retrato(jogo)).toEqual(retrato(deNovo(jogadas, fen)));
+      }
+    }
+  });
+
+  it('recuar mais do que há, ou para a frente, não estraga nada', () => {
+    const jogo = deNovo(['e4', 'e5']);
+    jogo.recuarAte(7);
+    expect(jogo.historico).toHaveLength(2);
+    jogo.recuarAte(-1);
+    expect(retrato(jogo)).toEqual(retrato(new Jogo()));
+  });
+
+  it('uma cópia é igual, e mexer nela não mexe no jogo', () => {
+    const jogo = deNovo(['Nf3', 'Nf6', 'Ng1', 'Ng8', 'Nf3', 'Nf6', 'Ng1']);
+    const copia = jogo.copia();
+    expect(retrato(copia)).toEqual(retrato(jogo));
+    copia.jogarSan('Ng8');
+    expect([copia.fim, jogo.fim]).toEqual([{ motivo: 'repeticao' }, null]);
+  });
+
   it('quem guardou o histórico não o vê mudar', () => {
     const jogo = deNovo(['e4']);
     const { historico } = jogo;

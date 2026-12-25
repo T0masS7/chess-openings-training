@@ -549,6 +549,11 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
 .barra .botoes { gap: 0.5rem; margin: 0; }
 .barra .botoes button { flex: 1 1 5.2rem; min-width: min-content; min-height: 56px; padding: 0.3rem; line-height: 1.2; }
 .barra .botoes button.principal { flex-grow: 1.4; }
+/* Chama a atenção sem mudar de tamanho: os botões ao lado não saem do sítio. */
+.barra .botoes button.destaque { background: color-mix(in srgb, var(--desvio) 26%, var(--realce)); box-shadow: inset 0 0 0 2px var(--desvio); }
+/* Desistir ou começar outra: por baixo das jogadas, para a barra ficar só com o que se usa a jogar. */
+.saidas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.saidas button { flex: 1 1 9rem; padding-inline: 0.6rem; background: none; box-shadow: inset 0 0 0 1px var(--realce); color: var(--suave); line-height: 1.2; }
 .so-pc { display: none; }
 
 /* PC: tabuleiro à esquerda, tudo o resto à direita */

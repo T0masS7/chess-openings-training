@@ -6,8 +6,8 @@ Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano ap
 [PLANO-V7.4.md](PLANO-V7.4.md).
 
 - [x] 0. Medir a 7.3 (`npm run fluidez`) e guardar o que a 7.2 e a 7.3 deixam num aparelho (`testes/dados/`)
-- [ ] 1. A: voltar atrás e jogar a partir daqui, durante a partida, e os botões novos
-- [ ] 2. A: depois do fim, partida guardada, erros e médias
+- [x] 1. A: voltar atrás e jogar a partir daqui, durante a partida, e os botões novos
+- [x] 2. A: depois do fim, partida guardada, erros e médias (`npm run atras`, no telemóvel e no PC)
 - [ ] 3. B: a lógica do bot, sem ecrãs (`src/praticar/contra-abertura.ts`)
 - [ ] 4. B: os três ecrãs e a partida
 - [ ] 5. B: o fim, o registo, "Outra vez", "Outra variante" e treinar a minha linha

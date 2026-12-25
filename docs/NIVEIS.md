@@ -82,7 +82,7 @@ A passagem do Lichess para o Chess.com segue estes pontos, tirados da tabela do 
 |---|---|---|---|---|---|
 | Chess.com | 400 | 700 | 1000 | 1500 | 2000 |
 
-Não há rating com menos de 15 jogadas tuas, nem quando jogas com treinador, pistas ou jogadas mudadas.
+Não há rating com menos de 15 jogadas tuas, nem quando jogas com treinador, pistas ou voltas atrás.
 
 ## Voltar a fazer as contas
 
