@@ -1,7 +1,7 @@
 {
   "name": "chess-openings-training",
   "private": true,
-  "version": "7.3.0",
+  "version": "7.4.0",
   "description": "Treinador pessoal de aberturas de xadrez",
   "license": "GPL-3.0-or-later",
   "type": "module",

@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { chromium, devices, irPara, servir } from './ensaio.ts';
+import { chromium, devices, irPara, jogarQualquer, servir } from './ensaio.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
 const [antiga, ficheiro, nova = 'dist'] = process.argv.slice(2);
@@ -25,6 +25,7 @@ interface Guardado {
   linhas: Record<string, { vezes: number }>;
   errosDasPartidas?: unknown[];
   dias?: unknown;
+  recordes?: Record<string, number>;
 }
 const lerTudo = (pagina: any): Promise<{ progresso: Guardado; partidas: { id: string; analise?: unknown }[] }> =>
   pagina.evaluate(
@@ -90,8 +91,8 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
 
   // 3. Todos os ecrãs abrem com os dados antigos.
   const verTudo = async () => {
-    for (const tipo of ['inicio', 'aberturas', 'praticar', 'erros', 'puzzles', 'perigo', 'finais', 'jogar', 'partidas', 'progresso', 'nivel', 'definicoes', 'castigar', 'comer', 'seguras', 'ganhos']) {
-      await irPara(pagina, { tipo });
+    for (const tipo of ['inicio', 'aberturas', 'praticar', 'erros', 'puzzles', 'perigo', 'finais', 'jogar', 'partidas', 'progresso', 'nivel', 'definicoes', 'castigar', 'comer', 'seguras', 'ganhos', 'contra', 'contra-jogar']) {
+      await irPara(pagina, { tipo, ...(tipo === 'contra-jogar' && { id: 'surpresa' }) });
       assert.ok((await pagina.locator('main, body > *').first().innerText()).trim().length > 0, `${tipo} abriu vazio`);
     }
     for (const { id } of antes.partidas) {
@@ -112,6 +113,19 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
   };
   await analisar(porAnalisar.id);
 
+  // Uma partida contra uma abertura: a versão antiga não conhece o registo dela.
+  await irPara(pagina, { tipo: 'contra-jogar', id: 'surpresa' });
+  await pagina.locator('button:visible', { hasText: /^Começar$/ }).click();
+  await pagina.waitForTimeout(400);
+  const acabou = () => pagina.locator('.barra button:visible', { hasText: 'Outra vez' }).isVisible();
+  for (let i = 0; i < 5 && !(await acabou()); i++) {
+    await jogarQualquer(pagina);
+    await pagina.locator('.mensagem:visible', { hasText: /^O bot jogou|Xeque-mate|Empate/ }).first().waitFor();
+  }
+  if (!(await acabou())) await pagina.locator('.saidas button', { hasText: 'Desistir' }).click();
+  const doContra = ({ progresso }: { progresso: Guardado }) => Object.entries(progresso.recordes ?? {}).filter(([nome]) => nome.startsWith('contra-'));
+  assert.ok(doContra(await lerTudo(pagina)).length > 0, 'a partida contra a abertura contou');
+
   // 4. O separador antigo, esquecido aberto, grava por cima. O que é novo tem de voltar.
   const semAntiga = await lerTudo(pagina);
   // Compara-se o texto todo: a 7.0 e a 7.1 guardam no mesmo formato, e `gravadoPela` é igual nas duas.
@@ -124,6 +138,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
   await mudarAForca(pagina);
   const depois = await lerTudo(pagina);
   assert.deepEqual(depois.progresso.dias, semAntiga.progresso.dias, 'os tipos de erro de cada dia voltaram');
+  assert.deepEqual(doContra(depois), doContra(semAntiga), 'as vezes que treinaste contra cada abertura voltaram');
   assert.deepEqual(Object.keys(depois.progresso.linhas).sort(), Object.keys(semAntiga.progresso.linhas).sort());
 
   // 5. Sem internet: a app abre, e o motor também (está na revisão de uma partida por analisar).
