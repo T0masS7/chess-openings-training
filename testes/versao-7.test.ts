@@ -9,7 +9,7 @@ import { Progresso } from '../src/progresso/progresso.ts';
 const CHAVE = 'treino-de-aberturas';
 const partidasEm = (texto: string) => JSON.parse(texto).partidas;
 
-describe.each(['7.0', '7.1'])('quem vem da versão %s', (versao) => {
+describe.each(['7.0', '7.1', '7.2', '7.3'])('quem vem da versão %s', (versao) => {
   const guardado: Record<string, string> = JSON.parse(readFileSync(new URL(`./dados/aparelho-v${versao}.json`, import.meta.url), 'utf8'));
   function aparelho() {
     const textos = new Map(Object.entries(guardado));

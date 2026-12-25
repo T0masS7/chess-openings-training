@@ -1,5 +1,20 @@
 # Estado da versão 7
 
+## 7.4 (em curso, branch `claude/beautiful-bell-baxadn`)
+
+Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano aprovado, com as notas dele, em
+[PLANO-V7.4.md](PLANO-V7.4.md).
+
+- [x] 0. Medir a 7.3 (`npm run fluidez`) e guardar o que a 7.2 e a 7.3 deixam num aparelho (`testes/dados/`)
+- [ ] 1. A: voltar atrás e jogar a partir daqui, durante a partida, e os botões novos
+- [ ] 2. A: depois do fim, partida guardada, erros e médias
+- [ ] 3. B: a lógica do bot, sem ecrãs (`src/praticar/contra-abertura.ts`)
+- [ ] 4. B: os três ecrãs e a partida
+- [ ] 5. B: o fim, o registo, "Outra vez", "Outra variante" e treinar a minha linha
+- [ ] 6. Verificar tudo, revisor independente, corrigir e publicar a 7.4.0
+
+Medida da 7.3, com 150 jogadas e o processador 4 vezes mais lento: 92 ms por jogada no PC e 83 ms no telemóvel.
+
 ## 7.3 (completa, branch `claude/dazzling-mendel-onr63u`)
 
 Só aspeto e fluidez. Plano aprovado, com as notas dele, em [PLANO-V7.3.md](PLANO-V7.3.md).
