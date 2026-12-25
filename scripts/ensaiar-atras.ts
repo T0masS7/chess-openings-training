@@ -4,7 +4,7 @@
  *   npm run atras [-- pasta para as capturas]
  */
 import assert from 'node:assert/strict';
-import { chromium, CHAVE_DAS_PARTIDAS, devices, escolherNivel, irPara, jogar, servir } from './ensaio.ts';
+import { chromium, CHAVE_DAS_PARTIDAS, devices, escolherNivel, irPara, jogar, jogarQualquer, servir } from './ensaio.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
 const [capturas] = process.argv.slice(2);
@@ -83,22 +83,10 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     }
     await tua();
   };
-  /** Conforme o que o bot jogou, uma jogada marcada antes podia ser ilegal: experimenta casas até uma servir. */
   const jogarAlguma = async () => {
     const antes = await quantas();
-    const caixa = await pagina.locator('.tabuleiro cg-board').boundingBox();
-    for (let casa = 63; casa >= 0; casa--) {
-      await pagina.mouse.click(caixa.x + (((casa % 8) + 0.5) * caixa.width) / 8, caixa.y + ((Math.floor(casa / 8) + 0.5) * caixa.height) / 8);
-      const alvo: { x: number; y: number } | null = await pagina.evaluate(() => {
-        const r = document.querySelector('.tabuleiro square.move-dest')?.getBoundingClientRect();
-        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-      });
-      if (!alvo) continue;
-      await pagina.mouse.click(alvo.x, alvo.y);
-      await pagina.waitForTimeout(100);
-      if ((await quantas()) > antes) return resposta(antes);
-    }
-    assert.fail('não consegui fazer nenhuma jogada');
+    assert.ok(await jogarQualquer(pagina), 'não consegui fazer nenhuma jogada');
+    await resposta(antes);
   };
   const minhaUltima = async () => (await lances()).filter((_, i) => i % 2 === 0).at(-1)!;
   /** Carrega em "Voltar atrás" um décimo de segundo depois de haver `n` jogadas: o bot nunca responde tão depressa. */

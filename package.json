@@ -41,6 +41,7 @@
     "tempo": "node scripts/tempo-analise.ts",
     "movimento": "node scripts/ensaiar-movimento.ts",
     "atras": "node scripts/ensaiar-atras.ts",
+    "contra": "node scripts/ensaiar-contra.ts",
     "fluidez": "node scripts/ensaiar-fluidez.ts"
   },
   "dependencies": {

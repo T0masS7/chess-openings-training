@@ -93,6 +93,37 @@ export async function jogar(pagina: any, uci: string): Promise<void> {
   }
 }
 
+/** Conforme o que o bot jogou, uma jogada marcada antes podia ser ilegal: experimenta as tuas peças até uma servir. Falso se nenhuma der. */
+export async function jogarQualquer(pagina: any): Promise<boolean> {
+  const antes: number = await pagina.locator('.jogadas button').count();
+  const tabuleiro = pagina.locator('.tabuleiro cg-board');
+  await tabuleiro.scrollIntoViewIfNeeded();
+  // Se a página ainda estiver a deslizar, os toques iam parar ao botão de voltar.
+  for (let y = NaN, agora = (await tabuleiro.boundingBox()).y; y !== agora; agora = (await tabuleiro.boundingBox()).y) await ((y = agora), pagina.waitForTimeout(80));
+  /** O meio de cada um dos elementos. */
+  const meios = (seletor: string): Promise<{ x: number; y: number }[]> =>
+    pagina.evaluate(async (s: string) => {
+      // Com o computador ocupado, as casas só aparecem no desenho seguinte.
+      await new Promise((pronto) => requestAnimationFrame(() => requestAnimationFrame(pronto)));
+      const cor = document.querySelector('.tabuleiro.orientation-black, .tabuleiro .orientation-black') ? 'black' : 'white';
+      const { left, right, top, bottom } = document.querySelector('.tabuleiro cg-board')!.getBoundingClientRect();
+      return [...document.querySelectorAll(s.replace('MINHAS', cor))]
+        .map((e) => e.getBoundingClientRect())
+        .map((r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 }))
+        // O chessground guarda casas escondidas, fora do tabuleiro, para as usar outra vez.
+        .filter(({ x, y }) => x > left && x < right && y > top && y < bottom);
+    }, seletor);
+  for (const peca of await meios('.tabuleiro cg-board piece.MINHAS')) {
+    await pagina.mouse.click(peca.x, peca.y);
+    const [alvo] = await meios('.tabuleiro square.move-dest');
+    if (!alvo) continue;
+    await pagina.mouse.click(alvo.x, alvo.y);
+    const feita = pagina.waitForFunction((n: number) => document.querySelectorAll('.jogadas button').length > n, antes, { timeout: 5000 });
+    if (await feita.then(() => true, () => false)) return true;
+  }
+  return false;
+}
+
 /** As setas e os sinais que estão no tabuleiro: "e2 g3 castigo". */
 export const sinaisNoTabuleiro = (pagina: any): Promise<string[]> =>
   pagina.evaluate(() =>

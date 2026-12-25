@@ -9,8 +9,9 @@ Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano ap
 - [x] 1. A: voltar atrás e jogar a partir daqui, durante a partida, e os botões novos
 - [x] 2. A: depois do fim, partida guardada, erros e médias (`npm run atras`, no telemóvel e no PC)
 - [x] 3. B: a lógica do bot, sem ecrãs (`src/praticar/contra-abertura.ts` e `contra-registo.ts`), testada nas 310 linhas
-- [ ] 4. B: os três ecrãs e a partida
-- [ ] 5. B: o fim, o registo, "Outra vez", "Outra variante" e treinar a minha linha
+- [x] 4. B: os três ecrãs (`ecra-contra.ts`, `ecra-contra-jogar.ts`) e a partida, que aceita um bot de fora
+- [x] 5. B: o fim (`explicar-contra.ts`), o registo, "Outra vez", "Outra variante" e treinar a minha linha. `npm run contra`
+  joga contra as 20 aberturas, nos dois começos
 - [ ] 6. Verificar tudo, revisor independente, corrigir e publicar a 7.4.0
 
 Medida da 7.3, com 150 jogadas e o processador 4 vezes mais lento: 92 ms por jogada no PC e 83 ms no telemóvel.
