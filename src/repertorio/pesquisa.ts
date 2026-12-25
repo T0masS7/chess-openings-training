@@ -43,6 +43,13 @@ function palavrasDaLinha(linha: Linha): string[] {
   return novas;
 }
 
+/** O nome tem todas as palavras escritas, ou o começo delas: "caro adv" encontra "Caro-Kann: Advance Variation". */
+export function nomeTem(nome: string, texto: string): boolean {
+  const procuradas = palavras(texto);
+  const doNome = palavras(nome);
+  return procuradas.length > 0 && procuradas.every((p) => doNome.some((d) => d.startsWith(p)));
+}
+
 /**
  * Procura por nome (novo ou antigo), código ECO ou jogada. Todas as palavras escritas têm de ser o
  * começo de alguma palavra da linha: "adv tal", "B12" e "1.e4 c6 2.Cf3" encontram o que se espera.

@@ -72,6 +72,9 @@ export function ecraPraticar({ progresso, partidas, ultimo, aviso, aoAbrir, aoVo
           tipo: 'jogar',
         }),
         opcao('realista', 'Adversário realista', 'Abre e erra como as pessoas do teu nível.', { tipo: 'jogar', id: 'realista' }),
+        opcao('aberturas', 'Treinar contra uma abertura', 'O bot joga a abertura que escolheres, e tu ficas do outro lado.', {
+          tipo: 'contra',
+        }),
         opcao('seguras', '10 jogadas seguras', comVezes('Joga depois de uma linha, sem perder peças.', 'seguras'), {
           tipo: 'seguras',
         }),

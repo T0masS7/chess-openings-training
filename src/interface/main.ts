@@ -9,6 +9,7 @@ import { podesSubir } from '../niveis/subir.ts';
 import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
 import { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { encontros } from '../partidas/o-que-te-jogam.ts';
+import { asQueTeAparecem } from '../praticar/contra-abertura.ts';
 import { FINAIS } from '../praticar/finais.ts';
 import { ateLa, posicoesGanhas, recordeDe } from '../praticar/ganhos.ts';
 import { perigosDa } from '../praticar/perigos-da-abertura.ts';
@@ -45,6 +46,8 @@ import { ecraAberturas, type VistaDasAberturas } from './ecra-aberturas.ts';
 import { ecraAprender } from './ecra-aprender.ts';
 import { ecraCastigar } from './ecra-castigar.ts';
 import { ecraComer } from './ecra-comer.ts';
+import { ecraContra, ecraContraVariantes } from './ecra-contra.ts';
+import { ecraContraJogar, type EscolhasContra } from './ecra-contra-jogar.ts';
 import { ecraCoordenadas } from './ecra-coordenadas.ts';
 import { ecraDefinicoes } from './ecra-definicoes.ts';
 import { ecraErros } from './ecra-erros.ts';
@@ -101,6 +104,9 @@ try {
   const sons = new Sons(preferencias);
   const escolhaDePuzzles = new EscolhaDePuzzles();
   const vista: VistaDasAberturas = { pesquisa: '', outras: false };
+  const vistaDeContra = { pesquisa: '' };
+  /** Como jogaste da última vez contra uma abertura. Null se ainda não jogaste. */
+  let escolhasContra: EscolhasContra | null = null;
   /** Para mostrar na página a que voltares. */
   let aviso: string | undefined;
   const lerAviso = () => {
@@ -172,6 +178,8 @@ try {
     if (tipo === 'puzzles') return puzzles();
     if (tipo === 'sequencia') return puzzles(true);
     if (tipo === 'jogar') return jogar(aberturas, todas, id === 'realista');
+    if (tipo === 'contra') return contra(origem, todas);
+    if (tipo === 'contra-jogar') return jogarContra(origem, id === 'surpresa', aberturas, todas);
     if (tipo === 'partidas') return asMinhasPartidas(aberturas);
     if (tipo === 'partida') return reverPartida(id, aberturas, todas);
     if (tipo === 'finais') return ecraFinais({ progresso, nivel: meuNivel(), aoAbrir, aoVoltar });
@@ -253,6 +261,7 @@ try {
 
   function mudarNivel(nivel: Nivel, manter: boolean, todas: readonly Abertura[]): void {
     progresso.escolherNivel(nivel, manter);
+    escolhasContra = null;
     hoje = null; // O treino que estava a meio tinha as linhas do nível antigo.
     // As que estavam em pausa não voltam todas no mesmo dia.
     const ids = linhasDoNivel(todas).map((l) => l.id);
@@ -517,9 +526,9 @@ try {
       realista: meuNivel(),
       comeco: 'Estavas a ganhar aqui. Agora ganha mesmo!',
       seguinte: { nome: 'Outra posição', abrir: aoVoltar },
-      aoAcabar: (ganhaste, comAjuda) => {
+      aoAcabar: (resultado, comAjuda) => {
         const qual = recordeDe(partida.id);
-        if (ganhaste && !comAjuda) progresso.baterRecorde(qual, progresso.recorde(qual) + 1);
+        if (resultado === 'ganhei' && !comAjuda) progresso.baterRecorde(qual, progresso.recorde(qual) + 1);
       },
     });
   }
@@ -535,6 +544,33 @@ try {
     sons.acordar();
     const comum = { repertorios: repertoriosPorAbertura(todas), ligadas: repertoriosPorAbertura(asAtivas(aberturas)) };
     return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, contraOBot, sons, aoVoltar });
+  }
+
+  /** Que abertura joga o bot e, depois de a escolheres, que variante. */
+  function contra({ abertura: nome }: Origem, todas: readonly Abertura[]): Ecra | null {
+    const comum = { progresso, aoAbrir, aoVoltar };
+    if (nome === undefined) {
+      const maisComuns = asQueTeAparecem(minhasPartidas.todas, todas);
+      return ecraContra({ ...comum, aberturas: todas, maisComuns, vista: vistaDeContra });
+    }
+    const abertura = todas.find((a) => a.nome === nome);
+    return abertura ? ecraContraVariantes({ ...comum, abertura }) : null;
+  }
+
+  function jogarContra(origem: Origem, aSorte: boolean, aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra | null {
+    const abertura = todas.find((a) => a.nome === origem.abertura);
+    const variante = encontrarVariante(origem, todas);
+    if (!aSorte && (!abertura || (origem.variante !== undefined && !variante))) return null;
+    sons.acordar();
+    escolhasContra ??= { nivel: meuNivel(), comTreinador: false, desdeAPrimeira: false };
+    return ecraContraJogar({
+      alvo: abertura && !aSorte ? { abertura, variante: variante?.nome, linha: variante?.linhas.find((l) => l.id === origem.linha) } : null,
+      aberturas: todas,
+      repertorios: repertoriosPorAbertura(todas),
+      minhas: asAtivas(aberturas).flatMap((a) => a.linhas),
+      escolhas: escolhasContra,
+      ...{ progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar },
+    });
   }
 
   /** Do fim das linhas que já treinaste ou, se ainda não treinaste nenhuma, das mais comuns das tuas aberturas. */

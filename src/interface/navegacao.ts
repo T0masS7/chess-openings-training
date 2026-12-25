@@ -36,13 +36,15 @@ export interface Pagina {
     | 'ganho'
     | 'final'
     | 'jogar'
+    | 'contra'
+    | 'contra-jogar'
     | 'partidas'
     | 'partida'
     | 'progresso'
     | 'nivel'
     | 'definicoes';
   origem?: Origem;
-  /** Que final ou que partida. Em "jogar", `realista` escolhe o adversário. */
+  /** Que final ou que partida. Em "jogar", `realista` escolhe o adversário. Em "contra-jogar", `surpresa` sorteia. */
   id?: string;
   /** Num treino, só as linhas em que chegou o dia de rever. */
   rever?: boolean;

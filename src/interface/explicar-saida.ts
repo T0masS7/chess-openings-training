@@ -4,6 +4,7 @@ import type { Progresso } from '../progresso/progresso.ts';
 import type { Cor, Jogo } from '../regras/jogo.ts';
 import { jogadaComNumero } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
+import { el } from './dom.ts';
 
 export interface PedidoDaSaida {
   jogo: Jogo;
@@ -54,6 +55,13 @@ export function explicarSaida(pedido: PedidoDaSaida): SaidaExplicada {
   // Sem jogada a seguir, mas com a linha por acabar: foi a partida que acabou primeiro.
   if (esperadas.length > 0) return { saida, texto: 'Seguiste a tua linha até a partida acabar.', nota: `Em "${abertura}".`, tom: 'certo' };
   return { saida, texto: 'Seguiste a tua linha até ao fim!', nota: `Em "${abertura}". Daqui para a frente foi contigo.`, tom: 'certo' };
+}
+
+/** "Seguiste o teu repertório até à jogada 6", e quem saiu dele. */
+export function falarDaSaida(pedido: PedidoDaSaida): HTMLElement[] {
+  const { saida, texto, nota } = explicarSaida(pedido);
+  const titulo = saida ? `Seguiste o teu repertório até à jogada ${ultimaDoRepertorio(saida, pedido.cor)}.` : 'O teu repertório';
+  return [el('p', {}, el('strong', {}, titulo)), el('p', {}, texto), ...(nota ? [el('p', { className: 'nota' }, nota)] : [])];
 }
 
 /** O que fazer para treinar a resposta dele. */

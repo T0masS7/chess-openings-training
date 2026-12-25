@@ -157,7 +157,7 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 .niveis [aria-checked='true'] .elo { color: var(--principal); }
 .niveis .item { min-height: 60px; padding-block: 0.6rem; }
 /* Sempre à vista: a explicação das linhas em pausa pode ficar por baixo. */
-.niveis ~ .largura { position: sticky; bottom: 0.8rem; margin-top: 1rem; box-shadow: 0 0 0 0.8rem var(--fundo); }
+.niveis ~ .largura, .preparar > .largura { position: sticky; bottom: 0.8rem; margin-top: 1rem; box-shadow: 0 0 0 0.8rem var(--fundo); }
 .item.opcao:disabled { opacity: 1; }
 
 .buscar { display: grid; gap: 0.7rem; margin-top: 0.8rem; }
@@ -652,6 +652,7 @@ input[type='text'], input[type='search'], textarea, select {
 }
 input.pesquisa { background: var(--painel); }
 .pesquisa + .lado { margin-top: 0.8rem; }
+.lado + .pesquisa { margin-top: 0.6rem; }
 textarea { min-height: 8rem; resize: vertical; font-family: ui-monospace, monospace; font-size: 1rem; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid var(--principal); }
 .lado, .cartao h2, .aviso, .pergunta p { overflow-wrap: anywhere; }
@@ -754,6 +755,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .medidor .calha { height: 14px; overflow: hidden; border-radius: 7px; background: var(--realce); }
 .medidor .cheio { display: block; height: 100%; border-radius: 7px; background: var(--tom-3); }
 .medidor.ele .cheio { background: var(--suave); }
+/* Antes de jogar contra uma abertura. */
+.preparar .campo { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
+.preparar .interruptor { margin-top: 0.8rem; }
 .alternar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
 .alternar.niveis { grid-template-columns: repeat(5, 1fr); }
 .alternar.niveis button { padding-inline: 0.2rem; }

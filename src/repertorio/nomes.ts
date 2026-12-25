@@ -25,6 +25,12 @@ export function ultimoNome(posicoes: readonly string[], esconder?: ReadonlySet<s
   return undefined;
 }
 
+/** "Noah's Ark Trap" dizia-te que o bot te está a armar uma armadilha. */
+const ARMADILHAS: ReadonlySet<string> = new Set([...DENUNCIAM, ...[...NOMES.values()].map(([, nome]) => nome).filter((nome) => /\btrap\b/i.test(nome))]);
+
+/** O nome a mostrar quando é o bot que joga a abertura: as armadilhas só se dizem no fim. */
+export const nomeSemArmadilhas = (posicoes: readonly string[]): Nome | undefined => ultimoNome(posicoes, ARMADILHAS);
+
 /** O nome a mostrar enquanto treinas: só fala do que já está no tabuleiro. */
 export const nomeDuranteOTreino = (posicoes: readonly string[]): Nome | undefined =>
   ultimoNome(posicoes, DENUNCIAM);

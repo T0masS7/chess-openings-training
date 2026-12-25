@@ -257,6 +257,13 @@ export function percursoContra(jogo: Jogo, abertura: Abertura): Percurso | null 
   return { n, saiu: lance && lance.cor !== cor ? lance : null, ateAoFim: esperadas.length === 0, momento: jogaste ? minhaVez : null };
 }
 
+/** A linha em que o bot ia nesta posição: a que escolheste, se passar por aqui; senão, outra, primeiro da mesma variante. */
+export function linhaSeguida(chave: string, { linhas }: Pick<Abertura, 'linhas'>, escolhida: Linha): Linha {
+  const passam = linhas.filter((l) => l.final === chave || l.jogadas.some((j) => j.chave === chave));
+  if (passam.includes(escolhida)) return escolhida;
+  return passam.find((l) => l.variante === escolhida.variante) ?? passam[0] ?? escolhida;
+}
+
 export interface ArmadilhaVista {
   linha: Linha;
   /** Quantas jogadas estavam feitas quando ela apareceu. */
@@ -287,25 +294,47 @@ export const linhaParaTreinar = (chave: string, cor: Cor, minhas: readonly Linha
 
 /** Depois de tantas meias-jogadas já se sabe que abertura era. */
 const PARA_RECONHECER = 16;
+/** Ao fim de tantas seguidas sem nenhuma abertura da app, já não volta a aparecer: fazer as outras só gastava tempo. */
+const SEM_ABERTURA = 4;
 
 /** Uma jogada dele só, como 1.d4 d5, ainda dá para muita coisa. */
 const JOGADAS_DELE = 2;
+
+/** Refazer as jogadas de cem partidas demora no telemóvel: só se faz uma vez para cada uma. */
+const jaPassadas = new Map<string, readonly string[]>();
+
+/** As posições por onde a partida passou enquanto se parecia com alguma abertura da app. */
+function comecoDaPartida(lances: string, conhecidas: ReadonlySet<string>): readonly string[] {
+  const qual = `${conhecidas.size} ${lances}`;
+  const feitas = jaPassadas.get(qual);
+  if (feitas) return feitas;
+  const jogo = new Jogo();
+  let semNenhuma = 0;
+  for (const uci of lancesDe({ lances }).slice(0, PARA_RECONHECER)) {
+    if (!jogo.jogarUci(uci)) break;
+    semNenhuma = conhecidas.has(jogo.chave) ? 0 : semNenhuma + 1;
+    if (semNenhuma === SEM_ABERTURA) break;
+  }
+  jaPassadas.set(qual, jogo.posicoes);
+  return jogo.posicoes;
+}
 
 /**
  * As aberturas que os teus adversários jogaram, da mais comum para a mais rara. Uma partida só conta se houver uma única
  * abertura que tenha acompanhado mais longe as jogadas dele.
  */
 export function asQueTeAparecem(partidas: readonly Pick<PartidaGuardada, 'cor' | 'lances'>[], aberturas: readonly Abertura[]): { abertura: Abertura; vezes: number }[] {
-  const porLado = (cor: Cor) =>
-    aberturas.filter((a) => ladoDoBot(a) === cor).map((abertura) => ({ abertura, dela: new Set(abertura.linhas.flatMap(posicoes)) }));
+  const porLado = (cor: Cor) => {
+    const delas = aberturas.filter((a) => ladoDoBot(a) === cor).map((abertura) => ({ abertura, dela: new Set(abertura.linhas.flatMap(posicoes)) }));
+    return { delas, todas: new Set(delas.flatMap(({ dela }) => [...dela])) };
+  };
   const deles = { brancas: porLado('brancas'), pretas: porLado('pretas') };
   const vezes = new Map<Abertura, number>();
   for (const { cor, lances } of partidas) {
-    const jogo = new Jogo();
-    for (const uci of lancesDe({ lances }).slice(0, PARA_RECONHECER)) if (!jogo.jogarUci(uci)) break;
+    const { delas, todas } = deles[outroLado(cor)];
     // Só as posições a que ele chegou: as tuas jogadas não dizem que abertura ele joga.
-    const chegou = jogo.posicoes.filter((_, i) => (i % 2 === 0) === (cor === 'pretas'));
-    const longe = deles[outroLado(cor)].map(({ abertura, dela }) => ({ abertura, n: chegou.findLastIndex((c) => dela.has(c)) + 1 }));
+    const chegou = comecoDaPartida(lances, todas).filter((_, i) => (i % 2 === 0) === (cor === 'pretas'));
+    const longe = delas.map(({ abertura, dela }) => ({ abertura, n: chegou.findLastIndex((c) => dela.has(c)) + 1 }));
     const maior = Math.max(JOGADAS_DELE, ...longe.map(({ n }) => n));
     const [unica, ...outras] = longe.filter(({ n }) => n === maior);
     if (unica && outras.length === 0) vezes.set(unica.abertura, (vezes.get(unica.abertura) ?? 0) + 1);

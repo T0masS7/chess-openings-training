@@ -8,7 +8,7 @@ import { botaoVoltar } from './botao-voltar.ts';
 import { el } from './dom.ts';
 import { ecraPartida } from './ecra-partida.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
-import { explicarSaida } from './explicar-saida.ts';
+import { falarDaSaida } from './explicar-saida.ts';
 import { icone } from './icones.ts';
 import type { Ecra } from './navegacao.ts';
 import { palco } from './palco.ts';
@@ -77,7 +77,7 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
       teoria: teoriaLivre(repertorios, cor),
       seguinte: { nome: 'Nova partida', abrir: escolher },
       ...(realista ? { realista } : { comTreinador: true }),
-      ateOnde: (jogo) => explicarSaida({ jogo, cor, ligadas, todas: repertorios, progresso }),
+      noFim: (jogo) => falarDaSaida({ jogo, cor, ligadas, todas: repertorios, progresso }),
       comeco: 'Jogas tu. Boa sorte!',
     });
 
@@ -85,7 +85,7 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
 }
 
 /** De que nível são os jogadores que ele imita. Começa no teu, e só vale para esta partida. */
-function escolhaDeNivel(escolhido: Nivel, aoEscolher: (nivel: Nivel) => void): HTMLElement {
+export function escolhaDeNivel(escolhido: Nivel, aoEscolher: (nivel: Nivel) => void, titulo = 'Joga como alguém de cerca de:'): HTMLElement {
   const botoes = NIVEIS.map((nivel) => {
     const botao = el('button', { type: 'button' }, String(nivel));
     botao.onclick = () => {
@@ -99,7 +99,7 @@ function escolhaDeNivel(escolhido: Nivel, aoEscolher: (nivel: Nivel) => void): H
   return el(
     'div',
     { className: 'nivel' },
-    el('p', {}, 'Joga como alguém de cerca de:'),
+    el('p', {}, titulo),
     el('div', { className: 'alternar niveis' }, ...botoes),
     el('small', {}, 'Medido em partidas do Lichess. É uma estimativa, na escala do Chess.com.'),
   );
