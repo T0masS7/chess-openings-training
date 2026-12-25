@@ -52,7 +52,7 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 - Se saíres da linha, avisa logo. O Stockfish diz se a jogada era boa (**fora do repertório**) ou se era um **erro**.
 - **Pista**: o 1.º clique mostra a ideia e o 2.º mostra a jogada.
 - **Barra de vantagem** ao lado do tabuleiro, como no Lichess, com a tua cor em baixo. Por baixo tens o valor em peões, ou "mate em N". Com + estás melhor. Desliga-se nas Definições.
-- **Efeito de cada jogada**: ótima, boa, imprecisa, erro ou erro grave, com a vantagem antes e depois. Conta a tua probabilidade de vitória, com a fórmula e os limites do Lichess. As jogadas do repertório nunca aparecem como erro.
+- **Efeito de cada jogada**: ótima, boa, imprecisa, erro ou erro grave, com a vantagem antes e depois. Conta a tua probabilidade de vitória, com a fórmula e os limites do Lichess. As jogadas do repertório nunca aparecem como erro. Com a partida já decidida, uma jogada que perde 2 peões ou mais é **neutra** (um traço cinzento): não é boa, mas também não conta como erro.
 - No fim da partida há um **gráfico da tua vantagem**. Toca num ponto para veres essa jogada no tabuleiro.
 - **Desenhas** setas e marcas casas no tabuleiro: com o botão direito no PC, ou com o botão *Desenhar* no telemóvel. A seta roxa com "?" é sempre a da pista.
 - **Andas para trás e para a frente** nas jogadas com os botões, com a lista de jogadas ou com as setas ← → do teclado. É só para ver: para jogar, volta à última.
@@ -180,7 +180,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
 | `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
 | `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
-| `npm run atras` | Volta atrás em todas as partidas contra o bot, no telemóvel e no PC: roque, promoção, bot a pensar, mate, desistência e toque duplo |
+| `npm run atras` | Volta atrás em todas as partidas contra o bot, no telemóvel e no PC: roque, promoção, bot a pensar, mate, desistência e toque duplo. O bot tem as respostas marcadas, para dar sempre o mesmo. Vê também se o ícone no tabuleiro e o texto por baixo dizem o mesmo |
 | `npm run contra` | Joga contra cada uma das 20 aberturas, nos dois começos, e confirma que o bot segue a linha e não denuncia as armadilhas |
 | `npm run movimento` | Joga contra o bot e revê uma partida no navegador, e falha se a barra, a lista, os botões ou a página saltarem |
 | `npm run fluidez -- pasta-antiga` | Mede a fluidez numa partida de 150 jogadas, com o processador 4 vezes mais lento. Com a pasta de outra versão, compara as duas |

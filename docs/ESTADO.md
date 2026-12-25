@@ -1,5 +1,19 @@
 # Estado da versão 7
 
+## 7.4.1 (por publicar, branch `claude/beautiful-bell-baxadn`)
+
+Três correções que ele pediu depois de usar a 7.4:
+
+- [x] 1. Com a partida já decidida, uma jogada que perde 2 peões ou mais é **neutra** (`efeitoDe`, em `efeito.ts`): traço cinzento, e não conta como erro
+- [x] 2. O ícone no tabuleiro e o texto por baixo saem da mesma `classe` (`avaliarJogada`). Cada ecrã só diz que jogada leva o ícone (`comIcone`)
+- [x] 3. `npm run atras` usa um bot com as respostas marcadas (`botDeRespostas`, em `scripts/ensaio.ts`). As contas continuam a ser do Stockfish
+- [x] 4. Testado: `npm test` (970), `contra`, `larguras`, `migracao` (7.2 e 7.3), `porque`, `praticar`, `armadilhas`, `movimento` e `fluidez`
+- [ ] 5. Publicar: falta ele dizer que sim
+
+Por perceber: `npm run resumo` falhou uma vez ("só consegui fazer 3 jogadas"), com outros ensaios a correr ao mesmo tempo.
+Em 36 corridas seguintes (18 na 7.4.0 e 18 na 7.4.1) não voltou. Esse ensaio ainda joga contra um bot à sorte. Se voltar,
+o caminho é usar também o `botDeRespostas`.
+
 ## 7.4 (completa, branch `claude/beautiful-bell-baxadn`)
 
 Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano aprovado, com as notas dele, em
@@ -60,6 +74,7 @@ Houve uma tarefa agendada, de hora a hora, para retomar o trabalho se ele parass
 | 7.2.0 | 4 109 959 bytes | 2 140 275 bytes | igual: a análise não mudou |
 | 7.3.0 | 4 115 891 bytes | 2 144 200 bytes | igual: a análise não mudou |
 | 7.4.0 | 4 137 708 bytes | 2 151 540 bytes | igual: a análise não mudou |
+| 7.4.1 | 4 137 510 bytes | 2 148 185 bytes | igual: a análise não mudou |
 
 O tempo é de 12 partidas do Lichess entre 500 e 900, com um só motor neste computador (`npm run tempo`). Num telemóvel
 demora mais. A 7.0 demora mais porque também vê com calma os erros dele.

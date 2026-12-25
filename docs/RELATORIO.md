@@ -2,6 +2,14 @@
 
 Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. As linhas, os níveis e o motor não mudaram. O relatório anterior está em [RELATORIO-V7.3.md](RELATORIO-V7.3.md).
 
+## 7.4.1: três correções
+
+- **Jogada neutra.** Com a partida já decidida (mais ou menos a partir de 6 peões de diferença), uma jogada que perde 2 peões ou mais leva um traço cinzento, "Neutra". Não conta como erro: não vai para "Os meus erros", não se marca na lista nem no gráfico, e no resumo tem uma fila só dela. Se deixares dar mate, continua a ser "Imprecisa".
+- **O ícone e o texto dizem sempre o mesmo**, durante a partida, no fim, a rever, nos erros e nas linhas. Uma jogada do teu repertório diz "Da teoria" nos dois sítios.
+- **`npm run atras`** falhava muitas vezes (5 em 8, medido outra vez), porque o bot podia responder outra coisa. Agora as respostas dele estão marcadas: 12 corridas seguidas, todas certas. Com a app antiga, o mesmo ensaio falha logo no ícone que não era o do texto.
+
+![No telemóvel, uma jogada da teoria e uma neutra; no PC, a mesma jogada neutra](capturas/v741-neutra.webp)
+
 ## O que mudou para ti
 
 **Voltar atrás**, em qualquer partida contra o bot:
