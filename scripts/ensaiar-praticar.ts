@@ -105,9 +105,9 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
 
   // 6. O resumo de uma partida com relógio diz se foi à pressa.
   await abrir('partida', PARTIDA_QUE_FUGIU.id);
-  await pagina.locator('.resumo-da-partida').waitFor();
+  await pagina.locator('.vista-do-resumo:visible').waitFor();
   await ver('Jogaste 2 dos teus 2 erros em menos de 5 segundos, e ainda tinhas tempo.');
-  await pagina.locator('h3', { hasText: 'Tempo para pensar' }).scrollIntoViewIfNeeded();
+  await pagina.locator('strong', { hasText: 'Tempo para pensar' }).scrollIntoViewIfNeeded();
   await capturar('tempo');
 
   // 7. O adversário realista: responde pelo livro. No fim, diz até onde seguiste o repertório.

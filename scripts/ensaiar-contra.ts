@@ -57,10 +57,15 @@ function maos(nome: string, pagina: any) {
       assert.ok(await jogarQualquer(pagina), 'não consegui fazer nenhuma jogada');
       await resposta(n);
     },
-    desistir: async () => void ((await acabou()) || (await pagina.locator('.saidas button', { hasText: 'Desistir' }).click())),
+    /** Se a partida já tiver acabado, um toque numa tecla evita que o resumo abra a meio do que se está a ver. */
+    desistir: async () => ((await acabou()) ? pagina.keyboard.press('Shift') : pagina.locator('.saidas button', { hasText: 'Desistir' }).click()),
+    /** Com o resumo aberto, volta ao tabuleiro. */
+    aoTabuleiro: async () => {
+      if (await pagina.locator('.no-resumo').count()) await tocar('Ver a partida toda');
+    },
     /** O cartão da abertura, no fim. */
     cartao: async (): Promise<string> => {
-      const cartao = pagina.locator('.painel .pista:visible', { hasText: /abertura/ }).first();
+      const cartao = pagina.locator('.da-abertura:visible', { hasText: /abertura/ }).first();
       await cartao.waitFor();
       return cartao.innerText();
     },
@@ -100,7 +105,7 @@ async function seguirAsLinhas(nome: string, pagina: any, quais: Linha[], desdeAP
 
 /** O caminho todo, desde "Praticar": escolher, o aviso, sair da linha, acabar, o registo e as outras partidas. */
 async function historia(nome: string, pagina: any): Promise<void> {
-  const { botao, mensagem, lances, haver, tocar, escolher, comecar, capturar, botoes, guardado, jogarE, jogarAlguma, desistir, cartao } = maos(nome, pagina);
+  const { botao, mensagem, lances, haver, tocar, escolher, comecar, capturar, botoes, guardado, jogarE, jogarAlguma, desistir, aoTabuleiro, cartao } = maos(nome, pagina);
   await irPara(pagina, { tipo: 'praticar' });
   await escolher('Treinar contra uma abertura');
   await pagina.locator('h2', { hasText: 'As que mais te aparecem' }).waitFor();
@@ -150,22 +155,24 @@ async function historia(nome: string, pagina: any): Promise<void> {
   assert.match(texto, /Seguiram a abertura até à jogada 3\.\s+O bot seguia "Caro-Kann: Advance Variation", na linha "/);
   assert.match(texto, /Saíste tu, com 4\.a3\. A partir daí o bot jogou como alguém de cerca de 400\./);
   assert.match(texto, /4\.a3 era a melhor jogada\.|melhor (resposta )?era 4\./);
-  assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez']);
-  await pagina.locator('.com-resumo').waitFor({ timeout: 60_000 });
-  await pagina.locator('.painel .pista:visible').first().scrollIntoViewIfNeeded();
+  await pagina.locator('.vista-do-resumo .tabela-das-jogadas').waitFor({ timeout: 60_000 });
+  assert.equal(await cartao(), texto, 'com as contas todas, o cartão continua lá');
   await capturar('fim');
+  await aoTabuleiro();
+  assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez']);
 
   // Conta o primeiro fim, e só esse.
   const doContra = async () => Object.entries((await guardado()).recordes).filter(([k]) => k.startsWith('contra-'));
   const registo = await doContra();
   assert.deepEqual(registo.map(([k, v]) => [k.replace(/-[a-z0-9]+-n$/, ''), v]), [['contra-caro-kann', 1]]);
   await tocar('Voltar atrás');
-  assert.equal(await pagina.locator('.painel .pista:visible').count(), 0, 'o cartão sai ao voltar atrás');
+  assert.equal(await pagina.locator('.da-abertura:visible').count(), 0, 'o cartão sai ao voltar atrás');
   await jogarAlguma();
   await desistir();
   await cartao();
   assert.deepEqual(await doContra(), registo, 'a mesma partida não conta duas vezes');
   assert.deepEqual((await guardado()).linhas, linhasAntes, 'o progresso das linhas não muda');
+  await aoTabuleiro();
 
   // "Outra vez" é a mesma variante. "Outra variante" é outra, e começa logo.
   await tocar('Outra vez');
@@ -176,6 +183,7 @@ async function historia(nome: string, pagina: any): Promise<void> {
   await jogarAlguma();
   await desistir();
   assert.match(await cartao(), /Caro-Kann: Advance Variation/);
+  await aoTabuleiro();
   await tocar(/Outra\s+variante/);
   await mensagem('Jogas tu.');
   await pagina.waitForTimeout(SEM_SER_DUPLO);
@@ -236,13 +244,13 @@ async function armadilhas(nome: string, pagina: any): Promise<void> {
   for (let i = 0; i < 5; i++) await jogarAlguma();
   await desistir();
   assert.match(await cartao(), /Caíste numa armadilha, com \d+\./);
-  await pagina.locator('.painel .pista:visible').first().scrollIntoViewIfNeeded();
+  await pagina.locator('.da-abertura:visible').scrollIntoViewIfNeeded();
   await capturar('caiste');
 }
 
 /** O que não se pode ver antes de jogar, o aviso sem conselho, e desistir quando o motor avaria. */
 async function casosRaros(nome: string, pagina: any): Promise<void> {
-  const { mensagem, lances, escolher, comecar, botoes, jogarE, desistir, cartao } = maos(nome, pagina);
+  const { mensagem, lances, escolher, comecar, botoes, jogarE, desistir, aoTabuleiro, cartao } = maos(nome, pagina);
   // O cartão desta variante mostrava a linha toda, que é uma armadilha.
   await irPara(pagina, { tipo: 'contra', origem: { abertura: 'Four Knights Game' } });
   const cartaoDaVariante: string = await pagina.locator('.item', { hasText: 'Outras quartas jogadas' }).innerText();
@@ -288,13 +296,14 @@ async function casosRaros(nome: string, pagina: any): Promise<void> {
   const feitas = await lances();
   await desistir();
   await cartao();
+  await aoTabuleiro();
   assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez'], 'depois de desistir, o bot já não joga');
   assert.deepEqual(await lances(), feitas);
 }
 
 /** "Surpreende-me", que só diz a cor, e uma abertura importada. */
 async function surpresas(nome: string, pagina: any): Promise<void> {
-  const { haver, tocar, escolher, comecar, capturar, botoes, guardado, jogarAlguma, desistir, cartao } = maos(nome, pagina);
+  const { haver, tocar, escolher, comecar, capturar, botoes, guardado, jogarAlguma, desistir, aoTabuleiro, cartao } = maos(nome, pagina);
   await irPara(pagina, { tipo: 'contra-jogar', id: 'surpresa' });
   const ecra: string = await pagina.locator('main').innerText();
   assert.match(ecra, /Jogas de (brancas|pretas)/);
@@ -305,6 +314,7 @@ async function surpresas(nome: string, pagina: any): Promise<void> {
   for (let i = 0; i < 5; i++) await jogarAlguma();
   await desistir();
   await cartao();
+  await aoTabuleiro();
   assert.ok((await botoes()).some((b) => /Outra\s+surpresa/.test(b)));
   await capturar('fim-da-surpresa');
   await tocar(/Outra\s+surpresa/);

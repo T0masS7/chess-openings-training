@@ -24,11 +24,15 @@ export interface FaseDoResumo {
   fase: Fase;
   /** Quantas jogadas tuas. */
   jogadas: number;
+  /** Com a partida por decidir. Null se já estava decidida. */
   precisao: Readonly<Record<Quem, number | null>>;
 }
 
 export interface Resumo {
   jogadas: readonly JogadaDoResumo[];
+  /** Com a partida por decidir: é a que diz como jogaste. */
+  porDecidir: Readonly<Record<Quem, number | null>>;
+  /** Na partida toda. */
   precisao: Readonly<Record<Quem, number | null>>;
   /** As jogadas de cada classe, para lá ir ao tocar. */
   contas: Readonly<Record<Quem, Readonly<Record<Classe, readonly number[]>>>>;
@@ -88,8 +92,8 @@ export function resumoDaPartida(pedido: PedidoDeResumo): Resumo {
   const pontos = vantagens(jogo, avaliacoes).map((v) => v?.pontos ?? 0);
   const outra: Cor = cor === 'brancas' ? 'pretas' : 'brancas';
   /** Entre duas posições, a precisão de cada um. */
-  const entre = (de: number, ate: number): Record<Quem, number | null> => {
-    const dosDois = precisao(pontos.slice(de, ate + 1), jogo.historico[de]?.cor ?? 'brancas');
+  const entre = (de: number, ate: number, soPorDecidir: boolean): Record<Quem, number | null> => {
+    const dosDois = precisao(pontos.slice(de, ate + 1), jogo.historico[de]?.cor ?? 'brancas', { soPorDecidir });
     return { tu: dosDois[cor], ele: dosDois[outra] };
   };
   const contas = (quem: Quem) =>
@@ -100,12 +104,14 @@ export function resumoDaPartida(pedido: PedidoDeResumo): Resumo {
     const dela = jogadas.filter((j) => j.fase === fase);
     const [primeira, ultima] = [dela[0], dela.at(-1)];
     if (!primeira || !ultima) return [];
-    return [{ fase, jogadas: dela.filter((j) => j.quem === 'tu').length, precisao: entre(primeira.n - 1, ultima.n) }];
+    return [{ fase, jogadas: dela.filter((j) => j.quem === 'tu').length, precisao: entre(primeira.n - 1, ultima.n, true) }];
   });
   const mas = jogadas.filter((j) => j.quem === 'tu' && eErro(j.efeito)).sort((a, b) => custo(b) - custo(a));
+  const daPartida = (soPorDecidir: boolean) => (jogadas.length > 0 ? entre(desde, jogo.historico.length, soPorDecidir) : { tu: null, ele: null });
   return {
     jogadas,
-    precisao: jogadas.length > 0 ? entre(desde, jogo.historico.length) : { tu: null, ele: null },
+    porDecidir: daPartida(true),
+    precisao: daPartida(false),
     contas: { tu: contas('tu'), ele: contas('ele') },
     fases,
     aPior: mas[0] ?? null,

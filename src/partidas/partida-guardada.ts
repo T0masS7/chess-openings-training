@@ -14,6 +14,8 @@ export interface PartidaGuardada {
   /** Os Elos do dia da partida, se o PGN os disser. */
   meuElo?: number;
   eloDele?: number;
+  /** De onde veio, se os Elos forem de outra escala. Sem isto, são os do Chess.com. */
+  site?: 'lichess';
   /** As jogadas em UCI, separadas por espaços. */
   lances: string;
   analise?: Analise;

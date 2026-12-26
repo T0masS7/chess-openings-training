@@ -12,11 +12,14 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
 - [ ] 3. C: amostra nova, calibração e tabela antes/depois. **A meio:** a amostra tem 2322 partidas e sai sempre igual
   (`npm run amostra -- /caminho/amostra.txt`, 10 minutos). As medidas estão em `scripts/dados/medidas-lichess.txt`, e
   `npm run calibrar -- /caminho/amostra.txt` continua onde ia (2 horas ao todo; com metade já se podem fazer as contas)
-- [ ] 4. C: a conta nova na app
+- [ ] 4. C: a conta nova na app. Está escrita e testada (`rating.ts`, `meu-nivel.ts`, `nivel-jogado.ts`), mas os números de
+  `calibracao.ts` **são provisórios** até a etapa 3 acabar. Falta `scripts/ajustar-rating.ts`, que os acha, e `docs/NIVEIS.md`
 - [x] 5. B: "Porquê?" em qualquer jogada, tua ou dele: toca-se nela na lista, no gráfico ou no texto por baixo do tabuleiro. A
   meio de uma partida contra o bot pergunta-se antes, e conta como ajuda. Há uma só regra para o que ainda não se pode
   mostrar: `respostaEscondida` e `semRespostas`, em `src/partidas/revisao.ts`. Testado com `npm run porque`
-- [ ] 6. D: o resumo primeiro
+- [x] 6. D: o resumo primeiro. É um ecrã inteiro (`fim-da-partida.ts` e `resumo-partida.ts`), igual na revisão e contra o bot.
+  A mesa esconde o tabuleiro com `noResumo`. `npm run resumo` confirma que abre sozinho, que não abre com um toque antes, que
+  cabe no telemóvel e que não mostra a resposta dos erros por resolver
 - [ ] 7. Todos os ensaios verdes
 - [ ] 8. Revisor independente, correções e publicação
 

@@ -1,6 +1,7 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import type { Nivel } from '../niveis/niveis.ts';
 import type { Jogo } from '../regras/jogo.ts';
+import type { MeuNivel } from '../partidas/meu-nivel.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { porAprender } from '../progresso/resumo.ts';
@@ -18,6 +19,7 @@ export interface PedidoDasLinhas
   extends Pick<PedidoDeTreino, 'repertorios' | 'progresso' | 'preferencias' | 'sons' | 'aoVoltar'> {
   escolha: Escolha;
   contraOBot: MinhasPartidas;
+  meuNivel: MeuNivel;
   aoAbrir(pagina: Pagina): void;
   /** O teu nível, para o adversário das jogadas seguras. */
   nivel: Nivel;

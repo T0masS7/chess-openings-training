@@ -43,7 +43,7 @@ export interface PedidoDaSemana {
 export interface Contas {
   partidas: number;
   graves: number;
-  /** A média das partidas que a têm. Null se nenhuma tiver. */
+  /** Com a partida por decidir: a média das que a têm. Null se nenhuma tiver. */
   precisao: number | null;
   /** Ele errou e tu não aproveitaste. */
   oportunidades: number;
@@ -79,9 +79,9 @@ async function contar(
     const jogo = jogoDe(partida);
     const avaliacoes = reporAnalise(jogo, analise!);
     const teoria = (chave: string, uci: string) => doRepertorio(cor, chave, uci);
-    const { jogadas, precisao } = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio: teoria, desde });
+    const { jogadas, porDecidir } = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio: teoria, desde });
     // Com pistas, treinador ou voltar atrás, a precisão não diz como jogas sozinho.
-    if (precisao.tu !== null && !partida.comAjuda) precisoes.push(precisao.tu);
+    if (porDecidir.tu !== null && !partida.comAjuda) precisoes.push(porDecidir.tu);
     for (const j of jogadas) {
       if (j.quem === 'ele') continue;
       contas.fases[j.fase].jogadas++;

@@ -1,5 +1,5 @@
 import type { Cor } from '../regras/jogo.ts';
-import { probabilidade } from '../vantagem/vantagem.ts';
+import { estaPorDecidir, probabilidade } from '../vantagem/vantagem.ts';
 
 /**
  * A precisão de uma partida, com as contas que o Lichess publica (https://lichess.org/page/accuracy e, para a
@@ -46,13 +46,16 @@ export type PrecisaoDosDois = Readonly<Record<Cor, number | null>>;
 /**
  * A precisão de cada lado numa sequência de posições seguidas. `pontos` são os de cada posição, do lado das
  * brancas, e `primeiro` é quem joga na primeira. Null se esse lado não jogou.
+ *
+ * Com `soPorDecidir`, a fórmula é a mesma, mas só entram as jogadas com a partida por decidir: com ela decidida, quase
+ * não se perde probabilidade, e a precisão subia sozinha.
  */
-export function precisao(pontos: readonly number[], primeiro: Cor): PrecisaoDosDois {
+export function precisao(pontos: readonly number[], primeiro: Cor, { soPorDecidir = false } = {}): PrecisaoDosDois {
   const probabilidades = pontos.map(probabilidade);
   const quanto = pesos(probabilidades);
   const doLado = (cor: Cor): number | null => {
     const jogadas = quanto.flatMap((peso, i) => {
-      if ((i % 2 === 0) !== (cor === primeiro)) return [];
+      if ((i % 2 === 0) !== (cor === primeiro) || (soPorDecidir && !estaPorDecidir(pontos[i]!))) return [];
       const [antes, depois] = [probabilidades[i]!, probabilidades[i + 1]!];
       return [{ peso, valor: cor === 'brancas' ? precisaoDaJogada(antes, depois) : precisaoDaJogada(100 - antes, 100 - depois) }];
     });

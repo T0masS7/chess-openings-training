@@ -1,78 +1,164 @@
-import { motivoDoErro } from '../partidas/para-guardar.ts';
+import { motivoDoCastigo, motivoDoErro } from '../partidas/para-guardar.ts';
+import type { MeuNivel } from '../partidas/meu-nivel.ts';
 import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { resumoDaPartida, type JogadaDoResumo } from '../partidas/resumo.ts';
 import type { Revisao } from '../partidas/revisao.ts';
 import { dizerOTempo, tempoNosErros } from '../partidas/tempo.ts';
-import type { Jogo } from '../regras/jogo.ts';
+import type { Cor, Jogo } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { A_MELHORAR } from '../vantagem/classe.ts';
+import { doLado } from '../vantagem/vantagem.ts';
+import { vantagens } from '../vantagem/vantagens.ts';
 import { el } from './dom.ts';
+import { graficoDaVantagem } from './grafico-vantagem.ts';
 import type { SinaisDaLista } from './lista-jogadas.ts';
-import { aQueNivel } from './nivel-jogado.ts';
-import { painelDoResumo } from './resumo-partida.ts';
+import { aQueNivel, precisaoNormal } from './nivel-jogado.ts';
+import { conteudoDoResumo, type PedidoDoResumo } from './resumo-partida.ts';
 
-export interface PedidoDoFim {
+export interface LigacoesDoFim {
+  /** O resumo vai abrir: é altura de o encher, porque o que já resolveste muda o que se pode dizer. */
+  aoAbrir(): void;
+  /** Leva o tabuleiro até uma jogada e explica-a. */
+  aoIr(n: number): void;
+  /** O resumo abriu, fechou ou mudou de grupo: é preciso acertar os botões. */
+  aoMudar(): void;
+}
+
+export interface PedidoDoFim extends Pick<PedidoDoResumo, 'recado' | 'abertura' | 'acoes'> {
   partida: PartidaGuardada;
   jogo: Jogo;
   avaliacoes: Avaliacoes;
   doRepertorio(chave: string, uci: string): boolean;
   revisao: Revisao;
-  /** As partidas da mesma lista, para a média do rating. */
-  todas: readonly PartidaGuardada[];
-  /** Leva o tabuleiro até uma jogada. */
-  aoIr(n: number): void;
+  meuNivel: MeuNivel;
 }
 
 /** As jogadas que levam um ícone na lista. As boas não: com todas marcadas, não se via nenhuma. */
 export const iconesDaLista = (jogadas: readonly Pick<JogadaDoResumo, 'n' | 'classe'>[]): SinaisDaLista =>
   new Map(jogadas.filter(({ classe }) => A_MELHORAR.includes(classe)).map(({ n, classe }) => [n, classe]));
 
-/** O sítio do resumo, igual na revisão e nas partidas contra o bot. Está vazio até haver contas. */
-export function fimDaPartida() {
-  const elemento = el('div', { hidden: true });
+/** O que diz o botão grande do resumo. Null se não houver nenhum erro para rever. */
+export function nomeDeRever({ erros, porResolver, resolvidos }: Pick<Revisao, 'erros' | 'porResolver' | 'resolvidos'>): string | null {
+  const quantos = erros.length;
+  if (quantos === 0) return null;
+  if (porResolver === 0) return 'Rever outra vez';
+  if (resolvidos > 0) return `Continuar a rever (${resolvidos} de ${quantos})`;
+  return quantos === 1 ? 'Rever o meu erro' : `Rever os meus erros (${quantos})`;
+}
+
+/**
+ * O fim de uma partida, igual na revisão e contra o bot: um ecrã de resumo, que se abre e fecha por cima do tabuleiro, e
+ * as jogadas a que se vai a partir dele.
+ */
+export function fimDaPartida({ aoAbrir, aoIr, aoMudar }: LigacoesDoFim) {
+  const vista = el('section', { className: 'vista-do-resumo' });
+  vista.setAttribute('aria-label', 'Resumo da partida');
+  const botaoResumo = el('button', { type: 'button', className: 'para-o-resumo', hidden: true, onclick: abrir }, 'Resumo');
+  /** A andar por um grupo de jogadas, uma a uma. No fim, volta ao resumo. */
+  const botaoDoGrupo = el('button', { type: 'button', className: 'principal', hidden: true, onclick: seguir }, '');
   let jogadas: readonly JogadaDoResumo[] = [];
   let icones: SinaisDaLista = new Map();
-  let marcar: ((n: number) => void) | null = null;
+  let aberto = false;
+  let grupo: { jogadas: readonly number[]; i: number } | null = null;
+
+  function abrir(): void {
+    grupo = null;
+    aoAbrir();
+    mudar(true);
+  }
+
+  function mudar(abre: boolean): void {
+    aberto = abre;
+    botaoResumo.hidden = abre || vista.childElementCount === 0;
+    aoMudar();
+    window.scrollTo(0, 0);
+  }
+
+  function irAoGrupo(quais: readonly number[], i = 0): void {
+    grupo = { jogadas: quais, i };
+    if (aberto) mudar(false);
+    aoIr(quais[i]!);
+  }
+
+  function seguir(): void {
+    if (grupo && grupo.i + 1 < grupo.jogadas.length) irAoGrupo(grupo.jogadas, grupo.i + 1);
+    else abrir();
+  }
+
+  function acertarOGrupo(): void {
+    const faltam = grupo && grupo.i + 1 < grupo.jogadas.length;
+    botaoDoGrupo.textContent = faltam ? `Seguinte (${grupo!.i + 2} de ${grupo!.jogadas.length})` : 'Voltar ao resumo';
+  }
+
+  /** O gráfico pequeno, com o que já se sabe. */
+  function grafico(jogo: Jogo, cor: Cor, avaliacoes: Avaliacoes): HTMLElement {
+    const pontos = vantagens(jogo, avaliacoes).map((v) => v && doLado(v.pontos, cor));
+    const tuas = jogadas.filter(({ quem }) => quem === 'tu');
+    return graficoDaVantagem(pontos, tuas, (n) => irAoGrupo([n]), { pequeno: true }).elemento;
+  }
 
   return {
-    elemento,
+    vista,
+    botaoResumo,
+    botaoDoGrupo,
+    get aberto() {
+      return aberto;
+    },
+    /** Estás a ver, uma a uma, as jogadas de um tipo? */
+    get noGrupo() {
+      return grupo !== null;
+    },
+    abrir,
+    fechar: () => mudar(false),
 
-    mostrar({ partida, jogo, avaliacoes, doRepertorio, revisao, todas, aoIr }: PedidoDoFim): void {
+    /** Preenche o resumo. Não o abre. */
+    mostrar({ partida, jogo, avaliacoes, doRepertorio, revisao, meuNivel, ...resto }: PedidoDoFim): void {
       const { cor, desde, analise } = partida;
       const resumo = resumoDaPartida({ jogo, cor, avaliacoes, doRepertorio, desde });
       jogadas = resumo.jogadas;
       icones = iconesDaLista(jogadas);
+      const { aPior } = resumo;
+      // Num erro por resolver diz-se o que ele permitiu, mas não o que era melhor.
+      const motivo = aPior && (revisao.respostaEscondida(aPior.n) ? motivoDoCastigo : motivoDoErro)(jogo, aPior, analise);
       const quantas = revisao.oportunidadesPorGuardar;
       const tempo = tempoNosErros(partida, revisao.erros.map(({ n }) => n));
-      const painel = painelDoResumo({
-        resumo,
-        porque: (resumo.aPior && motivoDoErro(jogo, resumo.aPior, analise)?.frase) ?? '',
-        rating: aQueNivel(partida, todas),
-        tempo: tempo && dizerOTempo(tempo),
-        aoIr,
-        porGuardar: quantas > 0 ? { quantas, guardar: () => revisao.guardarOportunidades() } : undefined,
-      });
-      marcar = painel.marcar;
-      elemento.replaceChildren(painel.elemento);
-      elemento.hidden = false;
+      vista.replaceChildren(
+        ...conteudoDoResumo({
+          ...resto,
+          resumo,
+          grafico: grafico(jogo, cor, avaliacoes),
+          porque: motivo?.frase ?? '',
+          normal: precisaoNormal(meuNivel.conhecido(partida)),
+          nivel: aQueNivel(partida, meuNivel),
+          tempo: tempo && dizerOTempo(tempo),
+          aoIr: irAoGrupo,
+          porGuardar: quantas > 0 ? { quantas, guardar: () => revisao.guardarOportunidades() } : undefined,
+        }),
+      );
+      botaoResumo.hidden = aberto;
+      aoMudar();
     },
 
-    /** Enquanto as contas não chegam. */
-    esperar(aviso: HTMLElement): void {
-      elemento.replaceChildren(aviso);
-      elemento.hidden = false;
+    /** Enquanto as contas não chegam: o gráfico do que já se sabe, e quanto falta. */
+    esperar(avisos: readonly HTMLElement[], { jogo, cor, avaliacoes }: { jogo: Jogo; cor: Cor; avaliacoes: Avaliacoes }): void {
+      vista.replaceChildren(grafico(jogo, cor, avaliacoes), ...avisos);
+      botaoResumo.hidden = aberto;
+      aoMudar();
     },
-
-    esconder: (): void => void (elemento.hidden = true),
 
     /** Voltaste atrás: o resumo era de uma partida que já não é esta. */
     limpar(): void {
-      [jogadas, icones, marcar] = [[], new Map(), null];
-      elemento.replaceChildren();
-      elemento.hidden = true;
+      [jogadas, icones, grupo, aberto] = [[], new Map(), null, false];
+      vista.replaceChildren();
+      botaoResumo.hidden = true;
+      aoMudar();
     },
 
-    marcar: (n: number): void => marcar?.(n),
+    /** A jogada que está à vista. Se foste ver outra, o grupo acabou. */
+    marcar(n: number): void {
+      if (grupo && grupo.jogadas[grupo.i] !== n) grupo = null;
+      acertarOGrupo();
+    },
     /** Os ícones da lista das jogadas, dos dois lados. Vazio até haver contas. */
     icones: (): SinaisDaLista => icones,
     /** A jogada `n`, tua ou dele. */

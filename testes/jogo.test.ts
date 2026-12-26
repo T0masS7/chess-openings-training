@@ -124,4 +124,10 @@ describe('histórico do jogo', () => {
     jogo.jogarSan('e5');
     expect(historico).toHaveLength(1);
   });
+
+  it('depois de um mate, só a última posição está em xeque', () => {
+    const jogo = new Jogo();
+    for (const san of ['f3', 'e5', 'g4', 'Qh4#']) jogo.jogarSan(san);
+    expect(jogo.chaves.map((_, n) => jogo.vista(n).emXeque)).toEqual([false, false, false, false, true]);
+  });
 });

@@ -27,6 +27,12 @@ export function probabilidade(pontos: number): number {
   return 100 / (1 + Math.exp(-0.00368208 * limitados));
 }
 
+/** Quem joga ainda tem entre 10% e 90% de hipóteses. Para lá disso, uma jogada quase não mexe, seja boa ou má. */
+export const estaPorDecidir = (pontos: number): boolean => {
+  const chance = probabilidade(pontos);
+  return chance > 10 && chance < 90;
+};
+
 /** Em décimas de peão: é o que se lê no ecrã. */
 export const emDecimas = (pontos: number): number => Math.round(pontos / 10);
 

@@ -130,7 +130,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
 
   // 3. Rever: os erros por resolver não se denunciam, e o "Porquê?" não empurra os botões.
   await irPara(pagina, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id });
-  await botao('Ver os meus erros').click();
+  await botao('Rever o meu erro').click();
   await pagina.waitForTimeout(500);
   assert.equal(await pagina.locator('.jogadas .sinal').count(), 0, 'um erro por resolver não leva ícone');
   const semPorque = await sitios();
@@ -147,6 +147,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>, url: strin
 
   // 4. A partida já revista: os ícones estão lá, e têm nome.
   await irPara(pagina, { tipo: 'partida', id: PARTIDA_REVISTA.id });
+  await botao('Ver a partida toda').click();
   await pagina.locator('.jogadas .sinal').first().waitFor();
   assert.match((await pagina.locator('.jogadas button:has(.sinal)').first().textContent()) ?? '', /, (Imprecis|Erro|Oportunidade)/i);
   await capturar('fim');

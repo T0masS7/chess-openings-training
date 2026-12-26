@@ -105,7 +105,9 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     await tua();
   };
   const desistir = () => pagina.locator('.saidas button', { hasText: 'Desistir' }).click();
-  const resumo = () => pagina.locator('.com-resumo .resumo-da-partida').waitFor({ timeout: 60_000 });
+  const resumo = () => pagina.locator('.vista-do-resumo .tabela-das-jogadas').waitFor({ timeout: 60_000 });
+  /** O resumo ocupa o ecrã todo: para ver o tabuleiro, sai-se dele. */
+  const aoTabuleiro = async () => (await tocar('Ver a partida toda'), await pagina.locator('.tabuleiro').waitFor());
   /** Vai a cada jogada e vê se o ícone da casa e o texto por baixo dizem o mesmo. Devolve os textos. */
   const verIcones = async (quando: string, quais: number[]): Promise<string[]> => {
     const textos: string[] = [];
@@ -126,7 +128,7 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
       const vigia = new MutationObserver(() => {
         if (lista.querySelectorAll('button').length !== quantas) return;
         vigia.disconnect();
-        setTimeout(() => (document.querySelector('.barra .botoes button') as HTMLElement).click(), 100);
+        setTimeout(() => (document.querySelector('.barra .botoes button:not([hidden])') as HTMLElement).click(), 100);
       });
       vigia.observe(lista, { childList: true, subtree: true });
     }, n);
@@ -232,6 +234,7 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     await pagina.locator('.navegacao button').last().click();
     await desistir();
     await resumo();
+    await aoTabuleiro();
     await verBotoes('no fim');
     await capturar('fim');
     const [primeira, ...mais] = await doBot();
@@ -247,16 +250,18 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     assert.match(textos[8]!, /^Neutra: Ba6/);
     await pagina.locator('.jogadas button').nth(8).click();
     await mensagem('Neutra: 5.Ba6.');
-    assert.equal(await botao('Porquê?').count(), 0, 'uma jogada neutra não tem "Porquê?"');
+    assert.equal(await botao('Porquê?').count(), 1, 'uma jogada neutra também tem "Porquê?"');
     await capturar('neutra-no-fim');
     await pagina.locator('.navegacao button').last().click();
     await tocar('Voltar atrás');
     await mensagem('Tinhas jogado Ba6.');
-    assert.equal(await pagina.locator('.com-resumo, .resumo-da-partida:visible').count(), 0, 'o resumo saiu');
+    assert.equal(await pagina.locator('.com-resumo, .no-resumo, .para-o-resumo:visible').count(), 0, 'o resumo saiu');
     assert.equal(await pagina.locator('.jogadas .sinal').count(), 0, 'e os ícones também');
     assert.equal(await pagina.locator('.pista:visible').count(), 0);
     await verBotoes('depois de voltar do fim');
-    assert.deepEqual(await doBot(), [primeira], 'enquanto não acabares outra vez, fica a antiga');
+    // Ao tocar nas jogadas, as sequências do "Porquê?" ficam guardadas: só isso é que muda.
+    const semSequencias = ({ analise: { sequencias: _, ...analise }, ...resto }: any) => ({ ...resto, analise });
+    assert.deepEqual((await doBot()).map(semSequencias), [semSequencias(primeira)], 'enquanto não acabares outra vez, fica a antiga');
     await jogarE('a2a3');
     await jogarE('b2b3');
     await desistir();
@@ -268,13 +273,16 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     assert.notEqual(segunda.lances, primeira.lances);
     assert.equal(segunda.analise.pontos.length, segunda.lances.split(' ').length + 1);
     assert.equal((await falhasDoDia()).partidas, 1, 'o diário conta uma só partida');
-    assert.ok((await pagina.locator('.resumo-da-partida').innerText()).includes('Sem rating nesta partida: jogaste com ajuda'));
+    assert.ok((await pagina.locator('.numeros-do-resumo').innerText()).includes('Com ajuda: não conta.'));
 
-    // Voltar atrás com o resumo a meio: cancela-o e joga-se na mesma.
-    await tocar('Voltar atrás');
+    // Também se volta atrás a partir do resumo.
+    await pagina.locator('.vista-do-resumo button', { hasText: 'Voltar atrás e continuar a jogar' }).click();
+    assert.equal(await pagina.locator('.no-resumo').count(), 0);
+    // E com ele a meio: cancela-se, e joga-se na mesma.
     await jogarE('h1g1');
     await desistir();
     await pagina.locator('progress').waitFor();
+    await aoTabuleiro();
     await tocar('Voltar atrás');
     assert.equal(await pagina.locator('progress:visible').count(), 0);
     // E a partida continua.
@@ -347,10 +355,11 @@ async function experimentar(nome: string, pagina: any, partes: string[]): Promis
     // Rever uma partida: o resumo sabe que foi uma oportunidade perdida, e o texto e o gráfico têm de dizer o mesmo.
     await irPara(pagina, { tipo: 'partida', id: COM_OPORTUNIDADE.id });
     await resumo();
+    await aoTabuleiro();
     const textos = await verIcones('a rever', COM_OPORTUNIDADE.lances.split(' ').map((_, i) => i));
     const perdidas = textos.filter((texto) => texto.startsWith('Oportunidade perdida')).length;
     assert.ok(perdidas > 0, textos.join(', '));
-    assert.equal(await pagina.locator('.grafico .ponto.oportunidade').count(), perdidas);
+    assert.equal(await pagina.locator('.painel .grafico .ponto.oportunidade').count(), perdidas);
     await capturar('rever');
   }
 

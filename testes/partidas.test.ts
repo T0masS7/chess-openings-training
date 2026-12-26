@@ -7,7 +7,8 @@ import { FaltaSaberQuemEs, lerPartidas } from '../src/partidas/ler-partidas.ts';
 import { MAX_PARTIDAS, MinhasPartidas } from '../src/partidas/minhas-partidas.ts';
 import { encontros, oQueTeJogam } from '../src/partidas/o-que-te-jogam.ts';
 import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
-import { motivoDoErro } from '../src/partidas/para-guardar.ts';
+import { nomeDeRever } from '../src/interface/fim-da-partida.ts';
+import { motivoDoCastigo, motivoDoErro } from '../src/partidas/para-guardar.ts';
 import { Revisao } from '../src/partidas/revisao.ts';
 import { ondeHaResposta, saidaDoRepertorio } from '../src/partidas/saida.ts';
 import { juntarSemPerder, MAX_ERROS, responderAoErro, type ErroGuardado } from '../src/progresso/erros.ts';
@@ -64,6 +65,13 @@ describe('ler partidas de um PGN', () => {
     for (const [jogadas, ritmo] of [[comRelogio, '1/86400'], [semUm, '600'], [comRelogio, '-']] as const) {
       expect(ler(pgn(jogadas, '1-0', { TimeControl: ritmo }))[0]).not.toHaveProperty('relogio');
     }
+  });
+
+  it('guarda que veio do Lichess, porque os Elos de lá são de outra escala', () => {
+    const [doLichess] = ler(pgn(ARMADILHA, '0-1', { Site: 'https://lichess.org/abcd1234' }));
+    expect(doLichess).toMatchObject({ meuElo: 431, site: 'lichess' });
+    expect(ler(pgn(ARMADILHA, '0-1', { Site: 'Chess.com', Link: 'https://www.chess.com/game/live/1' }))[0]).not.toHaveProperty('site');
+    expect(ler(pgn(ARMADILHA, '0-1', { Site: 'http://exemplo.pt/lichess.org/' }))[0]).not.toHaveProperty('site');
   });
 
   it('uma partida de outras pessoas não estraga as tuas, e um texto qualquer não tem partidas', () => {
@@ -155,7 +163,7 @@ describe('as minhas partidas', () => {
     const { armazem, textos } = aparelho();
     const minhas = new MinhasPartidas(armazem);
     minhas.juntar([armadilha]);
-    const estragada = { ...armadilha, relogio: [1, 2], ritmo: 'depressa', oportunidades: -1, desde: 'x', comAjuda: 'sim' };
+    const estragada = { ...armadilha, relogio: [1, 2], ritmo: 'depressa', oportunidades: -1, desde: 'x', comAjuda: 'sim', site: 'outro' };
     textos.set('treino-de-aberturas.partidas', JSON.stringify({ versao: 1, nome: '', partidas: [estragada] }));
     expect(new MinhasPartidas(armazem).todas).toEqual([armadilha]);
   });
@@ -484,7 +492,15 @@ describe('rever uma partida', () => {
     const analise = (melhor: string) => ({ pontos: [], melhores: '', sequencias: { 4: melhor } });
     expect(motivoDoErro(jogo, erro, analise('f3h4 b8c6'))).toMatchObject({ tipo: 'peca-solta', frase: expect.stringMatching(/^Melhor era Cxh4\. /) });
     const troca = jogoDe({ lances: 'e2e4 e7e5 d2d4 e5d4 g1f3' });
+    // Num erro por resolver só se usa o castigo, e esse não diz o que era melhor.
+    expect(motivoDoCastigo(jogo, erro, analise('f3h4 b8c6'))).toBeNull();
     expect(motivoDoErro(troca, { n: 5, lance: troca.historico[4]! }, analise('d1d4 b8c6 d4d1'))).toBeNull();
+  });
+
+  it('o botão grande do resumo diz onde vais na revisão', () => {
+    const nome = (quantos: number, resolvidos: number) => nomeDeRever({ erros: Array(quantos).fill({}), resolvidos, porResolver: quantos - resolvidos });
+    expect([nome(0, 0), nome(1, 0), nome(3, 0)]).toEqual([null, 'Rever o meu erro', 'Rever os meus erros (3)']);
+    expect([nome(5, 2), nome(5, 5)]).toEqual(['Continuar a rever (2 de 5)', 'Rever outra vez']);
   });
 
   it('só os três erros graves que mais custaram vão para os meus erros', () => {

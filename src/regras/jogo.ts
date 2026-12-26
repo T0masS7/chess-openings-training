@@ -108,7 +108,8 @@ export class Jogo {
     return {
       fen,
       vez: fen.split(' ')[1] === 'w' ? 'brancas' : 'pretas',
-      emXeque: ultimo ? /[+#]$/.test(ultimo.san) : this.emXeque,
+      // A inicial não é a de agora, que pode ser um mate.
+      emXeque: ultimo ? /[+#]$/.test(ultimo.san) : historico.length > 0 ? new Chess(fen).inCheck() : this.emXeque,
       ...(ultimo && { ultimo: paraLance(ultimo) }),
     };
   }

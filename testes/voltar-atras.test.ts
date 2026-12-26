@@ -10,7 +10,7 @@ import { Jogo, type Cor } from '../src/regras/jogo.ts';
 import { ErrosDaPartida } from '../src/treino/erros-da-partida.ts';
 import { Partida } from '../src/treino/partida.ts';
 import { jogadasAvaliadas } from '../src/vantagem/efeito.ts';
-import { ratingDaPartida } from '../src/partidas/rating.ts';
+import { MeuNivel } from '../src/partidas/meu-nivel.ts';
 
 function emMemoria(): Armazem {
   const textos = new Map<string, string>();
@@ -239,7 +239,8 @@ describe('uma partida com ajuda', () => {
       ...{ id: 'r', quando: agora, cor: 'brancas', resultado: 'empatei', lances: muitas },
       analise: { pontos: Array<number>(81).fill(20), melhores: Array(81).fill('e2e4').join(' ') },
     };
-    expect(ratingDaPartida(partida)).not.toBeNull();
-    expect(ratingDaPartida({ ...partida, comAjuda: true })).toBeNull();
+    const meuNivel = new MeuNivel({ importadas: () => [], contraOBot: () => [], escolhido: () => 400, doRepertorio: () => false });
+    expect(meuNivel.jogado(partida)).not.toBeNull();
+    expect(meuNivel.jogado({ ...partida, comAjuda: true })).toBeNull();
   });
 });

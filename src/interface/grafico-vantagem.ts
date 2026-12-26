@@ -7,6 +7,8 @@ import { selo } from './efeitos.ts';
 
 const LARGURA = 320;
 const ALTURA = 110;
+/** No resumo, tudo tem de caber num ecrã. */
+const ALTURA_PEQUENA = 64;
 /** Espaço para os pontos das pontas não ficarem cortados. */
 const FOLGA = 8;
 /** Um dedo não acerta num ponto pequeno: a esta distância, em píxeis, vai para o erro mais perto. */
@@ -24,18 +26,20 @@ export function graficoDaVantagem(
   pontos: readonly (number | undefined)[],
   minhas: readonly JogadaAvaliada[],
   aoIr: (n: number) => void,
+  { pequeno = false } = {},
 ): GraficoDaVantagem {
+  const altura = pequeno ? ALTURA_PEQUENA : ALTURA;
   const x = (n: number) => FOLGA + (n / Math.max(1, pontos.length - 1)) * (LARGURA - 2 * FOLGA);
-  const y = (p: number) => FOLGA + (1 - probabilidade(p) / 100) * (ALTURA - 2 * FOLGA);
+  const y = (p: number) => FOLGA + (1 - probabilidade(p) / 100) * (altura - 2 * FOLGA);
   const meio = y(0);
   const sabidos = pontos.flatMap((p, n) => (p === undefined ? [] : [{ n, x: x(n), y: y(p) }]));
   const caminho = sabidos.map((s, i) => `${i ? 'L' : 'M'}${s.x.toFixed(1)} ${s.y.toFixed(1)}`).join('');
   const erros = minhas.filter((m) => A_MELHORAR.includes(m.classe));
 
-  const aqui = svg('line', { class: 'aqui', y1: 0, y2: ALTURA });
+  const aqui = svg('line', { class: 'aqui', y1: 0, y2: altura });
   const desenho = svg(
     'svg',
-    { viewBox: `0 0 ${LARGURA} ${ALTURA}`, role: 'img', 'aria-label': resumo(erros) },
+    { viewBox: `0 0 ${LARGURA} ${altura}`, role: 'img', 'aria-label': resumo(erros) },
     svg('line', { class: 'meio', x1: 0, x2: LARGURA, y1: meio, y2: meio }),
     aqui,
   );
@@ -74,7 +78,18 @@ export function graficoDaVantagem(
   });
   desenho.addEventListener('pointerleave', () => (dica.textContent = DICA));
 
+  const marcar = (n: number) => {
+    aqui.setAttribute('x1', String(x(n)));
+    aqui.setAttribute('x2', String(x(n)));
+  };
+  if (pequeno) {
+    // Não se está a ver nenhuma jogada: o risco dizia que sim.
+    aqui.remove();
+    const eixo = (texto: string) => el('p', { className: 'eixo' }, texto);
+    return { elemento: el('div', { className: 'grafico pequeno' }, eixo('Tu a ganhar'), desenho, eixo('Ele a ganhar')), marcar };
+  }
   return {
+    marcar,
     elemento: el(
       'div',
       { className: 'pista grafico' },
@@ -85,10 +100,6 @@ export function graficoDaVantagem(
       legenda(erros),
       dica,
     ),
-    marcar(n) {
-      aqui.setAttribute('x1', String(x(n)));
-      aqui.setAttribute('x2', String(x(n)));
-    },
   };
 }
 

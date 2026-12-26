@@ -3,6 +3,7 @@ import { nivelDoElo } from '../bot/niveis.ts';
 import { carregarFeitio, Realista, type Feitio } from '../bot/realista.ts';
 import type { Nivel } from '../niveis/niveis.ts';
 import { analisarPartida } from '../partidas/analisar.ts';
+import type { MeuNivel } from '../partidas/meu-nivel.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { juntarSequencias, resumoCurto, type PartidaGuardada, type Resultado } from '../partidas/partida-guardada.ts';
 import { Revisao } from '../partidas/revisao.ts';
@@ -23,7 +24,7 @@ import { vantagens } from '../vantagem/vantagens.ts';
 import type { OQueSeSegue } from './ecra-treino.ts';
 import { el, TOQUE_DUPLO_MS } from './dom.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
-import { fimDaPartida } from './fim-da-partida.ts';
+import { fimDaPartida, nomeDeRever } from './fim-da-partida.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import { motorDaVantagem, motorDoBot } from './motor-da-app.ts';
 import { comoDeslizar } from './movimento.ts';
@@ -36,6 +37,8 @@ import type { Sons } from './sons.ts';
 const ESPERA_DO_BOT_MS = 450;
 /** Com menos jogadas tuas do que estas, ainda não há partida para resumir. */
 const JOGADAS_PARA_RESUMO = 5;
+/** Para veres o mate antes de o resumo tapar o tabuleiro. */
+const ESPERA_DO_RESUMO_MS = 1500;
 
 const EMPATES: Record<Exclude<FimDeJogo['motivo'], 'mate'>, string> = {
   afogado: 'Empate por afogamento: não há jogadas legais.',
@@ -59,6 +62,7 @@ export interface PedidoDaPartida {
   preferencias: Preferencias;
   /** Onde ficam as partidas contra o bot, para as poderes rever. */
   contraOBot: MinhasPartidas;
+  meuNivel: MeuNivel;
   sons: Sons;
   seguinte: OQueSeSegue;
   /** Avisa-te logo a seguir a uma asneira grave, antes de o bot responder. */
@@ -89,6 +93,7 @@ export function ecraPartida({
   progresso,
   preferencias,
   contraOBot,
+  meuNivel,
   sons,
   seguinte,
   comTreinador = false,
@@ -126,6 +131,8 @@ export function ecraPartida({
   /** Pistas, treinador ou voltar atrás: a partida não diz bem o que jogas sozinho. */
   let comAjuda = comTreinador;
   let desististe = false;
+  /** "Perdeste · mate à jogada 31". Vazio a meio do jogo. */
+  let comoAcabou = '';
   /** Do princípio ao fim é a mesma partida, mesmo que voltes atrás e a acabes outra vez. */
   let id = '';
   /** Os erros desta partida que já entraram no diário. */
@@ -134,8 +141,18 @@ export function ecraPartida({
   const porAcabar = new Set<Promise<unknown>>();
   /** Os erros guardam-se durante a partida, com contas mais fundas do que as do começo do resumo. */
   let aGuardarErros = true;
-  const fim = fimDaPartida();
-  const daAbertura = el('div', { className: 'pista', hidden: true });
+  const fim = fimDaPartida({
+    aoAbrir: encherResumo,
+    aoIr(n) {
+      mesa.irPara(n);
+      mesa.mostrarOTabuleiro('start');
+      porqueDa(n);
+    },
+    aoMudar: () => (mesa.noResumo(fim.aberto), acertarBotoes()),
+  });
+  /** Vai para dentro do resumo quando ele abre. Antes disso, ou se a partida for curta, está ao lado do tabuleiro. */
+  const daAbertura = el('div', { className: 'pista da-abertura', hidden: true });
+  const lugarDaAbertura = el('div', { className: 'detalhes' }, daAbertura);
   let feitio: Feitio | null = null;
   /** Os teus erros desta partida, depois de analisada: é aqui que se sabe quais ainda não resolveste. */
   let revisao: Revisao | null = null;
@@ -174,8 +191,8 @@ export function ecraPartida({
     aoVoltar,
     aoVer: (n) => {
       aVer = n;
-      acertarBotoes();
       fim.marcar(n);
+      acertarBotoes();
     },
     comIcone: (n, minhas) => fim.jogada(n) ?? aTua(n, minhas),
     icones: fim.icones,
@@ -211,15 +228,19 @@ export function ecraPartida({
     mesa.novaTarefa();
     mesa.atualizar();
   }, 'principal');
+  const botaoRever = botao('', () => aoAbrir({ tipo: 'partida', id, erro: 0 }), 'principal');
+  const botaoToda = botao('Ver a partida toda', fim.fechar);
   const botaoOutra = outra && botao(outra.nome, outra.abrir);
   const botaoDesistir = botao('Desistir e ver o resumo', desistir);
   /** Durante a partida, sair dela não precisa de estar à mão. */
   const botaoSair = botao(seguinte.nome, seguinte.abrir);
   const saidas = el('div', { className: 'saidas' }, botaoDesistir, botaoSair);
   const elemento = mesa.montar({
-    resumo: el('div', { className: 'detalhes' }, daAbertura, fim.elemento),
+    vista: fim.vista,
+    noTopo: fim.botaoResumo,
+    resumo: lugarDaAbertura,
     depoisDasJogadas: [saidas, nivel],
-    botoes: [botaoAtras, botaoAoJogo, botaoTentar, botaoPista, botaoPorque, mesa.botaoDesenhar, ...(botaoOutra ? [botaoOutra] : []), botaoAssim, botaoSeguinte],
+    botoes: [botaoRever, botaoToda, botaoAtras, botaoAoJogo, botaoTentar, botaoPista, botaoPorque, mesa.botaoDesenhar, ...(botaoOutra ? [botaoOutra] : []), botaoAssim, fim.botaoDoGrupo, botaoSeguinte],
   });
 
   const acabou = () => desististe || (partida.estado === 'acabou' && !porDecidir);
@@ -227,7 +248,7 @@ export function ecraPartida({
 
   function atualizar(): void {
     mesa.atualizar();
-    mesa.chamar(teoria.nome(jogo));
+    mesa.chamar(teoria.nome(jogo), comoAcabou);
     botaoPista.disabled = partida.estado !== 'vez-do-utilizador';
     botaoPista.textContent = 'Pista';
     acertarBotoes();
@@ -236,8 +257,20 @@ export function ecraPartida({
     botaoDesistir.hidden = porDecidir || jogadasTuas() < JOGADAS_PARA_RESUMO;
   }
 
-  /** Nunca são mais de três, e o primeiro é sempre o de voltar atrás. */
+  /** Nunca são mais de três, e ao lado do tabuleiro o primeiro é sempre o de voltar atrás. */
   function acertarBotoes(): void {
+    // No resumo, só os dois grandes.
+    const rever = revisao && revisao.porResolver > 0 ? nomeDeRever(revisao) : null;
+    botaoRever.textContent = rever;
+    botaoRever.hidden = !fim.aberto || !rever;
+    botaoToda.hidden = !fim.aberto;
+    botaoToda.classList.toggle('principal', !rever);
+    if (fim.aberto) {
+      for (const b of [botaoAtras, botaoAoJogo, botaoTentar, botaoPista, botaoPorque, mesa.botaoDesenhar, botaoAssim, fim.botaoDoGrupo, botaoSeguinte]) b.hidden = true;
+      if (botaoOutra) botaoOutra.hidden = true;
+      return;
+    }
+    botaoAtras.hidden = false;
     const noPassado = aVer < jogo.historico.length;
     botaoAtras.textContent = noPassado ? 'Jogar a partir daqui' : 'Voltar atrás';
     const antes = partida.antesDaTuaUltima(desde);
@@ -247,8 +280,9 @@ export function ecraPartida({
     botaoAtras.classList.toggle('destaque', !noPassado && (avisado !== null || foiErro));
 
     const jaAcabou = acabou();
-    const comPorque = avisado === 'treinador' || (jaAcabou && fim.jogada(aVer) !== undefined);
-    const comOutra = jaAcabou && !comPorque && botaoOutra !== undefined;
+    /** Na última, a "outra" faz mais falta. O "Porquê?" dela abre-se no texto da jogada. */
+    const comOutra = jaAcabou && botaoOutra !== undefined && !fim.noGrupo && (!noPassado || !fim.jogada(aVer));
+    const comPorque = avisado === 'treinador' || (jaAcabou && !comOutra && fim.jogada(aVer) !== undefined);
     botaoTentar.hidden = !falhou;
     /** Pediste a melhor a meio da partida: enquanto a vês, não se joga. */
     const aExplicar = !jaAcabou && avisado === null && mesa.aDemonstrar();
@@ -258,7 +292,8 @@ export function ecraPartida({
     if (botaoOutra) botaoOutra.hidden = !comOutra;
     mesa.botaoDesenhar.hidden = comPorque || comOutra || aExplicar;
     botaoAssim.hidden = avisado === null;
-    botaoSeguinte.hidden = !jaAcabou;
+    fim.botaoDoGrupo.hidden = !jaAcabou || !fim.noGrupo;
+    botaoSeguinte.hidden = !jaAcabou || fim.noGrupo;
   }
 
   function avancar(textoDaVez: string, nota = ''): void {
@@ -455,11 +490,13 @@ export function ecraPartida({
     porFazer = new AbortController();
     comAjuda = true;
     desististe = porDecidir = false;
+    comoAcabou = '';
     avisado = null;
     aGuardarErros = true;
     tirada = partida.recuarAte(n);
     revisao = pedida = analisada = null;
     fim.limpar();
+    lugarDaAbertura.append(daAbertura);
     daAbertura.hidden = true;
     elemento.classList.remove('com-resumo');
     window.scrollTo({ top: 0, behavior: comoDeslizar() });
@@ -529,12 +566,12 @@ export function ecraPartida({
 
   /** Analisa a partida como as do Chess.com, guarda-a e mostra o resumo. */
   async function resumir(resultado: Resultado): Promise<void> {
-    // Se já lá está, troca-se na mesma: a que voltaste a acabar é que vale.
-    if (jogadasTuas() < (id ? 1 : JOGADAS_PARA_RESUMO)) return;
     const { signal: sinal } = porFazer;
     const barra = el('progress', { max: 1, value: 0 });
     barra.setAttribute('aria-label', 'Resumo da partida');
-    fim.esperar(el('div', { className: 'passo' }, el('small', {}, 'A preparar o resumo da partida. Demora até 1 minuto.'), barra));
+    const { avaliacoes: contas } = mesa;
+    const esperarPor = (aviso: HTMLElement) => fim.esperar([aviso, daAbertura], { jogo, cor: partida.cor, avaliacoes: contas });
+    esperarPor(el('div', { className: 'passo' }, el('small', {}, 'A preparar os números. Demora até 1 minuto.'), barra));
     const quando = Date.now();
     const lances = jogo.historico.map(({ uci }) => uci).join(' ');
     id ||= resumoCurto(`bot ${quando} ${lances}`);
@@ -550,7 +587,6 @@ export function ecraPartida({
       await antesDeJogares;
       if (sinal.aborted) return;
       aGuardarErros = false;
-      const { avaliacoes: contas } = mesa;
       const { doRepertorio } = teoria;
       const aoAvancar = (feito: number) => void (barra.value = feito);
       const analise = await analisarPartida({ motor: motorDoBot.obter, jogo, cor: partida.cor, doRepertorio, avaliacoes: contas, aoAvancar, sinal });
@@ -560,20 +596,43 @@ export function ecraPartida({
       revisao = new Revisao({ partida: guardada, avaliacoes: contas, doRepertorio, minhas: contraOBot, progresso });
       revisao.guardar(analise, contados);
       elemento.classList.add('com-resumo');
-      fim.mostrar({
-        ...{ partida: guardada, jogo, avaliacoes: contas, doRepertorio, revisao, todas: contraOBot.todas },
-        aoIr: (n) => {
-          mesa.irPara(n);
-          mesa.mostrarOTabuleiro('start');
-        },
-      });
       falarDaAbertura();
+      encherResumo();
       mesa.mostrar();
     } catch {
       if (sinal.aborted) return;
       motorDoBot.reiniciar();
-      fim.esperar(el('p', { className: 'nota' }, 'Não consegui fazer o resumo. A partida está em "As minhas partidas".'));
+      esperarPor(el('p', { className: 'aviso' }, 'Não consegui fazer o resumo. A partida está em "As minhas partidas".'));
     }
+  }
+
+  /** Só há resumo com jogadas que cheguem. Se já lá está, troca-se na mesma: a que voltaste a acabar é que vale. */
+  const haResumo = () => jogadasTuas() >= (id ? 1 : JOGADAS_PARA_RESUMO);
+
+  function encherResumo(): void {
+    if (!analisada || !revisao) return;
+    const secundario = (nome: string, aoTocar: () => void) => el('button', { type: 'button', onclick: aoTocar }, nome);
+    fim.mostrar({
+      ...{ partida: analisada, jogo, avaliacoes: mesa.avaliacoes, doRepertorio: teoria.doRepertorio, revisao, meuNivel },
+      abertura: daAbertura,
+      acoes: [
+        secundario(seguinte.nome, seguinte.abrir),
+        ...(outra ? [secundario(outra.nome, outra.abrir)] : []),
+        ...(partida.antesDaTuaUltima(desde) === null ? [] : [secundario('Voltar atrás e continuar a jogar', () => recuar(partida.antesDaTuaUltima(desde)!))]),
+      ],
+    });
+  }
+
+  /** Abre o resumo daqui a pouco, a não ser que toques em alguma coisa: então ficas onde estás, com o botão "Resumo". */
+  function abrirSozinho(sinal: AbortSignal): void {
+    const gestos = ['pointerdown', 'keydown', 'wheel'] as const;
+    const parar = () => {
+      clearTimeout(relogio);
+      for (const gesto of gestos) window.removeEventListener(gesto, parar, true);
+    };
+    const relogio = setTimeout(() => (parar(), fim.abrir()), ESPERA_DO_RESUMO_MS);
+    for (const gesto of gestos) window.addEventListener(gesto, parar, { capture: true, passive: true });
+    sinal.addEventListener('abort', parar);
   }
 
   /** Até onde seguiste a abertura, e quem saiu dela. Só mexe no que está à vista se houver alguma coisa nova. */
@@ -587,12 +646,20 @@ export function ecraPartida({
 
   function mostrarFim({ motivo, vencedor }: Omit<FimDeJogo, 'motivo'> & { motivo: FimDeJogo['motivo'] | 'desistencia' }): void {
     const resultado: Resultado = !vencedor ? 'empatei' : vencedor === partida.cor ? 'ganhei' : 'perdi';
+    const como = motivo === 'desistencia' ? 'Desististe' : { ganhei: 'Ganhaste · mate', perdi: 'Perdeste · mate', empatei: 'Empate' }[resultado];
+    comoAcabou = `${como} à jogada ${Math.ceil(jogo.historico.length / 2)}`;
+    mesa.chamar(teoria.nome(jogo), comoAcabou);
     aoAcabar?.(resultado, comAjuda);
     falarDaAbertura();
     const { signal: sinal } = porFazer;
     // As contas das últimas jogadas podem ainda estar a chegar.
     if (porAcabar.size > 0) void Promise.allSettled([...porAcabar]).then(() => !sinal.aborted && falarDaAbertura());
-    void resumir(resultado);
+    if (haResumo()) {
+      void resumir(resultado);
+      // Quem desiste já pediu para o ver.
+      if (motivo === 'desistencia') fim.abrir();
+      else abrirSozinho(sinal);
+    }
     botaoPorque.textContent = 'Porquê?';
     botaoPorque.disabled = false;
     botaoPorque.onclick = () => porqueDa(aVer);

@@ -1,4 +1,5 @@
 import type { Nivel } from '../niveis/niveis.ts';
+import type { MeuNivel } from '../partidas/meu-nivel.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import {
   BotDaAbertura,
@@ -55,6 +56,7 @@ export interface PedidoDeJogarContra {
   progresso: Progresso;
   preferencias: Preferencias;
   contraOBot: MinhasPartidas;
+  meuNivel: MeuNivel;
   sons: Sons;
   aoAbrir(pagina: Pagina): void;
   aoVoltar(): void;

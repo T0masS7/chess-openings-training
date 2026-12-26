@@ -552,7 +552,7 @@ footer { margin-top: 1.5rem; color: var(--suave); font-size: 0.85rem; }
   background: var(--fundo);
 }
 .barra .botoes { gap: 0.5rem; margin: 0; }
-.barra .botoes button { flex: 1 1 5.2rem; min-width: min-content; min-height: 56px; padding: 0.3rem; line-height: 1.2; }
+.barra .botoes button { flex: 1 1 5.2rem; min-width: min-content; min-height: 56px; padding: 0.3rem; line-height: 1.2; text-wrap: balance; }
 .barra .botoes button.principal { flex-grow: 1.4; }
 /* Chama a atenção sem mudar de tamanho: os botões ao lado não saem do sítio. */
 .barra .botoes button.destaque { background: color-mix(in srgb, var(--desvio) 26%, var(--realce)); box-shadow: inset 0 0 0 2px var(--desvio); }
@@ -745,21 +745,86 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 }
 
 /* ---------- O resumo no fim de uma partida ---------- */
-.resumo-da-partida { display: grid; gap: 0.6rem; }
-.resumo-da-partida h2, .resumo-da-partida h3, .resumo-da-partida p { margin: 0; }
-.resumo-da-partida h2 { font-size: 1.2rem; }
-.resumo-da-partida h3 { margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px solid var(--realce); font-size: 1rem; }
-.resumo-da-partida .custou { padding-left: 0.8rem; border-left: 4px solid var(--desvio); }
-.resumo-da-partida .jogada { min-height: 44px; padding: 0.3rem 0.7rem; }
-.resumo-da-partida .por-guardar { display: grid; gap: 0.5rem; justify-items: start; }
-.nivel-jogado { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.2rem 0.9rem; }
-.nivel-jogado strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.medidor { display: grid; grid-template-columns: 2.2rem 1fr 2.6rem; align-items: center; gap: 0.6rem; }
-.medidor strong { font-size: 1.3rem; text-align: right; font-variant-numeric: tabular-nums; }
-.medidor.ele strong { font-weight: 500; }
-.medidor .calha { height: 14px; overflow: hidden; border-radius: 7px; background: var(--realce); }
-.medidor .cheio { display: block; height: 100%; border-radius: 7px; background: var(--tom-3); }
-.medidor.ele .cheio { background: var(--suave); }
+.vista-do-resumo { display: none; }
+.no-resumo > .vista-do-resumo { display: grid; gap: 0.5rem; align-content: start; animation: aparecer 0.15s ease-out; }
+.no-resumo > :is(.mensagens, .mesa, .painel) { display: none; }
+.vista-do-resumo :is(h3, p, .pista.pista) { margin: 0; }
+/* Ao lado do botão, um nome comprido não passa de duas linhas: empurrava o tabuleiro. */
+.treino h1:has(+ .para-o-resumo:not([hidden])) .nome-do-ecra { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.para-o-resumo { flex: none; min-height: 44px; padding: 0 0.7rem; font-size: 0.9rem; }
+.recado { padding: 0.5rem 0.8rem; border-left: 4px solid var(--certo); border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); font-weight: 600; line-height: 1.35; }
+
+.grafico.pequeno { position: relative; padding: 0.3rem 0.4rem; border-radius: 10px; background: var(--painel); box-shadow: var(--sombra); }
+/* Por cima do desenho, nos cantos: por fora, gastavam duas linhas. */
+.pequeno .eixo { position: absolute; left: 0.7rem; margin: 0; font-size: 0.7rem; pointer-events: none; }
+.pequeno .eixo:first-child { top: 0.2rem; }
+.pequeno .eixo:last-child { bottom: 0.2rem; }
+
+.numeros-do-resumo { display: flex; gap: 0.6rem; }
+.numeros-do-resumo section { flex: 1 1 0; min-width: 0; padding: 0.35rem 0.8rem; border-radius: 10px; background: var(--painel); box-shadow: var(--sombra); }
+.numeros-do-resumo h3 { color: var(--suave); font-size: 0.8rem; font-weight: 600; }
+.numeros-do-resumo .nota { font-size: 0.8rem; line-height: 1.3; }
+.dos-dois { display: flex; gap: 1.2rem; }
+.dos-dois span { display: flex; align-items: baseline; gap: 0.3rem; }
+.dos-dois strong { font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dos-dois span + span strong { font-weight: 500; }
+.dos-dois small { color: var(--suave); }
+.intervalo strong { font-size: 1.1rem; line-height: 1.75; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* As contas dos dois, com o tipo de jogada ao meio. As barras saem do meio para os lados. */
+.tabela-das-jogadas { width: 100%; table-layout: fixed; border-spacing: 0 2px; padding: 0.2rem 0.4rem 0.3rem; border-radius: 10px; background: var(--painel); box-shadow: var(--sombra); font-variant-numeric: tabular-nums; }
+.tabela-das-jogadas th { font-weight: 400; }
+.tabela-das-jogadas thead th { color: var(--suave); font-size: 0.8rem; font-weight: 600; }
+.tabela-das-jogadas thead th:nth-child(2) { width: 13.2rem; font-weight: 400; }
+.tabela-das-jogadas tbody th { padding: 0 0.6rem; text-align: left; white-space: nowrap; }
+.tabela-das-jogadas tbody .sinal { margin-right: 0.5rem; }
+.tabela-das-jogadas td { padding: 0; border-radius: 6px; text-align: center; }
+.tabela-das-jogadas .tu { background: linear-gradient(to left, var(--realce) var(--parte), transparent var(--parte)); }
+.tabela-das-jogadas .ele { background: linear-gradient(to right, var(--realce) var(--parte), transparent var(--parte)); }
+.tabela-das-jogadas .nenhuma { color: var(--suave); }
+.tabela-das-jogadas button { display: block; width: 100%; min-height: 28px; padding: 0; background: none; box-shadow: none; font-size: 1.05rem; }
+
+.fases-da-partida { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.fases-da-partida li { display: grid; flex: 1 1 0; grid-template-columns: auto 1fr; align-items: center; gap: 0 0.4rem; min-width: 0; padding: 0.35rem 0.6rem; background: var(--painel); box-shadow: var(--sombra); font-size: 0.85rem; line-height: 1.2; }
+.fases-da-partida li:first-child { border-radius: 10px 0 0 10px; }
+.fases-da-partida li:last-child { border-radius: 0 10px 10px 0; }
+.fases-da-partida .icone { grid-row: span 2; width: 26px; height: 26px; color: var(--principal); }
+.fases-da-partida strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.fases-da-partida small { color: var(--suave); font-size: 0.75rem; }
+.fases-da-partida .sem-numero .icone { opacity: 0.45; }
+
+.custou { padding: 0.4rem 0.8rem; border-left: 4px solid var(--desvio); border-radius: 8px; background: var(--painel); box-shadow: var(--sombra); line-height: 1.35; }
+.custou.nenhuma { border-color: var(--certo); }
+.custou .jogada { min-height: 36px; padding: 0 0.7rem; }
+.por-guardar { display: grid; gap: 0.5rem; justify-items: start; }
+.vista-do-resumo .da-abertura button { margin-top: 0.6rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.acoes button { flex: 1 1 9rem; }
+.acoes button:last-child:nth-child(n + 2) { flex-basis: 100%; }
+.notas { display: grid; gap: 0.3rem; padding: 0 0.2rem 0.6rem; }
+/* Os dois botões grandes ficam sempre à vista, no fundo. */
+.no-resumo .barra .botoes button { flex: 1 1 9rem; }
+.no-resumo .barra .botoes button.principal { flex-grow: 1.5; font-size: 1.05rem; }
+
+/* PC: os números de um lado, a tabela do outro. */
+@media (min-width: 860px) {
+  .treino.no-resumo { grid-template: 'topo' auto 'vista' 1fr 'barra' auto / minmax(0, 60rem); min-height: 100dvh; margin-inline: auto; }
+  .no-resumo > .vista-do-resumo { grid-area: vista; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.2rem; }
+  .no-resumo .vista-do-resumo > * { grid-column: 1; }
+  .no-resumo .vista-do-resumo > .notas { grid-column: 1 / -1; }
+  .no-resumo .vista-do-resumo > .tabela-das-jogadas { grid-area: 1 / 2 / span 5; align-self: start; }
+  .no-resumo .tabela-das-jogadas button { min-height: 36px; }
+  .no-resumo .barra { position: sticky; bottom: 0; padding-block: 0.8rem; }
+}
+/* Telemóvel deitado: os números ao lado da tabela, sem o tabuleiro. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .treino.no-resumo { grid-template: 'topo' auto 'vista' 1fr 'barra' auto / minmax(0, 1fr); }
+  .no-resumo > .vista-do-resumo { grid-area: vista; grid-template-columns: 1fr 1fr; }
+  .no-resumo .vista-do-resumo > * { grid-column: 1; }
+  .no-resumo .vista-do-resumo > .notas { grid-column: 1 / -1; }
+  .no-resumo .vista-do-resumo > .tabela-das-jogadas { grid-area: 1 / 2 / span 5; align-self: start; }
+}
+
 /* Antes de jogar contra uma abertura. */
 .preparar .campo { display: grid; gap: 0.35rem; margin-top: 0.8rem; }
 .preparar .interruptor { margin-top: 0.8rem; }
@@ -767,21 +832,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .alternar.niveis { grid-template-columns: repeat(5, 1fr); }
 .alternar.niveis button { padding-inline: 0.2rem; }
 .alternar [aria-pressed='true'] { background: var(--principal); color: var(--sobre-principal); }
-.de-quem, .de-quem .fila { display: grid; gap: 0.4rem; }
-.de-quem .fila + .fila { margin-top: 0.3rem; }
-.de-quem .fila > small { color: var(--suave); }
-.grupo-de-jogadas { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 44px; padding: 0.3rem 0.8rem; text-align: left; }
-.grupo-de-jogadas strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.grupo-de-jogadas small { margin-left: auto; color: var(--suave); font-weight: 400; }
-.grupo-de-jogadas.atual { outline: 2px solid var(--principal); }
-.fases-da-partida { display: flex; gap: 3px; margin: 0; padding: 0; list-style: none; }
-.fases-da-partida li { display: grid; flex: 1 1 5.5rem; gap: 0.1rem; align-content: start; min-width: 0; padding: 0.6rem; background: var(--realce); overflow-wrap: anywhere; }
-.fases-da-partida li:first-child { border-radius: 10px 0 0 10px; }
-.fases-da-partida li:last-child { border-radius: 0 10px 10px 0; }
-.fases-da-partida .valor { font-size: 1.5rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.fases-da-partida strong { font-size: 0.9rem; }
-.fases-da-partida small { color: var(--suave); }
-.fases-da-partida .por-jogar { background: none; border: 1px dashed var(--realce); }
 
 /* O sistema pede menos movimento: tudo muda de uma vez. */
 @media (prefers-reduced-motion: reduce) {

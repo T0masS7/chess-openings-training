@@ -174,6 +174,16 @@ describe('o resumo da partida', () => {
     expect(resumo([20, 20, 20, 20, 20, 20, 20]).aPior).toBeNull();
   });
 
+  it('em destaque, a precisão é só das jogadas com a partida por decidir, também em cada fase', () => {
+    // Dás a dama à 1.ª. Depois está perdida, e as outras não dizem nada.
+    const { porDecidir, precisao: p, fases } = resumo([20, -900, -900, -900, -900, -900, -900]);
+    expect(porDecidir.tu).toBeLessThan(20);
+    expect(p.tu).toBeGreaterThan(porDecidir.tu! + 10);
+    expect(fases[0]!.precisao).toEqual(porDecidir);
+    // Já começou perdida: não há nada para medir.
+    expect(resumo([-900, -900, -900, -900, -900, -900, -900])).toMatchObject({ porDecidir: { tu: null, ele: null }, fases: [{ precisao: { tu: null } }] });
+  });
+
   it('perdeuOportunidade precisa dos dois erros', () => {
     const [igual, melhor] = [0, 400];
     expect(perdeuOportunidade({ antes: igual, depois: -melhor }, { antes: melhor, depois: igual })).toBe(true);

@@ -87,6 +87,7 @@ function lerUma({ headers }: Pgn, sans: readonly string[], minha: Cor): PartidaG
     resultado: resultadoDe(GANHOU[headers.get('Result')!]!, minha),
     ...(meuElo && { meuElo }),
     ...(eloDele && { eloDele }),
+    ...(eDoLichess(headers) && { site: 'lichess' as const }),
     lances,
   };
 }
@@ -104,6 +105,10 @@ function lerRelogio({ headers }: Pgn, jogadas: readonly PgnNodeData[]): Pick<Par
 
 const resultadoDe = (vencedor: Cor | null, minha: Cor): Resultado =>
   vencedor === null ? 'empatei' : vencedor === minha ? 'ganhei' : 'perdi';
+
+/** O Lichess põe a ligação da partida em "Site" ou, nas de um estudo, em "GameURL". */
+const eDoLichess = (headers: ReadonlyMap<string, string>): boolean =>
+  ['Site', 'GameURL'].some((etiqueta) => /^https?:\/\/lichess\.org\//.test(headers.get(etiqueta) ?? ''));
 
 function lerElo(texto: string | undefined): number | undefined {
   const elo = Number(texto);

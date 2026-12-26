@@ -39,7 +39,7 @@ export function paraRever(pedido: PedidoDeResumo, erros: readonly JogadaAvaliada
  * sequências não estiverem guardadas.
  */
 export const motivoDoErro = (jogo: Jogo, erro: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null =>
-  doCastigo(jogo, erro, analise) ?? daMelhor(jogo, erro, analise);
+  motivoDoCastigo(jogo, erro, analise) ?? daMelhor(jogo, erro, analise);
 
 function daMelhor(jogo: Jogo, { n }: Pick<JogadaAvaliada, 'n'>, analise: Analise | undefined): Motivo | null {
   const melhor = analise?.sequencias?.[n - 1]?.split(' ');
@@ -50,7 +50,8 @@ function daMelhor(jogo: Jogo, { n }: Pick<JogadaAvaliada, 'n'>, analise: Analise
   return motivo && san ? { ...motivo, frase: `Melhor era ${notacaoPortuguesa(san)}. ${motivo.frase}` } : null;
 }
 
-function doCastigo(jogo: Jogo, { n, lance }: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null {
+/** Só o que a jogada permitiu, sem dizer o que era melhor. */
+export function motivoDoCastigo(jogo: Jogo, { n, lance }: Pick<JogadaAvaliada, 'n' | 'lance'>, analise: Analise | undefined): Motivo | null {
   const castigo = analise?.sequencias?.[n]?.split(' ');
   if (!castigo) return null;
   return motivoDe(jogo.vista(n).fen, castigo, { trocada: lance.captura });

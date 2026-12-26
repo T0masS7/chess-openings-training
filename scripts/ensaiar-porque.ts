@@ -87,7 +87,7 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
 
   // 2. A revisão de uma partida. As sequências ficam guardadas.
   await irPara(pagina, { tipo: 'partida', id: PARTIDA_DE_ENSAIO.id });
-  await botao('Ver os meus erros').click();
+  await botao('Rever o meu erro').click();
   await capturar('rever-antes');
   await botao(/^Mostrar$/).click();
   await pronto();
@@ -117,6 +117,7 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
 
   // 4. Na partida toda, tocar numa jogada explica-a, tua ou dele. Com as setas só se anda.
   await irPara(pagina, { tipo: 'partida', id: PARTIDA_QUE_FUGIU.id });
+  await botao('Ver a partida toda').click();
   const jogada = (n: number) => pagina.locator('.jogadas button').nth(n - 1);
   const frases = () => pagina.locator('.porque .frases').innerText();
   await jogada(4).click();

@@ -1,3 +1,4 @@
+import type { MeuNivel } from '../partidas/meu-nivel.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import type { Progresso } from '../progresso/progresso.ts';
 import { NIVEIS, type Nivel } from '../niveis/niveis.ts';
@@ -24,6 +25,7 @@ export interface PedidoDeJogar {
   progresso: Progresso;
   preferencias: Preferencias;
   contraOBot: MinhasPartidas;
+  meuNivel: MeuNivel;
   aoAbrir(pagina: Pagina): void;
   sons: Sons;
   aoVoltar(): void;

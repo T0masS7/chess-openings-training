@@ -185,7 +185,9 @@ export async function botDeRespostas(contexto: any, partidas: readonly PartidaCe
  * forem iguais, dizem o mesmo.
  */
 export const iconeETexto = (pagina: any): Promise<{ naCasa: string; noTexto: string; texto: string }> =>
-  pagina.evaluate(() => {
+  pagina.evaluate(async () => {
+    // Com o computador ocupado, o tabuleiro demora a desenhar-se. Se ao fim de um segundo não houver ícone, é porque não há.
+    for (let i = 0; i < 20 && !document.querySelector('.tabuleiro .sinal-na-casa'); i++) await new Promise((pronto) => setTimeout(pronto, 50));
     const desenho = (onde: string) => [...document.querySelectorAll(`${onde} path`)].map((p) => `${p.getAttribute('d')} ${p.getAttribute('fill')}`).join('|');
     const texto = document.querySelector('.faixa .efeito .selo')?.textContent ?? '';
     return { naCasa: desenho('.tabuleiro .sinal-na-casa'), noTexto: desenho('.faixa .efeito .sinal'), texto };

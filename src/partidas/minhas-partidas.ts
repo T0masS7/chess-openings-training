@@ -129,6 +129,7 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
   if (p['resolvidos'] !== undefined && !(Array.isArray(p['resolvidos']) && p['resolvidos'].every(eUmaConta) && p['resolvidos'].length === p['vistos'])) delete p['resolvidos'];
   if (p['relogio'] !== undefined && !eUmRelogio(p['relogio'], lances)) delete p['relogio'];
   if (p['ritmo'] !== undefined && !(typeof p['ritmo'] === 'string' && RITMO.test(p['ritmo']))) delete p['ritmo'];
+  if (p['site'] !== undefined && p['site'] !== 'lichess') delete p['site'];
   if (p['comAjuda'] !== undefined && p['comAjuda'] !== true) delete p['comAjuda'];
   return (
     typeof id === 'string' &&

@@ -4,9 +4,11 @@ import { comecosSeguros } from '../praticar/seguras.ts';
 import type { Importada } from '../progresso/dados.ts';
 import { armazemDoNavegador, Progresso } from '../progresso/progresso.ts';
 import { DIAS_DE_DESCANSO, horaDeExportar } from '../progresso/agenda.ts';
+import type { Cor } from '../regras/jogo.ts';
 import { NIVEL_DE_ORIGEM, type Nivel } from '../niveis/niveis.ts';
 import { podesSubir } from '../niveis/subir.ts';
 import { ficaEmPausa, noNivel, type AberturaNoNivel } from '../niveis/vista.ts';
+import { MeuNivel } from '../partidas/meu-nivel.ts';
 import { MinhasPartidas } from '../partidas/minhas-partidas.ts';
 import { encontros } from '../partidas/o-que-te-jogam.ts';
 import { asQueTeAparecem } from '../praticar/contra-abertura.ts';
@@ -87,6 +89,13 @@ const ERROS_DE_CADA_VEZ = 10;
 
 const preferencias = new Preferencias(armazemDoNavegador);
 aplicarAspeto(preferencias);
+/** Uma jogada é das tuas linhas? As de brancas e as de pretas estão em repertórios diferentes. */
+function asLinhasDosDoisLados(todas: readonly Abertura[]) {
+  const repertorios = repertoriosPorAbertura(todas);
+  const teorias = { brancas: teoriaLivre(repertorios, 'brancas'), pretas: teoriaLivre(repertorios, 'pretas') };
+  return (cor: Cor, chave: string, uci: string): boolean => teorias[cor].doRepertorio(chave, uci);
+}
+
 acompanharOAparelho(preferencias);
 
 try {
@@ -94,6 +103,16 @@ try {
   const progresso = new Progresso(armazemDoNavegador);
   const minhasPartidas = new MinhasPartidas(armazemDoNavegador);
   const contraOBot = MinhasPartidas.contraOBot(armazemDoNavegador);
+  /** As tuas linhas, dos dois lados. Mudam se importares ou apagares uma abertura. */
+  let asTuasLinhas = asLinhasDosDoisLados(daApp);
+  const nivelDeJogo = new MeuNivel({
+    importadas: () => minhasPartidas.todas,
+    contraOBot: () => contraOBot.todas,
+    escolhido: () => progresso.nivelDasLinhas,
+    doRepertorio: (cor, chave, uci) => asTuasLinhas(cor, chave, uci),
+  });
+  /** O que um ecrã com partidas contra o bot precisa de saber. */
+  const comOBot = { contraOBot, meuNivel: nivelDeJogo };
   progresso.guardarCopiaDaVersao5();
   progresso.recuperarAMeio();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
@@ -134,6 +153,7 @@ try {
     const texto = JSON.stringify(progresso.importadas);
     if (texto !== importadas.texto) {
       importadas = { texto, aberturas: distinguirDasDaApp(progresso.importadas.flatMap(ler), daApp) };
+      asTuasLinhas = asLinhasDosDoisLados([...daApp, ...importadas.aberturas]);
     }
     return [...daApp, ...importadas.aberturas];
   }
@@ -193,7 +213,7 @@ try {
     if (tipo === 'ganho') return umGanho(id, todas);
     if (tipo === 'coordenadas') return jogoRapido(ecraCoordenadas);
     if (tipo === 'praticar') return praticar(todas);
-    if (tipo === 'progresso') return oMeuProgresso(aberturas, todas);
+    if (tipo === 'progresso') return oMeuProgresso(aberturas);
     if (tipo === 'definicoes') return definicoes();
     if (tipo === 'nivel') return escolherNivel(todas, aoVoltar, origem.nivel);
     if (tipo === 'aberturas') return asAberturas(aberturas, todas);
@@ -323,17 +343,15 @@ try {
     aoSair(texto);
   }
 
-  function oMeuProgresso(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra {
+  function oMeuProgresso(aberturas: readonly AberturaNoNivel[]): Ecra {
     const ativas = asAtivas(aberturas);
-    const repertorios = repertoriosPorAbertura(todas);
-    const teorias = { brancas: teoriaLivre(repertorios, 'brancas'), pretas: teoriaLivre(repertorios, 'pretas') };
     const contas = new AbortController();
     const semana = resumoDaSemana({
       sinal: contas.signal,
       partidas: minhasPartidas.todas,
       diario: progresso.diario,
       nivelDosPuzzles: progresso.puzzles.nivel,
-      doRepertorio: (cor, chave, uci) => teorias[cor].doRepertorio(chave, uci),
+      doRepertorio: asTuasLinhas,
     });
     const ecra = ecraProgresso({ aberturas, ativas, semana, progresso, preferencias, aoImportar, aoAbrir, aoVoltar });
     return { ...ecra, fechar: () => contas.abort() };
@@ -433,7 +451,7 @@ try {
     preferencias.ultimo = { ...escolha.origem, ...(origem.nivel && { nivel: origem.nivel }) };
     sons.acordar();
     const repertorios = repertoriosPorAbertura(todas);
-    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, nivel: meuNivel(), sons, aoAbrir, aoVoltar });
+    return ecraLinhas({ escolha, repertorios, progresso, preferencias, ...comOBot, nivel: meuNivel(), sons, aoAbrir, aoVoltar });
   }
 
   function praticar(todas: readonly Abertura[]): Ecra {
@@ -482,6 +500,7 @@ try {
       partida,
       erro,
       minhas,
+      meuNivel: nivelDeJogo,
       ligadas: repertoriosPorAbertura(asAtivas(aberturas)),
       todas: repertoriosPorAbertura(todas),
       progresso,
@@ -524,7 +543,7 @@ try {
     return ecraPartida({
       jogo: ateLa(partida, posicao.n),
       teoria: teoriaLivre(repertoriosPorAbertura(todas), partida.cor),
-      ...{ progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar },
+      ...{ progresso, preferencias, ...comOBot, sons, aoAbrir, aoVoltar },
       realista: meuNivel(),
       comeco: 'Estavas a ganhar aqui. Agora ganha mesmo!',
       seguinte: { nome: 'Outra posição', abrir: aoVoltar },
@@ -545,7 +564,7 @@ try {
   function jogar(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[], realista: boolean): Ecra {
     sons.acordar();
     const comum = { repertorios: repertoriosPorAbertura(todas), ligadas: repertoriosPorAbertura(asAtivas(aberturas)) };
-    return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar });
+    return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, ...comOBot, sons, aoAbrir, aoVoltar });
   }
 
   /** Que abertura joga o bot e, depois de a escolheres, que variante. */
@@ -571,7 +590,7 @@ try {
       repertorios: repertoriosPorAbertura(todas),
       minhas: asAtivas(aberturas).flatMap((a) => a.linhas),
       escolhas: escolhasContra,
-      ...{ progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar },
+      ...{ progresso, preferencias, ...comOBot, sons, aoAbrir, aoVoltar },
     });
   }
 

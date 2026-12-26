@@ -69,6 +69,9 @@ export class Tabuleiro implements Desenhavel {
   /** O último sinal, e a posição e a casa onde está: só salta quando aparece, e não se mudar de tipo. */
   #comSinal: { onde: string; classe?: Classe } = { onde: '' };
   #sinalNovo: ReturnType<typeof setTimeout> | undefined;
+  /** Os sinais por pôr, enquanto o tabuleiro está escondido. */
+  #guardados: Sinais | null = null;
+  #ultimos: Sinais = {};
   corDoDesenho: CorDoDesenho = 'green';
 
   /** Sem `avisos`, o tabuleiro é só para ver: não mexe, não desenha e deixa deslizar a página. */
@@ -201,7 +204,9 @@ export class Tabuleiro implements Desenhavel {
    * Põe estes sinais, e tira os que lá estavam. Vivem à parte dos desenhos do utilizador: "Limpar" não lhes
    * mexe, e eles não apagam os teus.
    */
-  sinais({ pista, melhor, castigo, icone }: Sinais): void {
+  sinais(sinais: Sinais): void {
+    if (this.#guardados) return void (this.#guardados = sinais);
+    const { pista, melhor, castigo, icone } = (this.#ultimos = sinais);
     const seta = (uci: string, brush: keyof typeof PINCEIS): DrawShape => ({
       orig: uci.slice(0, 2) as Key,
       dest: uci.slice(2, 4) as Key,
@@ -217,6 +222,17 @@ export class Tabuleiro implements Desenhavel {
       ...(pista ? [{ ...seta(pista, 'pista'), label: { text: '?' } }] : []),
       ...(icone ? [{ orig: icone.casa as Key, customSvg: { html: this.#desenharSinal(icone) } }] : []),
     ]);
+  }
+
+  /** Com outro ecrã por cima, o tabuleiro não tem tamanho, e os sinais não se podem desenhar. Voltam com ele. */
+  esconder(escondido: boolean): void {
+    if (escondido === (this.#guardados !== null)) return;
+    const sinais = this.#guardados ?? this.#ultimos;
+    if (escondido) this.sinais({});
+    this.#guardados = escondido ? sinais : null;
+    if (escondido) return;
+    this.#cg.redrawAll();
+    this.sinais(sinais);
   }
 
   #desenharSinal({ casa, classe }: NonNullable<Sinais['icone']>): string {

@@ -37,9 +37,10 @@ async function ensaiar(largura: number): Promise<string[]> {
   for (const p of PAGINAS) {
     await irPara(pagina, p);
     if (p['id'] === PARTIDA_REVISTA.id) {
-      // O resumo, com o painel "Porquê?" aberto na jogada que mais custou.
+      // O resumo e, a partir dele, o painel "Porquê?" na jogada que mais custou.
+      await pagina.locator('.vista-do-resumo:visible .custou').waitFor();
+      await medir('o resumo');
       await pagina.locator('.custou .jogada').click();
-      await pagina.locator('button:visible', { hasText: 'Porquê?' }).click();
       await pagina.locator('.porque:visible').waitFor();
     }
     await medir(String(p['tipo']));
@@ -60,6 +61,13 @@ async function ensaiar(largura: number): Promise<string[]> {
     if (i < 4) await jogarQualquer(pagina);
   }
   if (!(await acabou())) await pagina.locator('.saidas button', { hasText: 'Desistir' }).click();
+  // Com o resumo aberto, e ao lado do tabuleiro. Um toque numa tecla evita que ele abra a meio disto.
+  await pagina.keyboard.press('Shift');
+  if (await pagina.locator('.no-resumo').count()) {
+    await medir('o resumo contra uma abertura');
+    await pagina.waitForTimeout(400);
+    await pagina.locator('.barra button:visible', { hasText: 'Ver a partida toda' }).click();
+  }
   await medir('o fim contra uma abertura');
   const topos: number[] = await pagina.locator('.barra .botoes button:visible').evaluateAll((bs: any[]) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
   if (topos.length !== 3 || new Set(topos).size > 1) problemas.push(`os botões do fim a ${largura} px: ${topos.join(', ')}`);

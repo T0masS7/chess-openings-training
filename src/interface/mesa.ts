@@ -70,6 +70,10 @@ export interface PedidoDaMesa {
 /** O que cada ecrã junta à mesa. */
 export interface ALaCarte {
   className?: string;
+  /** Um ecrã inteiro no lugar do tabuleiro, como o resumo. Só se vê com a classe `no-resumo`. */
+  vista?: HTMLElement;
+  /** Um botão em cima, ao lado do nome. */
+  noTopo?: HTMLElement;
   /** Por cima do tabuleiro, antes da mensagem. */
   topo?: (HTMLElement | null)[];
   /** A mensagem fica por baixo do tabuleiro: com textos compridos, assim nada salta. */
@@ -115,6 +119,7 @@ export function mesaDeJogo({
   let seta: string | null = null;
   /** Uma posição que não é do jogo: o painel "Porquê?" está a mostrar o que vinha a seguir. */
   let noTabuleiro: Sinais['icone'] = null;
+  let ecra: HTMLElement;
   let demonstracao: { vista: Vista; sinais: Sinais } | null = null;
   /** As posições que o motor está a ver agora. O valor provisório só se usa se ele estiver a demorar. */
   const emContas = new Map<string, { provisoria?: Avaliada; mostrar: boolean }>();
@@ -150,12 +155,14 @@ export function mesaDeJogo({
     aoTocarNaJogada?.(n);
   });
   const qual = el('small', {});
-  const nome = el('span', {});
+  const nome = el('span', { className: 'nome-do-ecra' });
   const botaoSom = el('button', { type: 'button', className: 'redondo', title: 'Som', onclick: trocarSom });
   botaoSom.setAttribute('aria-label', 'Som');
 
   function montar({
     className = '',
+    vista,
+    noTopo,
     topo = [],
     mensagemEmBaixo = false,
     resumo,
@@ -164,10 +171,11 @@ export function mesaDeJogo({
     botoes,
   }: ALaCarte): HTMLElement {
     const mensagens = [mensagem, mensagemDoPassado];
-    return el(
+    ecra = el(
       'main',
       { className: `treino ${className}` },
-      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, qual, nome), botaoSom),
+      el('header', {}, botaoVoltar(aoVoltar), el('h1', {}, qual, nome), noTopo, botaoSom),
+      vista,
       el('div', { className: 'mensagens' }, passo && faixaDoPasso(passo), ...topo, ...(mensagemEmBaixo ? [] : mensagens)),
       el('div', { className: 'mesa' }, caixa, vantagem.barra),
       el(
@@ -188,6 +196,7 @@ export function mesaDeJogo({
       ),
       el('div', { className: 'barra' }, desenho.elemento, barraDeBotoes(...botoes)),
     );
+    return ecra;
   }
 
   // ---------- O que se vê ----------
@@ -272,7 +281,10 @@ export function mesaDeJogo({
 
   /** No telemóvel, o que está por baixo pode ter empurrado o tabuleiro para fora do ecrã. */
   function mostrarOTabuleiro(block: ScrollLogicalPosition = 'nearest'): void {
-    caixa.scrollIntoView({ block, behavior: comoDeslizar() });
+    // No PC, o painel está ao lado: fica-se no cimo, onde está o botão do resumo. No telemóvel, está por baixo, e o espaço é dele.
+    const aoLado = ecra.querySelector('.painel')!.getBoundingClientRect().left > caixa.getBoundingClientRect().left;
+    if (block === 'start' && aoLado) window.scrollTo({ top: 0, behavior: comoDeslizar() });
+    else caixa.scrollIntoView({ block, behavior: comoDeslizar() });
   }
 
   function tocar(n: number): void {
@@ -382,6 +394,12 @@ export function mesaDeJogo({
       return tarefa.signal;
     },
 
+    /** O resumo ocupa o ecrã todo: o tabuleiro sai da vista, e as setas do teclado não lhe mexem. */
+    noResumo(aberto: boolean): void {
+      ecra.classList.toggle('no-resumo', aberto);
+      tabuleiro.esconder(aberto);
+    },
+
     // O tabuleiro precisa de já estar na página para saber o seu tamanho.
     iniciar(): void {
       tabuleiro = new Tabuleiro(caixa, teoria.cor, {
@@ -390,6 +408,7 @@ export function mesaDeJogo({
       });
       largarTeclado = ligarTeclado({
         andar: (passo) => {
+          if (ecra.classList.contains('no-resumo')) return;
           if (!porque?.andar(passo)) jogadas.andar(passo);
         },
       });

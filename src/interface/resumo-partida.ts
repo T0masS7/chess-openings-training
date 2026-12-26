@@ -1,161 +1,129 @@
-import { FASES, NOMES_DAS_FASES } from '../partidas/fases.ts';
+import { FASES, NOMES_DAS_FASES, type Fase } from '../partidas/fases.ts';
 import type { JogadaDoResumo, Quem, Resumo } from '../partidas/resumo.ts';
 import { jogadaComNumero } from '../regras/notacao.ts';
-import { A_MELHORAR, CLASSES, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
+import { CLASSES, NOMES_DAS_CLASSES, type Classe } from '../vantagem/classe.ts';
 import { el } from './dom.ts';
+import { icone, type NomeDoIcone } from './icones.ts';
+import type { NivelNoResumo } from './nivel-jogado.ts';
 import { sinal } from './sinais.ts';
 
 export interface PedidoDoResumo {
   resumo: Resumo;
+  grafico: HTMLElement;
+  /** O que dizer por cima de tudo, por exemplo ao acabares de rever. */
+  recado?: string | undefined;
   /** Porque é que a jogada que mais custou era má, numa frase. Vazio se não houver um motivo claro. */
   porque: string;
-  /** O que se diz do rating. Vazio se a partida não der para isso. */
-  rating: readonly HTMLElement[];
+  /** A precisão que é normal no teu nível. */
+  normal: { nivel: number; precisao: number } | null;
+  /** O que se diz do teu nível. Null se a app não o mostrar. */
+  nivel: NivelNoResumo | null;
   /** Se os teus erros foram à pressa. Null se a partida não tiver relógio. */
   tempo?: { frase: string; conselho: string } | null;
-  /** Mostra uma jogada no tabuleiro. */
-  aoIr(n: number): void;
+  /** O que há a dizer da abertura. */
+  abertura?: HTMLElement | undefined;
+  /** O que se pode fazer a seguir, além dos botões grandes. */
+  acoes?: readonly HTMLElement[] | undefined;
+  /** Mostra estas jogadas no tabuleiro, uma a uma. */
+  aoIr(jogadas: readonly number[]): void;
   /** Uma partida analisada antes da 7.0: leva estas oportunidades para "Os meus erros". */
   porGuardar?: { quantas: number; guardar(): void } | undefined;
 }
 
-export interface PainelDoResumo {
-  elemento: HTMLElement;
-  /** Diz em que jogada estás, para se ver que grupo estás a percorrer. */
-  marcar(n: number): void;
-}
+const NAO_SE_COMPARA = 'A precisão não se compara com a do Chess.com: a fórmula é outra.';
+const ICONE_DA_FASE: Readonly<Record<Fase, NomeDoIcone>> = { abertura: 'abertura', 'meio-jogo': 'meio-jogo', final: 'rei' };
 
-const NAO_SE_COMPARA = 'Não se compara com a do Chess.com: a fórmula é outra.';
-const DE_QUEM: Readonly<Record<Quem, string>> = { tu: 'Tu', ele: 'Ele' };
+const emNumero = (valor: number | null | undefined): string => (valor === null || valor === undefined ? '–' : String(Math.round(valor)));
 
-/** Em palavras, para quem não sabe se 60 é bom ou mau. */
-const comoFoi = (precisao: number): string =>
-  precisao >= 80 ? 'muito bem' : precisao >= 65 ? 'bem' : precisao >= 50 ? 'mais ou menos' : 'difícil';
-
-/** O resumo no fim de uma partida: o que custou mais, a precisão, as jogadas de cada tipo e as fases. */
-export function painelDoResumo({ resumo, porque, rating, tempo, aoIr, porGuardar }: PedidoDoResumo): PainelDoResumo {
-  const { aPior, precisao, fases, contas } = resumo;
-  const grupos: { botao: HTMLButtonElement; onde: HTMLElement; jogadas: readonly number[] }[] = [];
-  let aVer = -1;
-
-  /** Um botão com o sinal, o nome e quantas são. Cada toque leva à seguinte. */
-  function grupo(quem: Quem, classe: Classe): HTMLElement {
-    const jogadas = contas[quem][classe];
-    const [uma, varias] = NOMES_DAS_CLASSES[classe];
-    const onde = el('small', {});
-    const botao = el(
-      'button',
-      {
-        type: 'button',
-        className: 'grupo-de-jogadas',
-        onclick: () => aoIr(jogadas.find((n) => n > aVer) ?? jogadas[0]!),
-      },
-      sinal(classe),
-      el('span', {}, jogadas.length === 1 ? uma : varias),
-      el('strong', {}, String(jogadas.length)),
-      onde,
-    );
-    grupos.push({ botao, onde, jogadas });
-    return botao;
-  }
-
-  function deQuem(quem: Quem): HTMLElement {
-    const comJogadas = CLASSES.filter((classe) => contas[quem][classe].length > 0);
-    const fila = (titulo: string, serve: (classe: Classe) => boolean) => {
-      const classes = comJogadas.filter(serve);
-      return classes.length > 0 && el('div', { className: 'fila' }, el('small', {}, titulo), ...classes.map((c) => grupo(quem, c)));
-    };
-    return el(
-      'div',
-      { className: 'de-quem' },
-      fila('Boas', (c) => c !== 'neutra' && !A_MELHORAR.includes(c)),
-      fila('Perderam muito, mas já estava decidido', (c) => c === 'neutra'),
-      fila(quem === 'tu' ? 'A melhorar' : 'Onde ele falhou', (c) => A_MELHORAR.includes(c)),
-    );
-  }
-
-  const lados = { tu: deQuem('tu'), ele: deQuem('ele') };
-  const escolhas = (['tu', 'ele'] as const).map((quem) =>
-    el('button', { type: 'button', onclick: () => escolher(quem) }, quem === 'tu' ? 'As tuas jogadas' : 'As dele'),
-  );
-  function escolher(quem: Quem): void {
-    lados.tu.hidden = quem !== 'tu';
-    lados.ele.hidden = quem !== 'ele';
-    escolhas.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (quem === 'tu'))));
-  }
-  escolher('tu');
-
-  const elemento = el(
-    'section',
-    { className: 'pista resumo-da-partida' },
-    el('h2', {}, 'Resumo da partida'),
-    oQueCustou(aPior, porque, aoIr),
+/** Tudo o que se diz de uma partida, num só ecrã: primeiro os números, e só depois o tabuleiro. */
+export function conteudoDoResumo(pedido: PedidoDoResumo): HTMLElement[] {
+  const { resumo, grafico, recado, porque, tempo, abertura, acoes = [], aoIr, porGuardar } = pedido;
+  return [
+    recado && el('p', { className: 'recado' }, recado),
+    grafico,
+    osNumeros(pedido),
+    aTabela(resumo, aoIr),
+    resumo.fases.length > 0 && asFases(resumo),
+    oQueCustou(resumo.aPior, porque, aoIr),
     porGuardar && aGuardar(porGuardar),
-    ...rating,
-    el('h3', {}, 'Precisão'),
-    ...(['tu', 'ele'] as const).map((quem) => medidor(DE_QUEM[quem], precisao[quem], quem)),
-    el('p', { className: 'nota' }, NAO_SE_COMPARA),
-    el('h3', {}, 'Jogada a jogada'),
-    el('div', { className: 'alternar' }, ...escolhas),
-    lados.tu,
-    lados.ele,
-    el('p', { className: 'nota' }, 'Toca num grupo para veres essas jogadas, uma a uma.'),
-    ...(fases.length > 0 ? [el('h3', {}, 'Como estiveste'), asFases(resumo)] : []),
-    ...(tempo ? [el('h3', {}, 'Tempo para pensar'), el('p', {}, tempo.frase), el('p', { className: 'nota' }, tempo.conselho)] : []),
-  );
-
-  return {
-    elemento,
-    marcar(n) {
-      aVer = n;
-      for (const { botao, onde, jogadas } of grupos) {
-        const i = jogadas.indexOf(n);
-        botao.classList.toggle('atual', i >= 0);
-        onde.textContent = i >= 0 && jogadas.length > 1 ? `${i + 1} de ${jogadas.length}` : '';
-      }
-    },
-  };
+    abertura,
+    acoes.length > 0 && el('div', { className: 'acoes' }, ...acoes),
+    tempo && el('div', { className: 'pista' }, el('p', {}, el('strong', {}, 'Tempo para pensar')), el('p', {}, tempo.frase), el('p', { className: 'nota' }, tempo.conselho)),
+    asNotas(pedido),
+  ].filter((e): e is HTMLElement => e instanceof HTMLElement);
 }
 
-function oQueCustou(aPior: JogadaDoResumo | null, porque: string, aoIr: (n: number) => void): HTMLElement {
-  if (!aPior) return el('p', {}, 'Nenhuma jogada tua te custou a partida.');
-  const { n, lance } = aPior;
+// ---------- A precisão e o nível ----------
+
+function osNumeros({ resumo: { porDecidir }, normal, nivel }: PedidoDoResumo): HTMLElement {
+  const deQuem = (nome: string, valor: number | null) => el('span', {}, el('strong', {}, emNumero(valor)), el('small', {}, nome));
   return el(
-    'p',
-    { className: 'custou' },
-    'O que mais te custou: ',
-    el('button', { type: 'button', className: 'jogada', onclick: () => aoIr(n) }, jogadaComNumero(n, lance.san)),
-    porque ? ` ${porque}` : '',
+    'div',
+    { className: 'numeros-do-resumo' },
+    el(
+      'section',
+      {},
+      el('h3', {}, 'Precisão'),
+      el('p', { className: 'dos-dois' }, deQuem('Tu', porDecidir.tu), deQuem('Ele', porDecidir.ele)),
+      normal && el('p', { className: 'nota' }, `Normal aos ${normal.nivel}: ${Math.round(normal.precisao)}`),
+    ),
+    nivel && el('section', {}, el('h3', {}, 'Elo'), el('p', { className: 'intervalo' }, el('strong', {}, nivel.valor)), el('p', { className: 'nota' }, nivel.nota)),
   );
 }
 
-function aGuardar({ quantas, guardar }: { quantas: number; guardar(): void }): HTMLElement {
-  const caixa = el('p', { className: 'por-guardar' });
-  const botao = el('button', { type: 'button' }, 'Guardar em "Os meus erros"');
-  botao.onclick = () => {
-    guardar();
-    caixa.replaceChildren('Guardado. Vais voltar a ver isto em "Os meus erros".');
-  };
-  caixa.append(quantas === 1 ? 'Há 1 oportunidade perdida que ainda não guardaste. ' : `Há ${quantas} oportunidades perdidas que ainda não guardaste. `, botao);
-  return caixa;
-}
-
-/** Uma barra com um número de 0 a 100. */
-function medidor(nome: string, valor: number | null, classe: Quem): HTMLElement {
-  const certo = valor === null ? 0 : Math.round(valor);
-  const barra = el('span', { className: 'cheio' });
-  barra.style.width = `${certo}%`;
+function asNotas({ resumo: { precisao }, nivel }: PedidoDoResumo): HTMLElement {
   return el(
-    'p',
-    { className: `medidor ${classe}` },
-    el('span', {}, nome),
-    el('span', { className: 'calha', ariaHidden: 'true' }, barra),
-    el('strong', {}, valor === null ? '–' : String(certo)),
+    'div',
+    { className: 'notas' },
+    ...[
+      `A precisão em destaque só conta as jogadas com a partida por decidir. Na partida toda: tu ${emNumero(precisao.tu)}, ele ${emNumero(precisao.ele)}.`,
+      NAO_SE_COMPARA,
+      ...(nivel ? [nivel.aviso] : []),
+    ].map((frase) => el('p', { className: 'nota' }, frase)),
   );
 }
+
+// ---------- As jogadas de cada tipo ----------
+
+/** Tu, o tipo de jogada e ele. Tocar num número leva a essas jogadas. */
+function aTabela({ contas }: Resumo, aoIr: PedidoDoResumo['aoIr']): HTMLElement {
+  const quantas = (quem: Quem, classe: Classe) => contas[quem][classe].length;
+  const comJogadas = CLASSES.filter((classe) => quantas('tu', classe) + quantas('ele', classe) > 0);
+  const maximo = Math.max(1, ...comJogadas.flatMap((classe) => [quantas('tu', classe), quantas('ele', classe)]));
+
+  function conta(quem: Quem, classe: Classe): HTMLElement {
+    const jogadas = contas[quem][classe];
+    const celula = el('td', { className: quem });
+    // Uma barra a sair do meio: vê-se logo quem fez mais de cada uma.
+    celula.style.setProperty('--parte', `${(100 * jogadas.length) / maximo}%`);
+    if (jogadas.length === 0) return celula.append('0'), celula.classList.add('nenhuma'), celula;
+    const botao = el('button', { type: 'button', onclick: () => aoIr(jogadas) }, String(jogadas.length));
+    const [uma, varias] = NOMES_DAS_CLASSES[classe];
+    botao.setAttribute('aria-label', `${jogadas.length} ${(jogadas.length === 1 ? uma : varias).toLowerCase()}, ${quem === 'tu' ? 'tuas' : 'dele'}: ver no tabuleiro`);
+    celula.append(botao);
+    return celula;
+  }
+
+  const cabeca = (texto: string) => Object.assign(el('th', {}, texto), { scope: 'col' });
+  return el(
+    'table',
+    { className: 'tabela-das-jogadas' },
+    el('thead', {}, el('tr', {}, cabeca('Tu'), cabeca('Jogada'), cabeca('Ele'))),
+    el(
+      'tbody',
+      {},
+      ...comJogadas.map((classe) => {
+        const linha = el('tr', {}, conta('tu', classe), Object.assign(el('th', {}, sinal(classe), NOMES_DAS_CLASSES[classe][0]), { scope: 'row' }), conta('ele', classe));
+        linha.dataset['classe'] = classe;
+        return linha;
+      }),
+    ),
+  );
+}
+
+// ---------- As fases e o que mais custou ----------
 
 function asFases({ fases }: Resumo): HTMLElement {
-  const total = fases.reduce((soma, f) => soma + f.jogadas, 0);
   /** Antes da primeira que jogaste, só pode estar a linha de onde a partida continuou. */
   const primeira = FASES.indexOf(fases[0]!.fase);
   return el(
@@ -163,19 +131,38 @@ function asFases({ fases }: Resumo): HTMLElement {
     { className: 'fases-da-partida' },
     ...FASES.map((fase, i) => {
       const dela = fases.find((f) => f.fase === fase);
-      const minha = dela?.precisao.tu;
-      if (!dela || minha === undefined || minha === null) {
-        return el('li', { className: 'por-jogar' }, el('strong', {}, NOMES_DAS_FASES[fase]), el('small', {}, i < primeira ? 'já vinha feita da linha' : 'não chegaste cá'));
-      }
-      const item = el(
+      const minha = dela?.precisao.tu ?? null;
+      const semNumero = !dela || dela.jogadas === 0 ? (i < primeira ? 'já vinha feita' : 'não houve') : 'já decidida';
+      return el(
         'li',
-        {},
-        el('strong', {}, NOMES_DAS_FASES[fase]),
-        el('span', { className: 'valor' }, String(Math.round(minha))),
-        el('small', {}, `${comoFoi(minha)}, em ${dela.jogadas === 1 ? '1 jogada' : `${dela.jogadas} jogadas`}`),
+        { className: minha === null ? 'sem-numero' : '' },
+        icone(ICONE_DA_FASE[fase]),
+        el('span', {}, NOMES_DAS_FASES[fase]),
+        minha === null ? el('small', {}, semNumero) : el('strong', {}, emNumero(minha)),
       );
-      item.style.flexGrow = String(Math.max(0.2, dela.jogadas / Math.max(1, total)));
-      return item;
     }),
   );
+}
+
+function oQueCustou(aPior: JogadaDoResumo | null, porque: string, aoIr: PedidoDoResumo['aoIr']): HTMLElement {
+  if (!aPior) return el('p', { className: 'custou nenhuma' }, 'Nenhuma jogada tua te custou a partida.');
+  const { n, lance } = aPior;
+  return el(
+    'p',
+    { className: 'custou' },
+    'O que mais custou: ',
+    el('button', { type: 'button', className: 'jogada', onclick: () => aoIr([n]) }, jogadaComNumero(n, lance.san)),
+    porque ? ` ${porque}` : '',
+  );
+}
+
+function aGuardar({ quantas, guardar }: { quantas: number; guardar(): void }): HTMLElement {
+  const caixa = el('p', { className: 'pista por-guardar' });
+  const botao = el('button', { type: 'button' }, 'Guardar em "Os meus erros"');
+  botao.onclick = () => {
+    guardar();
+    caixa.replaceChildren('Guardado. Vais voltar a ver isto em "Os meus erros".');
+  };
+  caixa.append(quantas === 1 ? 'Há 1 oportunidade perdida que ainda não guardaste. ' : `Há ${quantas} oportunidades perdidas que ainda não guardaste. `, botao);
+  return caixa;
 }
