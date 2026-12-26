@@ -97,6 +97,12 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
     }
     for (const { id } of antes.partidas) {
       await irPara(pagina, { tipo: 'partida', id });
+      await pagina.locator('.mensagem:visible, .vista-do-resumo .tabela-das-jogadas:visible').first().waitFor();
+      if ((await pagina.locator('.no-resumo').count()) === 0) continue;
+      // Uma partida analisada por outra versão abre no resumo, com as contas de agora e sem nada em falta.
+      assert.doesNotMatch(await pagina.locator('main').innerText(), /NaN|undefined|null|Infinity/, `o resumo da partida ${id}`);
+      await pagina.waitForTimeout(400);
+      await pagina.locator('.barra button:visible', { hasText: /^Ver a partida toda$/ }).click();
       await pagina.locator('.mensagem:visible').first().waitFor();
     }
   };
@@ -117,7 +123,7 @@ async function ensaiar(nome: string, opcoes: Record<string, unknown>): Promise<v
   await irPara(pagina, { tipo: 'contra-jogar', origem: { abertura: 'Caro-Kann' } });
   await pagina.locator('button:visible', { hasText: /^Começar$/ }).click();
   await pagina.waitForTimeout(400);
-  const acabou = () => pagina.locator('.barra button:visible', { hasText: 'Outra vez' }).isVisible();
+  const acabou = () => pagina.locator('.no-resumo, .barra button:visible:text("Outra vez")').first().isVisible();
   for (let i = 0; i < 5 && !(await acabou()); i++) {
     // Com o bot a pensar, a jogada não contava, e só se pode desistir depois de cinco.
     await pagina.locator('.mensagem:visible', { hasText: /tua vez|Boa sorte/ }).first().waitFor();
