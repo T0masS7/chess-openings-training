@@ -60,6 +60,11 @@ acima dele. Aos 400, são puzzles de 600. O ecrã "O teu nível" diz o que falta
 
 ## O Elo de uma partida
 
+**Está escondido na app desde a 7.5.** A conta foi refeita, mas não passou no teste combinado antes de a medir: só pelas
+jogadas, tinha de falhar menos do que a antiga entre 400 e 1000. Falha mais. Os números estão em
+[Quanto falha](#quanto-falha). A conta continua no código, e volta a aparecer com `MOSTRAR_ELO`, em
+`src/partidas/calibracao.ts`. O que se segue explica-a.
+
 Uma partida sozinha diz pouco: podes jogar muito acima ou muito abaixo do costume. Por isso a app não tenta adivinhar o teu
 nível do zero. Parte do nível que já conhece, e a partida puxa esse número um bocadinho. Uma puxa pouco, dez puxam muito.
 
@@ -74,7 +79,7 @@ sabes de cor. Partidas com ajuda (pistas, treinador, voltar atrás, ver a melhor
 3. o nível que escolheste nas aberturas;
 4. o nível do bot, só se não tiveres escolhido nenhum.
 
-**O que mostra:**
+**O que mostrava:**
 
 - com menos de 12 jogadas que contam, não há Elo. Mas essas jogadas entram na média, com o peso que têm;
 - até 4 partidas completas, só um intervalo. A partir de 5, também o número;

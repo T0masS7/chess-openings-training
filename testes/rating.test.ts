@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aQueNivel } from '../src/interface/nivel-jogado.ts';
+import { MOSTRAR_ELO } from '../src/partidas/calibracao.ts';
 import { MeuNivel, type OQueSeSabe } from '../src/partidas/meu-nivel.ts';
 import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
 import { precisao } from '../src/partidas/precisao.ts';
@@ -214,6 +215,8 @@ describe('o que se escreve no resumo', () => {
 
   it('com o Elo escondido, não se diz nada', () => {
     expect(escrito(varias(5, 60), false)).toBeNull();
+    const [esta] = varias(1, 60);
+    expect(aQueNivel(esta!, meuNivel()) !== null).toBe(MOSTRAR_ELO);
   });
 });
 

@@ -764,6 +764,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 .numeros-do-resumo section { flex: 1 1 0; min-width: 0; padding: 0.35rem 0.8rem; border-radius: 10px; background: var(--painel); box-shadow: var(--sombra); }
 .numeros-do-resumo h3 { color: var(--suave); font-size: 0.8rem; font-weight: 600; }
 .numeros-do-resumo .nota { font-size: 0.8rem; line-height: 1.3; }
+/* Sem o Elo, a precisão fica com a linha toda, e o normal vai para o lado. */
+.numeros-do-resumo section:only-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; }
+.numeros-do-resumo section:only-child h3 { flex-basis: 100%; }
 .dos-dois { display: flex; gap: 1.2rem; }
 .dos-dois span { display: flex; align-items: baseline; gap: 0.3rem; }
 .dos-dois strong { font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }

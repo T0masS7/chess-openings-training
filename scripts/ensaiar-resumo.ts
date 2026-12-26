@@ -6,6 +6,7 @@
  *   npm run resumo [-- pasta para as capturas]
  */
 import assert from 'node:assert/strict';
+import { MOSTRAR_ELO } from '../src/partidas/calibracao.ts';
 import { botDeRespostas, chromium, devices, escolherNivel, guardarFalha, iconeETexto, irPara, jogar, servir } from './ensaio.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */
@@ -77,7 +78,8 @@ async function experimentar(nome: string, pagina: any, url: string): Promise<voi
   await pagina.waitForTimeout(400);
   await capturar('bot-resumo');
   assert.match(await vista.innerText(), /não se compara com a do Chess\.com/);
-  assert.match(await vista.locator('.intervalo').innerText(), /^–$/, 'com 8 jogadas não há Elo');
+  if (MOSTRAR_ELO) assert.match(await vista.locator('.intervalo').innerText(), /^–$/, 'com 8 jogadas não há Elo');
+  else assert.doesNotMatch(await vista.innerText(), /\bElo\b|teu nível/, 'o Elo está escondido');
 
   // 2. Cada jogada conta uma vez, e no telemóvel cabe quase tudo.
   const numeros = async (quem: string): Promise<number> =>

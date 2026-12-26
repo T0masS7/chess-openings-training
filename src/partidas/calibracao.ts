@@ -23,5 +23,8 @@ export const PRECISAO_NORMAL: readonly (readonly [nivel: number, precisao: numbe
   [2000, 84],
 ];
 
-/** Se a conta não falhasse menos do que a antiga entre 400 e 1000, o Elo não se mostrava em lado nenhum. */
-export const MOSTRAR_ELO: boolean = true;
+/**
+ * O Elo só se mostra se a conta, só pelas jogadas, falhar menos do que a de antes da 7.5 entre 400 e 1000. Não falha: ver a
+ * tabela em docs/NIVEIS.md. Com `false`, o Elo e o "dentro do teu nível" não aparecem em lado nenhum. A precisão fica.
+ */
+export const MOSTRAR_ELO: boolean = false;

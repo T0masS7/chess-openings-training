@@ -1,0 +1,64 @@
+# Relatório da versão 7.5
+
+Progresso à vista, "Porquê?" em qualquer jogada, Elo e precisão mais honestos, e o resumo primeiro. As linhas, os níveis, o motor e as datas de revisão não mudaram. O relatório anterior está em [RELATORIO-V7.4.md](RELATORIO-V7.4.md).
+
+## O que mudou para ti
+
+**Ver que estás a progredir**
+
+- A barra tem duas partes: sabidas (escuro) e a aprender (claro). Mexe logo no primeiro treino.
+- Cada linha diz em que passo vai e quando volta: "1 de 3 · Volta amanhã".
+- No fim de cada linha, a app diz o que mudou. Se não contou por ainda não ser o dia, também diz.
+- Uma linha acabada conta, mesmo que feches a app logo a seguir. **Antes podia perder-se:** com uma jogada fora da linha, a app esperava pelo motor antes de guardar.
+
+**"Porquê?" em qualquer jogada**
+
+- Tocas numa jogada, tua ou dele, e vês a melhor com seta verde, o motivo e as duas sequências. Vale na revisão, no resumo e no fim das partidas contra o bot.
+- A meio de uma partida, tocas no texto da jogada ("Imprecisa: Cf3") e pedes a melhor. A app pergunta antes, porque conta como ajuda.
+- Nos erros por resolver, primeiro tentas tu.
+
+**Resumo primeiro**
+
+- Acabada a análise ou a partida, abre um ecrã com o gráfico, a precisão, o Elo, a tabela das jogadas dos dois, as três fases e o que mais custou.
+- Contra o bot, abre 1,5 s depois do fim. Se tocares em alguma coisa antes, não abre: fica o botão "Resumo".
+- Tocar num número da tabela leva-te a essas jogadas, uma a uma.
+
+@@ELO@@
+
+## Capturas
+
+![No telemóvel: o resumo, o "Porquê?", as aberturas e uma variante](capturas/v75-telemovel.webp)
+
+![No PC: o resumo e o "Porquê?"](capturas/v75-pc.webp)
+
+A partida é uma pública do Lichess, sem nomes. O progresso é inventado.
+
+## Como foi testado
+
+@@TESTES@@
+
+## O que o revisor independente encontrou
+
+Leu o código todo e experimentou a app no navegador. Encontrou 12 pontos, 1 deles grave. As correções foram verificadas por mim, com testes novos; o revisor não as voltou a ver.
+
+| Ponto | O que fiz |
+|---|---|
+| **Grave:** o cartão da abertura, no resumo, dizia a resposta de um erro por resolver ("a tua linha era 3...Bf5") | Corrigido: diz "a tua linha era outra" até o resolveres |
+| Se a mesma posição aparecesse duas vezes, a primeira dizia a resposta da segunda | Corrigido: a regra vale por posição |
+| Depois de "Voltar ao jogo", o botão da pista ficava desligado | Corrigido |
+| A pergunta "Queres ver a melhor?" fugia quando o bot jogava | Corrigido, e só conta como ajuda quando a vês |
+| Ao abrir e fechar o resumo, o teclado e o leitor de ecrã perdiam o sítio | Corrigido. As teclas Home e End também já deslizam o resumo |
+| Uma partida contra o bot que não coubesse no aparelho partia do nível do bot | Corrigido: parte do nível que escolheste |
+| No último erro, o botão podia dizer "Seguinte" em vez de "Ver o resumo" | Corrigido |
+| Uma linha acima do teu nível dizia "Volta daqui a 2 dias" | Corrigido: diz que está em pausa |
+| Um Elo do Lichess muito baixo dava um número negativo | Corrigido: o mínimo é 100 |
+| As contas do nível repetiam-se a cada gravação | Corrigido: guardam-se |
+| Textos que nem sempre eram verdade ("Já está guardada", "do teu Elo nesse dia") | Corrigidos |
+| Se só uma parte do motor não carregar, a análise fica à espera sem avisar | **Ficou assim.** Já era assim antes, e pediste para não mexer no motor |
+
+Nos ensaios encontrei mais uma falha antiga, já corrigida: depois de um mate, a posição inicial mostrava o rei em xeque.
+
+## Por confirmar
+
+- **Num iPhone a sério**, em 30 segundos: abre a app instalada, acaba uma linha, fecha-a logo e volta a abrir. A linha tem de ter mudado de passo. Aqui só pude testar no Chromium, num separador e como app instalada.
+- **A escala do Chess.com** é aproximada: as partidas são do Lichess, convertidas por uma tabela.
