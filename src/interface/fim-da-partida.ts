@@ -53,6 +53,7 @@ export function nomeDeRever({ erros, porResolver, resolvidos }: Pick<Revisao, 'e
 export function fimDaPartida({ aoAbrir, aoIr, aoMudar }: LigacoesDoFim) {
   const vista = el('section', { className: 'vista-do-resumo' });
   vista.setAttribute('aria-label', 'Resumo da partida');
+  vista.tabIndex = -1;
   const botaoResumo = el('button', { type: 'button', className: 'para-o-resumo', hidden: true, onclick: abrir }, 'Resumo');
   /** A andar por um grupo de jogadas, uma a uma. No fim, volta ao resumo. */
   const botaoDoGrupo = el('button', { type: 'button', className: 'principal', hidden: true, onclick: seguir }, '');
@@ -68,9 +69,12 @@ export function fimDaPartida({ aoAbrir, aoIr, aoMudar }: LigacoesDoFim) {
   }
 
   function mudar(abre: boolean): void {
+    const mudou = abre !== aberto;
     aberto = abre;
     botaoResumo.hidden = abre || vista.childElementCount === 0;
     aoMudar();
+    // O botão em que tocaste desapareceu: quem usa o teclado ou um leitor de ecrã continua no sítio certo.
+    if (mudou) (abre ? vista : botaoResumo).focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
 

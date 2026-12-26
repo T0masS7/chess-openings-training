@@ -24,6 +24,8 @@ export interface PedidoDoContra {
   /** As das tuas aberturas ligadas, no teu nível. */
   minhas: readonly Linha[];
   avaliacoes: Avaliacoes;
+  /** A resposta desta posição ainda não se pode dizer? Se foi um erro teu por resolver, primeiro tentas tu. */
+  escondida?: ((chave: string) => boolean) | undefined;
 }
 
 export interface ContraExplicado {
@@ -70,9 +72,10 @@ export function explicarContra(pedido: PedidoDoContra): ContraExplicado {
   };
 }
 
-/** O que o motor jogava quando ficaste sem a abertura. Vazio enquanto não houver contas. */
-function aMelhorResposta({ jogo, avaliacoes }: PedidoDoContra, momento: number, jaDita: boolean): string[] {
+/** O que o motor jogava quando ficaste sem a abertura. Vazio enquanto não houver contas, ou se ainda o podes descobrir. */
+function aMelhorResposta({ jogo, avaliacoes, escondida }: PedidoDoContra, momento: number, jaDita: boolean): string[] {
   const { chaves, historico } = jogo;
+  if (escondida?.(chaves[momento]!)) return [];
   const tua = historico[momento]!;
   const [antes, depois] = [momento, momento + 1].map((i) => avaliacoes.ler(chaves[i]!));
   const melhor = antes?.melhor && new Jogo(jogo.vista(momento).fen).jogarUci(antes.melhor);

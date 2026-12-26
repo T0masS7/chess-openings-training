@@ -57,7 +57,9 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   const teoria = teoriaLivre(todas, cor);
   const { doRepertorio } = teoria;
   const avaliacoes = partida.analise ? reporAnalise(inteira, partida.analise) : new Avaliacoes();
-  const ateOnde = explicarSaida({ jogo: inteira, cor, ligadas, todas, progresso });
+  const explicarASaida = (escondida: (chave: string) => boolean) => explicarSaida({ jogo: inteira, cor, ligadas, todas, progresso, escondida });
+  // Antes de haver contas, qualquer jogada tua ainda pode vir a ser um erro: a da linha só se diz no resumo.
+  const ateOnde = explicarASaida(() => true);
   const { saida } = ateOnde;
   const ateASaida = saida ? jogoDe({ lances: primeiras(saida.n + (saida.lance ? 1 : 0)) }) : inteira;
 
@@ -225,7 +227,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   /** Onde saíste do repertório: já não há um ecrã só para isso. */
   function aAbertura(): HTMLElement {
-    const { texto, nota } = ateOnde;
+    const { texto, nota } = explicarASaida((chave) => revisao!.escondidaEm(chave));
     return el(
       'div',
       { className: 'pista da-abertura' },
@@ -325,9 +327,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
 
   /** O erro está visto: explica-o e deixa passar ao seguinte. */
   function resolvido(): void {
-    const { erro, erros, atual } = revisao!;
-    explicar(erro!);
-    botaoSeguinte.textContent = revisao!.porResolver === 0 && atual === erros.length - 1 ? 'Ver o resumo' : 'Seguinte';
+    explicar(revisao!.erro!);
+    botaoSeguinte.textContent = revisao!.eOUltimo ? 'Ver o resumo' : 'Seguinte';
     mostrarBotoes(botaoSeguinte);
   }
 
@@ -466,6 +467,8 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     const texto = `${NOMES_DAS_CLASSES[vista.classe][0]}: ${jogada}.`;
     if (!A_MELHORAR.includes(vista.classe)) return { texto, nota: quem };
     if (revisao!.respostaEscondida(n)) return { texto, nota: 'Havia melhor. Toca em "Porquê?" para tentares tu.' };
+    // A mesma posição pode ter voltado, e lá ser um erro por resolver.
+    if (revisao!.escondidaEm(inteira.chaves[n - 1]!)) return { texto, nota: quem };
     const melhor = avaliacoes.ler(inteira.chaves[n - 1]!)?.melhor;
     const boa = melhor && jogoDe({ lances: `${primeiras(n - 1)} ${melhor}`.trim() }).historico[n - 1];
     return { texto, nota: boa ? `Melhor era ${notacaoPortuguesa(boa.san)}.` : quem };

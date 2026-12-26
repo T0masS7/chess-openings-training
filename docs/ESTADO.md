@@ -22,7 +22,8 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
   A mesa esconde o tabuleiro com `noResumo`. `npm run resumo` confirma que abre sozinho, que não abre com um toque antes, que
   cabe no telemóvel e que não mostra a resposta dos erros por resolver
 - [ ] 7. Todos os ensaios verdes
-- [ ] 8. Revisor independente, correções e publicação
+- [ ] 8. Revisor independente, correções e publicação. O revisor já leu tudo: 1 ponto grave (o cartão da abertura dizia a
+  resposta de um erro por resolver), 4 médios e 7 pequenos. Estão corrigidos e com testes. Falta publicar
 
 ## 7.4.1 (completa, branch `claude/beautiful-bell-baxadn`)
 

@@ -118,11 +118,11 @@ export class Progresso {
 
   /**
    * Regista o que `terminar` devolver. Se ele tiver de esperar pelo motor, guarda antes o que já se sabe: mesmo que a
-   * app feche a seguir, a linha conta. Devolve null se já estava registada.
+   * app feche a seguir, a linha conta. `aMeio` diz se coube no aparelho. Devolve null se já estava registada.
    */
   async registarQuandoAcabar(
     { id, ate }: { id: string; ate: number },
-    terminar: (aMeio: (passagem: Passagem) => void) => Promise<Passagem | null>,
+    terminar: (aMeio: (passagem: Passagem) => boolean) => Promise<Passagem | null>,
     quando = Date.now(),
   ): Promise<Passagem | null> {
     let guardada = false;

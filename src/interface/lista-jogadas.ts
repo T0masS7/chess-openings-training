@@ -44,15 +44,14 @@ export function iguais(antes: readonly string[], agora: readonly string[]): numb
   return i < 0 ? antes.length : i;
 }
 
-/** Liga as setas do teclado a uma lista. Devolve a função que as desliga. */
-export function ligarTeclado({ andar }: Pick<ListaDeJogadas, 'andar'>): () => void {
+/** Liga as setas do teclado a uma lista. Se `andar` devolver falso, a tecla fica para a página. Devolve a função que as desliga. */
+export function ligarTeclado({ andar }: { andar(passo: Passo): void | boolean }): () => void {
   function aoTeclar(e: KeyboardEvent): void {
     const passo = TECLAS[e.key];
     if (!passo || e.altKey || e.ctrlKey || e.metaKey) return;
     // Na barra da força do bot e nas caixas de texto, as setas são delas.
     if (e.target instanceof HTMLInputElement) return;
-    e.preventDefault();
-    andar(passo);
+    if (andar(passo) !== false) e.preventDefault();
   }
   document.addEventListener('keydown', aoTeclar);
   return () => document.removeEventListener('keydown', aoTeclar);

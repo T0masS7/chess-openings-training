@@ -101,6 +101,11 @@ export class Revisao {
     return this.atual >= this.erros.length;
   }
 
+  /** Depois deste, não há mais nenhum para ver? */
+  get eOUltimo(): boolean {
+    return this.#repetida ? this.atual >= this.erros.length - 1 : this.porResolver === 0;
+  }
+
   /** Quantos erros já resolveste, e quantos faltam. */
   get resolvidos(): number {
     return this.#resolvidos.size;
@@ -119,10 +124,14 @@ export class Revisao {
     return i >= 0 && !this.#resolvidos.has(i);
   }
 
+  /** O mesmo, por posição: na partida pode ter aparecido mais do que uma vez, e a melhor jogada é a mesma. */
+  escondidaEm(chave: string): boolean {
+    return this.erros.some(({ n }) => this.#chaves[n - 1] === chave && this.respostaEscondida(n));
+  }
+
   /** Corta uma sequência antes de ela mostrar a resposta de um erro por resolver, mesmo que lá chegue por outra ordem. */
   semRespostas(fen: string, sequencia: readonly string[]): string[] {
-    const escondidas = new Set(this.erros.filter(({ n }) => this.respostaEscondida(n)).map(({ n }) => this.#chaves[n - 1]!));
-    const ate = jogoDaSequencia(fen, sequencia).chaves.findIndex((chave) => escondidas.has(chave));
+    const ate = jogoDaSequencia(fen, sequencia).chaves.findIndex((chave) => this.escondidaEm(chave));
     return sequencia.slice(0, ate < 0 ? undefined : ate);
   }
 

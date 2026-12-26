@@ -365,6 +365,25 @@ describe('rever uma partida', () => {
     expect(revisao.semRespostas(ate(6), ['e1g1', 'd4f3'])).toEqual(['e1g1', 'd4f3']);
   });
 
+  it('a mesma posição, noutra jogada, também esconde a resposta; e sabe-se qual é o último erro', async () => {
+    const { abrir, jogo } = await analisada();
+    const revisao = abrir();
+    expect([6, 8].map((i) => revisao.escondidaEm(jogo.chaves[i]!))).toEqual([true, true]);
+    expect(revisao.escondidaEm(jogo.chaves[4]!)).toBe(false);
+    // Começas pelo segundo: depois de o resolver, ainda falta o primeiro.
+    revisao.irAoErro(9);
+    revisao.acertar();
+    expect([revisao.eOUltimo, revisao.escondidaEm(jogo.chaves[8]!)]).toEqual([false, false]);
+    revisao.seguinte();
+    revisao.acertar();
+    expect([revisao.erro!.n, revisao.eOUltimo]).toEqual([7, true]);
+    // Ao rever outra vez, vão por ordem.
+    revisao.recomecar();
+    expect(revisao.eOUltimo).toBe(false);
+    revisao.seguinte();
+    expect(revisao.eOUltimo).toBe(true);
+  });
+
   it('podes resolver os erros por outra ordem, e fica guardado quais já viste', async () => {
     const { abrir, minhas, progresso, analise } = await analisada();
     const revisao = abrir();

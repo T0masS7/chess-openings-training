@@ -52,6 +52,17 @@ describe('o que se diz no fim de uma partida contra uma abertura', () => {
     expect(explicar(jogo, { avaliacoes }).frases[2]).toBe('4.a3 era a melhor jogada.');
   });
 
+  it('se a tua jogada é um erro por resolver, não diz a melhor', () => {
+    const jogo = depoisDe(6, 'Bh6');
+    const avaliacoes = new Avaliacoes();
+    avaliacoes.guardar(jogo.chaves[6]!, { pontos: 40, melhor: 'g1f3' });
+    avaliacoes.guardar(jogo.chaves[7]!, { pontos: -300 });
+    expect(explicar(jogo, { avaliacoes }).frases).toContain('A melhor resposta era 4.Cf3.');
+    const escondidas = explicar(jogo, { avaliacoes, escondida: (chave) => chave === jogo.chaves[6] }).frases;
+    expect(escondidas).toHaveLength(2);
+    expect(escondidas.join(' ')).not.toContain('Cf3');
+  });
+
   it('sem contas do motor, não inventa a melhor resposta', () => {
     expect(explicar(depoisDe(6, 'a3')).frases).toHaveLength(2);
     expect(explicar(depoisDe(6, 'a3')).frases[1]).toBe('Saíste tu, com 4.a3.');

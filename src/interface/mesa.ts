@@ -408,8 +408,9 @@ export function mesaDeJogo({
       });
       largarTeclado = ligarTeclado({
         andar: (passo) => {
-          if (ecra.classList.contains('no-resumo')) return;
+          if (ecra.classList.contains('no-resumo')) return false;
           if (!porque?.andar(passo)) jogadas.andar(passo);
+          return true;
         },
       });
       mostrarSom();

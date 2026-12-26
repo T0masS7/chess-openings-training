@@ -223,9 +223,9 @@ try {
     const variante = encontrarVariante(origem, aberturas);
     if (!variante) return null;
     const abrir = abrirNoNivel(origem.nivel);
+    const daAbertura = todas.find((a) => a.nome === origem.abertura)?.linhas ?? [];
+    const emPausa = (linha: Linha) => ficaEmPausa(linha, daAbertura, progresso);
     if (tipo === 'variante') {
-      const daAbertura = todas.find((a) => a.nome === origem.abertura)?.linhas ?? [];
-      const emPausa = (linha: Linha) => ficaEmPausa(linha, daAbertura, progresso);
       return ecraVariante({ variante, emPausa, progresso, aviso: lerAviso(), aoAbrir: abrir, aoVoltar });
     }
     const comEsteId = (lista: readonly Linha[]) => lista.find((l) => l.id === origem.linha);
@@ -237,7 +237,7 @@ try {
     }
     if (tipo !== 'linha') return null;
     const repertorio = repertoriosPorAbertura(todas).get(linha.abertura)!;
-    return ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra: preferencias.barra, aoAbrir: abrir, aoVoltar });
+    return ecraLinha({ linha, noTeuNivel, emPausa: emPausa(noTeuNivel), repertorio, progresso, comBarra: preferencias.barra, aoAbrir: abrir, aoVoltar });
   }
 
   function osPerigos({ abertura = '' }: Origem): Ecra | null {

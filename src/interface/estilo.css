@@ -745,7 +745,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px
 }
 
 /* ---------- O resumo no fim de uma partida ---------- */
-.vista-do-resumo { display: none; }
+.vista-do-resumo { display: none; outline: none; }
 .no-resumo > .vista-do-resumo { display: grid; gap: 0.5rem; align-content: start; animation: aparecer 0.15s ease-out; }
 .no-resumo > :is(.mensagens, .mesa, .painel) { display: none; }
 .vista-do-resumo :is(h3, p, .pista.pista) { margin: 0; }

@@ -134,11 +134,17 @@ async function experimentar(nome: string, pagina: any, url: string): Promise<voi
   await irPara(pagina, { tipo: 'partidas' });
   await pagina.locator('.item', { hasText: 'contra o bot de' }).waitFor();
   await capturar('bot-lista');
+  const comOFoco = (): Promise<string> => pagina.evaluate(() => document.activeElement!.className);
   await pagina.locator('.item', { hasText: 'contra o bot de' }).click();
   await noResumo();
   await pagina.waitForTimeout(400); // Um toque duplo no item não carrega num botão do resumo.
+  // Com o teclado, o resumo desliza até ao fim, e o foco nunca se perde.
+  await pagina.keyboard.press('End');
+  await pagina.waitForFunction(() => window.scrollY > 0 || document.documentElement.scrollHeight <= window.innerHeight);
+  assert.equal(await comOFoco(), 'vista-do-resumo');
   await botao('Ver a partida toda').click();
   await pagina.locator('.mensagem:visible', { hasText: 'A partida toda' }).waitFor();
+  assert.equal(await comOFoco(), 'para-o-resumo');
   await pagina.waitForTimeout(300);
   await capturar('bot-rever');
 

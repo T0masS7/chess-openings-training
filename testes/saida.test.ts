@@ -11,11 +11,11 @@ const linhas = readdirSync(pasta).flatMap((f) => lerAbertura(readFileSync(new UR
 const todas = new Map([...Map.groupBy(linhas, (l) => l.abertura)].map(([nome, delas]) => [nome, new Repertorio(delas)] as const));
 const so = (...nomes: string[]) => new Map([...todas].filter(([nome]) => nomes.includes(nome)));
 
-function noFim(jogadas: string, cor: Cor, ligadas = so('Caro-Kann', 'Sistema London')) {
+function noFim(jogadas: string, cor: Cor, ligadas = so('Caro-Kann', 'Sistema London'), escondida?: (chave: string) => boolean) {
   const jogo = new Jogo();
   for (const san of jogadas.split(' ')) expect(jogo.jogarSan(san), san).toBeTruthy();
   const progresso = new Progresso({ ler: () => null, gravar: () => {} });
-  const { saida, ...frases } = explicarSaida({ jogo, cor, ligadas, todas, progresso });
+  const { saida, ...frases } = explicarSaida({ jogo, cor, ligadas, todas, progresso, escondida });
   return { ...frases, ate: saida && ultimaDoRepertorio(saida, cor) };
 }
 
@@ -26,6 +26,14 @@ describe('até onde seguiste o repertório', () => {
     expect(texto).toBe('Saíste do repertório com 2...h6.');
     expect(nota).toBe('Em "Caro-Kann", a tua linha era 2...d5.');
     expect(tom).toBe('desvio');
+  });
+
+  it('se a tua jogada é um erro por resolver, não diz a da linha', () => {
+    const jogo = new Jogo();
+    for (const san of ['e4', 'c6', 'd4']) jogo.jogarSan(san);
+    const [certa, outra] = [jogo.chave, 'outra posição'].map((qual) => noFim('e4 c6 d4 h6', 'pretas', undefined, (chave) => chave === qual));
+    expect(certa).toMatchObject({ texto: 'Saíste do repertório com 2...h6.', nota: 'Em "Caro-Kann", a tua linha era outra.' });
+    expect(outra!.nota).toBe('Em "Caro-Kann", a tua linha era 2...d5.');
   });
 
   it('saíste tu, de brancas', () => {

@@ -300,7 +300,7 @@ export function ecraTreino({
       resultado.textContent = `${comoCorreu(p)} ${mudou} ${quandoVolta(progresso.marcacao(linhaFeita.id), emPausa)}`;
     });
     // Só se vê quando o motor demora.
-    void esperar(ESPERA_AO_SAIR_MS).then(() => (resultado.textContent ||= 'Já está guardada. Falta ver uma das tuas jogadas…'));
+    void esperar(ESPERA_AO_SAIR_MS).then(() => (resultado.textContent ||= `${jaGuardada ? 'Já está guardada. ' : ''}Falta ver uma das tuas jogadas…`));
     sons.tocar('fim');
     mesa.dizer('Linha completa!', 'fim', resultado);
     const erros = revisaoDosErros();
@@ -314,10 +314,13 @@ export function ecraTreino({
     return 'Sem erros nem pistas.';
   };
 
+  /** Mesmo que feches a app agora, a linha conta? */
+  let jaGuardada = false;
+
   /** Guarda o que aconteceu nesta linha. Chamar outra vez não conta a dobrar. */
   function guardarPassagem(completa: boolean): Promise<Passagem | null> {
     const { id, jogadas } = completa ? treino.linhaFeita : linha;
-    return progresso.registarQuandoAcabar({ id, ate: jogadas.length }, (aMeio) => passagem.terminar(completa, aMeio));
+    return progresso.registarQuandoAcabar({ id, ate: jogadas.length }, (aMeio) => passagem.terminar(completa, (p) => void (jaGuardada = aMeio(p))));
   }
 
   function repetir(): void {

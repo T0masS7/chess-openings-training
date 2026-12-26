@@ -38,6 +38,8 @@ describe('Os passos até uma linha ficar sabida', () => {
     p.aprender(linha.id, dia(0), 4);
     expect(oQueMudou(antes, passosDaLinha(linha, p), certa)).toBe('Primeiro passo: 1 de 3.');
     expect(passoEData(linha, p, dia(0))).toBe('1 de 3 · Volta amanhã.');
+    // De um nível acima do teu, está em pausa: não volta.
+    expect(passoEData(linha, p, dia(0), true)).toBe('1 de 3 · É de um nível acima do teu: não entra no treino de hoje.');
     expect(treinar(p, certa, dia(1))).toBe('Passaste de 1 para 2 de 3. 2 de 3 · Volta daqui a 3 dias.');
     expect(treinar(p, certa, dia(4))).toBe('Passaste para 3 de 3: já sabes esta linha! Volta daqui a 7 dias.');
     expect(p.estado(linha.id)).toBe('sabida');

@@ -25,6 +25,8 @@ export interface PedidoDaLinha {
   linha: Linha;
   /** A mesma linha, como a treinas no teu nível. */
   noTeuNivel: Linha;
+  /** É de um nível acima do teu e não entra no treino de hoje? */
+  emPausa: boolean;
   /** O da abertura toda: a explicação de uma jogada pode estar escrita noutra linha. */
   repertorio: Repertorio;
   progresso: Progresso;
@@ -34,7 +36,7 @@ export interface PedidoDaLinha {
 }
 
 /** Ver uma linha jogada a jogada. Não conta para o progresso. */
-export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
+export function ecraLinha({ linha, noTeuNivel, emPausa, repertorio, progresso, comBarra, aoAbrir, aoVoltar }: PedidoDaLinha): Ecra {
   const jogo = new Jogo();
   for (const { san } of linha.jogadas) jogo.jogarSan(san);
   const { historico, posicoes } = jogo;
@@ -50,7 +52,7 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
   const doFim = [emTroca(linha), aQueda(linha), eAgora(linha)].filter((caixa) => caixa !== null);
   const jogadas = listaDeJogadas(irPara, 'Última jogada');
   /** "1 de 3 · Volta amanhã." */
-  const ondeVais = passoEData(noTeuNivel, progresso);
+  const ondeVais = passoEData(noTeuNivel, progresso, undefined, emPausa);
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
 

@@ -74,7 +74,7 @@ export interface PedidoDaPartida {
   /** O que dizer se a tua jogada fechar o caminho para o que escolheste. Ainda a podes mudar. */
   foraDoCaminho?(jogo: Jogo): { texto: string; nota: string } | null;
   /** O que dizer no fim sobre a abertura. Volta a pedir-se quando houver contas novas. */
-  noFim?(jogo: Jogo, avaliacoes: Avaliacoes): HTMLElement[];
+  noFim?(jogo: Jogo, avaliacoes: Avaliacoes, escondida: (chave: string) => boolean): HTMLElement[];
   /** No fim, outra coisa para jogar além da seguinte. */
   outra?: OQueSeSegue | undefined;
   /** Chama-se de cada vez que a partida acaba: se voltares atrás, pode acabar outra vez. */
@@ -159,6 +159,8 @@ export function ecraPartida({
   let analisada: PartidaGuardada | null = null;
   /** Pediste a melhor enquanto o bot pensava: mostra-se quando ele jogar. */
   let pedida: JogadaAvaliada | null = null;
+  /** A jogada da pergunta que está à vista. */
+  let perguntada: JogadaAvaliada | null = null;
   /** O resumo que está a ser feito. */
   let porFazer = new AbortController();
 
@@ -225,8 +227,10 @@ export function ecraPartida({
   const botaoPorque = botao('Mostrar', () => {});
   const botaoAssim = botao('Jogar assim', () => {});
   const botaoAoJogo = botao('Voltar ao jogo', () => {
+    // Se uma pista estava a meio, ficou sem efeito: o botão dela volta ao princípio.
+    pistaDada = null;
     mesa.novaTarefa();
-    mesa.atualizar();
+    atualizar();
   }, 'principal');
   const botaoRever = botao('', () => aoAbrir({ tipo: 'partida', id, erro: 0 }), 'principal');
   const botaoToda = botao('Ver a partida toda', fim.fechar);
@@ -300,13 +304,19 @@ export function ecraPartida({
     pistaDada = null;
     porDecidir = falhou = false;
     avisado = null;
+    // O bot pode jogar enquanto lês a pergunta: ela continua lá.
+    const pergunta = mesa.porque!.aPerguntar ? perguntada : null;
+    perguntada = null;
     mesa.limparPista();
     atualizar();
     avaliarOJogo();
     if (partida.estado === 'vez-do-bot') void jogaOBot();
     else if (partida.estado === 'vez-do-utilizador') mesa.dizer(textoDaVez, 'normal', [oQueTinhas(), nota].filter(Boolean).join(' '));
     else mostrarFim(partida.fim!);
-    if (pedida && partida.estado === 'vez-do-utilizador') explicar(pedida);
+    if (partida.estado === 'vez-do-utilizador') {
+      if (pedida) mostrarAMelhor(pedida);
+      else if (pergunta) pedirAMelhor(pergunta);
+    }
     if (partida.estado !== 'vez-do-bot') pedida = null;
   }
 
@@ -441,17 +451,24 @@ export function ecraPartida({
     );
   }
 
+  /** Só conta como ajuda quando a vês: se a partida acabar antes, não contou. */
+  function mostrarAMelhor(jogada: JogadaAvaliada): void {
+    comAjuda = true;
+    explicar(jogada);
+  }
+
   /** A meio da partida, saber qual era a melhor é uma ajuda: pergunta-se antes, da primeira vez. */
   function pedirAMelhor(jogada: JogadaAvaliada): void {
     const mostrar = () => {
-      comAjuda = true;
-      if (partida.estado === 'vez-do-utilizador') return explicar(jogada);
+      perguntada = null;
+      if (partida.estado === 'vez-do-utilizador') return mostrarAMelhor(jogada);
       pedida = jogada;
       mesa.porque!.perguntar('O bot está a pensar. Mostro-te quando ele jogar.');
     };
     if (comAjuda) return mostrar();
     const qual = notacaoPortuguesa(jogada.lance.san);
-    mesa.porque!.perguntar(`Queres ver a melhor em vez de ${qual}? Conta como ajuda: a partida deixa de contar para o teu nível.`, {
+    perguntada = jogada;
+    mesa.porque!.perguntar(`Queres ver a melhor em vez de ${qual}? Conta como ajuda: a partida deixa de contar para as tuas médias.`, {
       nome: 'Ver a melhor',
       aoTocar: mostrar,
     });
@@ -494,7 +511,7 @@ export function ecraPartida({
     avisado = null;
     aGuardarErros = true;
     tirada = partida.recuarAte(n);
-    revisao = pedida = analisada = null;
+    revisao = pedida = perguntada = analisada = null;
     fim.limpar();
     lugarDaAbertura.append(daAbertura);
     daAbertura.hidden = true;
@@ -596,7 +613,6 @@ export function ecraPartida({
       revisao = new Revisao({ partida: guardada, avaliacoes: contas, doRepertorio, minhas: contraOBot, progresso });
       revisao.guardar(analise, contados);
       elemento.classList.add('com-resumo');
-      falarDaAbertura();
       encherResumo();
       mesa.mostrar();
     } catch {
@@ -611,6 +627,8 @@ export function ecraPartida({
 
   function encherResumo(): void {
     if (!analisada || !revisao) return;
+    // Se já resolveste o erro, o cartão pode dizer mais.
+    falarDaAbertura();
     const secundario = (nome: string, aoTocar: () => void) => el('button', { type: 'button', onclick: aoTocar }, nome);
     fim.mostrar({
       ...{ partida: analisada, jogo, avaliacoes: mesa.avaliacoes, doRepertorio: teoria.doRepertorio, revisao, meuNivel },
@@ -638,7 +656,8 @@ export function ecraPartida({
   /** Até onde seguiste a abertura, e quem saiu dela. Só mexe no que está à vista se houver alguma coisa nova. */
   function falarDaAbertura(): void {
     if (!noFim) return;
-    const novo = noFim(jogo, mesa.avaliacoes);
+    // Antes de haver contas, qualquer jogada tua ainda pode vir a ser um erro. Sem resumo, não há nada para resolver.
+    const novo = noFim(jogo, mesa.avaliacoes, (chave) => (revisao ? revisao.escondidaEm(chave) : haResumo()));
     if (!daAbertura.hidden && novo.map((e) => e.outerHTML).join('') === daAbertura.innerHTML) return;
     daAbertura.replaceChildren(...novo);
     daAbertura.hidden = novo.length === 0;

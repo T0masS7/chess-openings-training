@@ -13,6 +13,7 @@ export interface NivelNoResumo {
 const COMO_CORREU: Readonly<Record<ComoCorreu, string>> = { abaixo: 'abaixo do teu nível', dentro: 'dentro do teu nível', acima: 'acima do teu nível' };
 const DE_ONDE: Readonly<Record<NivelConhecido['de'], string>> = {
   partida: 'do teu Elo nesse dia',
+  adversario: 'do Elo do teu adversário',
   importadas: 'do Elo da última partida que importaste',
   escolhido: 'do nível que escolheste nas aberturas',
   bot: 'do nível do bot',

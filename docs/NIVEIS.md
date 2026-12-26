@@ -78,7 +78,7 @@ sabes de cor. Partidas com ajuda (pistas, treinador, voltar atrás, ver a melhor
 
 - com menos de 12 jogadas que contam, não há Elo. Mas essas jogadas entram na média, com o peso que têm;
 - até 4 partidas completas, só um intervalo. A partir de 5, também o número;
-- uma partida sozinha nunca mexe mais de 100 pontos. A média vai até à 10.ª partida completa;
+- cada partida puxa o número, no máximo, 100 pontos. A média vai até à 10.ª partida completa;
 - "abaixo", "dentro" ou "acima do teu nível" é só desta partida. Se a diferença for menor do que a falha da conta, diz
   "dentro", e por isso é o que vai dizer quase sempre.
 

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
-import { botDeRespostas, CHAVE_DAS_PARTIDAS, chromium, devices, escolherNivel, irPara, jogar, PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU, servir, sinaisNoTabuleiro } from './ensaio.ts';
+import { botDeRespostas, CHAVE_DAS_PARTIDAS, chromium, devices, escolherNivel, irPara, jogar, PARTIDA_COM_SAIDA, PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU, servir, sinaisNoTabuleiro } from './ensaio.ts';
 
 const TESTE = { fen: 'rn2kbnr/pp2pppp/8/5b2/3q4/2N2P2/PP1PN1PP/R1BQKB1R b KQkq - 0 1', jogada: 'd4d3' };
 /** As linhas da Caro-Kann já aprendidas: por aprender, a app mostrava-as antes de as treinar. */
@@ -55,7 +55,7 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
       localStorage.setItem(chave!, partidas!);
     },
     [
-      ...[JSON.stringify(TESTE), CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU] })],
+      ...[JSON.stringify(TESTE), CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_COM_SAIDA, PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU] })],
       JSON.stringify(SABIDAS),
     ],
   );
@@ -140,6 +140,24 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
   await pagina.locator('.porque button', { hasText: 'Fechar' }).click();
   assert.equal(await pagina.locator('.porque:visible').count(), 0);
 
+  // Um erro ao sair do repertório: nem antes da análise, nem no cartão do resumo, se diz qual era a jogada da linha.
+  await irPara(pagina, { tipo: 'partida', id: PARTIDA_COM_SAIDA.id });
+  await pagina.locator('.mensagem:visible', { hasText: 'Saíste do repertório com 3...g5.' }).waitFor();
+  assert.match(await pagina.locator('main').innerText(), /a tua linha era outra\./);
+  const daAbertura = pagina.locator('.vista-do-resumo .da-abertura');
+  await daAbertura.waitFor({ timeout: 60_000 });
+  assert.match(await daAbertura.innerText(), /a tua linha era outra\./);
+  assert.doesNotMatch(await pagina.locator('main').innerText(), /Bf5/, 'o resumo não diz a resposta');
+  await capturar('saida-por-resolver');
+  await botao(/Rever o/).click();
+  while (!(await pagina.locator('button:visible', { hasText: 'Ver o resumo' }).count())) {
+    await botao(/^(Mostrar|Seguinte)$/).click();
+    await pagina.waitForTimeout(200);
+  }
+  await botao('Ver o resumo').click();
+  await daAbertura.waitFor();
+  assert.match(await daAbertura.innerText(), /a tua linha era 3\.\.\.Bf5\./, 'depois de resolvido, já se diz');
+
   // 5. A meio de uma partida: pergunta antes, espera pelo bot, mostra a melhor e conta como ajuda.
   await irPara(pagina, { tipo: 'jogar', id: 'realista' });
   await botao('De brancas').click();
@@ -155,8 +173,16 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
       await efeito.filter({ hasText: 'Bh6' }).click();
       assert.match(await frases(), /Queres ver a melhor em vez de Bh6\? Conta como ajuda/);
       await capturar('bot-pergunta');
-      await botao('Ver a melhor').click();
-      assert.match(await frases(), /O bot está a pensar/);
+      if (nome === 'pc') {
+        // O bot joga enquanto se lê a pergunta: ela não pode fugir.
+        await haver(2 * i + 2);
+        await pagina.waitForTimeout(400);
+        assert.match(await frases(), /Queres ver a melhor em vez de Bh6\?/);
+        await botao('Ver a melhor').click();
+      } else {
+        await botao('Ver a melhor').click();
+        assert.match(await frases(), /O bot está a pensar/);
+      }
       await pronto();
       await pagina.waitForTimeout(400);
       await haver(2 * i + 2);
@@ -164,6 +190,11 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
       assert.ok(setas.some((s) => s.startsWith('g7 h6 castigo')) && setas.some((s) => s.includes(' melhor')), `faltam as setas: ${setas.join(' | ')}`);
       await capturar('bot-melhor');
       await botao('Voltar ao jogo').click();
+      // Uma pista a meio, e a melhor outra vez: ao voltar, o botão da pista tem de estar pronto.
+      await botao(/^Pista$/).click();
+      await efeito.filter({ hasText: 'Bh6' }).click();
+      await botao('Voltar ao jogo').click();
+      assert.ok(await pagina.locator('button:visible', { hasText: /^Pista$/ }).isEnabled(), 'a pista ficou desligada');
       continue;
     }
     await haver(2 * i + 2);

@@ -77,6 +77,21 @@ describe('o que conta numa partida', () => {
 
 describe('de onde se parte', () => {
   const doBot = partida(30, 60, { eloDele: 1500 });
+  const conhecidoCom = (campos: Partial<PartidaGuardada>) => {
+    const importada = partida(30, 60, campos);
+    return meuNivel({ importadas: () => [importada] }).conhecido(importada);
+  };
+
+  it('uma partida contra o bot que não coube no aparelho não passa a ser contra uma pessoa', () => {
+    expect(meuNivel().conhecido(doBot)).toMatchObject({ valor: 400, de: 'escolhido' });
+    const outra = partida(30, 60, { id: 'outra', eloDele: 1500 });
+    expect(meuNivel({ contraOBot: () => [outra] }).jogado(doBot)).toMatchObject({ partidas: 2 });
+  });
+
+  it('se só a análise não coube, a partida conta na mesma', () => {
+    const { analise: _, ...semAnalise } = doBot;
+    expect(meuNivel({ contraOBot: () => [semAnalise] }).jogado(doBot)).toMatchObject({ partidas: 1 });
+  });
 
   it('nível 400 contra um bot de 1500: parte-se dos 400', () => {
     const nivel = meuNivel({ contraOBot: () => [doBot] });
@@ -97,14 +112,16 @@ describe('de onde se parte', () => {
   });
 
   it('se a partida traz os Elos, o teu pesa mais do que o dele', () => {
-    const { valor } = meuNivel().conhecido(partida(30, 60, { meuElo: 400, eloDele: 500 }));
+    const { valor } = conhecidoCom({ meuElo: 400, eloDele: 500 });
     expect(valor).toBeGreaterThan(400);
     expect(valor).toBeLessThan(450);
-    expect(meuNivel().conhecido(partida(30, 60, { eloDele: 700 })).valor).toBe(700);
+    expect(conhecidoCom({ eloDele: 700 })).toMatchObject({ valor: 700, de: 'adversario' });
   });
 
   it('os Elos do Lichess passam para a escala do Chess.com', () => {
-    expect(meuNivel().conhecido(partida(30, 60, { meuElo: 1125, eloDele: 1125, site: 'lichess' })).valor).toBeCloseTo(700, 6);
+    expect(conhecidoCom({ meuElo: 1125, eloDele: 1125, site: 'lichess' }).valor).toBeCloseTo(700, 6);
+    // Muito abaixo da tabela, a reta dava números negativos.
+    expect(conhecidoCom({ meuElo: 400, eloDele: 400, site: 'lichess' }).valor).toBe(100);
     const importadas = [partida(30, 60, { id: 'l', meuElo: 850, site: 'lichess' })];
     expect(meuNivel({ importadas: () => importadas, contraOBot: () => [doBot] }).conhecido(doBot).valor).toBeCloseTo(400, 6);
   });

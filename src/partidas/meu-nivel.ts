@@ -3,7 +3,7 @@ import type { Cor } from '../regras/jogo.ts';
 import { doLado } from '../vantagem/vantagem.ts';
 import { jogoDe } from './analisar.ts';
 import type { Analise, PartidaGuardada } from './partida-guardada.ts';
-import { medir, nivelJogado, paraChessCom, type Medida, type NivelConhecido, type NivelJogado } from './rating.ts';
+import { medir, MINIMO, nivelJogado, paraChessCom, type Medida, type NivelConhecido, type NivelJogado } from './rating.ts';
 
 /** O teu Elo nesse dia diz mais do que um nível escolhido numa lista de cinco. */
 const [INCERTEZA_DO_ELO, INCERTEZA_DO_ESCOLHIDO] = [200, 300];
@@ -29,8 +29,8 @@ export interface OQueSeSabe {
  */
 export class MeuNivel {
   #sabe: OQueSeSabe;
-  /** O que já se mediu em cada análise: repetir as jogadas de muitas partidas demora. */
-  #medidas = new WeakMap<Analise, Medida | null>();
+  /** O que já se mediu, pelas jogadas e pelas contas: repetir as jogadas de muitas partidas demora. */
+  #medidas = new Map<string, Medida | null>();
 
   constructor(sabe: OQueSeSabe) {
     this.#sabe = sabe;
@@ -38,12 +38,11 @@ export class MeuNivel {
 
   /** De onde se parte. O nível do bot só serve se não houver mais nada. */
   conhecido(partida: PartidaGuardada): NivelConhecido {
-    const { importadas, contraOBot, escolhido } = this.#sabe;
-    const contraPessoas = !contraOBot().some(({ id }) => id === partida.id);
+    const { importadas, escolhido } = this.#sabe;
     const { meuElo, eloDele } = naEscala(partida);
-    if (contraPessoas && (meuElo ?? eloDele)) {
+    if (this.#contraPessoas(partida) && (meuElo ?? eloDele)) {
       const valor = meuElo && eloDele ? meuElo + PESO_DO_OUTRO * (eloDele - meuElo) : (meuElo ?? eloDele)!;
-      return { valor, incerteza: INCERTEZA_DO_ELO, de: 'partida' };
+      return { valor, incerteza: INCERTEZA_DO_ELO, de: meuElo ? 'partida' : 'adversario' };
     }
     const ultima = importadas().find((p) => p.meuElo);
     if (ultima) return { valor: naEscala(ultima).meuElo!, incerteza: INCERTEZA_DO_ELO, de: 'importadas' };
@@ -54,20 +53,26 @@ export class MeuNivel {
 
   /** O que contou nesta partida. Null se não estiver analisada, ou se tiveste ajuda. */
   medir(partida: PartidaGuardada): Medida | null {
-    const { analise, comAjuda } = partida;
+    const { analise, comAjuda, cor, desde, lances } = partida;
     if (!analise || comAjuda) return null;
-    let medida = this.#medidas.get(analise);
-    if (medida === undefined) this.#medidas.set(analise, (medida = medirPartida(partida, analise, this.#sabe.doRepertorio)));
+    const qual = [cor, desde, lances, ...analise.pontos].join(' ');
+    let medida = this.#medidas.get(qual);
+    if (medida === undefined) this.#medidas.set(qual, (medida = medirPartida(partida, analise, this.#sabe.doRepertorio)));
     return medida;
   }
 
   /** O teu nível agora, com as últimas partidas da mesma lista. */
   jogado(partida: PartidaGuardada): NivelJogado | null {
     const { importadas, contraOBot } = this.#sabe;
-    const lista = [contraOBot(), importadas()].find((l) => l.some(({ id }) => id === partida.id)) ?? [];
-    const conhecido = this.conhecido(partida);
-    // Sem espaço no aparelho, a análise desta não ficou guardada na lista.
-    return nivelJogado(this.#medirVarias(lista), conhecido) ?? nivelJogado([this.medir(partida)], conhecido);
+    const lista = this.#contraPessoas(partida) ? importadas() : contraOBot();
+    // Sem espaço no aparelho, esta partida ou a análise dela não ficou na lista.
+    const comEsta = lista.some(({ id }) => id === partida.id) ? lista.map((p) => (p.id === partida.id ? partida : p)) : [partida, ...lista];
+    return nivelJogado(this.#medirVarias(comEsta), this.conhecido(partida));
+  }
+
+  /** Só se diz que é contra pessoas se estiver nas importadas: uma contra o bot pode não ter cabido no aparelho. */
+  #contraPessoas({ id }: PartidaGuardada): boolean {
+    return this.#sabe.importadas().some((p) => p.id === id);
   }
 
   *#medirVarias(partidas: readonly PartidaGuardada[]): Generator<Medida | null> {
@@ -77,8 +82,8 @@ export class MeuNivel {
 
 /** As partidas do Lichess trazem o Elo de lá, que é mais alto. */
 function naEscala({ meuElo, eloDele, site }: PartidaGuardada): Pick<PartidaGuardada, 'meuElo' | 'eloDele'> {
-  if (site !== 'lichess') return { ...(meuElo && { meuElo }), ...(eloDele && { eloDele }) };
-  return { ...(meuElo && { meuElo: paraChessCom(meuElo) }), ...(eloDele && { eloDele: paraChessCom(eloDele) }) };
+  const daqui = (elo: number) => (site === 'lichess' ? Math.max(MINIMO, paraChessCom(elo)) : elo);
+  return { ...(meuElo && { meuElo: daqui(meuElo) }), ...(eloDele && { eloDele: daqui(eloDele) }) };
 }
 
 /** As tuas jogadas que contam: nem as da linha de onde a partida continuou, nem as que são das tuas linhas. */

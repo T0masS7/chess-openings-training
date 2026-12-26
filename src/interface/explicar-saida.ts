@@ -14,6 +14,8 @@ export interface PedidoDaSaida {
   /** Todas, por inteiro. */
   todas: ReadonlyMap<string, Repertorio>;
   progresso: Progresso;
+  /** A resposta desta posição ainda não se pode dizer? Se foi um erro teu por resolver, primeiro tentas tu. */
+  escondida?: ((chave: string) => boolean) | undefined;
 }
 
 export interface SaidaExplicada {
@@ -31,7 +33,7 @@ export const ultimaDoRepertorio = ({ n }: Pick<Saida, 'n'>, cor: Cor): number =>
 
 /** Até onde a partida seguiu o teu repertório, e quem saiu dele. */
 export function explicarSaida(pedido: PedidoDaSaida): SaidaExplicada {
-  const { jogo, cor, ligadas, todas } = pedido;
+  const { jogo, cor, ligadas, todas, escondida } = pedido;
   const saida = saidaDoRepertorio(jogo, cor, ligadas);
   if (!saida) {
     const outra = saidaDoRepertorio(jogo, cor, todas);
@@ -47,7 +49,7 @@ export function explicarSaida(pedido: PedidoDaSaida): SaidaExplicada {
   const jogada = lance && jogadaComNumero(n + 1, lance.san);
   if (quem === 'tu') {
     const certas = [...new Set(esperadas.map(({ san }) => jogadaComNumero(n + 1, san)))].slice(0, 2).join(' ou ');
-    return { saida, texto: `Saíste do repertório com ${jogada}.`, nota: `Em "${abertura}", a tua linha era ${certas}.`, tom: 'desvio' };
+    return { saida, texto: `Saíste do repertório com ${jogada}.`, nota: `Em "${abertura}", a tua linha era ${escondida?.(jogo.chaves[n]!) ? 'outra' : certas}.`, tom: 'desvio' };
   }
   if (quem === 'adversario') {
     return { saida, texto: `Seguiste a tua linha até ele jogar ${jogada}.`, nota: `Em "${abertura}", ${sobreAResposta(pedido, saida)}.`, tom: 'certo' };

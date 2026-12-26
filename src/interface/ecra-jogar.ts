@@ -80,7 +80,7 @@ export function ecraJogar(comum: PedidoDeJogar): Ecra {
       teoria: teoriaLivre(repertorios, cor),
       seguinte: { nome: 'Nova partida', abrir: escolher },
       ...(realista ? { realista } : { comTreinador: true }),
-      noFim: (jogo) => falarDaSaida({ jogo, cor, ligadas, todas: repertorios, progresso }),
+      noFim: (jogo, _, escondida) => falarDaSaida({ jogo, cor, ligadas, todas: repertorios, progresso, escondida }),
       comeco: 'Jogas tu. Boa sorte!',
     });
 

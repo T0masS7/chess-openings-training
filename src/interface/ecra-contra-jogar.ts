@@ -197,8 +197,8 @@ export function ecraContraJogar({ alvo, aberturas, minhas, escolhas, ...comum }:
       ...(caminho && { foraDoCaminho: (agora) => avisoDoCaminho(caminho, agora, alvo && contra) }),
       seguinte: { nome: 'Outra vez', abrir: () => jogarContra(contra, linha) },
       outra,
-      noFim: (agora, avaliacoes) =>
-        falarDoContra({ jogo: agora, abertura, bot, apareceu: apareceu(), desde, nivel, minhas, avaliacoes }, (minha) => aoAbrir({ tipo: 'treino', origem: origemDaLinha(minha) })),
+      noFim: (agora, avaliacoes, escondida) =>
+        falarDoContra({ jogo: agora, abertura, bot, apareceu: apareceu(), desde, nivel, minhas, avaliacoes, escondida }, (minha) => aoAbrir({ tipo: 'treino', origem: origemDaLinha(minha) })),
       // Só vale o primeiro fim: voltar atrás e ganhar não apaga a derrota, nem conta como outra partida.
       aoAcabar: (resultado) => {
         if (contada || !apareceu()) return;

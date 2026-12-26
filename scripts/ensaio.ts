@@ -62,6 +62,8 @@ export const PARTIDA_QUE_FUGIU = {
   },
   ritmo: '600', relogio: [5970, 5900, 5940, 5800, 5910, 5700, 5890, 5600], erros: 2, vistos: 2, oportunidades: 0,
 };
+/** Inventada: sais da Caro-Kann com um erro. Falta analisá-la. */
+export const PARTIDA_COM_SAIDA = { id: 'ensaio4', quando: Date.UTC(2026, 11, 3), cor: 'pretas', resultado: 'perdi', lances: 'e2e4 c7c6 d2d4 d7d5 e4e5 g7g5 c1g5 h7h6 g5h4 a7a6' };
 export const CHAVE_DAS_PARTIDAS = 'treino-de-aberturas.partidas';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- As páginas são do Playwright, que não tem tipos aqui. */

@@ -59,6 +59,8 @@ export interface PainelPorque {
   abrir(caso: Caso, sinal?: AbortSignal): Promise<void>;
   /** Pergunta antes de explicar, com até dois botões. Não mexe no tabuleiro. */
   perguntar(texto: string, ...botoes: { nome: string; aoTocar(): void }[]): void;
+  /** Há uma pergunta à vista, por responder? */
+  readonly aPerguntar: boolean;
   fechar(): void;
   /** O tabuleiro vai mostrar outra coisa: para a sequência, mas a explicação fica à vista. */
   largar(): void;
@@ -94,6 +96,7 @@ export const tentaTuPrimeiro = (pedido: {
 
 /** "Porquê?": o que estava mal numa jogada, com as duas sequências para ver no tabuleiro. */
 export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, aoFechar }: PedidoDoPorque): PainelPorque {
+  let aPerguntar = false;
   const frases = el('div', { className: 'frases' });
   const botoes = el('div', { className: 'escolhas' });
   /** Por baixo dos botões: num telemóvel, por cima, tapava-os. */
@@ -240,6 +243,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
   }
 
   function fechar(): void {
+    aPerguntar = false;
     caso = null;
     noTabuleiro = false;
     largar();
@@ -261,8 +265,13 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     },
     fechar,
 
+    get aPerguntar() {
+      return aPerguntar;
+    },
+
     perguntar(texto, ...escolhas) {
       fechar();
+      aPerguntar = true;
       frases.replaceChildren(el('p', {}, el('strong', {}, texto)));
       botoes.replaceChildren(...escolhas.map(({ nome, aoTocar }) => el('button', { type: 'button', onclick: aoTocar }, nome)));
       aviso.textContent = '';
@@ -273,6 +282,7 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     },
 
     async abrir(novo, sinal) {
+      aPerguntar = false;
       caso = novo;
       botaoFechar.hidden = !novo.fecha;
       botaoFechar.textContent = novo.fecha ?? '';

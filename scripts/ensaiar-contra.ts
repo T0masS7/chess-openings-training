@@ -154,11 +154,11 @@ async function historia(nome: string, pagina: any): Promise<void> {
   const texto = await cartao();
   assert.match(texto, /Seguiram a abertura até à jogada 3\.\s+O bot seguia "Caro-Kann: Advance Variation", na linha "/);
   assert.match(texto, /Saíste tu, com 4\.a3\. A partir daí o bot jogou como alguém de cerca de 400\./);
-  assert.match(texto, /4\.a3 era a melhor jogada\.|melhor (resposta )?era 4\./);
+  assert.doesNotMatch(texto, /melhor/, 'antes das contas, a jogada ainda pode ser um erro por resolver');
   await pagina.locator('.vista-do-resumo .tabela-das-jogadas').waitFor({ timeout: 60_000 });
-  // A melhor pode mudar, porque as contas do resumo são mais fundas. O que se passou na abertura, não.
-  const semAMelhor = (cartaoTodo: string) => cartaoTodo.split('\n').filter((l) => !/\bera\b/.test(l)).join('\n');
-  assert.equal(semAMelhor(await cartao()), semAMelhor(texto), 'com as contas todas, o cartão continua lá');
+  const completo = await cartao();
+  assert.ok(completo.startsWith(texto), 'com as contas todas, o cartão continua lá');
+  assert.match(completo, /4\.a3 era a melhor jogada\.|melhor era 4\./, '4.a3 não é um erro: já se diz a melhor');
   await capturar('fim');
   await aoTabuleiro();
   assert.deepEqual((await botoes()).map((b) => b.replace('\n', ' ')), ['Voltar atrás', 'Outra variante', 'Outra vez']);

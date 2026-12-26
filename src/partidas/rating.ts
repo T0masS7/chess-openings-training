@@ -13,10 +13,10 @@ export const JOGADAS_PARA_ELO = 12;
 export const PARTIDAS_NA_MEDIA = 10;
 /** Com menos partidas completas do que isto, só se diz um intervalo. */
 export const PARTIDAS_PARA_UM_NUMERO = 5;
-/** Uma partida sozinha nunca mexe no Elo mais do que isto. */
+/** Cada partida puxa o Elo, no máximo, isto. */
 const MAXIMO_POR_PARTIDA = 100;
 /** Abaixo disto não há Elo no Chess.com. */
-const MINIMO = 100;
+export const MINIMO = 100;
 
 /** O que se mediu numa partida tua. */
 export interface Medida {
@@ -31,7 +31,7 @@ export interface NivelConhecido {
   valor: number;
   /** Quanto pode estar errado, para um lado e para o outro. */
   incerteza: number;
-  de: 'partida' | 'importadas' | 'escolhido' | 'bot';
+  de: 'partida' | 'adversario' | 'importadas' | 'escolhido' | 'bot';
 }
 
 export interface NivelJogado {

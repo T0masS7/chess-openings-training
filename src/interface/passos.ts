@@ -35,12 +35,12 @@ export function contaDasLinhas({ total, sabidas, aAprender }: Pick<Resumo, 'tota
 
 const de3 = (passo: number): string => `${passo} de ${PASSOS}`;
 
-/** "1 de 3 · Volta amanhã." Vazio se a linha é nova. */
-export function passoEData(linha: Linha, progresso: Progresso, agora = Date.now()): string {
+/** "1 de 3 · Volta amanhã." Vazio se a linha é nova. Uma linha de um nível acima do teu está em pausa, e não volta. */
+export function passoEData(linha: Linha, progresso: Progresso, agora = Date.now(), emPausa = false): string {
   if (cresceu(linha, progresso)) return 'Tem jogadas novas.';
   const estado = estadoDaLinha(linha, progresso);
   if (estado === 'nova') return '';
-  const volta = quandoVolta(progresso.marcacao(linha.id, agora), false, agora);
+  const volta = quandoVolta(progresso.marcacao(linha.id, agora), emPausa, agora);
   return estado === 'sabida' ? volta : `${de3(passosDaLinha(linha, progresso))} · ${volta}`;
 }
 
