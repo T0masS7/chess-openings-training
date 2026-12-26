@@ -22,6 +22,7 @@ import {
   type Importada,
   type RegistoDaLinha,
 } from './dados.ts';
+import { juntarAMeio, tirarAMeio, tirarTodasAMeio } from './a-meio.ts';
 import { anotar, anotarFalhas, type Diario } from './diario.ts';
 import { aprendido, daquiA, errosPorRever, juntarErro, juntarSemPerder, responderAoErro, type ErroGuardado, type ErroNovo } from './erros.ts';
 import { escreverEspelho, juntarEspelho } from './espelho.ts';
@@ -113,6 +114,28 @@ export class Progresso {
         ...comAte(id, Math.max(ateOnde(id, conhecida), passagem.ate ?? (conhecida ? 0 : jogadasNoId(id)))),
       });
     });
+  }
+
+  /**
+   * Regista o que `terminar` devolver. Se ele tiver de esperar pelo motor, guarda antes o que já se sabe: mesmo que a
+   * app feche a seguir, a linha conta. Devolve null se já estava registada.
+   */
+  async registarQuandoAcabar(
+    { id, ate }: { id: string; ate: number },
+    terminar: (aMeio: (passagem: Passagem) => void) => Promise<Passagem | null>,
+    quando = Date.now(),
+  ): Promise<Passagem | null> {
+    let guardada = false;
+    const passagem = await terminar((aMeio) => (guardada = juntarAMeio(this.#armazem, { id, quando, passagem: { ...aMeio, ate } })));
+    // Já lá não está: outra janela abriu entretanto e contou-a.
+    if (!passagem || (guardada && !tirarAMeio(this.#armazem, { id, quando }))) return passagem;
+    this.registar(id, { ...passagem, ate }, quando);
+    return passagem;
+  }
+
+  /** As linhas que acabaste mesmo antes de a app fechar, com o motor a meio. Chama-se ao abrir. */
+  recuperarAMeio(): void {
+    for (const { id, passagem, quando } of tirarTodasAMeio(this.#armazem)) this.registar(id, passagem, Math.min(quando, Date.now()));
   }
 
   /**

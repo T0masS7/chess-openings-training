@@ -7,7 +7,8 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
 
 - [x] 0. Base: 970 testes verdes, e o que a 7.4 deixa num aparelho (`testes/dados/aparelho-v7.4.json`, inventado)
 - [x] 1. A: barra em duas partes, passos de cada linha e o que mudou no fim (`src/interface/passos.ts`, `passosDaLinha`)
-- [ ] 2. A: guardar sem perder ao fechar a app
+- [x] 2. A: guardar sem perder ao fechar a app (`src/progresso/a-meio.ts`). `npm run fechar` acaba uma linha, fecha logo a app e
+  volta a abri-la, num separador e como app instalada. Antes, com uma jogada fora da linha e o motor a meio, a linha perdia-se
 - [ ] 3. C: amostra nova, calibração e tabela antes/depois
 - [ ] 4. C: a conta nova na app
 - [ ] 5. B: "Porquê?" em qualquer jogada

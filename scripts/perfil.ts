@@ -24,7 +24,7 @@ const COMPENSAR: Record<string, number> = { 400: 1.15, 700: 1.2 };
 const partidas = readFileSync(amostra, 'utf8').trim().split('\n');
 const fases = partidas.map((linha) => {
   const jogo = new Jogo();
-  for (const san of linha.split(' ').slice(4)) if (!jogo.jogarSan(san)) break;
+  for (const san of linha.split(' ').slice(5)) if (!jogo.jogarSan(san)) break;
   return fasesDe(jogo.chaves);
 });
 

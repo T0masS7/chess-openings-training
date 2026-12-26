@@ -95,6 +95,7 @@ try {
   const minhasPartidas = new MinhasPartidas(armazemDoNavegador);
   const contraOBot = MinhasPartidas.contraOBot(armazemDoNavegador);
   progresso.guardarCopiaDaVersao5();
+  progresso.recuperarAMeio();
   progresso.espalhar(linhasPorDia(preferencias.minutos));
   // Conta-se a partir de agora, para o lembrete não aparecer logo no primeiro dia.
   // Uma data no futuro só pode vir de um relógio trocado.

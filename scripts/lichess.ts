@@ -3,6 +3,7 @@
  * ficheiro de um mês tem 30 GB, mas vem em blocos que se abrem sozinhos: pede-se só um bocado, a partir de
  * qualquer ponto. Os nomes dos jogadores não saem daqui.
  */
+import { createHash, randomBytes } from 'node:crypto';
 import { promisify } from 'node:util';
 import { zstdDecompress } from 'node:zlib';
 
@@ -11,10 +12,17 @@ const ficheiro = (mes: string) => `https://database.lichess.org/standard/lichess
 const MARCA = Buffer.from('502a4d1804000000', 'hex');
 const CABECALHO = 12;
 const abrirBloco = promisify(zstdDecompress);
+/** Muda de cada vez que se corre um script: os códigos só servem para saber, durante a leitura, se é a mesma pessoa. */
+const SAL = randomBytes(16);
+const codigoDe = (nome = ''): string => createHash('sha256').update(SAL).update(nome).digest('base64').slice(0, 12);
 
 export interface PartidaDoLichess {
   /** Os Elos das brancas e das pretas. */
   elos: readonly [number, number];
+  /** Quanto mudou o Elo de cada um com esta partida. Muito, se o Lichess ainda não souber o nível da pessoa. */
+  mudou: readonly [number, number];
+  /** Um código para cada jogador, que só vale enquanto o script corre. Nunca se guarda. */
+  quem(): readonly [string, string];
   /** "600+0": segundos no início e por jogada. */
   ritmo: string;
   /** "1-0", "0-1" ou "1/2-1/2". */
@@ -82,10 +90,12 @@ export async function* partidasDoLichess(mes: string, desde: number): AsyncGener
           const etiqueta = /^\[(\w+) "(.*)"\]/.exec(linha);
           if (etiqueta) etiquetas[etiqueta[1]!] = etiqueta[2]!;
         } else if (linha) {
-          const { WhiteElo, BlackElo, TimeControl = '-', Result = '*' } = etiquetas;
+          const { WhiteElo, BlackElo, TimeControl = '-', Result = '*', WhiteRatingDiff, BlackRatingDiff, White, Black } = etiquetas;
           etiquetas = {};
           yield {
             elos: [Number(WhiteElo), Number(BlackElo)],
+            mudou: [Number(WhiteRatingDiff), Number(BlackRatingDiff)],
+            quem: () => [codigoDe(White), codigoDe(Black)],
             ritmo: TimeControl,
             resultado: Result,
             texto: linha,

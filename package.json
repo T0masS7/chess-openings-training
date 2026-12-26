@@ -42,7 +42,8 @@
     "movimento": "node scripts/ensaiar-movimento.ts",
     "atras": "node scripts/ensaiar-atras.ts",
     "contra": "node scripts/ensaiar-contra.ts",
-    "fluidez": "node scripts/ensaiar-fluidez.ts"
+    "fluidez": "node scripts/ensaiar-fluidez.ts",
+    "fechar": "node scripts/ensaiar-fechar.ts"
   },
   "dependencies": {
     "@lichess-org/chessground": "^10.1.1",
