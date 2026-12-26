@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aQueNivel } from '../src/interface/nivel-jogado.ts';
+import { aQueNivel, precisaoNormal } from '../src/interface/nivel-jogado.ts';
 import { MOSTRAR_ELO } from '../src/partidas/calibracao.ts';
 import { MeuNivel, type OQueSeSabe } from '../src/partidas/meu-nivel.ts';
 import type { PartidaGuardada } from '../src/partidas/partida-guardada.ts';
@@ -232,6 +232,11 @@ describe('a precisão', () => {
   it('sem nada decidido, as duas são iguais', () => {
     const pontos = [0, -80, 20, 10, 60, -40, 0];
     expect(precisao(pontos, 'brancas', { soPorDecidir: true })).toEqual(precisao(pontos, 'brancas'));
+  });
+
+  it('o normal é o do nível que se escreve, e não o do exato', () => {
+    expect(precisaoNormal({ valor: 436 })).toEqual(precisaoNormal({ valor: 400 }));
+    expect(precisaoNormal({ valor: 460 }).nivel).toBe(500);
   });
 
   it('o normal sobe com o nível, e não sai da tabela', () => {

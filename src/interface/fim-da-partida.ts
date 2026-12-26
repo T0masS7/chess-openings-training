@@ -134,6 +134,7 @@ export function fimDaPartida({ aoAbrir, aoIr, aoMudar }: LigacoesDoFim) {
           porque: motivo?.frase ?? '',
           normal: precisaoNormal(meuNivel.conhecido(partida)),
           nivel: aQueNivel(partida, meuNivel),
+          comAjuda: partida.comAjuda === true,
           tempo: tempo && dizerOTempo(tempo),
           aoIr: irAoGrupo,
           porGuardar: quantas > 0 ? { quantas, guardar: () => revisao.guardarOportunidades() } : undefined,

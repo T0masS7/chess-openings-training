@@ -1,8 +1,8 @@
 # Estado da versão 7
 
-## 7.5 (a meio, branch `claude/youthful-galileo-2guazo`)
+## 7.5 (completa, branch `claude/youthful-galileo-2guazo`)
 
-Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano aprovado, com as notas dele, em
+Progresso à vista, "Porquê?" em tudo, precisão mais honesta e resumo primeiro. O Elo ficou escondido. Plano aprovado, com as notas dele, em
 [PLANO-V7.5.md](PLANO-V7.5.md). Ele disse para seguir até publicar, só com tudo verde.
 
 - [x] 0. Base: 970 testes verdes, e o que a 7.4 deixa num aparelho (`testes/dados/aparelho-v7.4.json`, inventado)
@@ -20,9 +20,14 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
 - [x] 6. D: o resumo primeiro. É um ecrã inteiro (`fim-da-partida.ts` e `resumo-partida.ts`), igual na revisão e contra o bot.
   A mesa esconde o tabuleiro com `noResumo`. `npm run resumo` confirma que abre sozinho, que não abre com um toque antes, que
   cabe no telemóvel e que não mostra a resposta dos erros por resolver
-- [ ] 7. Todos os ensaios verdes
-- [ ] 8. Revisor independente, correções e publicação. O revisor já leu tudo: 1 ponto grave (o cartão da abertura dizia a
-  resposta de um erro por resolver), 4 médios e 7 pequenos. Estão corrigidos e com testes. Falta publicar
+- [x] 7. Todos os ensaios verdes: `npm test` (1029), `larguras`, `fluidez`, `movimento`, `resumo`, `atras`, `migracao` (7.2, 7.3 e
+  7.4.1), `porque`, `contra`, `praticar`, `armadilhas` e `fechar`
+- [x] 8. Revisor independente, correções e publicação com push normal na `main`. O revisor encontrou 1 ponto grave (o cartão da abertura dizia a
+  resposta de um erro por resolver), 4 médios e 7 pequenos. Estão no
+  [relatório](RELATORIO.md), com o que se fez a cada um
+
+Próximo passo: ele experimentar no iPhone. Se quiser o Elo de volta, é preciso uma conta que falhe menos do que a antiga entre
+400 e 1000. As medidas ficam guardadas, por isso experimentar outra conta demora segundos (`npm run ajustar-rating`).
 
 ## 7.4.1 (completa, branch `claude/beautiful-bell-baxadn`)
 

@@ -51,5 +51,6 @@ const porqueNao = ({ comAjuda }: PartidaGuardada, jogadas: number): string =>
 
 /** A precisão mais normal no teu nível, para teres com que comparar. */
 export function precisaoNormal({ valor }: Pick<NivelConhecido, 'valor'>): { nivel: number; precisao: number } {
-  return { nivel: Math.max(100, Math.round(valor / 100) * 100), precisao: precisaoNormalAos(valor) };
+  const nivel = Math.max(100, Math.round(valor / 100) * 100);
+  return { nivel, precisao: precisaoNormalAos(nivel) };
 }

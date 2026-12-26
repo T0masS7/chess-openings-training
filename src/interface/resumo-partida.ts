@@ -18,6 +18,8 @@ export interface PedidoDoResumo {
   normal: { nivel: number; precisao: number } | null;
   /** O que se diz do teu nível. Null se a app não o mostrar. */
   nivel: NivelNoResumo | null;
+  /** Tiveste ajuda: a partida não entra nas tuas médias. */
+  comAjuda: boolean;
   /** Se os teus erros foram à pressa. Null se a partida não tiver relógio. */
   tempo?: { frase: string; conselho: string } | null;
   /** O que há a dizer da abertura. */
@@ -55,7 +57,7 @@ export function conteudoDoResumo(pedido: PedidoDoResumo): HTMLElement[] {
 
 // ---------- A precisão e o nível ----------
 
-function osNumeros({ resumo: { porDecidir }, normal, nivel }: PedidoDoResumo): HTMLElement {
+function osNumeros({ resumo: { porDecidir }, normal, nivel, comAjuda }: PedidoDoResumo): HTMLElement {
   const deQuem = (nome: string, valor: number | null) => el('span', {}, el('strong', {}, emNumero(valor)), el('small', {}, nome));
   return el(
     'div',
@@ -65,7 +67,13 @@ function osNumeros({ resumo: { porDecidir }, normal, nivel }: PedidoDoResumo): H
       {},
       el('h3', {}, 'Precisão'),
       el('p', { className: 'dos-dois' }, deQuem('Tu', porDecidir.tu), deQuem('Ele', porDecidir.ele)),
-      normal && el('p', { className: 'nota' }, `Normal aos ${normal.nivel}: ${Math.round(normal.precisao)}`),
+      el(
+        'div',
+        {},
+        normal && el('p', { className: 'nota' }, `Normal aos ${normal.nivel}: ${Math.round(normal.precisao)}`),
+        // Com o Elo à vista, é ele que o diz.
+        comAjuda && !nivel && el('p', { className: 'nota' }, 'Com ajuda: não conta.'),
+      ),
     ),
     nivel && el('section', {}, el('h3', {}, 'Elo'), el('p', { className: 'intervalo' }, el('strong', {}, nivel.valor)), el('p', { className: 'nota' }, nivel.nota)),
   );

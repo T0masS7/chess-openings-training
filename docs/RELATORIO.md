@@ -65,7 +65,19 @@ A partida é uma pública do Lichess, sem nomes. O progresso é inventado.
 
 ## Como foi testado
 
-@@TESTES@@
+- `npm test`: 1029 testes, todos verdes (eram 970 na 7.4.1).
+- No navegador, no PC e no telemóvel, todos verdes: `larguras` (32 ecrãs em 6 larguras), `fluidez`, `movimento`, `resumo`, `atras`, `migracao`, `porque`, `contra` (20 aberturas), `praticar`, `armadilhas` e `fechar` (novo).
+- `migracao`: da 7.2, da 7.3 e da 7.4.1 para a 7.5, com um separador antigo aberto e sem internet, sem perder nada.
+- `fechar`: acaba uma linha, fecha logo a app e volta a abri-la, num separador e como app instalada. A linha conta, no dia certo, e só uma vez.
+
+| Fluidez, com o processador 4 vezes mais lento | PC, 7.4.1 | PC, 7.5 | Telemóvel, 7.4.1 | Telemóvel, 7.5 |
+|---|---|---|---|---|
+| Trabalho para juntar uma jogada | 138 ms | 134 ms | 130 ms | 144 ms |
+| Trabalho a andar depressa com as setas | 28 ms | 32 ms | 28 ms | 28 ms |
+
+Está igual, dentro do que varia de medida para medida. No telemóvel, com as setas, a primeira medida deu pior. Repeti-a 6 vezes a alternar as duas versões, e deu o mesmo nas duas: é esse o valor da tabela.
+
+Peso da app: 4 155 564 bytes (mais 18 KB do que a 7.4.1). Comprimida, 2 154 529.
 
 ## O que o revisor independente encontrou
 
