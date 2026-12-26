@@ -6,21 +6,21 @@
  */
 export const CALIBRACAO = {
   /** A perda típica de cada nível: `base + porNivel * nível`, na escala do Chess.com. */
-  base: 1.57,
-  porNivel: -0.000355,
+  base: 1.54,
+  porNivel: -0.000347,
   /** Quanto varia (ao quadrado) de pessoa para pessoa do mesmo nível, de partida para partida, e de jogada para jogada. */
-  entrePessoas: 0.0133,
-  entrePartidas: 0.0244,
-  entreJogadas: 1.18,
+  entrePessoas: 0.00588,
+  entrePartidas: 0.0351,
+  entreJogadas: 1.14,
 };
 
 /** A precisão mais normal em cada nível, com a partida por decidir. */
 export const PRECISAO_NORMAL: readonly (readonly [nivel: number, precisao: number])[] = [
-  [400, 62],
-  [700, 66],
-  [1000, 71],
-  [1500, 77],
-  [2000, 84],
+  [400, 65.2],
+  [700, 68.8],
+  [1000, 72.5],
+  [1500, 78.5],
+  [2000, 84.5],
 ];
 
 /**

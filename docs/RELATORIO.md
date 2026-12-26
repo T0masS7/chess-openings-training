@@ -1,6 +1,6 @@
 # Relatório da versão 7.5
 
-Progresso à vista, "Porquê?" em qualquer jogada, Elo e precisão mais honestos, e o resumo primeiro. As linhas, os níveis, o motor e as datas de revisão não mudaram. O relatório anterior está em [RELATORIO-V7.4.md](RELATORIO-V7.4.md).
+Progresso à vista, "Porquê?" em qualquer jogada, precisão mais honesta e o resumo primeiro. **O Elo ficou escondido:** a conta nova não passou no teste combinado. As linhas, os níveis, o motor e as datas de revisão não mudaram. O relatório anterior está em [RELATORIO-V7.4.md](RELATORIO-V7.4.md).
 
 ## O que mudou para ti
 
@@ -19,11 +19,41 @@ Progresso à vista, "Porquê?" em qualquer jogada, Elo e precisão mais honestos
 
 **Resumo primeiro**
 
-- Acabada a análise ou a partida, abre um ecrã com o gráfico, a precisão, o Elo, a tabela das jogadas dos dois, as três fases e o que mais custou.
+- Acabada a análise ou a partida, abre um ecrã com o gráfico, a precisão, a tabela das jogadas dos dois, as três fases e o que mais custou.
 - Contra o bot, abre 1,5 s depois do fim. Se tocares em alguma coisa antes, não abre: fica o botão "Resumo".
 - Tocar num número da tabela leva-te a essas jogadas, uma a uma.
 
-@@ELO@@
+**Precisão**
+
+- Em destaque, a das jogadas com a partida por decidir. Ao lado, o normal para o teu nível: 65 aos 400, 69 aos 700 e 73 aos 1000. Mais abaixo, a da partida toda.
+- As partidas já analisadas mudam sozinhas.
+
+## O Elo, antes e depois
+
+Tínhamos combinado um travão: só pelas jogadas, a conta nova tinha de falhar menos do que a antiga entre 400 e 1000. **Não falha, e por isso o Elo e o "dentro do teu nível" não aparecem em lado nenhum.** Medi com 2322 partidas públicas do Lichess. As da tabela não serviram para achar os números.
+
+| | Antes | Depois: só as jogadas | Depois: com o Elo do adversário | Depois: com o meu Elo |
+|---|---|---|---|---|
+| **Uma partida** (515) | | | | |
+| 2 em cada 3 falham por menos de | 605 | **652** | 73 | 49 |
+| Dá mais de 400 a mais | 30% | **38%** | 1% | 0% |
+| O Elo certo está no intervalo | – | 63% | 97% | 100% |
+| **5 partidas** (45 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 464 | **545** | 110 | 83 |
+| Dá mais de 400 a mais | 27% | 24% | 2% | 0% |
+| O Elo certo está no intervalo | – | 58% | 93% | 100% |
+| **10 partidas** (45 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 435 | 419 | 119 | 100 |
+| Dá mais de 400 a mais | 20% | 18% | 0% | 0% |
+| O Elo certo está no intervalo | – | 64% | 89% | 96% |
+
+- **O travão era a coluna "só as jogadas" contra a "antes".** Numa partida e em 5, a conta nova falha mais. Com 10, fica
+  quase igual, e com 45 pessoas essa diferença não diz nada.
+- **As duas últimas colunas não provam nada:** já sabem o teu Elo ou o do adversário, e por isso quase não falham.
+- **Porque é que não melhorou?** O mais provável: a conta nova deita fora as jogadas com a partida decidida e as das linhas.
+  Isso corrige casos como o da dama dada à 6.ª jogada, mas sobram menos jogadas, e com menos jogadas a sorte pesa mais.
+
+A conta fica no código, e volta com uma linha (`MOSTRAR_ELO`). A tabela para todos os níveis está em [NIVEIS.md](NIVEIS.md#quanto-falha).
 
 ## Capturas
 
@@ -61,4 +91,4 @@ Nos ensaios encontrei mais uma falha antiga, já corrigida: depois de um mate, a
 ## Por confirmar
 
 - **Num iPhone a sério**, em 30 segundos: abre a app instalada, acaba uma linha, fecha-a logo e volta a abrir. A linha tem de ter mudado de passo. Aqui só pude testar no Chromium, num separador e como app instalada.
-- **A escala do Chess.com** é aproximada: as partidas são do Lichess, convertidas por uma tabela.
+- **A precisão normal** vem de partidas do Lichess, com o Elo passado para a escala do Chess.com por uma tabela aproximada.

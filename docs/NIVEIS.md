@@ -61,8 +61,8 @@ acima dele. Aos 400, são puzzles de 600. O ecrã "O teu nível" diz o que falta
 ## O Elo de uma partida
 
 **Está escondido na app desde a 7.5.** A conta foi refeita, mas não passou no teste combinado antes de a medir: só pelas
-jogadas, tinha de falhar menos do que a antiga entre 400 e 1000. Falha mais. Os números estão em
-[Quanto falha](#quanto-falha). A conta continua no código, e volta a aparecer com `MOSTRAR_ELO`, em
+jogadas, tinha de falhar menos do que a antiga entre 400 e 1000. Numa partida e em 5 falha mais, e com 10 fica quase igual. Os
+números estão em [Quanto falha](#quanto-falha). A conta continua no código, e volta a aparecer com `MOSTRAR_ELO`, em
 `src/partidas/calibracao.ts`. O que se segue explica-a.
 
 Uma partida sozinha diz pouco: podes jogar muito acima ou muito abaixo do costume. Por isso a app não tenta adivinhar o teu
@@ -94,7 +94,48 @@ Os números estão em `src/partidas/calibracao.ts`.
 
 ### Quanto falha
 
-(A medir. Ver `docs/ESTADO.md`, etapa 3 da 7.5.)
+Medido em partidas públicas do Lichess que não entraram nas contas: 2322 analisadas ao todo, na escala do Chess.com. O
+"antes" é a conta da 7.4.1, nas mesmas partidas. 22% das partidas ficam sem Elo, por terem menos de 12 jogadas que contam.
+
+**Entre 400 e 1000:**
+
+| | Antes | Depois: só as jogadas | Depois: com o Elo do adversário | Depois: com o meu Elo |
+|---|---|---|---|---|
+| **Uma partida** (515) | | | | |
+| 2 em cada 3 falham por menos de | 605 | **652** | 73 | 49 |
+| Dá mais de 400 a mais | 30% | **38%** | 1% | 0% |
+| O Elo certo está no intervalo | – | 63% | 97% | 100% |
+| **5 partidas** (45 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 464 | **545** | 110 | 83 |
+| Dá mais de 400 a mais | 27% | 24% | 2% | 0% |
+| O Elo certo está no intervalo | – | 58% | 93% | 100% |
+| **10 partidas** (45 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 435 | 419 | 119 | 100 |
+| Dá mais de 400 a mais | 20% | 18% | 0% | 0% |
+| O Elo certo está no intervalo | – | 64% | 89% | 96% |
+
+**Todos os níveis:**
+
+| | Antes | Depois: só as jogadas | Depois: com o Elo do adversário | Depois: com o meu Elo |
+|---|---|---|---|---|
+| **Uma partida** (1021) | | | | |
+| 2 em cada 3 falham por menos de | 584 | 614 | 79 | 47 |
+| Dá mais de 400 a mais | 24% | 29% | 1% | 0% |
+| O Elo certo está no intervalo | – | 68% | 94% | 98% |
+| **5 partidas** (79 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 413 | 468 | 115 | 79 |
+| Dá mais de 400 a mais | 20% | 22% | 3% | 0% |
+| O Elo certo está no intervalo | – | 62% | 87% | 95% |
+| **10 partidas** (79 pessoas) | | | | |
+| 2 em cada 3 falham por menos de | 270 | 355 | 119 | 92 |
+| Dá mais de 400 a mais | 11% | 11% | 0% | 0% |
+| O Elo certo está no intervalo | – | 66% | 84% | 92% |
+
+- **O travão era a coluna "só as jogadas" contra a "antes".** Numa partida e em 5, a conta nova falha mais. Com 10, fica
+  quase igual, e com 45 pessoas essa diferença não diz nada.
+- **As duas últimas colunas não provam nada:** já sabem o teu Elo ou o do adversário, e por isso quase não falham.
+- **Porque é que não melhorou?** O mais provável: a conta nova deita fora as jogadas com a partida decidida e as das linhas.
+  Isso corrige casos como o da dama dada à 6.ª jogada, mas sobram menos jogadas, e com menos jogadas a sorte pesa mais.
 
 ### A escala do Chess.com
 
@@ -112,7 +153,11 @@ As partidas do Lichess que importares trazem o Elo de lá, e a app passa-o para 
 A fórmula é a do Lichess, e não se compara com a do Chess.com. Em destaque está a das jogadas com a partida por decidir. A
 da partida toda aparece mais abaixo. O normal para cada nível vem das mesmas partidas da calibração:
 
-(A medir.)
+| Nível | 400 | 700 | 1000 | 1500 | 2000 |
+|---|---|---|---|---|---|
+| Precisão normal | 65 | 69 | 73 | 79 | 85 |
+
+É a média de cada nível. De partida para partida varia muito.
 
 ## Voltar a fazer as contas
 
