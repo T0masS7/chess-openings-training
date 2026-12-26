@@ -260,9 +260,10 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--principal); 
 /* Só as duas primeiras linhas das jogadas: o resto vê-se ao abrir. */
 .item .texto > small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .item .texto > small.inteiro { display: block; }
-.texto .progresso { display: flex; align-items: center; gap: 0.6rem; }
-.texto progress { flex: 1; height: 8px; margin: 0; }
-.texto .progresso small { flex: none; }
+/* A barra das linhas, com os números por baixo. */
+.texto .progresso, .cartao .progresso { display: grid; gap: 0.25rem; margin-top: 0.2rem; }
+.cartao > .progresso { margin-top: 0.7rem; }
+.cartao .progresso small { color: var(--suave); font-variant-numeric: tabular-nums; }
 
 ul.itens { padding: 0; list-style: none; }
 /* Os botões de cada linha vão para baixo do texto. */

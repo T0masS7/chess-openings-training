@@ -6,12 +6,12 @@ import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { quantosCaem } from '../treino/queda.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { avisoBom, COMO_SE_SABE, jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
-import { quandoVolta } from './datas.ts';
+import { avisoBom, jogadasDaLinha, resumoDaVariante } from './cartoes.ts';
 import { EM_TROCA } from './detalhes-da-linha.ts';
 import { el } from './dom.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
+import { COMO_SE_SABE, passoEData } from './passos.ts';
 
 const ESTADOS: Record<EstadoDaLinha, string> = { nova: 'Nova', 'a-treinar': 'A aprender', sabida: 'Sabida' };
 
@@ -42,7 +42,7 @@ export function ecraVariante({ variante, emPausa, progresso, aviso, aoAbrir, aoV
 
   /** Uma armadilha de um nível acima também aparece, mas só a treinas se a escolheres. */
   const quando = (linha: Linha) =>
-    !emPausa(linha) ? quandoVolta(progresso.marcacao(linha.id)) : nome === ARMADILHAS ? `Nível ${linha.nivel}` : 'Em pausa';
+    !emPausa(linha) ? passoEData(linha, progresso) : nome === ARMADILHAS ? `Nível ${linha.nivel}` : 'Em pausa';
 
   const cartao = (linha: Linha) =>
     el(

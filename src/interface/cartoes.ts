@@ -7,10 +7,9 @@ import type { Linha } from '../repertorio/tipos.ts';
 import { ERROS_DO_ADVERSARIO } from '../treino/grupos.ts';
 import { el } from './dom.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
+import { barraDeProgresso, contaDasLinhas } from './passos.ts';
 
 export const plural = (n: number): string => (n === 1 ? '1 linha' : `${n} linhas`);
-
-export const COMO_SE_SABE = 'Uma linha fica sabida quando acertas em duas revisões seguidas, sem pistas.';
 
 /** Uma boa notícia no cimo da página. */
 export function avisoBom(texto: string): HTMLElement {
@@ -26,16 +25,10 @@ export const juntar = (...partes: (string | number | undefined)[]): string => pa
 export const jogadasDaLinha = ({ oficial, jogadas }: Linha): string =>
   juntar(oficial?.eco, escreverJogadas(jogadas.map((j) => j.san)));
 
-export function barraDeProgresso(sabidas: number, total: number): HTMLElement {
-  const barra = el('progress', { max: total, value: sabidas });
-  barra.setAttribute('aria-label', `Linhas sabidas: ${sabidas} de ${total}`);
-  return barra;
-}
-
 /** O que se sabe de uma variante sem abrir as linhas: a posição, as jogadas e como estás. */
 export function resumoDaVariante(variante: Variante, progresso: Progresso, titulo: string): HTMLElement[] {
   const { nome, linhas } = variante;
-  const { total, sabidas } = resumir(linhas, progresso);
+  const conta = resumir(linhas, progresso);
   const { posicao, sans, exemplo } = retratoDaVariante(variante);
   return [
     miniTabuleiro(posicao, linhas[0]!.cor),
@@ -48,8 +41,8 @@ export function resumoDaVariante(variante: Variante, progresso: Progresso, titul
       el(
         'span',
         { className: 'progresso' },
-        barraDeProgresso(sabidas, total),
-        el('small', {}, sabidas === total ? 'sabes tudo' : `${sabidas} de ${total}`),
+        barraDeProgresso(conta),
+        el('small', {}, contaDasLinhas(conta)),
       ),
     ),
   ];

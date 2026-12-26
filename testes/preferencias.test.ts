@@ -134,7 +134,7 @@ describe('o que treinar', () => {
     p.registar(b!.id, { ...limpa, erros: 1 }, haDias(3));
     p.registar(c!.id, limpa);
     expect(escolherRevisao(aberturas[0]!, p)?.linhas()).toEqual([a, b]);
-    expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aRever: [a, b] });
+    expect(resumir(aberturas[0]!.linhas, p)).toEqual({ total: 3, sabidas: 1, aAprender: 2, passos: 2, aRever: [a, b] });
   });
 });
 

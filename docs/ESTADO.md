@@ -1,5 +1,20 @@
 # Estado da versão 7
 
+## 7.5 (a meio, branch `claude/youthful-galileo-2guazo`)
+
+Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano aprovado, com as notas dele, em
+[PLANO-V7.5.md](PLANO-V7.5.md). Ele disse para seguir até publicar, só com tudo verde.
+
+- [x] 0. Base: 970 testes verdes, e o que a 7.4 deixa num aparelho (`testes/dados/aparelho-v7.4.json`, inventado)
+- [x] 1. A: barra em duas partes, passos de cada linha e o que mudou no fim (`src/interface/passos.ts`, `passosDaLinha`)
+- [ ] 2. A: guardar sem perder ao fechar a app
+- [ ] 3. C: amostra nova, calibração e tabela antes/depois
+- [ ] 4. C: a conta nova na app
+- [ ] 5. B: "Porquê?" em qualquer jogada
+- [ ] 6. D: o resumo primeiro
+- [ ] 7. Todos os ensaios verdes
+- [ ] 8. Revisor independente, correções e publicação
+
 ## 7.4.1 (completa, branch `claude/beautiful-bell-baxadn`)
 
 Três correções que ele pediu depois de usar a 7.4:

@@ -1,6 +1,7 @@
 import { BotRepertorio } from '../bot/bot-repertorio.ts';
 import { PassagemEmCurso } from '../progresso/passagem.ts';
 import type { Passagem, Progresso } from '../progresso/progresso.ts';
+import { passosDaLinha } from '../progresso/resumo.ts';
 import { chaveDaPosicao, type Jogo, type Lance } from '../regras/jogo.ts';
 import { notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -22,6 +23,7 @@ import { motorDoBot } from './motor-da-app.ts';
 import type { Ecra } from './navegacao.ts';
 import { aTua } from './painel-vantagem.ts';
 import type { Passo } from './passo.ts';
+import { comoEstava, oQueMudou } from './passos.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 
@@ -290,10 +292,12 @@ export function ecraTreino({
   function mostrarFim(): void {
     const { linhaFeita } = treino;
     const resultado = el('small', {});
+    const antes = comoEstava(linhaFeita, progresso);
     void guardarPassagem(true).then((p) => {
       if (!p) return;
+      const mudou = oQueMudou(antes, passosDaLinha(linhaFeita, progresso), p);
       const emPausa = ficaEmPausa(linhaFeita, repertorios.get(linha.abertura)!.linhas, progresso);
-      resultado.textContent = `${comoCorreu(p)} ${quandoVolta(progresso.marcacao(linhaFeita.id), emPausa)}`;
+      resultado.textContent = `${comoCorreu(p)} ${mudou} ${quandoVolta(progresso.marcacao(linhaFeita.id), emPausa)}`;
     });
     sons.tocar('fim');
     mesa.dizer('Linha completa!', 'fim', resultado);
@@ -305,7 +309,7 @@ export function ecraTreino({
     if (erros > 0) return `Com ${erros} ${erros === 1 ? 'erro' : 'erros'}.`;
     if (comAjuda) return 'Sem erros, mas com pistas.';
     if (foraDaLinha) return 'Sem erros, mas não te lembraste de todas.';
-    return progresso.estado(treino.linhaFeita.id) === 'sabida' ? 'Sem erros nem pistas. Sabes esta linha!' : 'Sem erros nem pistas.';
+    return 'Sem erros nem pistas.';
   };
 
   /** Guarda o que aconteceu nesta linha. Chamar outra vez não conta a dobrar. */

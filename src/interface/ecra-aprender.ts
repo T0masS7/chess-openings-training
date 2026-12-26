@@ -1,6 +1,6 @@
 import { ficaEmPausa, jaConheces } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
-import { porAprender } from '../progresso/resumo.ts';
+import { PASSOS, passosDaLinha, porAprender } from '../progresso/resumo.ts';
 import type { Jogo } from '../regras/jogo.ts';
 import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
 import type { Repertorio } from '../repertorio/repertorio.ts';
@@ -15,6 +15,7 @@ import type { OQueSeSegue } from './ecra-treino.ts';
 import { botao, esperar, mesaDeJogo } from './mesa.ts';
 import type { Ecra } from './navegacao.ts';
 import type { Passo } from './passo.ts';
+import { comoEstava, oQueMudou } from './passos.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 
@@ -243,12 +244,17 @@ export function ecraAprender({
       return mesa.dizer('Muito bem! Agora tenta sem ajuda.', 'certo', 'Se te enganares, eu mostro e continuas. Não conta como erro.');
     }
     const jaTinha = !porAprender(linha, progresso);
+    const antes = comoEstava(linha, progresso);
     progresso.aprender(linha.id, Date.now(), linha.jogadas.length);
     sons.tocar('fim');
     const { enganos } = aprendizagem;
     const nota =
       enganos === 0 ? 'Sem ajuda nenhuma.' : `Precisaste de ajuda em ${enganos === 1 ? '1 jogada' : `${enganos} jogadas`}. É normal à primeira.`;
-    mesa.dizer(jaTinha ? 'Feita outra vez!' : 'Linha aprendida!', 'fim', `${nota} ${quandoVolta(progresso.marcacao(linha.id), ficaEmPausa(linha, repertorio.linhas, progresso))}`);
+    const passo = passosDaLinha(linha, progresso);
+    // Aprender outra vez o que já tinhas aprendido não muda nada: nem o passo, nem o dia.
+    const mudou = jaTinha ? `Não contou: já a tinhas aprendido. Estás em ${passo} de ${PASSOS}.` : oQueMudou(antes, passo, { erros: 0 });
+    const volta = quandoVolta(progresso.marcacao(linha.id), ficaEmPausa(linha, repertorio.linhas, progresso));
+    mesa.dizer(jaTinha ? 'Feita outra vez!' : 'Linha aprendida!', 'fim', `${nota} ${mudou} ${volta}`);
     detalhes.replaceChildren(...detalhesDoFim(linha, aoSeguras && !aprendizagem.jogo.fim ? () => aoSeguras(aprendizagem.jogo) : undefined));
     detalhes.hidden = false;
   }

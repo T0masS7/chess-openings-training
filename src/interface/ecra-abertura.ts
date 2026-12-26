@@ -6,10 +6,11 @@ import type { Linha } from '../repertorio/tipos.ts';
 import { escolherRevisao } from '../treino/escolha.ts';
 import { agruparVariantes } from '../treino/grupos.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { avisoBom, barraDeProgresso, plural, resumoDaVariante } from './cartoes.ts';
+import { avisoBom, plural, resumoDaVariante } from './cartoes.ts';
 import { el } from './dom.ts';
 import { interruptor } from './interruptor.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
+import { barraDeProgresso, contaDasLinhas } from './passos.ts';
 import { perguntar } from './pergunta.ts';
 
 export interface PedidoDaAbertura {
@@ -54,7 +55,7 @@ export function ecraAbertura({
   aviso,
 }: PedidoDaAbertura): Ecra {
   const { nome, linhas, variantes, importada, nivel, emPausa } = abertura;
-  const { total, sabidas } = resumir(linhas, progresso);
+  const conta = resumir(linhas, progresso);
   const revisao = escolherRevisao(abertura, progresso);
   const grupos = agruparVariantes(variantes);
 
@@ -101,8 +102,8 @@ export function ecraAbertura({
       el(
         'section',
         { className: 'cartao baixo' },
-        el('p', { className: 'lado' }, `Jogas com as ${linhas[0]!.cor}. Sabes ${sabidas} de ${total}.`),
-        barraDeProgresso(sabidas, total),
+        el('p', { className: 'lado' }, `Jogas com as ${linhas[0]!.cor}.`),
+        el('div', { className: 'progresso' }, barraDeProgresso(conta), el('small', {}, contaDasLinhas(conta))),
         el(
           'div',
           { className: 'botoes' },

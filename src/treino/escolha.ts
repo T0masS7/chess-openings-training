@@ -91,7 +91,7 @@ export const soEsta = (linha: Linha): Escolha => ({
 });
 
 /** As linhas de uma abertura que estão na altura de rever. Null se não houver. */
-export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado' | 'sabeAte' | 'vence'>): Escolha | null {
+export function escolherRevisao(abertura: Abertura, progresso: Pick<Progresso, 'estado' | 'sabeAte' | 'marcacao' | 'vence'>): Escolha | null {
   // Fica a mesma lista até ao fim: ao acertares numa, ela deixa logo de estar por rever.
   const { aRever } = resumir(abertura.linhas, progresso);
   if (aRever.length === 0) return null;

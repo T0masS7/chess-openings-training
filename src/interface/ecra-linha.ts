@@ -17,6 +17,7 @@ import { etiquetaDoEstado } from './ecra-variante.ts';
 import { ligarTeclado, listaDeJogadas } from './lista-jogadas.ts';
 import { medirPassos } from './movimento.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
+import { passoEData } from './passos.ts';
 import { Tabuleiro } from './tabuleiro.ts';
 
 export interface PedidoDaLinha {
@@ -48,6 +49,8 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
   /** O que só faz sentido com a linha toda no tabuleiro. */
   const doFim = [emTroca(linha), aQueda(linha), eAgora(linha)].filter((caixa) => caixa !== null);
   const jogadas = listaDeJogadas(irPara, 'Última jogada');
+  /** "1 de 3 · Volta amanhã." */
+  const ondeVais = passoEData(noTeuNivel, progresso);
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
 
@@ -93,6 +96,7 @@ export function ecraLinha({ linha, noTeuNivel, repertorio, progresso, comBarra, 
         mensagem,
         ...doFim,
         detalhesDaLinha(linha),
+        ondeVais && el('p', { className: 'nota' }, ondeVais),
         ateOnde(linha, noTeuNivel),
         el('p', { className: 'nota so-pc' }, 'Setas ← → do teclado: ver jogadas.'),
       ),

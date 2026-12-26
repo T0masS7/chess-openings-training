@@ -2,9 +2,9 @@ import { agenda } from '../progresso/agenda.ts';
 import { nivelDeAntes, ultimosDias } from '../progresso/diario.ts';
 import type { AberturaNoNivel } from '../niveis/vista.ts';
 import type { Progresso } from '../progresso/progresso.ts';
-import { estadoDaLinha } from '../progresso/resumo.ts';
+import { resumir } from '../progresso/resumo.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { COMO_SE_SABE, plural } from './cartoes.ts';
+import { plural } from './cartoes.ts';
 import { pontoFraco } from '../puzzles/ponto-fraco.ts';
 import { EXPLICACOES } from '../puzzles/temas.ts';
 import { el } from './dom.ts';
@@ -12,6 +12,7 @@ import { barrasDosDias, lerDia, quadroDosDias } from './graficos-progresso.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
 import { painelDeCopias, type PedidoDeCopias } from './painel-copias.ts';
 import { frasesDaSemana } from './painel-semana.ts';
+import { barraDeProgresso, COMO_SE_SABE, contaDasLinhas } from './passos.ts';
 import type { Semana } from '../progresso/semana.ts';
 
 const DIAS_DA_AGENDA = 14;
@@ -57,38 +58,13 @@ export function ecraProgresso({ aberturas, ativas, semana, aoAbrir, aoVoltar, ..
 }
 
 function asLinhas(aberturas: readonly AberturaNoNivel[], ativas: readonly AberturaNoNivel[], progresso: Progresso): HTMLElement[] {
-  const contas = aberturas.map((abertura) => {
-    const estados = abertura.linhas.map((l) => estadoDaLinha(l, progresso));
-    const quantas = (estado: string) => estados.filter((e) => e === estado).length;
-    return { abertura, total: estados.length, sabidas: quantas('sabida'), aAprender: quantas('a-treinar') };
-  });
+  const contas = aberturas.map((abertura) => ({ abertura, conta: resumir(abertura.linhas, progresso) }));
   // As desligadas só aparecem se já lá treinaste alguma coisa.
-  const aMostrar = contas.filter((c) => ativas.includes(c.abertura) || c.sabidas + c.aAprender > 0);
-  const soma = (qual: 'sabidas' | 'aAprender') => contas.reduce((n, c) => n + c[qual], 0);
+  const aMostrar = contas.filter(({ abertura, conta }) => ativas.includes(abertura) || conta.sabidas + conta.aAprender > 0);
+  const soma = (qual: 'sabidas' | 'aAprender') => contas.reduce((n, { conta }) => n + conta[qual], 0);
 
-  const linha = ({ abertura: { nome }, total, sabidas, aAprender }: (typeof contas)[number]) => {
-    const parte = (classe: string, quantas: number) => {
-      const p = el('span', { className: classe });
-      p.style.flexGrow = String(quantas);
-      return quantas > 0 && p;
-    };
-    const barra = el(
-      'span',
-      { className: 'partes' },
-      parte('sabida', sabidas),
-      parte('aprender', aAprender),
-      parte('nova', total - sabidas - aAprender),
-    );
-    barra.setAttribute('aria-hidden', 'true');
-    return el(
-      'li',
-      {},
-      el('strong', {}, nome),
-      el('small', {}, `${sabidas} de ${total}`),
-      barra,
-      el('small', { className: 'so-leitor' }, `Sabidas ${sabidas}, a aprender ${aAprender}, de ${total}.`),
-    );
-  };
+  const linha = ({ abertura: { nome }, conta }: (typeof contas)[number]) =>
+    el('li', {}, el('strong', {}, nome), el('small', {}, contaDasLinhas(conta)), barraDeProgresso(conta));
   const emPausa = aberturas.reduce((n, a) => n + a.emPausa.length, 0);
   return [
     el('p', { className: 'lado' }, `Sabes ${soma('sabidas')} e estás a aprender ${soma('aAprender')}.`),
@@ -97,7 +73,7 @@ function asLinhas(aberturas: readonly AberturaNoNivel[], ativas: readonly Abertu
       { className: 'chave' },
       el('span', { className: 'sabida' }, 'Sabidas'),
       el('span', { className: 'aprender' }, 'A aprender'),
-      el('span', { className: 'nova' }, 'Novas'),
+      el('span', { className: 'nova' }, 'O que falta'),
     ),
     el('ul', { className: 'por-abertura' }, ...aMostrar.map(linha)),
     el('p', { className: 'nota' }, COMO_SE_SABE),

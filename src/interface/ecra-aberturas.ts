@@ -6,10 +6,11 @@ import { pesquisar } from '../repertorio/pesquisa.ts';
 import type { Linha } from '../repertorio/tipos.ts';
 import { origemDaLinha } from '../treino/escolha.ts';
 import { botaoVoltar } from './botao-voltar.ts';
-import { avisoBom, barraDeProgresso, jogadasDaLinha, plural } from './cartoes.ts';
+import { avisoBom, jogadasDaLinha, plural } from './cartoes.ts';
 import { el } from './dom.ts';
 import { miniTabuleiro } from './mini-tabuleiro.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
+import { barraDeProgresso, contaDasLinhas } from './passos.ts';
 
 const MAX_RESULTADOS = 30;
 
@@ -98,7 +99,7 @@ export function ecraAberturas({
   // ---------- Aberturas ----------
 
   const abertura = ({ nome, linhas, nivel }: AberturaNoNivel) => {
-    const { total, sabidas } = resumir(linhas, progresso);
+    const conta = resumir(linhas, progresso);
     return el(
       'button',
       {
@@ -115,8 +116,8 @@ export function ecraAberturas({
         el(
           'span',
           { className: 'progresso' },
-          barraDeProgresso(sabidas, total),
-          el('small', {}, `${sabidas} de ${total}`),
+          barraDeProgresso(conta),
+          el('small', {}, contaDasLinhas(conta)),
         ),
       ),
     );
