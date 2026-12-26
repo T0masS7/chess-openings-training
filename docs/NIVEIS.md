@@ -58,31 +58,56 @@ acima dele. Aos 400, são puzzles de 600. O ecrã "O teu nível" diz o que falta
 - O Elo do Lichess costuma ser mais alto do que o do Chess.com. As faixas da tabela já contam com isso, mas é uma
   estimativa.
 
-## O rating de uma partida
+## O Elo de uma partida
 
-No resumo de uma partida, a app diz "cerca de N". É uma estimativa, feita assim:
+Uma partida sozinha diz pouco: podes jogar muito acima ou muito abaixo do costume. Por isso a app não tenta adivinhar o teu
+nível do zero. Parte do nível que já conhece, e a partida puxa esse número um bocadinho. Uma puxa pouco, dez puxam muito.
 
-1. Analisei 1000 partidas rápidas do Lichess, entre 460 e 2540 de rating, com a mesma análise da app. São 2000 jogadores.
-2. Em cada uma medi duas coisas: quanto se perde por jogada nas primeiras 12 jogadas, e quanto se perde com o jogo por
-   decidir. São as que mais mudam de nível para nível.
-3. A conta procura o nível em que uma partida como a tua é a mais normal. Depois passa-a para a escala do Chess.com.
-4. Guardei de fora 1 em cada 5 partidas para medir quanto falha.
+**O que conta.** Só as tuas jogadas com a partida por decidir (entre 10% e 90% de hipóteses de ganhar), e que não são das
+tuas linhas. Com a partida perdida, já quase não há o que perder, e jogar mal parecia jogar bem. As jogadas das linhas
+sabes de cor. Partidas com ajuda (pistas, treinador, voltar atrás, ver a melhor) não contam.
 
-| | 2 em cada 3 vezes falha por menos de |
-|---|---|
-| Numa só partida | 538 pontos |
-| Em 10 partidas juntas | 212 pontos |
+**De onde parte**, por esta ordem:
 
-Uma só partida falha demais. Por isso o que se destaca é o nível das últimas 10, e o da partida fica mais pequeno. Na
-app os números estão arredondados para cima: 550 e 250.
+1. o teu Elo nessa partida, junto com o do adversário, que pesa um quinto;
+2. o Elo da última partida que importaste;
+3. o nível que escolheste nas aberturas;
+4. o nível do bot, só se não tiveres escolhido nenhum.
 
-A passagem do Lichess para o Chess.com segue estes pontos, tirados da tabela do início. Também é uma estimativa:
+**O que mostra:**
+
+- com menos de 12 jogadas que contam, não há Elo. Mas essas jogadas entram na média, com o peso que têm;
+- até 4 partidas completas, só um intervalo. A partir de 5, também o número;
+- uma partida sozinha nunca mexe mais de 100 pontos. A média vai até à 10.ª partida completa;
+- "abaixo", "dentro" ou "acima do teu nível" é só desta partida. Se a diferença for menor do que a falha da conta, diz
+  "dentro", e por isso é o que vai dizer quase sempre.
+
+**A conta.** Em cada jogada que conta vê-se quantos pontos de hipóteses de ganhar se perderam, e faz-se a média de
+ln(1 + pontos). A perda normal desce com o nível, numa reta. O contrário da reta dá o nível em que essa perda é a mais
+normal. Depois juntam-se as duas coisas, o nível conhecido e o das jogadas, cada uma a pesar conforme o que costuma falhar.
+Os números estão em `src/partidas/calibracao.ts`.
+
+### Quanto falha
+
+(A medir. Ver `docs/ESTADO.md`, etapa 3 da 7.5.)
+
+### A escala do Chess.com
+
+A amostra é do Lichess, que dá números mais altos. A passagem segue estes pontos, tirados da tabela do início. É uma
+estimativa:
 
 | Lichess | 850 | 1125 | 1375 | 1700 | 2150 |
 |---|---|---|---|---|---|
 | Chess.com | 400 | 700 | 1000 | 1500 | 2000 |
 
-Não há rating com menos de 15 jogadas tuas, nem quando jogas com treinador, pistas ou voltas atrás.
+As partidas do Lichess que importares trazem o Elo de lá, e a app passa-o para esta escala.
+
+## A precisão
+
+A fórmula é a do Lichess, e não se compara com a do Chess.com. Em destaque está a das jogadas com a partida por decidir. A
+da partida toda aparece mais abaixo. O normal para cada nível vem das mesmas partidas da calibração:
+
+(A medir.)
 
 ## Voltar a fazer as contas
 
@@ -90,9 +115,9 @@ Não há rating com menos de 15 jogadas tuas, nem quando jogas com treinador, pi
 npm run medir -- amostra.txt   # conta as respostas numa amostra de partidas
 npm run niveis                 # escreve [Nivel] nos ficheiros de aberturas/
 npm run niveis -- ver          # mostra o motivo de cada nível, sem mudar nada
-npm run amostra                # escolhe as partidas para o rating
-npm run calibrar               # analisa-as (cerca de uma hora)
-npm run ajustar-rating         # acha os números de src/partidas/rating.ts e mede quanto falham
+npm run amostra -- amostra.txt    # escolhe as partidas para o Elo. Sai sempre igual
+npm run calibrar -- amostra.txt   # analisa-as (umas 2 horas). Se parar, continua onde ia
+npm run ajustar-rating            # acha os números de src/partidas/calibracao.ts e mede quanto falham
 ```
 
 A amostra tem uma partida por linha: a faixa e as primeiras jogadas, por exemplo `400 e4 e5 Nf3 Nc6`.

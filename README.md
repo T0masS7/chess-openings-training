@@ -6,13 +6,16 @@ App pessoal para treinar aberturas de xadrez a jogar contra um bot.
 
 - **Treino de hoje**: 5, 10 ou 20 minutos (escolhes nas Definições) com as linhas que chegaram ao dia de rever, uma ou duas novas, um minuto de *O que está em perigo?*, alguns dos teus erros e puzzles. Normalmente as linhas gastam até 60% do tempo. Com muitas em atraso gastam mais, e o treino pode esticar. Se saíres a meio, continuas no mesmo sítio enquanto não fechares a app.
 - **Não esquecer**: cada linha tem um dia para voltar. Se acertares, volta 1, 3, 7, 14, 30 e depois 60 dias mais tarde. Se falhares, volta amanhã e depois num intervalo mais curto. Uma linha fica **sabida** quando, depois de a aprenderes, acertas em duas revisões seguidas, sem pistas. Com mais de 8 atrasadas, não entram novas.
+- **Ver que estás a progredir**: a barra tem duas partes, as linhas sabidas (escuro) e as que estás a aprender (claro), e mexe logo no primeiro treino. Cada linha diz em que passo vai e quando volta: *1 de 3 · Volta amanhã*. No fim de cada uma, a app diz o que mudou. Se não contou, por ainda não ser o dia ou por teres pedido uma pista, também diz. Uma linha acabada fica guardada, mesmo que feches a app logo a seguir.
 - **Aprender uma linha nova** tem três passos: primeiro vês e lês a ideia de cada jogada, depois jogas com ajuda, depois sozinho. Aprender não conta como erro. Se já a sabes, saltas para o último passo.
 - **A tua semana**, na página *Progresso*: três frases com o que melhorou, onde falhas mais e o que treinar. Compara os últimos 7 dias com os 7 anteriores. Com menos de 3 partidas analisadas, diz que ainda não dá para saber. Uma vez por semana, o início lembra-te dela.
 - **Progresso**: as linhas sabidas por abertura, quantas voltam nos próximos 14 dias, o que treinaste nas últimas 5 semanas, o teu nível nos puzzles e **o teu ponto fraco**: o tema onde falhas mais. Esse tema aparece mais vezes nos puzzles misturados.
 - **As minhas partidas**: traz as tuas partidas acabadas do Chess.com, só com o teu nome de utilizador, ou de um PGN (Lichess ou outro).
   - **Rever**: a app diz onde a partida saiu do teu repertório e quem saiu. Depois para em cada erro teu até achares uma jogada melhor.
-  - **Porquê?**: depois de tentares, uma seta vermelha mostra a resposta que castiga a tua jogada e uma verde mostra a melhor. Uma frase diz o motivo: mate, garfo, cravada, ataque à descoberta, peça sem defesa ou material. Só aparece quando a app tem a certeza. *O que podia acontecer* e *O que era melhor* jogam a sequência no tabuleiro. Também aparece nos teus erros, contra o bot e nas linhas.
-  - **Resumo**: no fim vês o que mais te custou, a precisão dos dois, quantas jogadas foram de cada tipo, como estiveste em cada fase, o gráfico e, se der, a que nível jogaste ("cerca de N"). A precisão usa a fórmula do Lichess e não se compara com a do Chess.com. As contas do nível estão em [docs/NIVEIS.md](docs/NIVEIS.md).
+  - **Resumo primeiro**: acabada a análise, abre um ecrã com o gráfico, a precisão dos dois, o Elo, uma tabela com as jogadas de cada tipo (tuas e dele), as três fases e o que mais te custou. Tocar num número da tabela leva-te a essas jogadas. Tens dois botões, *Rever os meus erros* e *Ver a partida toda*, e voltas ao resumo quando quiseres. Contra o bot, abre pouco depois do fim, se não tocares em nada.
+  - **Precisão**: em destaque está a das jogadas com a partida por decidir, e ao lado o normal para o teu nível. Usa a fórmula do Lichess e não se compara com a do Chess.com.
+  - **Elo**: parte do nível que a app já conhece e junta o que jogaste com a partida por decidir, sem contar as jogadas das tuas linhas. Com menos de 5 partidas diz só um intervalo. Diz também se esta foi abaixo, dentro ou acima do teu nível. As contas, e quanto falham, estão em [docs/NIVEIS.md](docs/NIVEIS.md).
+  - **Porquê?**: em qualquer jogada, tua ou dele. Tocas nela na lista, no gráfico ou no texto por baixo do tabuleiro. Uma seta verde mostra a melhor e, se foi um erro, uma vermelha mostra a resposta que o castiga. Uma frase diz o motivo: mate, garfo, cravada, ataque à descoberta, peça sem defesa ou material. Só aparece quando a app tem a certeza. *O que podia acontecer* e *O que era melhor* jogam a sequência no tabuleiro. Nos erros por resolver, primeiro tentas tu. A meio de uma partida contra o bot também podes pedir a melhor, mas conta como ajuda. Também aparece nos teus erros e nas linhas.
   - **Tempo para pensar**: se a partida trouxer o relógio (as do Chess.com trazem), diz se fizeste os erros à pressa, sem tempo, ou se pensaste e não viste a ameaça.
   - **Oportunidade perdida**: ele errou e tu não aproveitaste. Até 2 por partida também vão para *Os meus erros*.
   - Os erros graves que mais custaram, no máximo 3 por partida, vão para *Os meus erros*.
@@ -96,7 +99,7 @@ As que já vinham de trás:
 
 Só a Caro-Kann, o London e a Slav começam **ligadas**. Ligas as que quiseres em *Escolher*. Uma abertura de brancas e uma defesa contra cada primeira jogada chegam.
 
-As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7.4 está em [docs/RELATORIO.md](docs/RELATORIO.md), o da 7.3 em [docs/RELATORIO-V7.3.md](docs/RELATORIO-V7.3.md), o da 7.0 à 7.2 em [docs/RELATORIO-V7.md](docs/RELATORIO-V7.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
+As jogadas, o nível, a avaliação e a fonte de cada linha da versão 6.1 estão em [docs/LINHAS-V6.md](docs/LINHAS-V6.md), e as da 7.1 em [docs/LINHAS-V7.md](docs/LINHAS-V7.md). O resumo da versão 7.5 está em [docs/RELATORIO.md](docs/RELATORIO.md), o da 7.4 em [docs/RELATORIO-V7.4.md](docs/RELATORIO-V7.4.md), o da 7.3 em [docs/RELATORIO-V7.3.md](docs/RELATORIO-V7.3.md), o da 7.0 à 7.2 em [docs/RELATORIO-V7.md](docs/RELATORIO-V7.md) e o da 6 em [docs/RELATORIO-V6.md](docs/RELATORIO-V6.md).
 
 **Nos gambitos dás material de propósito.** A avaliação pode ser negativa e isso não é um erro. A app diz o que tens em troca, na página da variante e no fim da linha, e a barra diz "deste um peão de propósito" em vez de "estás pior".
 
@@ -180,7 +183,14 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
 | `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
 | `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
-| `npm run resumo` | Joga uma partida marcada contra o bot, desiste e confirma o resumo. Se falhar, deixa uma captura e o erro em `ensaios-falhados/` |
+| `npm run porque` | Abre o *Porquê?* de vários tipos de jogada, tuas e dele, na revisão e contra o bot, e confirma que não mostra a resposta de um erro por resolver |
+| `npm run fechar` | Acaba uma linha, fecha logo a app e volta a abri-la, num separador e como app instalada: a linha tem de contar uma só vez |
+| `npm run larguras` | Abre os ecrãs todos em 6 larguras e falha se algum alargar a página |
+| `npm run migracao -- pasta-antiga dados.json` | Passa de uma versão antiga para a nova com dados guardados, e confirma que nada se perde, também sem internet |
+| `npm run amostra -- amostra.txt` | Escolhe partidas públicas do Lichess para acertar o Elo. Precisa de internet |
+| `npm run calibrar -- amostra.txt` | Analisa-as como a app, e guarda só números em `scripts/dados/medidas-lichess.txt`. Demora umas 2 horas, e se parar continua onde ia |
+| `npm run ajustar-rating` | Acha os números do Elo e mede quanto falha, antes e depois, em partidas que não entraram nas contas |
+| `npm run resumo` | Joga uma partida marcada contra o bot, desiste e confirma o resumo: que abre sozinho, que cabe no telemóvel e que não diz as respostas. Se falhar, deixa uma captura e o erro em `ensaios-falhados/` |
 | `npm run atras` | Volta atrás em todas as partidas contra o bot, no telemóvel e no PC: roque, promoção, bot a pensar, mate, desistência e toque duplo. O bot tem as respostas marcadas, para dar sempre o mesmo. Vê também se o ícone no tabuleiro e o texto por baixo dizem o mesmo |
 | `npm run contra` | Joga contra cada uma das 20 aberturas, nos dois começos, e confirma que o bot segue a linha e não denuncia as armadilhas |
 | `npm run movimento` | Joga contra o bot e revê uma partida no navegador, e falha se a barra, a lista, os botões ou a página saltarem |

@@ -13,7 +13,8 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
   (`npm run amostra -- /caminho/amostra.txt`, 10 minutos). As medidas estão em `scripts/dados/medidas-lichess.txt`, e
   `npm run calibrar -- /caminho/amostra.txt` continua onde ia (2 horas ao todo; com metade já se podem fazer as contas)
 - [ ] 4. C: a conta nova na app. Está escrita e testada (`rating.ts`, `meu-nivel.ts`, `nivel-jogado.ts`), mas os números de
-  `calibracao.ts` **são provisórios** até a etapa 3 acabar. Falta `scripts/ajustar-rating.ts`, que os acha, e `docs/NIVEIS.md`
+  `calibracao.ts` **são provisórios** até a etapa 3 acabar. `npm run ajustar-rating` acha-os e faz a tabela. Falta pôr os finais
+  em `calibracao.ts` e em `docs/NIVEIS.md`, e ver se o travão dispara (só as jogadas contra a conta antiga, de 400 a 1000)
 - [x] 5. B: "Porquê?" em qualquer jogada, tua ou dele: toca-se nela na lista, no gráfico ou no texto por baixo do tabuleiro. A
   meio de uma partida contra o bot pergunta-se antes, e conta como ajuda. Há uma só regra para o que ainda não se pode
   mostrar: `respostaEscondida` e `semRespostas`, em `src/partidas/revisao.ts`. Testado com `npm run porque`
@@ -50,7 +51,7 @@ Voltar atrás nas partidas contra o bot, e treinar contra uma abertura. Plano ap
 - [x] 4. B: os três ecrãs (`ecra-contra.ts`, `ecra-contra-jogar.ts`) e a partida, que aceita um bot de fora
 - [x] 5. B: o fim (`explicar-contra.ts`), o registo, "Outra vez", "Outra variante" e treinar a minha linha. `npm run contra`
   joga contra as 20 aberturas, nos dois começos
-- [x] 6. Revisor independente: nenhuma perda de dados, 14 pontos. Estão no [relatório](RELATORIO.md), com o que se fez a cada um
+- [x] 6. Revisor independente: nenhuma perda de dados, 14 pontos. Estão no [relatório](RELATORIO-V7.4.md), com o que se fez a cada um
 - [x] 7. Tudo testado outra vez, e publicação com push normal na `main`
 
 Próximo passo: ele experimentar no telemóvel. Falta confirmar no Safari do iPhone.

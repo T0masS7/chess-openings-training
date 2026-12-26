@@ -1,7 +1,7 @@
 /**
  * Analisa uma amostra de partidas do Lichess com a mesma análise da app, para calibrar o rating de uma partida.
  *   npm run calibrar -- /caminho/amostra.txt [medidas.txt]
- * Demora cerca de uma hora. Se parar a meio, continua onde ia. Cada linha das medidas é um jogador numa partida, só com
+ * Demora umas 2 horas. Se parar a meio, continua onde ia. Cada linha das medidas é um jogador numa partida, só com
  * números: nem nomes nem jogadas. Por isso, as medidas podem ficar no repositório (`scripts/dados/medidas-lichess.txt`):
  * se se perder a amostra, `npm run amostra` faz outra igual, e continua-se daqui.
  */
@@ -20,7 +20,8 @@ import { ligacaoNode } from './ligacao-node.ts';
 const [amostra, medidas = 'scripts/dados/medidas-lichess.txt'] = process.argv.slice(2);
 if (!amostra) throw new Error('Falta a amostra.');
 mkdirSync(dirname(medidas), { recursive: true });
-const MOTORES = 3;
+/** Um por núcleo, no máximo: a análise tem um limite de tempo, e com o computador cheio via menos. */
+const MOTORES = Number(process.env.MOTORES ?? 3);
 
 const partidas = readFileSync(amostra, 'utf8').trim().split('\n');
 const feitas = new Set(existsSync(medidas) ? readFileSync(medidas, 'utf8').trim().split('\n').map((l) => Number(l.split(' ')[0])) : []);
