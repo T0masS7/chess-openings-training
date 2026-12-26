@@ -10,9 +10,10 @@ Três correções que ele pediu depois de usar a 7.4:
 - [x] 4. Testado: `npm test` (970), `contra`, `larguras`, `migracao` (7.2 e 7.3), `porque`, `praticar`, `armadilhas`, `movimento` e `fluidez`
 - [x] 5. Publicação com push normal na `main`
 
-Por perceber: `npm run resumo` falhou uma vez ("só consegui fazer 3 jogadas"), com outros ensaios a correr ao mesmo tempo.
-Em 36 corridas seguintes (18 na 7.4.0 e 18 na 7.4.1) não voltou. Esse ensaio ainda joga contra um bot à sorte. Se voltar,
-o caminho é usar também o `botDeRespostas`.
+Depois da 7.4.1, só nos ensaios: `npm run resumo` também tem respostas marcadas. Tinha falhado uma vez ("só consegui fazer 3
+jogadas"), e não se chegou a saber a causa. Encontrou-se um defeito no próprio ensaio: ao mudar de ecrã, a app ignora os
+toques durante 350 ms (`palco.ts`), e ele jogava cedo demais e saltava a jogada sem dizer nada. Se voltar a falhar, ficam em
+`ensaios-falhados/` a captura, o erro e o que estava no ecrã (`guardarFalha`, em `scripts/ensaio.ts`). A pasta não vai para o repositório.
 
 ## 7.4 (completa, branch `claude/beautiful-bell-baxadn`)
 

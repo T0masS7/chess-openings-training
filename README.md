@@ -180,6 +180,7 @@ Abre o endereço que aparece no terminal (normalmente <http://localhost:5173>).
 | `npm run perfil -- amostra.txt medidas.txt` | Mede quanto perdem por jogada os jogadores de cada nível, para ele errar como eles |
 | `npm run realista -- medidas.txt` | Compara o adversário realista com os jogadores do Lichess, e põe cada nível a jogar contra o anterior (`so-comparar` ou `so-duelos` para fazer só uma parte) |
 | `npm run capturas` | Escolhe as perguntas de *Posso comer?* nos puzzles e confirma cada uma no Stockfish (`src/praticar/capturas.json`) |
+| `npm run resumo` | Joga uma partida marcada contra o bot, desiste e confirma o resumo. Se falhar, deixa uma captura e o erro em `ensaios-falhados/` |
 | `npm run atras` | Volta atrás em todas as partidas contra o bot, no telemóvel e no PC: roque, promoção, bot a pensar, mate, desistência e toque duplo. O bot tem as respostas marcadas, para dar sempre o mesmo. Vê também se o ícone no tabuleiro e o texto por baixo dizem o mesmo |
 | `npm run contra` | Joga contra cada uma das 20 aberturas, nos dois começos, e confirma que o bot segue a linha e não denuncia as armadilhas |
 | `npm run movimento` | Joga contra o bot e revê uma partida no navegador, e falha se a barra, a lista, os botões ou a página saltarem |

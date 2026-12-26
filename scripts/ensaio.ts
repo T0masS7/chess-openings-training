@@ -2,11 +2,12 @@
  * O que os ensaios no navegador têm em comum: servir uma ou mais versões da app no mesmo endereço, como
  * se fosse o site, e abrir um navegador. Precisa do Playwright instalado no computador (não vem com a app).
  */
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize } from 'node:path';
+import { inspect } from 'node:util';
 import { Jogo, type Cor } from '../src/regras/jogo.ts';
 
 const TIPOS: Record<string, string> = {
@@ -190,6 +191,28 @@ export const iconeETexto = (pagina: any): Promise<{ naCasa: string; noTexto: str
     const texto = document.querySelector('.faixa .efeito .selo')?.textContent ?? '';
     return { naCasa: desenho('.tabuleiro .sinal-na-casa'), noTexto: desenho('.faixa .efeito .sinal'), texto };
   });
+
+/** Onde ficam as provas de um ensaio que falhou. Não vai para o repositório. */
+const FALHADOS = 'ensaios-falhados';
+
+/**
+ * Guarda uma captura e um texto com o que correu mal: o erro, os erros da página, e o que estava no ecrã. Devolve um erro
+ * que diz onde ficaram. Há falhas que só aparecem uma vez, e sem isto não se percebia a causa.
+ */
+export async function guardarFalha(nome: string, pagina: any, erro: Error, daPagina: readonly string[]): Promise<Error> {
+  mkdirSync(FALHADOS, { recursive: true });
+  const sitio = join(FALHADOS, `${nome}-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+  const noEcra = await pagina
+    .evaluate(() => {
+      const textos = (seletor: string) =>
+        [...document.querySelectorAll<HTMLElement>(seletor)].filter((e) => e.offsetParent).map((e) => e.innerText.replace(/\s+/g, ' ').trim());
+      return { mensagem: textos('.mensagem'), botoes: textos('.barra .botoes button'), jogadas: textos('.jogadas button'), ecra: textos('main').join(' ') };
+    })
+    .catch((e: Error) => `Não consegui ler o ecrã: ${e.message}`);
+  const captura = await pagina.screenshot({ path: `${sitio}.png` }).then(() => `${sitio}.png`, (e: Error) => `sem captura (${e.message})`);
+  writeFileSync(`${sitio}.txt`, inspect({ erro, errosDaPagina: daPagina, noEcra }, { depth: 5, maxStringLength: null, breakLength: 120 }));
+  return new Error([`${nome}: ${erro.message}`, ...daPagina, `Vê ${captura} e ${sitio}.txt`].join('\n'), { cause: erro });
+}
 
 /** As setas e os sinais que estão no tabuleiro: "e2 g3 castigo". */
 export const sinaisNoTabuleiro = (pagina: any): Promise<string[]> =>
