@@ -1,6 +1,6 @@
 # Estado da versão 7
 
-## 7.4.1 (por publicar, branch `claude/beautiful-bell-baxadn`)
+## 7.4.1 (completa, branch `claude/beautiful-bell-baxadn`)
 
 Três correções que ele pediu depois de usar a 7.4:
 
@@ -8,7 +8,7 @@ Três correções que ele pediu depois de usar a 7.4:
 - [x] 2. O ícone no tabuleiro e o texto por baixo saem da mesma `classe` (`avaliarJogada`). Cada ecrã só diz que jogada leva o ícone (`comIcone`)
 - [x] 3. `npm run atras` usa um bot com as respostas marcadas (`botDeRespostas`, em `scripts/ensaio.ts`). As contas continuam a ser do Stockfish
 - [x] 4. Testado: `npm test` (970), `contra`, `larguras`, `migracao` (7.2 e 7.3), `porque`, `praticar`, `armadilhas`, `movimento` e `fluidez`
-- [ ] 5. Publicar: falta ele dizer que sim
+- [x] 5. Publicação com push normal na `main`
 
 Por perceber: `npm run resumo` falhou uma vez ("só consegui fazer 3 jogadas"), com outros ensaios a correr ao mesmo tempo.
 Em 36 corridas seguintes (18 na 7.4.0 e 18 na 7.4.1) não voltou. Esse ensaio ainda joga contra um bot à sorte. Se voltar,
