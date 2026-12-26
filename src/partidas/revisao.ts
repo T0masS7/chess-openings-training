@@ -3,6 +3,7 @@ import { Jogo, type Lance } from '../regras/jogo.ts';
 import type { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { eErro, jogadasAvaliadas, type JogadaAvaliada } from '../vantagem/efeito.ts';
 import { vantagens } from '../vantagem/vantagens.ts';
+import { jogoDaSequencia } from '../explicar/sequencia.ts';
 import { errosDe, jogoDe } from './analisar.ts';
 import type { MinhasPartidas } from './minhas-partidas.ts';
 import { paraRever, tiposDosErros, type ParaRever } from './para-guardar.ts';
@@ -18,7 +19,10 @@ export interface PedidoDeRevisao {
   progresso: Pick<Progresso, 'guardarErros' | 'responderAoErro' | 'anotarFalhas'>;
 }
 
-/** Passa pelos teus erros de uma partida já analisada, um a um, até achares uma jogada melhor. */
+/**
+ * Passa pelos teus erros de uma partida já analisada, um a um, até achares uma jogada melhor. Também é aqui que se sabe
+ * que respostas ainda não se podem mostrar: as dos erros que ainda não resolveste.
+ */
 export class Revisao {
   readonly erros: readonly JogadaAvaliada[];
   /** Em que erro vais. */
@@ -34,6 +38,9 @@ export class Revisao {
   #guardadas: boolean;
   /** Só a primeira passagem conta para "Os meus erros". */
   #repetida = false;
+  /** Os erros já resolvidos, pela ordem na lista. */
+  #resolvidos: Set<number>;
+  #chaves: readonly string[];
 
   constructor(pedido: PedidoDeRevisao) {
     const { partida, avaliacoes, doRepertorio } = pedido;
@@ -43,10 +50,12 @@ export class Revisao {
     this.erros = errosDe(jogo, cor, avaliacoes, doRepertorio, desde);
     this.#guardadas = partida.oportunidades !== undefined;
     this.#paraRever = paraRever({ jogo, cor, avaliacoes, doRepertorio, desde }, this.erros);
-    const { vistos = 0, erros = this.erros.length } = partida;
+    this.#chaves = jogo.chaves;
+    const { vistos = 0, erros = this.erros.length, resolvidos } = partida;
     // Se a app ganhou linhas novas, os erros podem já não ser os mesmos: recomeça-se, a não ser que já estivesse revista.
-    if (vistos >= erros) this.atual = this.erros.length;
-    else this.atual = erros === this.erros.length ? vistos : 0;
+    const quais = vistos >= erros ? this.erros.keys() : erros === this.erros.length ? (resolvidos ?? Array(vistos).keys()) : [];
+    this.#resolvidos = new Set([...quais].filter((i) => i < this.erros.length));
+    this.atual = this.#porResolverDepoisDe(-1);
     this.#abrir();
   }
 
@@ -58,7 +67,7 @@ export class Revisao {
     const { partida, minhas, progresso } = this.#pedido;
     const { piores, oportunidades } = this.#paraRever;
     this.#guardadas = true;
-    minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0, oportunidades: oportunidades.length });
+    minhas.atualizar(partida.id, { analise, erros: this.erros.length, vistos: 0, resolvidos: undefined, oportunidades: oportunidades.length });
     progresso.guardarErros([...piores, ...oportunidades], partida.quando);
     const jogo = jogoDe(partida);
     const { chaves } = jogo;
@@ -92,6 +101,39 @@ export class Revisao {
     return this.atual >= this.erros.length;
   }
 
+  /** Quantos erros já resolveste, e quantos faltam. */
+  get resolvidos(): number {
+    return this.#resolvidos.size;
+  }
+
+  get porResolver(): number {
+    return this.erros.length - this.#resolvidos.size;
+  }
+
+  /**
+   * A jogada `n` é um erro teu que ainda não resolveste? Então a melhor não se mostra em lado nenhum: primeiro tentas tu.
+   * É a única regra, e vale na revisão, no resumo e no fim das partidas contra o bot.
+   */
+  respostaEscondida(n: number): boolean {
+    const i = this.erros.findIndex((erro) => erro.n === n);
+    return i >= 0 && !this.#resolvidos.has(i);
+  }
+
+  /** Corta uma sequência antes de ela mostrar a resposta de um erro por resolver, mesmo que lá chegue por outra ordem. */
+  semRespostas(fen: string, sequencia: readonly string[]): string[] {
+    const escondidas = new Set(this.erros.filter(({ n }) => this.respostaEscondida(n)).map(({ n }) => this.#chaves[n - 1]!));
+    const ate = jogoDaSequencia(fen, sequencia).chaves.findIndex((chave) => escondidas.has(chave));
+    return sequencia.slice(0, ate < 0 ? undefined : ate);
+  }
+
+  /** Vai a um erro à tua escolha: o da jogada `n`. */
+  irAoErro(n: number): void {
+    const i = this.erros.findIndex((erro) => erro.n === n);
+    if (i < 0) return;
+    this.atual = i;
+    this.#abrir();
+  }
+
   /** O que jogaste na partida nesta posição. */
   get erro(): JogadaAvaliada | undefined {
     return this.erros[this.atual];
@@ -115,6 +157,14 @@ export class Revisao {
     return agora !== undefined && !eErro(agora.efeito);
   }
 
+  /** Pediste para ver a resposta. Fica resolvido, mas conta como ajuda. */
+  desistirDe(n: number): void {
+    if (this.erro?.n !== n) this.irAoErro(n);
+    this.repetir();
+    this.comAjuda = true;
+    this.acertar();
+  }
+
   repetir(): void {
     if (this.tentativa) this.jogo.desfazer();
   }
@@ -123,14 +173,24 @@ export class Revisao {
   acertar(): void {
     const { partida, minhas, progresso } = this.#pedido;
     if (!this.comAjuda) this.aPrimeira++;
-    if (this.#repetida) return;
-    minhas.atualizar(partida.id, { vistos: this.atual + 1 });
+    if (this.#repetida || this.#resolvidos.has(this.atual)) return;
+    this.#resolvidos.add(this.atual);
+    const quais = [...this.#resolvidos].sort((a, b) => a - b);
+    // Quase sempre são seguidos, e então basta saber quantos.
+    const seguidos = quais.every((i, k) => i === k);
+    minhas.atualizar(partida.id, { vistos: quais.length, resolvidos: seguidos ? undefined : quais });
     progresso.responderAoErro({ fen: this.jogo.vista(this.erro!.n - 1).fen }, !this.comAjuda);
   }
 
+  /** O que falta resolver a seguir a este ou, se não houver, o primeiro dos que ficaram para trás. */
   seguinte(): void {
-    this.atual++;
+    this.atual = this.#repetida ? this.atual + 1 : this.#porResolverDepoisDe(this.atual);
     this.#abrir();
+  }
+
+  #porResolverDepoisDe(i: number): number {
+    const faltam = [...this.erros.keys()].filter((k) => !this.#resolvidos.has(k));
+    return faltam.find((k) => k > i) ?? faltam[0] ?? this.erros.length;
   }
 
   recomecar(): void {

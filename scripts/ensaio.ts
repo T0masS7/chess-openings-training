@@ -135,9 +135,10 @@ export type PartidaCerta = readonly [tuaCor: Cor, lances: string, jaFeitas?: num
 /**
  * Um bot que responde sempre o mesmo, para um ensaio poder ter as jogadas marcadas. Só se troca a escolha dele: quem diz
  * quanto vale cada jogada continua a ser o Stockfish. Numa posição que não esteja nas partidas, o ensaio falha e diz qual é.
- * Serve para os bots até 1300. A partir daí é o próprio Stockfish a escolher.
+ * Serve para os bots até 1300. A partir daí é o próprio Stockfish a escolher. Com `aPensarMs`, parece que está a pensar,
+ * para se poder voltar atrás ou pedir a melhor a meio.
  */
-export async function botDeRespostas(contexto: any, partidas: readonly PartidaCerta[]): Promise<void> {
+export async function botDeRespostas(contexto: any, partidas: readonly PartidaCerta[], aPensarMs = 300): Promise<void> {
   const respostas: Record<string, string> = {};
   for (const [tuaCor, lances, jaFeitas = 0] of partidas) {
     const jogo = new Jogo();
@@ -154,9 +155,7 @@ export async function botDeRespostas(contexto: any, partidas: readonly PartidaCe
   await contexto.route(/\/faixa-\d+-[^/]*\.js$/, (rota: any) =>
     rota.fulfill({ contentType: 'text/javascript', body: 'export default { livro: "(a4 1)" };' }),
   );
-  await contexto.addInitScript((certas: Record<string, string>) => {
-    /** Parece que está a pensar, para se poder voltar atrás a meio. */
-    const A_PENSAR_MS = 300;
+  await contexto.addInitScript(([certas, espera]: [Record<string, string>, number]) => {
     window.Worker = class extends Worker {
       #quantas = 1;
       #chave = '';
@@ -170,7 +169,7 @@ export async function botDeRespostas(contexto: any, partidas: readonly PartidaCe
         if (!comando.startsWith('go') || this.#quantas === 1) return super.postMessage(comando);
         const uci = certas[this.#chave];
         if (!uci) return void setTimeout(() => { throw new Error(`O bot do ensaio não tem resposta para ${this.#chave}`); });
-        const relogio = setTimeout(() => this.#responder?.(), A_PENSAR_MS);
+        const relogio = setTimeout(() => this.#responder?.(), espera);
         this.#responder = () => {
           clearTimeout(relogio);
           this.#responder = null;
@@ -178,7 +177,7 @@ export async function botDeRespostas(contexto: any, partidas: readonly PartidaCe
         };
       }
     };
-  }, respostas);
+  }, [respostas, aPensarMs] as [Record<string, string>, number]);
 }
 
 /**

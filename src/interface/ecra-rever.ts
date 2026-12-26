@@ -1,6 +1,6 @@
 import { analisarPartida, jogoDe, reporAnalise } from '../partidas/analisar.ts';
 import type { MinhasPartidas } from '../partidas/minhas-partidas.ts';
-import type { PartidaGuardada } from '../partidas/partida-guardada.ts';
+import { juntarSequencias, type PartidaGuardada } from '../partidas/partida-guardada.ts';
 import { jogadasDoResumo } from '../partidas/resumo.ts';
 import { Revisao } from '../partidas/revisao.ts';
 import type { Progresso } from '../progresso/progresso.ts';
@@ -11,9 +11,8 @@ import { pistaDoMotor } from '../treino/pista-do-motor.ts';
 import { teoriaLivre } from '../treino/teoria.ts';
 import { Avaliacoes } from '../vantagem/avaliacoes.ts';
 import { Avaliador } from '../vantagem/avaliador.ts';
-import { NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
+import { A_MELHORAR, NOMES_DAS_CLASSES } from '../vantagem/classe.ts';
 import type { JogadaAvaliada } from '../vantagem/efeito.ts';
-import { escreverComLado } from '../vantagem/vantagem.ts';
 import { juntar } from './cartoes.ts';
 import { el } from './dom.ts';
 import { explicarSaida } from './explicar-saida.ts';
@@ -24,13 +23,15 @@ import { botao, mesaDeJogo } from './mesa.ts';
 import { motorDoBot } from './motor-da-app.ts';
 import { comoDeslizar } from './movimento.ts';
 import type { Ecra, Pagina } from './navegacao.ts';
-import type { Caso, Sequencias } from './painel-porque.ts';
+import { tentaTuPrimeiro, type Caso, type Sequencias } from './painel-porque.ts';
 import { aTua } from './painel-vantagem.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
 
 export interface PedidoDeRever {
   partida: PartidaGuardada;
+  /** Começa por este erro teu, se ainda não o resolveste. Com 0, pelo primeiro que falta. */
+  erro?: number | undefined;
   minhas: MinhasPartidas;
   /** As aberturas ligadas, no teu nível: é com elas que se vê onde saíste. */
   ligadas: ReadonlyMap<string, Repertorio>;
@@ -48,7 +49,7 @@ export interface PedidoDeRever {
  * achares uma jogada melhor; no fim, o gráfico da partida inteira.
  */
 export function ecraRever(pedido: PedidoDeRever): Ecra {
-  const { partida, minhas, ligadas, todas, progresso, preferencias, sons, aoAbrir, aoVoltar } = pedido;
+  const { partida, erro: porOnde, minhas, ligadas, todas, progresso, preferencias, sons, aoAbrir, aoVoltar } = pedido;
   const { cor } = partida;
   const inteira = jogoDe(partida);
   const teoria = teoriaLivre(todas, cor);
@@ -89,10 +90,13 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     icones: () => (onde === 'fim' ? fim.icones() : onde === 'erros' ? dosResolvidos() : new Map()),
     aoVer: (n) => {
       aVer = n;
-      botaoPorque.hidden = onde !== 'fim' || !erroEm(n);
+      botaoPorque.hidden = onde !== 'fim' || !fim.jogada(n);
       fim.marcar(n);
     },
     porque: { motor: motorDoBot, aoCalcular: guardarSequencias },
+    porqueSaiAoAndar: () => onde === 'fim',
+    aoTocarNaJogada: porqueDa,
+    aoTocarNoEfeito: ({ n }) => (onde === 'fim' && fim.jogada(n) ? () => porqueDa(n) : undefined),
   });
   const avaliador = new Avaliador(motorDoBot.obter, avaliacoes);
 
@@ -105,10 +109,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   const botaoOutraVez = botao('Tentar outra vez', repetir, 'principal');
   const botaoPista = botao('Pista', () => void mostrarPista());
   const botaoMostrar = botao('Mostrar', mostrarSolucao);
-  const botaoPorque = botao('Porquê?', () => {
-    const erro = erroEm(aVer);
-    if (erro) explicar(erro);
-  });
+  const botaoPorque = botao('Porquê?', () => porqueDa(aVer));
   const botaoSeguinte = botao('Seguinte', seguinte, 'principal');
   const botaoVoltarAsPartidas = botao('Voltar às partidas', aoVoltar, 'principal');
   const botaoRever = botao('Rever outra vez', () => {
@@ -261,9 +262,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
   /** Desistir desta: vês a resposta, e conta como ajuda. */
   function mostrarSolucao(): void {
     mesa.novaTarefa();
-    revisao!.comAjuda = true;
-    revisao!.repetir();
-    revisao!.acertar();
+    revisao!.desistirDe(revisao!.erro!.n);
     aProcurar = false;
     mesa.limparPista();
     mostrar();
@@ -286,41 +285,54 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     return guardada?.split(' ') ?? (melhor ? [melhor] : []);
   }
 
-  /** O que havia de mal na jogada da partida. */
-  function explicar(erro: JogadaAvaliada): void {
-    const { n, lance, antes, depois } = erro;
+  /** Na partida toda, o que se diz de cada jogada, tua ou dele. Nos teus erros por resolver, primeiro tentas tu. */
+  function porqueDa(n: number): void {
+    const jogada = onde === 'fim' ? fim.jogada(n) : undefined;
+    if (!jogada) return;
+    if (!revisao!.respostaEscondida(n)) return explicar(jogada);
+    mesa.porque!.perguntar(
+      ...tentaTuPrimeiro({
+        jogada,
+        tentar() {
+          revisao!.irAoErro(n);
+          abrirErro();
+        },
+        mostrar() {
+          revisao!.desistirDe(n);
+          mesa.mostrar();
+          explicar(jogada);
+        },
+      }),
+    );
+  }
+
+  /** O que se passou nesta jogada da partida, e o que era melhor. */
+  function explicar(jogada: JogadaAvaliada): void {
+    const { n, lance, antes, depois } = jogada;
     const sinal = mesa.novaTarefa();
     void mesa.porque!.abrir(
       {
         fen: inteira.vista(n - 1).fen,
         jogada: lance.uci,
-        classe: noResumo(erro).classe,
+        classe: noResumo(jogada).classe,
         castigo: sequenciaEm(n),
         melhor: sequenciaEm(n - 1),
         trocada: inteira.historico[n - 2]?.captura ?? null,
-        fecha: onde === 'fim',
-        nota: `A tua vantagem passava de ${escreverComLado(antes)} para ${escreverComLado(depois)}.`,
+        dele: lance.cor !== cor,
+        fecha: onde === 'fim' ? 'Fechar' : undefined,
+        valores: { antes, depois },
+        semRespostas: (fen, sequencia) => revisao!.semRespostas(fen, sequencia),
       },
       sinal,
     );
   }
 
   /** Numa partida já analisada, as sequências só se calculam quando as pedes. Ficam para a próxima vez. */
-  function guardarSequencias({ fen }: Caso, { castigo, melhor }: Sequencias): void {
-    const n = inteira.chaves.findIndex((_, i) => inteira.vista(i).fen === fen);
-    if (n < 0 || !partida.analise) return;
-    partida.analise = {
-      ...partida.analise,
-      sequencias: {
-        ...partida.analise.sequencias,
-        ...(melhor.length > 0 && { [n]: melhor.join(' ') }),
-        ...(castigo.length > 0 && { [n + 1]: castigo.join(' ') }),
-      },
-    };
+  function guardarSequencias({ fen }: Caso, novas: Sequencias): void {
+    if (!partida.analise) return;
+    partida.analise = juntarSequencias(inteira, partida.analise, fen, novas);
     minhas.atualizar(partida.id, { analise: partida.analise });
   }
-
-  const erroEm = (n: number): JogadaAvaliada | undefined => revisao?.erros.find((e) => e.n === n);
 
   /** A mesma jogada, com a classe que tem no resumo: só ele sabe se foi uma oportunidade perdida. */
   function noResumo(erro: JogadaAvaliada): JogadaAvaliada {
@@ -396,7 +408,7 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
       const voltam = piores > 0 ? `${quais} noutro dia, em "Os meus erros".` : '';
       mesa.dizer(`Partida revista: ${quantos}.`, 'fim', `${destes}${voltam}${certos}`.trim());
     }
-    mostrarBotoes(botaoVoltarAsPartidas, ...(erros.length > 0 ? [botaoRever] : []), ...(erroEm(aVer) ? [botaoPorque] : []));
+    mostrarBotoes(botaoVoltarAsPartidas, ...(erros.length > 0 ? [botaoRever] : []), ...(fim.jogada(aVer) ? [botaoPorque] : []));
   }
 
   function explicarJogada(n: number): { texto: string; nota: string } {
@@ -404,18 +416,15 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
     const lance = jogo.historico[n - 1];
     if (!lance) return { texto: 'A ver a posição inicial.', nota: 'Usa as setas para andares para a frente.' };
     const jogada = jogadaComNumero(n, lance.san);
-    const erro = onde === 'fim' ? revisao!.erros.find((e) => e.n === n) : undefined;
     const vista = onde === 'fim' ? fim.jogada(n) : undefined;
-    if (!erro) {
-      const quem = lance.cor === cor ? 'Jogaste tu.' : 'Jogou ele.';
-      return vista ? { texto: `${NOMES_DAS_CLASSES[vista.classe][0]}: ${jogada}.`, nota: quem } : { texto: `A ver ${jogada}.`, nota: quem };
-    }
+    const quem = lance.cor === cor ? 'Jogaste tu.' : 'Jogou ele.';
+    if (!vista) return { texto: `A ver ${jogada}.`, nota: quem };
+    const texto = `${NOMES_DAS_CLASSES[vista.classe][0]}: ${jogada}.`;
+    if (!A_MELHORAR.includes(vista.classe)) return { texto, nota: quem };
+    if (revisao!.respostaEscondida(n)) return { texto, nota: 'Havia melhor. Toca em "Porquê?" para tentares tu.' };
     const melhor = avaliacoes.ler(inteira.chaves[n - 1]!)?.melhor;
     const boa = melhor && jogoDe({ lances: `${primeiras(n - 1)} ${melhor}`.trim() }).historico[n - 1];
-    return {
-      texto: `${NOMES_DAS_CLASSES[(vista ?? erro).classe][0]}: ${jogada}.`,
-      nota: boa ? `Melhor era ${notacaoPortuguesa(boa.san)}.` : '',
-    };
+    return { texto, nota: boa ? `Melhor era ${notacaoPortuguesa(boa.san)}.` : quem };
   }
 
   return {
@@ -428,7 +437,9 @@ export function ecraRever(pedido: PedidoDeRever): Ecra {
         return void analisar();
       }
       revisao = criarRevisao();
-      if (revisao.acabou && revisao.erros.length > 0) abrirFim();
+      if (porOnde && revisao.respostaEscondida(porOnde)) revisao.irAoErro(porOnde);
+      if (porOnde !== undefined && revisao.porResolver > 0) abrirErro();
+      else if (revisao.acabou && revisao.erros.length > 0) abrirFim();
       else if (revisao.atual > 0) abrirErro();
       else abrirSaida();
     },

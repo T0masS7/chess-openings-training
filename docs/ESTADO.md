@@ -9,9 +9,13 @@ Progresso à vista, "Porquê?" em tudo, Elo honesto e resumo primeiro. Plano apr
 - [x] 1. A: barra em duas partes, passos de cada linha e o que mudou no fim (`src/interface/passos.ts`, `passosDaLinha`)
 - [x] 2. A: guardar sem perder ao fechar a app (`src/progresso/a-meio.ts`). `npm run fechar` acaba uma linha, fecha logo a app e
   volta a abri-la, num separador e como app instalada. Antes, com uma jogada fora da linha e o motor a meio, a linha perdia-se
-- [ ] 3. C: amostra nova, calibração e tabela antes/depois
+- [ ] 3. C: amostra nova, calibração e tabela antes/depois. **A meio:** a amostra tem 2322 partidas e sai sempre igual
+  (`npm run amostra -- /caminho/amostra.txt`, 10 minutos). As medidas estão em `scripts/dados/medidas-lichess.txt`, e
+  `npm run calibrar -- /caminho/amostra.txt` continua onde ia (2 horas ao todo; com metade já se podem fazer as contas)
 - [ ] 4. C: a conta nova na app
-- [ ] 5. B: "Porquê?" em qualquer jogada
+- [x] 5. B: "Porquê?" em qualquer jogada, tua ou dele: toca-se nela na lista, no gráfico ou no texto por baixo do tabuleiro. A
+  meio de uma partida contra o bot pergunta-se antes, e conta como ajuda. Há uma só regra para o que ainda não se pode
+  mostrar: `respostaEscondida` e `semRespostas`, em `src/partidas/revisao.ts`. Testado com `npm run porque`
 - [ ] 6. D: o resumo primeiro
 - [ ] 7. Todos os ensaios verdes
 - [ ] 8. Revisor independente, correções e publicação

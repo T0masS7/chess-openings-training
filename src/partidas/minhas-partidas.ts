@@ -75,7 +75,7 @@ export class MinhasPartidas {
   }
 
   /** A análise e até onde já reviste. */
-  atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos' | 'oportunidades'>): void {
+  atualizar(id: string, novo: Pick<PartidaGuardada, 'analise' | 'erros' | 'vistos' | 'resolvidos' | 'oportunidades'>): void {
     this.#mudar(({ partidas }) => ({ partidas: partidas.map((p) => (p.id === id ? { ...p, ...novo } : p)) }));
   }
 
@@ -126,6 +126,7 @@ function eUmaPartida(p: unknown): p is PartidaGuardada {
   if (analise !== undefined && !eUmaAnalise(analise, lances)) delete p['analise'];
   else if (eObjeto(analise) && !saoSequencias(analise['sequencias'])) delete analise['sequencias'];
   for (const conta of ['erros', 'vistos', 'oportunidades', 'desde']) if (p[conta] !== undefined && !eUmaConta(p[conta])) delete p[conta];
+  if (p['resolvidos'] !== undefined && !(Array.isArray(p['resolvidos']) && p['resolvidos'].every(eUmaConta) && p['resolvidos'].length === p['vistos'])) delete p['resolvidos'];
   if (p['relogio'] !== undefined && !eUmRelogio(p['relogio'], lances)) delete p['relogio'];
   if (p['ritmo'] !== undefined && !(typeof p['ritmo'] === 'string' && RITMO.test(p['ritmo']))) delete p['ritmo'];
   if (p['comAjuda'] !== undefined && p['comAjuda'] !== true) delete p['comAjuda'];

@@ -59,6 +59,12 @@ export interface PedidoDaMesa {
   aoVer?(n: number): void;
   /** Para o painel "Porquê?" pedir contas e guardá-las. */
   porque?: Omit<PedidoDoPorque, 'demonstrar'>;
+  /** A explicação sai ao andares para outra jogada? Sem isto, fica à vista. */
+  porqueSaiAoAndar?(): boolean;
+  /** Tocaste numa jogada, na lista ou no gráfico. Ela já está à vista. As setas não contam: são só para andar. */
+  aoTocarNaJogada?(n: number): void;
+  /** O que fazer ao tocar no texto da jogada, por baixo do tabuleiro. */
+  aoTocarNoEfeito?(jogada: JogadaAvaliada): (() => void) | undefined;
 }
 
 /** O que cada ecrã junta à mesa. */
@@ -94,6 +100,9 @@ export function mesaDeJogo({
   icones,
   aoVer,
   porque: doPorque,
+  porqueSaiAoAndar = () => false,
+  aoTocarNaJogada,
+  aoTocarNoEfeito,
 }: PedidoDaMesa) {
   let tabuleiro: Tabuleiro;
   let largarTeclado: () => void;
@@ -118,7 +127,7 @@ export function mesaDeJogo({
   const mensagemDoPassado = el('p', { className: 'mensagem do-passado', hidden: true });
   mensagemDoPassado.setAttribute('role', 'status');
   const pista = el('div', { className: 'pista', hidden: true });
-  const jogadas = listaDeJogadas(irPara);
+  const jogadas = listaDeJogadas(irPara, undefined, tocar);
   const porque: PainelPorque | null = doPorque
     ? painelPorque({
         ...doPorque,
@@ -138,6 +147,7 @@ export function mesaDeJogo({
   const vantagem = painelDaVantagem(avaliacoes, preferencias.barra, (n) => {
     irPara(n);
     mostrarOTabuleiro();
+    aoTocarNaJogada?.(n);
   });
   const qual = el('small', {});
   const nome = el('span', {});
@@ -220,7 +230,7 @@ export function mesaDeJogo({
     const chave = jogo.chaves[n]!;
     const contas = emContas.get(chave);
     const { minhas, comIcone: jogada } = vantagem.mostrar({
-      ...{ jogo, cor, n, acabou, doRepertorio, comIcone, explicar: teoria.explicar(chave), depressa },
+      ...{ jogo, cor, n, acabou, doRepertorio, comIcone, aoTocarNoEfeito, explicar: teoria.explicar(chave), depressa },
       emContas: contas && { provisoria: contas.mostrar ? contas.provisoria : undefined },
     });
     vantagem.barra.classList.toggle('de-outra-posicao', demonstracao !== null);
@@ -265,8 +275,14 @@ export function mesaDeJogo({
     caixa.scrollIntoView({ block, behavior: comoDeslizar() });
   }
 
+  function tocar(n: number): void {
+    irPara(n);
+    aoTocarNaJogada?.(n);
+  }
+
   function irPara(posicao: number): void {
-    porque?.largar();
+    if (porqueSaiAoAndar()) porque?.fechar();
+    else porque?.largar();
     demonstracao = null;
     aRever = posicao === agora().jogo.historico.length ? null : posicao;
     depressa = passouDepressa();
@@ -335,6 +351,8 @@ export function mesaDeJogo({
   return {
     avaliacoes,
     porque,
+    /** O tabuleiro está a mostrar uma explicação, e não o jogo. */
+    aDemonstrar: (): boolean => demonstracao !== null,
     /** Para pôr entre os botões, onde desenhar fizer sentido. */
     botaoDesenhar: desenho.botao,
     montar,

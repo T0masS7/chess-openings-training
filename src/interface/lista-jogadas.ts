@@ -60,9 +60,9 @@ export function ligarTeclado({ andar }: Pick<ListaDeJogadas, 'andar'>): () => vo
 
 /**
  * As jogadas da partida. Tocar numa, ou usar as setas, chama `aoIr` com a posição a ver.
- * `nomeDoFim` é o que o último botão faz.
+ * `nomeDoFim` é o que o último botão faz. `aoTocar` só se chama ao tocar numa jogada, em vez de `aoIr`.
  */
-export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Voltar ao jogo'): ListaDeJogadas {
+export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Voltar ao jogo', aoTocar = aoIr): ListaDeJogadas {
   const passos: readonly { passo: Passo & NomeDoIcone; nome: string }[] = [
     { passo: 'inicio', nome: 'Início da linha' },
     { passo: 'anterior', nome: 'Jogada anterior' },
@@ -108,7 +108,7 @@ export function listaDeJogadas(aoIr: (posicao: number) => void, nomeDoFim = 'Vol
     }
     for (const { san } of historico.slice(comuns)) {
       const n = botoes.length + 1;
-      const botao = el('button', { type: 'button', onclick: () => aoIr(n) }, notacaoPortuguesa(san));
+      const botao = el('button', { type: 'button', onclick: () => aoTocar(n) }, notacaoPortuguesa(san));
       if (n % 2 === 1) lista.append(el('li', {}, botao));
       else lista.lastElementChild!.append(botao);
       botoes.push(botao);

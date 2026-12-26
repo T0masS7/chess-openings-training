@@ -169,7 +169,7 @@ try {
 
   /** `todas` tem as linhas por inteiro, para julgar as jogadas; `aberturas`, só o que se treina no nível. */
   function paginaPedida(
-    { tipo, origem = {}, rever, id }: Pagina,
+    { tipo, origem = {}, rever, id, erro }: Pagina,
     todas: readonly Abertura[],
     aberturas: readonly AberturaNoNivel[],
   ): Ecra | null {
@@ -182,7 +182,7 @@ try {
     if (tipo === 'contra') return contra(origem, todas);
     if (tipo === 'contra-jogar') return jogarContra(origem, id === 'surpresa', aberturas, todas);
     if (tipo === 'partidas') return asMinhasPartidas(aberturas);
-    if (tipo === 'partida') return reverPartida(id, aberturas, todas);
+    if (tipo === 'partida') return reverPartida(id, erro, aberturas, todas);
     if (tipo === 'finais') return ecraFinais({ progresso, nivel: meuNivel(), aoAbrir, aoVoltar });
     if (tipo === 'final') return umFinal(id);
     if (tipo === 'seguras') return jogadasSeguras(aberturas);
@@ -433,7 +433,7 @@ try {
     preferencias.ultimo = { ...escolha.origem, ...(origem.nivel && { nivel: origem.nivel }) };
     sons.acordar();
     const repertorios = repertoriosPorAbertura(todas);
-    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, nivel: meuNivel(), sons, aoVoltar });
+    return ecraLinhas({ escolha, repertorios, progresso, preferencias, contraOBot, nivel: meuNivel(), sons, aoAbrir, aoVoltar });
   }
 
   function praticar(todas: readonly Abertura[]): Ecra {
@@ -472,7 +472,7 @@ try {
     return ecraPartidas({ ...comum, aviso: lerAviso(), aoMudar, aoAbrir, aoVoltar });
   }
 
-  function reverPartida(id: string | undefined, aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra | null {
+  function reverPartida(id: string | undefined, erro: number | undefined, aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[]): Ecra | null {
     // As do bot estão noutra lista, mas revêem-se da mesma maneira.
     const minhas = [minhasPartidas, contraOBot].find((lista) => lista.achar(id));
     const partida = minhas?.achar(id);
@@ -480,6 +480,7 @@ try {
     sons.acordar();
     return ecraRever({
       partida,
+      erro,
       minhas,
       ligadas: repertoriosPorAbertura(asAtivas(aberturas)),
       todas: repertoriosPorAbertura(todas),
@@ -523,7 +524,7 @@ try {
     return ecraPartida({
       jogo: ateLa(partida, posicao.n),
       teoria: teoriaLivre(repertoriosPorAbertura(todas), partida.cor),
-      ...{ progresso, preferencias, contraOBot, sons, aoVoltar },
+      ...{ progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar },
       realista: meuNivel(),
       comeco: 'Estavas a ganhar aqui. Agora ganha mesmo!',
       seguinte: { nome: 'Outra posição', abrir: aoVoltar },
@@ -544,7 +545,7 @@ try {
   function jogar(aberturas: readonly AberturaNoNivel[], todas: readonly Abertura[], realista: boolean): Ecra {
     sons.acordar();
     const comum = { repertorios: repertoriosPorAbertura(todas), ligadas: repertoriosPorAbertura(asAtivas(aberturas)) };
-    return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, contraOBot, sons, aoVoltar });
+    return ecraJogar({ ...comum, realista: realista ? meuNivel() : undefined, progresso, preferencias, contraOBot, sons, aoAbrir, aoVoltar });
   }
 
   /** Que abertura joga o bot e, depois de a escolheres, que variante. */

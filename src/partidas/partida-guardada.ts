@@ -1,4 +1,4 @@
-import type { Cor } from '../regras/jogo.ts';
+import type { Cor, Jogo } from '../regras/jogo.ts';
 
 export const RESULTADOS = ['ganhei', 'perdi', 'empatei'] as const;
 export type Resultado = (typeof RESULTADOS)[number];
@@ -20,6 +20,8 @@ export interface PartidaGuardada {
   /** Quantos erros teus tem, e quantos já reviste. */
   erros?: number;
   vistos?: number;
+  /** Que erros já reviste, pela ordem deles. Só faz falta se saltaste algum: sem isto, são os primeiros `vistos`. */
+  resolvidos?: number[] | undefined;
   /** Quantas oportunidades perdidas foram para "Os meus erros". Falta nas partidas analisadas antes da 7.0. */
   oportunidades?: number;
   /** O tempo que faltava a quem jogou, depois de cada jogada, em décimos de segundo. Só se o PGN o disser. */
@@ -40,6 +42,19 @@ export interface Analise {
   melhores: string;
   /** O que o motor via a seguir em algumas posições (UCI), a começar na melhor jogada. Só onde fez falta. */
   sequencias?: Record<number, string>;
+}
+
+/** Junta as sequências de uma jogada feita em `fen`: o que era melhor, e o que se seguia a ela. */
+export function juntarSequencias(
+  jogo: Jogo,
+  analise: Analise,
+  fen: string,
+  { melhor, castigo }: { melhor: readonly string[]; castigo: readonly string[] },
+): Analise {
+  const n = jogo.chaves.findIndex((_, i) => jogo.vista(i).fen === fen);
+  if (n < 0) return analise;
+  const novas = { ...(melhor.length > 0 && { [n]: melhor.join(' ') }), ...(castigo.length > 0 && { [n + 1]: castigo.join(' ') }) };
+  return { ...analise, sequencias: { ...analise.sequencias, ...novas } };
 }
 
 /** Segundos por jogador e, se houver, os que se ganham a cada jogada. As partidas de dias ficam de fora. */

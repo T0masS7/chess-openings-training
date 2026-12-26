@@ -11,13 +11,14 @@ import { ecraAprender } from './ecra-aprender.ts';
 import { ecraPartida } from './ecra-partida.ts';
 import { ecraTreino, type PedidoDeTreino } from './ecra-treino.ts';
 import { ecraSeguras } from './ecra-seguras.ts';
-import type { Ecra } from './navegacao.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
 import { palco } from './palco.ts';
 
 export interface PedidoDasLinhas
   extends Pick<PedidoDeTreino, 'repertorios' | 'progresso' | 'preferencias' | 'sons' | 'aoVoltar'> {
   escolha: Escolha;
   contraOBot: MinhasPartidas;
+  aoAbrir(pagina: Pagina): void;
   /** O teu nível, para o adversário das jogadas seguras. */
   nivel: Nivel;
 }

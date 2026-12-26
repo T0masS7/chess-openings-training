@@ -9,7 +9,10 @@ import { sinal } from './sinais.ts';
 export const selo = (classe: Classe, texto: string): HTMLElement => el('span', { className: 'selo' }, sinal(classe), texto);
 
 /** "Imprecisa: Cd7  +0,3 → −0,6", com o mesmo ícone que está no tabuleiro. */
-export const etiquetaDoEfeito = ({ classe, lance, antes, depois }: Omit<JogadaAvaliada, 'n' | 'efeito'>): HTMLElement[] => [
+export const etiquetaDoEfeito = (
+  { classe, lance, antes, depois }: Omit<JogadaAvaliada, 'n' | 'efeito'>,
+  dele = false,
+): [quem: HTMLElement, valores: HTMLElement] => [
   selo(classe, `${NOMES_DAS_CLASSES[classe][0]}: ${notacaoPortuguesa(lance.san)}`),
-  el('small', {}, `${escreverComLado(antes)} → ${escreverComLado(depois)}`),
+  el('small', {}, `${escreverComLado(antes, dele)} → ${escreverComLado(depois, dele)}`),
 ];

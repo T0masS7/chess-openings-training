@@ -341,6 +341,56 @@ describe('rever uma partida', () => {
     expect(progresso.errosGuardados.aprendidos).toBe(0);
   });
 
+  it('a resposta de um erro por resolver está escondida, também nas sequências que lá chegam', async () => {
+    const { abrir, jogo } = await analisada();
+    const revisao = abrir();
+    expect([6, 7, 8, 9].map((n) => revisao.respostaEscondida(n))).toEqual([false, true, false, true]);
+    const ate = (n: number) => jogo.vista(n).fen;
+    // Antes do primeiro erro, é a própria resposta: não sobra nada. Uma sequência que segue a partida para lá, mas não a mostra.
+    expect(revisao.semRespostas(ate(6), ['e1g1', 'd4f3'])).toEqual([]);
+    const daPartida = jogo.historico.map(({ uci }) => uci);
+    expect(revisao.semRespostas(ate(4), [...daPartida.slice(4, 6), 'e1g1'])).toEqual(daPartida.slice(4, 6));
+    // Por outro caminho não se chega lá, e vê-se toda.
+    expect(revisao.semRespostas(ate(4), ['d2d3', 'g8f6', 'e1g1'])).toEqual(['d2d3', 'g8f6', 'e1g1']);
+    revisao.desistirDe(7);
+    expect(revisao.respostaEscondida(7)).toBe(false);
+    expect(revisao.semRespostas(ate(6), ['e1g1', 'd4f3'])).toEqual(['e1g1', 'd4f3']);
+  });
+
+  it('podes resolver os erros por outra ordem, e fica guardado quais já viste', async () => {
+    const { abrir, minhas, progresso, analise } = await analisada();
+    const revisao = abrir();
+    revisao.guardar(analise);
+    revisao.irAoErro(9);
+    expect(revisao.erro!.n).toBe(9);
+    revisao.acertar();
+    revisao.acertar(); // Não conta duas vezes.
+    expect([revisao.resolvidos, revisao.porResolver]).toEqual([1, 1]);
+    expect(minhas.todas[0]).toMatchObject({ vistos: 1, resolvidos: [1] });
+    revisao.seguinte();
+    expect([revisao.erro!.n, revisao.acabou]).toEqual([7, false]);
+
+    const outraVez = abrir();
+    expect([outraVez.erro!.n, outraVez.respostaEscondida(9), outraVez.respostaEscondida(7)]).toEqual([7, false, true]);
+    outraVez.desistirDe(7);
+    outraVez.seguinte();
+    expect([outraVez.acabou, outraVez.porResolver, outraVez.aPrimeira]).toEqual([true, 0, 0]);
+    // Está tudo visto: volta a bastar o número. Numa versão antiga da app, também abre como revista.
+    expect(JSON.parse(JSON.stringify(minhas.todas[0]))).not.toHaveProperty('resolvidos');
+    expect(minhas.todas[0]).toMatchObject({ vistos: 2, erros: 2 });
+    expect(progresso.errosPorRever(Date.now() + 86_400_000)).toHaveLength(1);
+  });
+
+  it('se a lista dos erros já vistos estiver estragada, a partida abre na mesma', () => {
+    const { armazem } = aparelho();
+    const chave = 'treino-de-aberturas.partidas';
+    const com = (resolvidos: unknown) => {
+      armazem.gravar(chave, JSON.stringify({ versao: 1, nome: '', partidas: [{ ...armadilha, erros: 2, vistos: 1, resolvidos }] }));
+      return new MinhasPartidas(armazem).todas[0]!.resolvidos;
+    };
+    expect([com([1]), com([1, 2]), com('1'), com([-1])]).toEqual([[1], undefined, undefined, undefined]);
+  });
+
   it('numa partida que começou a meio, os erros de antes não contam outra vez', async () => {
     const { jogo, analise, minhas, progresso } = await analisada();
     const avaliacoes = reporAnalise(jogo, analise);

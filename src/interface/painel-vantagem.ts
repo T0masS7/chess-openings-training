@@ -37,6 +37,8 @@ export interface EstadoDoJogo {
   doRepertorio(chave: string, uci: string): boolean;
   /** Que jogada leva o ícone, com `n` feitas: é a mesma que se diz por baixo. */
   comIcone: ComIcone;
+  /** O que fazer ao tocar no texto dessa jogada. Sem isto, é só texto. */
+  aoTocarNoEfeito?: ((jogada: JogadaAvaliada) => (() => void) | undefined) | undefined;
   /** Como dizer em palavras o valor da posição à vista. */
   explicar: Explicacao;
   /** Estás a andar depressa pelas jogadas. */
@@ -60,11 +62,18 @@ export function painelDaVantagem(
   /** O que está escrito, para só mexer na página quando muda. */
   let [escrito, desenhado] = ['', ''];
 
-  function mostrarEfeito(jogada: JogadaAvaliada | undefined): void {
-    const novo = jogada ? JSON.stringify(jogada) : '';
+  let tocar: (() => void) | undefined;
+
+  function mostrarEfeito(jogada: JogadaAvaliada | undefined, dele: boolean, aoTocar: (() => void) | undefined): void {
+    tocar = aoTocar;
+    const novo = jogada ? JSON.stringify([jogada, dele, aoTocar !== undefined]) : '';
     if (novo === escrito) return;
     escrito = novo;
-    efeito.replaceChildren(...(jogada ? etiquetaDoEfeito(jogada) : []));
+    const texto = jogada ? etiquetaDoEfeito(jogada, dele) : [];
+    if (!jogada || !aoTocar) return efeito.replaceChildren(...texto);
+    const botao = el('button', { type: 'button', className: 'ver-porque', onclick: () => tocar?.() }, ...texto);
+    botao.append(el('span', { className: 'so-leitor' }, '. Porquê?'));
+    efeito.replaceChildren(botao);
   }
 
   function mostrarGrafico(pontos: (number | undefined)[], minhas: JogadaAvaliada[], n: number): void {
@@ -81,7 +90,7 @@ export function painelDaVantagem(
     barra: barra.elemento,
     faixa,
     grafico: caixaDoGrafico,
-    mostrar({ jogo, cor, n, acabou, doRepertorio, comIcone, explicar, depressa, emContas }) {
+    mostrar({ jogo, cor, n, acabou, doRepertorio, comIcone, aoTocarNoEfeito, explicar, depressa, emContas }) {
       const todas = vantagens(jogo, avaliacoes);
       const minhas = jogadasAvaliadas(jogo, cor, todas, doRepertorio);
       barra.virar(cor);
@@ -89,7 +98,8 @@ export function painelDaVantagem(
       // No jogo, a tua última jogada fica à vista enquanto o bot responde.
       const noJogo = n === jogo.historico.length;
       const noTabuleiro = comIcone(n, minhas);
-      mostrarEfeito(noTabuleiro ?? minhas.find((m) => m.n === n || (noJogo && m.n === n - 1)));
+      const dita = noTabuleiro ?? minhas.find((m) => m.n === n || (noJogo && m.n === n - 1));
+      mostrarEfeito(dita, dita !== undefined && dita.lance.cor !== cor, dita && aoTocarNoEfeito?.(dita));
       caixaDoGrafico.hidden = !acabou;
       // Os pontos do gráfico também dizem o mesmo que os ícones.
       if (acabou) mostrarGrafico(todas.map((v) => v && doLado(v.pontos, cor)), minhas.map((m) => comIcone(m.n, minhas) ?? m), n);

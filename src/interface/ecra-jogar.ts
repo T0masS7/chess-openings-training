@@ -10,7 +10,7 @@ import { ecraPartida } from './ecra-partida.ts';
 import { escolhaDeElo } from './escolha-de-elo.ts';
 import { falarDaSaida } from './explicar-saida.ts';
 import { icone } from './icones.ts';
-import type { Ecra } from './navegacao.ts';
+import type { Ecra, Pagina } from './navegacao.ts';
 import { palco } from './palco.ts';
 import type { Preferencias } from './preferencias.ts';
 import type { Sons } from './sons.ts';
@@ -24,6 +24,7 @@ export interface PedidoDeJogar {
   progresso: Progresso;
   preferencias: Preferencias;
   contraOBot: MinhasPartidas;
+  aoAbrir(pagina: Pagina): void;
   sons: Sons;
   aoVoltar(): void;
 }

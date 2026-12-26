@@ -1,13 +1,13 @@
 /**
- * Experimenta o painel "Porquê?" no navegador, a sério e com o motor: nos erros guardados, na revisão, numa linha
- * e contra o bot. Falha se as setas, o motivo ou a sequência não aparecerem.
+ * Experimenta o painel "Porquê?" no navegador, a sério e com o motor: nos erros guardados, na revisão, numa linha, nas
+ * jogadas dele, e a meio de uma partida contra o bot. Falha se as setas, o motivo ou a sequência não aparecerem.
  * Uso: npm run build && npm run porque [pasta das capturas]
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { lerAbertura } from '../src/repertorio/pgn.ts';
-import { CHAVE_DAS_PARTIDAS, chromium, devices, escolherNivel, irPara, jogar, PARTIDA_DE_ENSAIO, servir, sinaisNoTabuleiro } from './ensaio.ts';
+import { botDeRespostas, CHAVE_DAS_PARTIDAS, chromium, devices, escolherNivel, irPara, jogar, PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU, servir, sinaisNoTabuleiro } from './ensaio.ts';
 
 const TESTE = { fen: 'rn2kbnr/pp2pppp/8/5b2/3q4/2N2P2/PP1PN1PP/R1BQKB1R b KQkq - 0 1', jogada: 'd4d3' };
 /** As linhas da Caro-Kann já aprendidas: por aprender, a app mostrava-as antes de as treinar. */
@@ -18,6 +18,8 @@ const SABIDAS = Object.fromEntries(
     { vezes: 1, erros: 0, ajudas: 0, seguidas: 1, dificuldade: 0.3, ate: jogadas.length },
   ]),
 );
+/** Contra o bot: a 5.ª jogada dá um bispo. */
+const CONTRA_O_BOT = 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 d7d6 c1h6 g7h6 e1g1 f8g7';
 const capturas = process.argv[2];
 const site = await servir(fileURLToPath(new URL('../dist', import.meta.url)));
 const navegador = await chromium.launch();
@@ -25,6 +27,7 @@ const navegador = await chromium.launch();
 async function ensaiar(nome: string, opcoes: object): Promise<void> {
   const contexto = await navegador.newContext({ ...opcoes, serviceWorkers: 'block' });
   contexto.setDefaultTimeout(20000);
+  await botDeRespostas(contexto, [['brancas', CONTRA_O_BOT]], 2500);
   const pagina = await contexto.newPage();
   const falhas: string[] = [];
   pagina.on('pageerror', (e: Error) => falhas.push(e.message));
@@ -52,7 +55,7 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
       localStorage.setItem(chave!, partidas!);
     },
     [
-      ...[JSON.stringify(TESTE), CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO] })],
+      ...[JSON.stringify(TESTE), CHAVE_DAS_PARTIDAS, JSON.stringify({ versao: 1, nome: '', partidas: [PARTIDA_DE_ENSAIO, PARTIDA_QUE_FUGIU] })],
       JSON.stringify(SABIDAS),
     ],
   );
@@ -111,6 +114,61 @@ async function ensaiar(nome: string, opcoes: object): Promise<void> {
   await botao('Continuar').click();
   await pagina.locator('.mensagem', { hasText: 'O bot jogou' }).waitFor();
   await capturar('linha-segue');
+
+  // 4. Na partida toda, tocar numa jogada explica-a, tua ou dele. Com as setas só se anda.
+  await irPara(pagina, { tipo: 'partida', id: PARTIDA_QUE_FUGIU.id });
+  const jogada = (n: number) => pagina.locator('.jogadas button').nth(n - 1);
+  const frases = () => pagina.locator('.porque .frases').innerText();
+  await jogada(4).click();
+  await pagina.locator('.porque .escolhas button', { hasText: 'Como se castiga' }).waitFor();
+  await pagina.waitForTimeout(400);
+  assert.match(await frases(), /Porque é que Cf6 não era boa\?[^]*Dxe5[^]*Melhor era Cc6/);
+  const dele = await sinaisNoTabuleiro(pagina);
+  assert.ok(dele.some((s) => s.startsWith('b8 c6 melhor')) && dele.some((s) => s.startsWith('h5 e5 castigo')), `faltam as setas da jogada dele: ${dele.join(' | ')}`);
+  assert.match(await pagina.locator('.porque .nota').first().innerText(), /^A vantagem dele passava de/);
+  await capturar('jogada-dele');
+  await pagina.keyboard.press('ArrowRight');
+  assert.equal(await pagina.locator('.porque:visible').count(), 0, 'com as setas, a explicação sai');
+  await botao(/^Porquê\?$/).waitFor();
+  await jogada(1).click();
+  await pagina.locator('.porque:visible').waitFor();
+  assert.match(await frases(), /e4 (era a melhor jogada|é a jogada da tua linha)/);
+  assert.ok(!(await sinaisNoTabuleiro(pagina)).some((s) => /castigo|melhor/.test(s)), 'na melhor jogada não há setas');
+  await capturar('jogada-boa');
+  await pagina.waitForTimeout(400);
+  await pagina.locator('.porque button', { hasText: 'Fechar' }).click();
+  assert.equal(await pagina.locator('.porque:visible').count(), 0);
+
+  // 5. A meio de uma partida: pergunta antes, espera pelo bot, mostra a melhor e conta como ajuda.
+  await irPara(pagina, { tipo: 'jogar', id: 'realista' });
+  await botao('De brancas').click();
+  await pagina.locator('.mensagem:visible', { hasText: 'Boa sorte' }).waitFor();
+  await pagina.waitForFunction(() => getComputedStyle(document.querySelector('.tabuleiro')!).pointerEvents !== 'none');
+  const minhas = CONTRA_O_BOT.split(' ').filter((_, i) => i % 2 === 0);
+  const haver = (n: number) => pagina.waitForFunction((k: number) => document.querySelectorAll('.jogadas button').length === k, n);
+  const efeito = pagina.locator('.faixa .ver-porque');
+  for (const [i, uci] of minhas.entries()) {
+    await jogar(pagina, uci);
+    if (uci === 'c1h6') {
+      // O bot ainda está a pensar.
+      await efeito.filter({ hasText: 'Bh6' }).click();
+      assert.match(await frases(), /Queres ver a melhor em vez de Bh6\? Conta como ajuda/);
+      await capturar('bot-pergunta');
+      await botao('Ver a melhor').click();
+      assert.match(await frases(), /O bot está a pensar/);
+      await pronto();
+      await pagina.waitForTimeout(400);
+      await haver(2 * i + 2);
+      const setas = await sinaisNoTabuleiro(pagina);
+      assert.ok(setas.some((s) => s.startsWith('g7 h6 castigo')) && setas.some((s) => s.includes(' melhor')), `faltam as setas: ${setas.join(' | ')}`);
+      await capturar('bot-melhor');
+      await botao('Voltar ao jogo').click();
+      continue;
+    }
+    await haver(2 * i + 2);
+    await pagina.locator('.mensagem:visible', { hasText: 'tua vez' }).waitFor();
+  }
+  assert.equal(await pagina.locator('.porque:visible').count(), 0);
 
   assert.deepEqual(falhas, []);
   await contexto.close();

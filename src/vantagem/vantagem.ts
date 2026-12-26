@@ -40,9 +40,9 @@ export function escreverVantagem(pontos: number): string {
   return `${sinal}${Math.abs(peoes).toFixed(1).replace('.', ',')}`;
 }
 
-/** O mesmo, mas num mate diz também contra quem é: "mate em 3 contra ti". */
-export const escreverComLado = (pontos: number): string =>
-  escreverVantagem(pontos) + (jogadasParaMate(pontos) !== null && pontos < 0 ? ' contra ti' : '');
+/** O mesmo, mas num mate diz também contra quem é: "mate em 3 contra ti". Com `dele`, os pontos são do lado dele. */
+export const escreverComLado = (pontos: number, dele = false): string =>
+  escreverVantagem(pontos) + (jogadasParaMate(pontos) !== null && pontos < 0 ? ` contra ${dele ? 'ele' : 'ti'}` : '');
 
 export type Explicacao = (pontos: number) => string;
 

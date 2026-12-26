@@ -46,6 +46,8 @@ export interface Pagina {
   origem?: Origem;
   /** Que final ou que partida. Em "jogar", `realista` escolhe o adversário. Em "contra-jogar", `surpresa` sorteia. */
   id?: string;
+  /** Numa partida, começar já por tentar resolver este erro teu, pelo número da jogada. Com 0, o primeiro que falta. */
+  erro?: number;
   /** Num treino, só as linhas em que chegou o dia de rever. */
   rever?: boolean;
 }

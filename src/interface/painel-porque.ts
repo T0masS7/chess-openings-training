@@ -2,14 +2,15 @@ import { motivoDe } from '../explicar/motivo.ts';
 import { completar, jogaveis, jogoDaSequencia } from '../explicar/sequencia.ts';
 import type { Motor } from '../motor/motor.ts';
 import { Jogo, type FimDeJogo, type Peca, type Vista } from '../regras/jogo.ts';
-import { notacaoPortuguesa } from '../regras/notacao.ts';
-import type { Classe } from '../vantagem/classe.ts';
-import { el } from './dom.ts';
+import { jogadaComNumero, notacaoPortuguesa } from '../regras/notacao.ts';
+import { A_MELHORAR, type Classe } from '../vantagem/classe.ts';
+import { escreverComLado } from '../vantagem/vantagem.ts';
+import { el, revelar } from './dom.ts';
 import { icone } from './icones.ts';
 import { destino, type Passo } from './lista-jogadas.ts';
 import type { Sinais } from './tabuleiro.ts';
 
-/** Uma jogada má, e o que é preciso para a explicar. As jogadas vêm em UCI. */
+/** Uma jogada, e o que é preciso para a explicar. As jogadas vêm em UCI. */
 export interface Caso {
   /** A posição antes da jogada. */
   fen: string;
@@ -24,13 +25,18 @@ export interface Caso {
    * não se sabe, e não se diz que a melhor jogada ganha material.
    */
   trocada?: Peca | null | undefined;
-  /** A má jogada foi dele: o castigo é teu. */
+  /** A jogada foi dele: o castigo é teu. */
   dele?: boolean | undefined;
-  /** Dá para fechar a explicação? Serve quando ficas a andar pela partida. */
-  fecha?: boolean;
+  /** Dá para fechar a explicação? Serve quando ficas a andar pela partida. O texto é o do botão. */
+  fecha?: string | undefined;
   /** Mais uma frase, no fim. */
   nota?: string | undefined;
+  /** O que valia a posição antes e depois, do lado de quem jogou. */
+  valores?: { antes: number; depois: number } | undefined;
+  /** Tira de uma sequência o que ainda não se pode mostrar. Sem isto, mostra-se tudo. */
+  semRespostas?(fen: string, sequencia: readonly string[]): string[];
 }
+
 
 export interface Sequencias {
   castigo: string[];
@@ -51,6 +57,8 @@ export interface PainelPorque {
   elemento: HTMLElement;
   /** Explica uma jogada. Se as sequências estiverem curtas, pede ao motor o que falta. */
   abrir(caso: Caso, sinal?: AbortSignal): Promise<void>;
+  /** Pergunta antes de explicar, com até dois botões. Não mexe no tabuleiro. */
+  perguntar(texto: string, ...botoes: { nome: string; aoTocar(): void }[]): void;
   fechar(): void;
   /** O tabuleiro vai mostrar outra coisa: para a sequência, mas a explicação fica à vista. */
   largar(): void;
@@ -60,13 +68,29 @@ export interface PainelPorque {
 
 type Qual = keyof Sequencias;
 const NOMES: Readonly<Record<Qual, string>> = { castigo: 'O que podia acontecer', melhor: 'O que era melhor' };
-const nomeDa = (qual: Qual, { dele }: Pick<Caso, 'dele'>): string => (dele && qual === 'castigo' ? 'Como se castiga' : NOMES[qual]);
+/** Sem se saber a classe, é porque se está a explicar um erro. */
+const foiMa = ({ classe }: Pick<Caso, 'classe'>): boolean => classe === undefined || A_MELHORAR.includes(classe);
+/** A melhor do motor, ou uma da tua linha: não há outra para mostrar. */
+const semMelhor = ({ classe }: Pick<Caso, 'classe'>): boolean => classe === 'melhor' || classe === 'teoria';
+const nomeDa = (qual: Qual, caso: Pick<Caso, 'dele' | 'classe'>): string =>
+  qual === 'melhor' ? NOMES.melhor : !foiMa(caso) ? 'O que vinha a seguir' : caso.dele ? 'Como se castiga' : NOMES.castigo;
 
 /** A tua jogada acabou a partida empatada. A repetição não se vê a partir de uma só posição. */
 const EMPATOU: Partial<Record<FimDeJogo['motivo'], string>> = {
   afogado: 'O rei dele não está em xeque, mas fica sem jogadas: a partida acaba empatada.',
   material: 'Já não há peças que cheguem para dar mate: a partida acaba empatada.',
 };
+
+/** O que se pergunta num erro teu por resolver, em vez de mostrar logo a resposta. */
+export const tentaTuPrimeiro = (pedido: {
+  jogada: { n: number; lance: { san: string } };
+  tentar(): void;
+  mostrar(): void;
+}): Parameters<PainelPorque['perguntar']> => [
+  `Tenta tu primeiro: havia melhor do que ${jogadaComNumero(pedido.jogada.n, pedido.jogada.lance.san)}.`,
+  { nome: 'Tentar', aoTocar: pedido.tentar },
+  { nome: 'Mostrar', aoTocar: pedido.mostrar },
+];
 
 /** "Porquê?": o que estava mal numa jogada, com as duas sequências para ver no tabuleiro. */
 export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, aoFechar }: PedidoDoPorque): PainelPorque {
@@ -101,6 +125,10 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     porNoTabuleiro(nova);
   };
 
+  /** O que se pode mostrar de uma sequência. */
+  const aVista = ({ semRespostas }: Caso, fen: string, sequencia: readonly string[]): string[] =>
+    semRespostas ? semRespostas(fen, sequencia) : [...sequencia];
+
   /** Com mais tempo, o motor pode mudar de ideias. */
   const afinalEraBoa = ({ jogada }: Caso): boolean => sequencias.melhor[0] === jogada;
 
@@ -111,45 +139,66 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
   function mostrarSetas(aberto: Caso): void {
     const { fen, jogada, classe } = aberto;
     const depois = jogoDaSequencia(fen, [jogada]);
+    const icone = classe && { casa: jogada.slice(2, 4), classe };
+    if (semMelhor(aberto)) return demonstrar({ vista: depois.vista(), sinais: { icone } });
     if (afinalEraBoa(aberto)) return demonstrar({ vista: depois.vista(), sinais: {} });
-    demonstrar({
-      vista: depois.vista(),
-      sinais: {
-        castigo: sequencias.castigo[0],
-        melhor: sequencias.melhor[0],
-        icone: classe && { casa: jogada.slice(2, 4), classe },
-      },
-    });
+    // O vermelho é só para castigos: a uma jogada boa responde-se, não se castiga.
+    const castigo = foiMa(aberto) ? sequencias.castigo[0] : undefined;
+    demonstrar({ vista: depois.vista(), sinais: { castigo, melhor: sequencias.melhor[0], icone } });
   }
 
   function escrever(aberto: Caso): void {
-    const { fen, jogada, trocada, nota = '', dele } = aberto;
+    const { fen, jogada, trocada, valores, dele, classe, nota = '' } = aberto;
     const minha = new Jogo(fen).possiveis.find((l) => l.uci === jogada)!;
+    const san = notacaoPortuguesa(minha.san);
     const { castigo, melhor } = sequencias;
-    aviso.textContent = afinalEraBoa(aberto) ? '' : nota;
+    aviso.textContent = nota;
+    const motivo = melhor.length > 0 ? motivoDe(fen, melhor, { tua: !dele, trocada: trocada ?? undefined }) : null;
+    const daMelhor = motivo?.tipo === 'material' && trocada === undefined ? null : motivo;
+    if (semMelhor(aberto)) {
+      const daLinha = classe === 'teoria';
+      frases.replaceChildren(
+        el('p', {}, el('strong', {}, daLinha ? `${san} é a jogada da ${dele ? 'linha' : 'tua linha'}.` : `${san} era a melhor jogada.`)),
+        ...(!daLinha && daMelhor && melhor[0] === jogada ? [el('p', { className: 'melhor' }, daMelhor.frase)] : []),
+      );
+      return botoes.replaceChildren(...botoesDas(aberto, ['castigo']));
+    }
     if (afinalEraBoa(aberto)) {
-      frases.replaceChildren(el('p', {}, `Vendo com mais calma, ${notacaoPortuguesa(minha.san)} era uma boa jogada.`));
+      aviso.textContent = '';
+      frases.replaceChildren(el('p', {}, `Vendo com mais calma, ${san} era uma boa jogada.`));
       return botoes.replaceChildren();
     }
-    const doCastigo = castigo.length > 0 && motivoDe(fenDe(aberto, 'castigo'), castigo, { trocada: minha.captura, tua: dele === true });
-    const motivo = melhor.length > 0 ? motivoDe(fen, melhor, { tua: true, trocada: trocada ?? undefined }) : null;
-    const daMelhor = motivo?.tipo === 'material' && trocada === undefined ? null : motivo;
-    const empate = EMPATOU[jogoDaSequencia(fen, [jogada]).fim?.motivo ?? 'mate'];
-    const nome = (qual: Qual) => notacaoPortuguesa(jogoDaSequencia(fenDe(aberto, qual), sequencias[qual]).historico[0]!.san);
-    frases.replaceChildren(el('p', {}, el('strong', {}, `Porque é que ${notacaoPortuguesa(minha.san)} não era boa?`)));
-    if (castigo.length > 0) {
-      frases.append(el('p', { className: 'castigo' }, doCastigo ? doCastigo.frase : `${dele ? 'Podes' : 'Ele podia'} responder ${nome('castigo')}.`));
+    if (valores) {
+      const [antes, depois] = [valores.antes, valores.depois].map((pontos) => escreverComLado(pontos, dele));
+      aviso.textContent = antes === depois ? 'A diferença é quase nenhuma.' : `A ${dele ? 'vantagem dele' : 'tua vantagem'} passava de ${antes} para ${depois}.`;
     }
+    const nome = (qual: Qual) => notacaoPortuguesa(jogoDaSequencia(fenDe(aberto, qual), sequencias[qual]).historico[0]!.san);
+    const ma = foiMa(aberto);
+    const titulo = ma
+      ? `Porque é que ${san} não era boa?`
+      : classe === 'neutra'
+        ? `${san} perdeu muito, mas a partida já estava decidida.`
+        : `${san} foi boa, mas havia melhor.`;
+    frases.replaceChildren(el('p', {}, el('strong', {}, titulo)));
+    if (ma && castigo.length > 0) {
+      const doCastigo = motivoDe(fenDe(aberto, 'castigo'), castigo, { trocada: minha.captura, tua: dele === true });
+      const resposta = `${dele ? 'Podias' : 'Ele podia'} responder ${nome('castigo')}.`;
+      // As outras frases já dizem que jogada é.
+      const frase = doCastigo?.tipo === 'material' ? `${resposta} ${doCastigo.frase}` : (doCastigo?.frase ?? resposta);
+      frases.append(el('p', { className: 'castigo' }, frase));
+    }
+    const empate = EMPATOU[jogoDaSequencia(fen, [jogada]).fim?.motivo ?? 'mate'];
     if (empate) frases.append(el('p', { className: 'castigo' }, empate));
     if (melhor.length > 0) {
       frases.append(el('p', { className: 'melhor' }, `Melhor era ${nome('melhor')}.${daMelhor ? ` ${daMelhor.frase}` : ''}`));
     }
-    botoes.replaceChildren(
-      ...(['castigo', 'melhor'] as const)
-        .filter((qual) => sequencias[qual].length > 1)
-        .map((qual) => el('button', { type: 'button', onclick: () => tocar(qual) }, nomeDa(qual, aberto))),
-    );
+    botoes.replaceChildren(...botoesDas(aberto, ['castigo', 'melhor']));
   }
+
+  const botoesDas = (aberto: Caso, quais: readonly Qual[]): HTMLElement[] =>
+    quais
+      .filter((qual) => sequencias[qual].length > 1)
+      .map((qual) => el('button', { type: 'button', onclick: () => tocar(qual) }, nomeDa(qual, aberto)));
 
   /** Começa a mostrar uma sequência, já com a primeira jogada feita. */
   function tocar(qual: Qual): void {
@@ -162,7 +211,8 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     const { historico } = copia;
     const vista = copia.vista(n);
     // A seta mostra a jogada seguinte de quem começou a sequência, com a cor dela.
-    demonstrar({ vista, sinais: n % 2 === 0 ? { [qual]: historico[n]?.uci } : {} });
+    const cor = qual === 'castigo' && !foiMa(caso!) ? 'pista' : qual;
+    demonstrar({ vista, sinais: n % 2 === 0 ? { [cor]: historico[n]?.uci } : {} });
     // Durante a sequência, o texto sai: num telemóvel, as setas ficavam escondidas por baixo.
     titulo.replaceChildren(el('strong', {}, nomeDa(qual, caso!)));
     frases.hidden = botoes.hidden = aviso.hidden = true;
@@ -211,12 +261,25 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
     },
     fechar,
 
+    perguntar(texto, ...escolhas) {
+      fechar();
+      frases.replaceChildren(el('p', {}, el('strong', {}, texto)));
+      botoes.replaceChildren(...escolhas.map(({ nome, aoTocar }) => el('button', { type: 'button', onclick: aoTocar }, nome)));
+      aviso.textContent = '';
+      botaoFechar.hidden = false;
+      botaoFechar.textContent = 'Fechar';
+      // Num telemóvel, aparecia por baixo dos botões e não se via.
+      revelar(elemento);
+    },
+
     async abrir(novo, sinal) {
       caso = novo;
       botaoFechar.hidden = !novo.fecha;
+      botaoFechar.textContent = novo.fecha ?? '';
+      const [fenDoCastigo, fenDaMelhor] = [fenDe(novo, 'castigo'), novo.fen];
       sequencias = {
-        castigo: jogaveis(fenDe(novo, 'castigo'), novo.castigo ?? []),
-        melhor: jogaveis(novo.fen, novo.melhor ?? []),
+        castigo: aVista(novo, fenDoCastigo, jogaveis(fenDoCastigo, novo.castigo ?? [])),
+        melhor: aVista(novo, fenDaMelhor, jogaveis(fenDaMelhor, novo.melhor ?? [])),
       };
       escrever(novo);
       elemento.hidden = false;
@@ -224,11 +287,12 @@ export function painelPorque({ motor, demonstrar: porNoTabuleiro, aoCalcular, ao
       onde.textContent = 'A ver o que vinha a seguir…';
       try {
         const depois = jogoDaSequencia(novo.fen, [novo.jogada]);
-        const castigo = depois.fim ? [] : await completar(motor.obter(), depois.fen, sequencias.castigo, sinal);
-        const melhor = novo.melhor ? await completar(motor.obter(), novo.fen, sequencias.melhor, sinal) : [];
+        // As contas são sobre as sequências inteiras. Só depois se tira o que ainda não se pode mostrar.
+        const castigo = depois.fim ? [] : await completar(motor.obter(), depois.fen, jogaveis(depois.fen, novo.castigo ?? []), sinal);
+        const melhor = novo.melhor ? await completar(motor.obter(), novo.fen, jogaveis(novo.fen, novo.melhor), sinal) : [];
         if (sinal?.aborted || caso !== novo) return;
-        sequencias = { castigo, melhor };
-        aoCalcular?.(novo, sequencias);
+        aoCalcular?.(novo, { castigo, melhor });
+        sequencias = { castigo: aVista(novo, depois.fen, castigo), melhor: aVista(novo, novo.fen, melhor) };
         escrever(novo);
         // Se entretanto foste ver outra jogada, ou já vais a meio da sequência, o tabuleiro fica como está.
         if (noTabuleiro && !aMostrar) parar();
